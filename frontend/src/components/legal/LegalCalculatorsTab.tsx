@@ -13,7 +13,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
         <a
           href="/legal/calculators"
           target="_blank"
@@ -51,7 +51,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
         ].map(calc => (
           <div key={calc.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
             <div className={`${calc.color} mb-3`}>{calc.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{calc.title}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">{calc.title}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{calc.description}</p>
             <code className="text-xs bg-lsc-cream dark:bg-earth-900 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70">{calc.endpoint}</code>
           </div>

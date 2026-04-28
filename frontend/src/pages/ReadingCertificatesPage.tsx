@@ -53,7 +53,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
             <Award className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
               {cert.program_name}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">

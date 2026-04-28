@@ -55,7 +55,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
           <Shield className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('accountSecurity.checklist.title')}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

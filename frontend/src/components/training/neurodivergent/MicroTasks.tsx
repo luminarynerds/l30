@@ -24,7 +24,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
   return (
     <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h3>
         {showProgress && (
           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {completedCount} of {totalCount} steps

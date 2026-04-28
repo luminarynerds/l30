@@ -313,7 +313,7 @@ export default function StaffAudiobookReviewPage() {
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex gap-4">
         <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
         <div>
-          <h2 className="font-semibold text-red-800 dark:text-red-200">{t('staffAudiobookReview.errorLoadingReviewQueue')}</h2>
+          <h2 className="font-serif font-semibold text-red-800 dark:text-red-200">{t('staffAudiobookReview.errorLoadingReviewQueue')}</h2>
           <p className="text-sm text-red-700 dark:text-red-300 mt-1">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>
@@ -350,7 +350,7 @@ export default function StaffAudiobookReviewPage() {
         <Card>
           <CardContent className="text-center py-12">
             <FileAudio className="w-16 h-16 mx-auto mb-4 text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No audiobooks to review
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -37,7 +37,7 @@ export default function KnowledgeBaseSection() {
           <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="font-bold text-earth-700 dark:text-lsc-cream">Quick Answers</h2>
+          <h2 className="font-serif font-bold text-earth-700 dark:text-lsc-cream">Quick Answers</h2>
           <p className="text-sm text-earth-600 dark:text-earth-400">
             Search our knowledge base for instant answers
           </p>

@@ -186,7 +186,7 @@ export default function StaffStrategicPage() {
               <Lightbulb className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Our Mission</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Our Mission</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{data.mission}</p>
             </div>
           </div>
@@ -382,7 +382,7 @@ export default function StaffStrategicPage() {
       {/* Departments Overview */}
       {departments.length > 0 && (
         <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Departments Contributing
           </h3>
           <div className="flex flex-wrap gap-2">

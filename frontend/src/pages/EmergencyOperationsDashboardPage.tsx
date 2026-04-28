@@ -139,7 +139,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
             <WifiOff className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
             <div>
-              <h3 className="font-bold text-red-900 dark:text-red-200">System Offline</h3>
+              <h3 className="font-serif font-bold text-red-900 dark:text-red-200">System Offline</h3>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">
                 Offline mode is active. Paper backup procedures are in effect.
               </p>
@@ -321,7 +321,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
         {/* Service Continuity Info */}
         <div className="mt-6 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-6">
-          <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3 flex items-center gap-2">
+          <h3 className="font-serif font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3 flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Service Continuity Status
           </h3>

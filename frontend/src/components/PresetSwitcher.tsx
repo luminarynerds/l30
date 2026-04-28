@@ -71,7 +71,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                   {Icon && <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                     {preset.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

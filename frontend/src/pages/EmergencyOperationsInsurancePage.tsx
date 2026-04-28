@@ -247,7 +247,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
               {/* Documentation Checklist */}
               <div className="mb-4">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Documentation Status</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Documentation Status</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />

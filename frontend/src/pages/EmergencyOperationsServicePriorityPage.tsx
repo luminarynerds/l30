@@ -322,7 +322,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-3">
                       {service.manual_workaround && (
                         <div>
-                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Manual Workaround:</h4>
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Manual Workaround:</h4>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 p-3 rounded border border-lsc-border dark:border-earth-700">
                             {service.manual_workaround}
                           </p>
@@ -331,7 +331,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {(service.has_paper_process || service.has_phone_process) && (
                         <div>
-                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Fallback Procedures:</h4>
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Fallback Procedures:</h4>
                           <div className="flex gap-2">
                             {service.has_paper_process && (
                               <span className="px-3 py-1 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700 text-sm font-semibold">
@@ -349,7 +349,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {service.required_staff_roles && service.required_staff_roles.length > 0 && (
                         <div>
-                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Required Staff:</h4>
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Required Staff:</h4>
                           <div className="flex flex-wrap gap-1">
                             {service.required_staff_roles.map((role) => (
                               <span
@@ -365,7 +365,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {service.critical_forms && service.critical_forms.length > 0 && (
                         <div>
-                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Critical Forms:</h4>
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Critical Forms:</h4>
                           <div className="flex flex-wrap gap-1">
                             {service.critical_forms.map((form) => (
                               <span

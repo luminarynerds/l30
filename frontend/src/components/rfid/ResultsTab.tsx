@@ -25,7 +25,7 @@ export function ResultsTab({
     <div className="space-y-6">
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Tag className="w-4 h-4" />Scan Results ({scanResults.length})
           </h3>
           <button onClick={onClearScanResults} className="text-sm text-red-600 hover:underline">Clear</button>
@@ -76,7 +76,7 @@ export function ResultsTab({
 
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Settings className="w-4 h-4" />Status Changes ({statusChanges.length})
           </h3>
           <button onClick={onClearStatusChanges} className="text-sm text-red-600 hover:underline">Clear</button>
@@ -107,7 +107,7 @@ export function ResultsTab({
       {createdTags.length > 0 && (
         <div>
           <div className="flex justify-between items-center mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Tag className="w-4 h-4" />Created Test Tags ({createdTags.length})
             </h3>
             <button onClick={onClearCreatedTags} className="text-sm text-red-600 hover:underline">Clear</button>

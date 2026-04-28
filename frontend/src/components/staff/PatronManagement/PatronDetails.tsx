@@ -81,7 +81,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
 
         {/* Contact Information */}
         <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Contact Information</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Contact Information</h3>
 
           {isEditing ? (
             <div className="space-y-4">

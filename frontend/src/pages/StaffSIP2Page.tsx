@@ -756,7 +756,7 @@ export default function StaffSIP2Page(): React.ReactElement {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditing ? "Edit Terminal" : "Create Terminal"}
               </h3>
               <button
@@ -934,7 +934,7 @@ export default function StaffSIP2Page(): React.ReactElement {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Delete Terminal
               </h3>
             </div>

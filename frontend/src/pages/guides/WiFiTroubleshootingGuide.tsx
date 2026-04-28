@@ -497,7 +497,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
 
         {/* Quick Tips */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-800/50 rounded-xl p-6">
-          <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-3 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-3 flex items-center gap-2">
             <AlertCircle className="w-5 h-5" />
             Quick Fixes to Try First
           </h3>

@@ -208,7 +208,7 @@ export const PTOManagementPage: React.FC = () => {
 
           {/* Team at a Glance */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow border border-lsc-border dark:border-earth-700">
-            <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <Clock className="w-5 h-5 text-amber-600" />
               Team Calendar Peek
             </h3>
@@ -244,7 +244,7 @@ export const PTOManagementPage: React.FC = () => {
             {/* Pending Requests */}
             {pendingRequests.length > 0 && (
               <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-                <h3 className="font-bold text-earth-900 dark:text-earth-200 mb-3">
+                <h3 className="font-serif font-bold text-earth-900 dark:text-earth-200 mb-3">
                   Pending Approval ({pendingRequests.length})
                 </h3>
                 <div className="space-y-2">
@@ -271,7 +271,7 @@ export const PTOManagementPage: React.FC = () => {
             {/* Approved Requests */}
             {approvedRequests.length > 0 && (
               <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-                <h3 className="font-bold text-green-900 dark:text-green-100 mb-3">
+                <h3 className="font-serif font-bold text-green-900 dark:text-green-100 mb-3">
                   Approved ({approvedRequests.length})
                 </h3>
                 <div className="space-y-2">
@@ -293,7 +293,7 @@ export const PTOManagementPage: React.FC = () => {
             {/* Denied Requests */}
             {deniedRequests.length > 0 && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-                <h3 className="font-bold text-red-900 dark:text-red-100 mb-3">
+                <h3 className="font-serif font-bold text-red-900 dark:text-red-100 mb-3">
                   Not Approved ({deniedRequests.length})
                 </h3>
                 <div className="space-y-2">

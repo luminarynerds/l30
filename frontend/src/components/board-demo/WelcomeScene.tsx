@@ -39,7 +39,7 @@ export function WelcomeScene() {
         <div className="flex items-start gap-3">
           <Clock className="w-5 h-5 text-lsc-orange mt-0.5 shrink-0" />
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('boardDemo.todayAposSAgendaMinutes')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('boardDemo.todayAposSAgendaMinutes')}</h3>
             <div className="mt-3 space-y-2">
               {SCENES.slice(1).map((scene) => (
                 <div key={scene.id} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

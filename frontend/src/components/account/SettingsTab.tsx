@@ -14,7 +14,7 @@ export function SettingsTab(): React.ReactElement {
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
       <div className="space-y-4">
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.updateYourAccountDetailsAnd')}</p>
           <div className="space-y-3">
             <div>
@@ -38,7 +38,7 @@ export function SettingsTab(): React.ReactElement {
           </div>
         </div>
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
           <label className={`flex items-center space-x-3 ${isSavingPrivacy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
             <input

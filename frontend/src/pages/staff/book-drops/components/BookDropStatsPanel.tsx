@@ -98,7 +98,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
 
           {/* Check-in Sources */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Check-in Sources
             </h3>
             <div className="grid grid-cols-3 gap-4">
@@ -125,7 +125,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
 
           {/* Peak Info */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Peak Activity
             </h3>
             <div className="grid grid-cols-2 gap-6">

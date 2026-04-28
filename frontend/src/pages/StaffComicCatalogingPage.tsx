@@ -138,7 +138,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 )}
 
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Issues ({issues?.length || 0})</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Issues ({issues?.length || 0})</h3>
                   <button onClick={() => { setIssueForm({ issue_number: '', catalog_item_id: '', issue_title: '', page_count: '' }); setShowAddIssue(true) }} className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90">
                     <Plus className="w-3.5 h-3.5" /> Quick Add Issue
                   </button>

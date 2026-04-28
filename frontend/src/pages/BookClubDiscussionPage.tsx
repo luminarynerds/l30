@@ -52,7 +52,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 flex flex-col h-[500px]">
             {/* Chat Header */}
             <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-lsc-orange" />
                 Live Chat
               </h3>

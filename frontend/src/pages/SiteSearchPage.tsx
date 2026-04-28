@@ -134,7 +134,7 @@ export default function SiteSearchPage(): React.ReactElement {
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold text-lsc-brown dark:text-lsc-cream">{item.title}</h2>
+                      <h2 className="font-serif text-base font-semibold text-lsc-brown dark:text-lsc-cream">{item.title}</h2>
                       <span className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange">
                         {entityLabel[item.entity_type] ?? item.entity_type}
                       </span>

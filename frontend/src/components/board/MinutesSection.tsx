@@ -497,7 +497,7 @@ export default function MinutesSection({
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-1">
-                              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                                 {minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`}
                               </h4>
                               <span

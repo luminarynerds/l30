@@ -129,7 +129,7 @@ export function ReportsTab(): React.ReactElement {
       {selectedReport === 'comparison' && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Cost Comparison Report
             </h3>
             {comparisonReport && (
@@ -205,7 +205,7 @@ export function ReportsTab(): React.ReactElement {
 
       {selectedReport === 'trends' && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Cost Trends Over Time
           </h3>
 

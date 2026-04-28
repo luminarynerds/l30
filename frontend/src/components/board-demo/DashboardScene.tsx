@@ -52,7 +52,7 @@ export function DashboardScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-600" />
             Collection Performance by Category
           </h4>
@@ -94,7 +94,7 @@ export function DashboardScene() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
           Monthly Checkouts Trend
         </h4>
@@ -124,7 +124,7 @@ export function DashboardScene() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-4 h-4 text-green-600" />
           Active Patron Growth
         </h4>

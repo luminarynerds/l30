@@ -130,7 +130,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Checkouts Comparison */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Checkouts
             </h3>
             <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -163,7 +163,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Returns Comparison */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Returns
             </h3>
             <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -199,7 +199,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Busiest Hour */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Busiest Hour
             </h3>
             <Zap
@@ -236,7 +236,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Active Patrons */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Active Patrons
             </h3>
             <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
@@ -270,7 +270,7 @@ const LibraryStatsOverview: React.FC = () => {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Trending Now (This Week)
             </h3>
           </div>

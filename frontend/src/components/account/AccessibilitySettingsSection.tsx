@@ -118,7 +118,7 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
         </div>
         <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -305,7 +305,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
 
       {/* Quick Presets - Easy one-click setup */}
       <div className="bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Quick Setup
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

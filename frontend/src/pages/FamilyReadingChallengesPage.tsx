@@ -321,7 +321,7 @@ export default function FamilyReadingChallengesPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     {/* Reading Minutes Progress */}
                     <div>
-                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                         Reading Minutes
                       </h4>
                       <div className="mb-3">
@@ -346,7 +346,7 @@ export default function FamilyReadingChallengesPage() {
 
                     {/* Books Read Progress */}
                     <div>
-                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                         Books Read
                       </h4>
                       <div className="mb-3">

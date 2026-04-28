@@ -248,7 +248,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
           <div className="flex items-start gap-3">
             <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">{t('components.account.familyOverview.getStartedWithFamilyLinking')}</h4>
+              <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80">{t('components.account.familyOverview.getStartedWithFamilyLinking')}</h4>
               <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
                 Link your account with family members to share holds, checkouts, and manage fines
                 together. Request to link to a parent's account or wait for link requests from

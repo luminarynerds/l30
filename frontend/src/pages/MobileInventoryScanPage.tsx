@@ -186,7 +186,7 @@ function ScanFeed({
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Scan History</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Scan History</h3>
           <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
             <X className="w-5 h-5" />
           </button>
@@ -232,7 +232,7 @@ function MissingItemsPanel({
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-red-600 dark:text-red-400">
+          <h3 className="font-serif font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
           <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>

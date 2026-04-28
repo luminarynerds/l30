@@ -68,7 +68,7 @@ export function RoutesTabFull({
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(route.date)}</p>
                 </div>
                 <DeliveryStatusBadge status={route.status} />

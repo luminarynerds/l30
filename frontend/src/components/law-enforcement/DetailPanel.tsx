@@ -137,7 +137,7 @@ export function DetailPanel({
           ) : detailTab === 'overview' ? (
             <div className="space-y-6">
               <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-xl p-4">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                   <Gavel className="w-5 h-5" />
                   Workflow Actions
                 </h3>
@@ -170,7 +170,7 @@ export function DetailPanel({
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Request Details</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Request Details</h3>
                 <div className="space-y-2">
                   <DetailField label="Tracking Number" value={request.tracking_number} icon={<FileText className="w-4 h-4" />} />
                   <DetailField label="Agency" value={request.requesting_agency} icon={<Shield className="w-4 h-4" />} />
@@ -184,7 +184,7 @@ export function DetailPanel({
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <Gavel className="w-5 h-5" />
                   Legal Review
                 </h3>
@@ -205,7 +205,7 @@ export function DetailPanel({
 
               {request.response_summary && (
                 <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Response</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Response</h3>
                   <div className="space-y-2">
                     {request.response_date && (
                       <DetailField label="Response Date" value={formatDate(request.response_date)} icon={<Clock className="w-4 h-4" />} />
@@ -217,7 +217,7 @@ export function DetailPanel({
 
               {request.patron_notification_date && (
                 <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Patron Notification</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Patron Notification</h3>
                   <DetailField label="Notification Date" value={formatDate(request.patron_notification_date)} icon={<Clock className="w-4 h-4" />} />
                 </div>
               )}

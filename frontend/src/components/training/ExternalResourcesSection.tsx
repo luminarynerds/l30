@@ -180,7 +180,7 @@ export default function ExternalResourcesSection({
           {showFilterPanel && (
             <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filter Resources</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Filter Resources</h3>
                 <button
                   onClick={() => setShowFilterPanel(false)}
                   className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"

@@ -394,7 +394,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     </button>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{req.title}</h3>
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{req.title}</h3>
                         <StatusBadge status={req.status} />
                         {req.duplicate_of_catalog_id && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
@@ -554,7 +554,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {activeTab === 'templates' && (
         <div className="space-y-6">
           <form onSubmit={handleCreateTemplate} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5 space-y-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">New Decline Template</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">New Decline Template</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <input
                 type="text"

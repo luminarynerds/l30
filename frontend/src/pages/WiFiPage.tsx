@@ -97,7 +97,7 @@ export default function WiFiPage() {
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Smartphone className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">iPhone/iPad</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">iPhone/iPad</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
@@ -111,7 +111,7 @@ export default function WiFiPage() {
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Smartphone className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Android Phone/Tablet</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Android Phone/Tablet</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
@@ -125,7 +125,7 @@ export default function WiFiPage() {
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Laptop className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Windows/Mac/Linux</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Windows/Mac/Linux</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Click the WiFi icon in your system tray/menu bar</li>
@@ -187,7 +187,7 @@ export default function WiFiPage() {
       <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-6 border border-lsc-orange/30">
         <div className="flex items-center gap-3 mb-3">
           <HelpCircle className="w-6 h-6 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Still having trouble?</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Still having trouble?</h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Our tech support team is here to help! Visit the tech support desk or ask any staff member for assistance.

@@ -236,7 +236,7 @@ export default function ReportDetailsModal({
             <div className="space-y-6">
               {/* Key Metrics */}
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Key Performance Indicators</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Key Performance Indicators</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Checkouts"
@@ -272,7 +272,7 @@ export default function ReportDetailsModal({
 
               {/* Financial */}
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Financial Metrics</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Financial Metrics</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Revenue"
@@ -295,7 +295,7 @@ export default function ReportDetailsModal({
 
               {/* Operational */}
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Operational Metrics</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Operational Metrics</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Staff FTE"
@@ -334,7 +334,7 @@ export default function ReportDetailsModal({
                 </button>
               ) : (
                 <>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Growth Metrics</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Growth Metrics</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <YoYCard
                       label="Checkout Growth"
@@ -399,7 +399,7 @@ export default function ReportDetailsModal({
 
                   {validationData.errors.length > 0 && (
                     <div>
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Validation Errors</h3>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Validation Errors</h3>
                       <div className="space-y-2">
                         {validationData.errors.map((error, idx) => (
                           <div key={idx} className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3">

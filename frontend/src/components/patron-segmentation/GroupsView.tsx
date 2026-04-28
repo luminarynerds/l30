@@ -28,7 +28,7 @@ export function GroupsView({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Patron Groups ({groups.length})
           </h3>
         </div>
@@ -85,7 +85,7 @@ export function GroupsView({
           <>
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {selectedGroup.name}
                 </h3>
                 <div className="flex items-center gap-2">

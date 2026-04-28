@@ -302,7 +302,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">{item.book.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">{item.book.title}</h3>
                   {item.book.subtitle && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.book.subtitle}</p>}
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{item.author.name}</p>
                 </div>
@@ -536,7 +536,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <div className="space-y-6">
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('releaseRadar.findAuthorsToFollow')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('releaseRadar.findAuthorsToFollow')}</h3>
             <div className="flex gap-2 flex-wrap">
               <input
                 type="text"
@@ -569,7 +569,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
           {/* Following List */}
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Authors You Follow ({followedAuthors.length})</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Authors You Follow ({followedAuthors.length})</h3>
             {isLoading ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {Array(4)

@@ -183,7 +183,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sessions</p></div>
                 <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books</p></div>
               </div>
-              {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
+              {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
                 <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
                 <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">l30.org/reading/verify/{exportData.verification_code}</span></div></div>
@@ -352,7 +352,7 @@ export default function ReadToReducePage(): React.ReactElement {
         <div className="space-y-6">
           {community && (
             <div className="bg-gradient-to-br from-lsc-orange to-lsc-orange dark:from-lsc-orange dark:to-earth-700 rounded-xl p-6 text-white shadow-lg">
-              <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5" /><h3 className="font-semibold">Reading Together</h3></div>
+              <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5" /><h3 className="font-serif font-semibold">Reading Together</h3></div>
               <p className="text-3xl font-bold mb-1">{community.total_minutes.toLocaleString()} minutes</p>
               <p className="text-lsc-border text-sm">read by our library community</p>
               <div className="mt-3 pt-3 border-t border-earth-500/30 text-sm text-lsc-border">{community.active_readers_this_month} readers this month</div>

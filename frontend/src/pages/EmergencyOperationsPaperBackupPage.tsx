@@ -179,7 +179,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Submissions</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Total Submissions</h3>
               <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total}</div>
@@ -187,7 +187,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-yellow-900 dark:text-yellow-200">Pending Sync</h3>
+              <h3 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200">Pending Sync</h3>
               <AlertCircle className="w-5 h-5 text-yellow-600" />
             </div>
             <div className="text-3xl font-bold text-yellow-600">{stats.pending}</div>
@@ -195,7 +195,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-green-900 dark:text-green-200">Synced</h3>
+              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Synced</h3>
               <CheckCircle2 className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-green-600">{stats.synced}</div>
@@ -422,7 +422,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
         {/* Instructions */}
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-6">
-          <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Paper Submission Processing</h3>
+          <h3 className="font-serif font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Paper Submission Processing</h3>
           <ol className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light list-decimal list-inside">
             <li>{t('emergencyOperationsPaperBackup.staffSubmitsPaperFormsDuring')}</li>
             <li>{t('emergencyOperationsPaperBackup.formsAreRecordedWithTransaction')}</li>

@@ -194,7 +194,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           >
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h2 className="font-semibold text-red-800 dark:text-red-200">Error</h2>
+              <h2 className="font-serif font-semibold text-red-800 dark:text-red-200">Error</h2>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error}</p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                       className="flex items-center justify-between p-4 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-border dark:hover:border-earth-700 bg-lsc-white/50 dark:bg-earth-800/30 transition-colors"
                     >
                       <div className="flex-1">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                           {label}
                         </h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

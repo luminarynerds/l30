@@ -131,7 +131,7 @@ function DependencyCard({
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         </div>
         <HealthChip
           status={toHealthStatus(check.status)}

@@ -535,7 +535,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             <User className="w-6 h-6 text-lsc-orange" />
           </div>
           <div>
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Written a book?</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Written a book?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               List your eBook in our indie catalog and let patrons borrow it for free
             </p>
@@ -596,7 +596,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {showFilters && (
         <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
             {hasFilters && (
               <button
                 onClick={handleClearFilters}

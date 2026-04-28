@@ -76,7 +76,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
 
       {showForm && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
-          <h3 className="font-semibold mb-4">Create Story Arc</h3>
+          <h3 className="font-serif font-semibold mb-4">Create Story Arc</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
@@ -200,7 +200,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                     {arc.sequence_number && (
                       <span className="text-xs bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded font-mono">#{arc.sequence_number}</span>
                     )}
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{arc.arc_title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{arc.arc_title}</h3>
                     {arc.is_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {arc.recommended_reading_order && <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Recommended</span>}
                     {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Prequel</span>}

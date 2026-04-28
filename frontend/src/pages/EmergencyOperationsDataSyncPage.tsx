@@ -186,7 +186,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
               <TrendingUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
             <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{statistics?.total_items || 0}</div>
@@ -194,7 +194,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-yellow-900 dark:text-yellow-200">Pending</h3>
+              <h3 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200">Pending</h3>
               <AlertCircle className="w-5 h-5 text-yellow-600" />
             </div>
             <div className="text-3xl font-bold text-yellow-600">{statusCounts.pending}</div>
@@ -202,7 +202,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-green-900 dark:text-green-200">Synced</h3>
+              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Synced</h3>
               <CheckCircle2 className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-green-600">{statusCounts.synced}</div>
@@ -210,7 +210,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-red-200 dark:border-red-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-red-900 dark:text-red-200">Failed</h3>
+              <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">Failed</h3>
               <XCircle className="w-5 h-5 text-red-600" />
             </div>
             <div className="text-3xl font-bold text-red-600">{statusCounts.failed}</div>

@@ -231,7 +231,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       </span>
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{CATEGORY_LABEL_KEYS[entry.category] ? t(CATEGORY_LABEL_KEYS[entry.category]!) : entry.category}</span>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={entry.title}>{entry.title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={entry.title}>{entry.title}</h3>
                     {entry.summary && (
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={entry.summary}>{entry.summary}</p>
                     )}
@@ -383,7 +383,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           {t('knowledgeBase.ifYouLiked', { title: rec.if_you_liked, author: rec.if_you_liked_author })}
                         </p>
-                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.byAuthor', { author: rec.then_try_author })}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{rec.reason}</p>
                       </div>

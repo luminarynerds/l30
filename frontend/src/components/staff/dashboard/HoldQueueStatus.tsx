@@ -66,7 +66,7 @@ const HoldQueueStatus: React.FC = () => {
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-semibold text-amber-900 dark:text-amber-100">
+            <h4 className="font-serif font-semibold text-amber-900 dark:text-amber-100">
               Queue Backup Detected
             </h4>
             <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
@@ -96,7 +96,7 @@ const HoldQueueStatus: React.FC = () => {
 
       {/* Wait time metrics */}
       <div className="border-t border-lsc-border dark:border-earth-700 pt-6 space-y-3">
-        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Wait Time Statistics</h4>
+        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Wait Time Statistics</h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">

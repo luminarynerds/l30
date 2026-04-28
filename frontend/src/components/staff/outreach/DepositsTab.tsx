@@ -48,7 +48,7 @@ export function DepositsTab({
       {depositSummary && (
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <XCircle className="w-4 h-4 text-red-500" />
               Expired Deposits
             </h4>
@@ -84,7 +84,7 @@ export function DepositsTab({
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-yellow-500" />
               Expiring Within 30 Days
             </h4>

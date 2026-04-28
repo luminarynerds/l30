@@ -30,7 +30,7 @@ export default function HistoryTab({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
       <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Library History Timeline</h2>
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Library History Timeline</h2>
         <button
           onClick={() => { setEditingEvent({ year: new Date().getFullYear(), title: "", description: "", image_url: "" }); setEditingEventIndex(null); }}
           className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"

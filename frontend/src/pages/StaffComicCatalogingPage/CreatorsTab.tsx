@@ -139,7 +139,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
 
       {showForm && selectedIssueId && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
-          <h3 className="font-semibold mb-4">Add Creator to Issue</h3>
+          <h3 className="font-serif font-semibold mb-4">Add Creator to Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Creator Name *</label>

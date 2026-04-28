@@ -46,7 +46,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
   return (
     <div className="space-y-6 max-w-2xl">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Project Settings</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Project Settings</h3>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Project Name</label>
@@ -67,7 +67,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-4 h-4" />
           Collaborators
         </h3>

@@ -165,7 +165,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
   return (
     <div className="space-y-6">
       <div className="p-4 bg-sage/10 border border-sage/20 rounded-lg">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Home Delivery Request
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -211,7 +211,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">
+                        <h3 className="font-serif font-semibold">
                           {assignment.training_module?.title || 'Training Module'}
                         </h3>
                         <Badge

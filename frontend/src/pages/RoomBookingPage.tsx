@@ -385,7 +385,7 @@ export default function RoomBookingPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={booking.room_name || `Room #${booking.room_id}`}>
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={booking.room_name || `Room #${booking.room_id}`}>
                           {booking.room_name || `Room #${booking.room_id}`}
                         </h3>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLES[booking.status] || 'bg-earth-100 text-earth-600'}`}>
@@ -544,7 +544,7 @@ export default function RoomBookingPage() {
               {/* Room Amenities */}
               {selectedRoomData?.amenities && selectedRoomData.amenities.length > 0 && (
                 <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Room Amenities</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Room Amenities</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedRoomData.amenities.map(amenity => (
                       <span
@@ -778,7 +778,7 @@ export default function RoomBookingPage() {
 
           {/* Questions */}
           <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <AlertCircle className="w-5 h-5" />
               Questions about room reservations?
             </h3>

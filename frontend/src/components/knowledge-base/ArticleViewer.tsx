@@ -153,7 +153,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
       {/* Actions */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Found this helpful?</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Found this helpful?</h3>
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => helpfulMutation.mutate(true)}
@@ -195,7 +195,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-6 mb-6">
           <div className="flex items-center gap-2 mb-4 text-orange-800 dark:text-orange-300">
             <AlertCircle className="w-5 h-5" />
-            <h4 className="font-semibold">Flag for Review</h4>
+            <h4 className="font-serif font-semibold">Flag for Review</h4>
           </div>
           <div className="space-y-4">
             <div>

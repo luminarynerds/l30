@@ -97,7 +97,7 @@ export default function AdminCourseTemplatesPage() {
                   {template.icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {template.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

@@ -244,7 +244,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                     </div>
                     
                     <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-4">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
                       <div className="flex gap-2">
                         <input type="text" value={scanBarcode} onChange={(e) => setScanBarcode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleScan()} placeholder={t('staffInventory.scanOrEnterBarcode')} className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" autoFocus />
                         <input type="text" value={scanLocation} onChange={(e) => setScanLocation(e.target.value)} placeholder={t('placeholder.staffInventory.foundAtLocation')} className="w-48 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
@@ -264,7 +264,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                           <div key={audit.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                             <div className="flex justify-between items-start">
                               <div>
-                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
+                                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{audit.location_filter ? "Location: " + audit.location_filter : "Full inventory"}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(audit.started_at).toLocaleDateString()}</p>
                               </div>

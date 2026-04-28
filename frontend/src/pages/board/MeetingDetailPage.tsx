@@ -237,7 +237,7 @@ export default function MeetingDetailPage() {
 
             {meeting.description && (
               <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Description</h2>
+                <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Description</h2>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{meeting.description}</p>
               </div>
             )}
@@ -354,7 +354,7 @@ export default function MeetingDetailPage() {
           {/* Checklist - Only for authenticated users */}
           {isAuthenticated && checklist.length > 0 && (
             <aside aria-label="Pre-meeting checklist" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Pre-Meeting Checklist</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Pre-Meeting Checklist</h2>
               <ul className="space-y-3">
                 {checklist.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
@@ -374,7 +374,7 @@ export default function MeetingDetailPage() {
 
           {/* Quick Links */}
           <nav aria-label="Meeting resources" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-3">
               <a
                 href={`${API_BASE}/board/meetings/${meetingId}/packet/pdf`}

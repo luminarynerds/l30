@@ -174,7 +174,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="flex-1">
             {overdueCheckouts.length > 0 ? (
               <>
-                <h3 className="font-semibold text-red-800 dark:text-red-200 mb-1">
+                <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-1">
                   You have {overdueCheckouts.length} overdue{' '}
                   {overdueCheckouts.length === 1 ? 'item' : 'items'}
                 </h3>
@@ -185,7 +185,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </>
             ) : (
               <>
-                <h3 className="font-semibold text-green-800 dark:text-green-200 mb-1">
+                <h3 className="font-serif font-semibold text-green-800 dark:text-green-200 mb-1">
                   {readyHolds.length} {readyHolds.length === 1 ? 'hold is' : 'holds are'} ready for pickup!
                 </h3>
                 <p className="text-sm text-green-700 dark:text-green-300">
@@ -510,7 +510,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <Sparkles className="w-6 h-6 text-lsc-orange" />
             </div>
             <div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                 Ready to explore?
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">

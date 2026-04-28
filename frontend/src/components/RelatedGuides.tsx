@@ -53,7 +53,7 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
 
   return (
     <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mt-8">
-      <h2 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4 flex items-center gap-2">
+      <h2 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4 flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-lsc-orange" />
         You Might Also Need
       </h2>

@@ -123,7 +123,7 @@ export const ClosureReasonTemplates: React.FC<
                 </div>
 
                 <div className="flex-1">
-                  <h4 className="font-bold text-lsc-dark dark:text-lsc-cream">{template.label}</h4>
+                  <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{template.label}</h4>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {template.description}
                   </p>

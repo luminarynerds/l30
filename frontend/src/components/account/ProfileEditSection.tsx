@@ -68,7 +68,7 @@ export function ProfileEditSection() {
     <div className="space-y-4">
       {/* Profile Information */}
       <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Profile Information
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">

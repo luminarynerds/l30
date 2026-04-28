@@ -128,7 +128,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
               {inquiry.research_topic.replace(/-/g, ' ')}
             </h3>
             <StatusBadge status={inquiry.status} />
@@ -609,7 +609,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
             {!isAuthenticated ? (
               <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center">
                 <AlertCircle className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto mb-3" />
-                <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-2">
+                <h3 className="font-serif font-semibold text-amber-900 dark:text-amber-100 mb-2">
                   Sign In to Track Inquiries
                 </h3>
                 <p className="text-sm text-amber-800 dark:text-amber-200 mb-4">
@@ -632,7 +632,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {/* Inquiries submitted this session */}
                 {myInquiries.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       Recent Inquiries This Session
                     </h3>
                     {myInquiries.map(inquiry => (
@@ -644,7 +644,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {/* Course Enrollments */}
                 {myEnrollments.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       My Course Enrollments
                     </h3>
                     {myEnrollments.map(enrollment => (

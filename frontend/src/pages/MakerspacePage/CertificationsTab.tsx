@@ -106,7 +106,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                   key={certType.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
                 >
-                  <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                  <h4 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">
                     {certType.name}
                   </h4>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

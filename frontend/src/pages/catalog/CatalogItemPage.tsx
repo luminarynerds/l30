@@ -643,7 +643,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   )}
                 </div>
                 {review.title && (
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{review.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{review.title}</h3>
                 )}
                 {review.body && (
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">{review.body}</p>

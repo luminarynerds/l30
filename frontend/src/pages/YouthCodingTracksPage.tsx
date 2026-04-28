@@ -150,7 +150,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Difficulty Filter */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
           <div className="flex flex-wrap gap-3">
             {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((level) => (
               <button

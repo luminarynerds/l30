@@ -162,7 +162,7 @@ function ConsortiumsTab({
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {consortium.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -39,7 +39,7 @@ export function EnrollmentsTab({
           <div key={enrollment.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{enrollment.patron_name}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{enrollment.patron_name}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{enrollment.patron_library_card}</p>
               </div>
               <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(enrollment.status)}`}>

@@ -639,7 +639,7 @@ function SettingsTab({
                 {editingId === config.id ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {formatServiceName(config.service)}
                       </h4>
                       <div className="flex items-center gap-2">
@@ -725,7 +725,7 @@ function SettingsTab({
                       />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {formatServiceName(config.service)}
                       </h4>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

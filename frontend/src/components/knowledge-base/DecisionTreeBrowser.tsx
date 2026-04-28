@@ -129,14 +129,14 @@ export default function DecisionTreeBrowser() {
 
           {isYesResult && typeof currentNode.yes_next === 'object' && (
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 mb-6">
-              <h3 className="font-semibold text-green-900 dark:text-green-200 mb-2">Result (Yes path):</h3>
+              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">Result (Yes path):</h3>
               <p className="text-green-800 dark:text-green-300">{currentNode.yes_next.result}</p>
             </div>
           )}
 
           {isNoResult && typeof currentNode.no_next === 'object' && (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <h3 className="font-semibold text-red-900 dark:text-red-200 mb-2">Result (No path):</h3>
+              <h3 className="font-serif font-semibold text-red-900 dark:text-red-200 mb-2">Result (No path):</h3>
               <p className="text-red-800 dark:text-red-300">{currentNode.no_next.result}</p>
             </div>
           )}

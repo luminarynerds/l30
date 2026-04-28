@@ -12,7 +12,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
       <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Milestones & Achievements</h2>
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Milestones & Achievements</h2>
         <button
           onClick={onAdd}
           className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"

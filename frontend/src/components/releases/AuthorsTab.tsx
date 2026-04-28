@@ -100,7 +100,7 @@ export function AuthorsTab({
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={author.name}>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={author.name}>
                     {author.name}
                   </h3>
                   <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">

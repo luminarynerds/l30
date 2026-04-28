@@ -106,7 +106,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
       {/* Sidebar Filters */}
       <div className="lg:col-span-1">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 sticky top-20">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Filters</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Filters</h2>
 
           {/* Category Filter */}
           <div className="mb-6">

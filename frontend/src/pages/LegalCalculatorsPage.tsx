@@ -227,7 +227,7 @@ function DeadlineCalculator() {
       {/* Result */}
       {result && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
+          <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-center">
@@ -438,7 +438,7 @@ function FeeWaiverCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Qualify for a Fee Waiver' : 'You May Not Qualify for a Full Fee Waiver'}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_reason}</p>
@@ -658,7 +658,7 @@ function ExpungementCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Be Eligible for Expungement' : 'You May Not Currently Be Eligible'}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_notes}</p>

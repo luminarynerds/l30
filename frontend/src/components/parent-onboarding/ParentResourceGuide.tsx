@@ -137,7 +137,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
                           {section.icon}
                         </span>
                       )}
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {section.title}
                       </h3>
                       <span className="text-xs text-earth-600 dark:text-earth-400 ml-1">
@@ -153,7 +153,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
 
                   {/* Print-only header (always visible) */}
                   <div className="hidden print:block p-4 pb-0">
-                    <h3 className="font-semibold text-earth-900">
+                    <h3 className="font-serif font-semibold text-earth-900">
                       {section.title}
                     </h3>
                   </div>

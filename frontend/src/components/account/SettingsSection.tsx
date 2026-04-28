@@ -207,7 +207,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         {/* Profile Information */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Profile Information
             </h3>
             {!isEditingProfile ? (
@@ -317,7 +317,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
         {/* Privacy Settings */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Control your reading history and privacy settings.
           </p>
@@ -350,7 +350,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
         {/* Data Export */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Data</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Data</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Download a copy of all your library data including checkout history, holds, favorites,
             and reading lists.
@@ -376,7 +376,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
         {/* Account Deletion */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-red-600" />
             Delete Account
           </h3>

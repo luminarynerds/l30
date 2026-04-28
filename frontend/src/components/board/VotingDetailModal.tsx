@@ -119,7 +119,7 @@ export default function VotingDetailModal({
 
           {/* Vote Results */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Vote Results</h4>
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Vote Results</h4>
 
             <div>
               <div className="flex items-center justify-between mb-2">

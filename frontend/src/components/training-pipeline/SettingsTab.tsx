@@ -67,7 +67,7 @@ export function SettingsTab() {
       {/* Retention stats */}
       {retention && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Shield className="w-4 h-4" /> Data Retention
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
@@ -97,7 +97,7 @@ export function SettingsTab() {
 
       {/* Batch processing */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Play className="w-4 h-4" /> Batch Processing
         </h3>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
@@ -118,7 +118,7 @@ export function SettingsTab() {
 
       {/* Export */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Download className="w-4 h-4" /> Export Training Data
         </h3>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">

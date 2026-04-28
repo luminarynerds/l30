@@ -63,7 +63,7 @@ export function PreferencesTab({
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between mb-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
               {!editingContactInfo ? (
                 <button
                   onClick={onEditContactInfo}
@@ -131,7 +131,7 @@ export function PreferencesTab({
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reading Preferences</h4>
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reading Preferences</h4>
             {prefsLoading ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin text-amber-600" />

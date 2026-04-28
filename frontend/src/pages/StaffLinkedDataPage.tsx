@@ -316,7 +316,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
 
               {/* Quick Actions */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Quick Actions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -502,7 +502,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
 
           {viewMode === "import" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Import from Library of Congress
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

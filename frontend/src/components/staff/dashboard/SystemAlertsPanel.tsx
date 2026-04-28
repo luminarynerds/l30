@@ -90,7 +90,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {alert.title}
                 </h4>
                 <span className={`${style.badge} text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap`}>

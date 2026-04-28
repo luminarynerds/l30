@@ -130,7 +130,7 @@ export function RoomStatsPanel({
           {/* Utilization Report */}
           {reportTab === "utilization" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-lsc-orange" />
                 Room Utilization
               </h3>
@@ -207,7 +207,7 @@ export function RoomStatsPanel({
           {/* Popular Times Report */}
           {reportTab === "popular-times" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Activity className="w-5 h-5 text-lsc-orange" />
                 Popular Booking Times
               </h3>
@@ -271,7 +271,7 @@ export function RoomStatsPanel({
           {/* No-Show Report */}
           {reportTab === "no-shows" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 No-Show Analysis
               </h3>

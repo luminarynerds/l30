@@ -340,7 +340,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           {activeTab === "queue" && (
             <div className="space-y-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Active Job Queue
                 </h3>
 
@@ -415,7 +415,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           {activeTab === "resources" && (
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Equipment & Resources
                 </h3>
                 <button onClick={() => setShowResourceModal(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
@@ -557,7 +557,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
               {/* Certifications Table */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Patron Certifications {certsData?.total ? `(${certsData.total})` : ""}
                 </h3>
 
@@ -731,7 +731,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           {activeTab === "inventory" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Consumables Inventory
                 </h3>
                 <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
@@ -756,7 +756,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           {activeTab === "incidents" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Safety Incidents
                 </h3>
                 <button className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm">
@@ -807,7 +807,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Generate Reports
                 </h3>
                 <div className="grid md:grid-cols-3 gap-4">

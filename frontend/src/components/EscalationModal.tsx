@@ -141,7 +141,7 @@ export default function EscalationModal({
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           {/* Support Options */}
           <div className="mb-8">
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">
               How would you like to get help?
             </h3>
             <div className="grid gap-4">

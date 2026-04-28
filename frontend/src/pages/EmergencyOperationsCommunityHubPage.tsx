@@ -294,7 +294,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                     {/* Capacity & Services */}
                     <div>
-                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Capacity & Services</h4>
+                      <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Capacity & Services</h4>
 
                       <div className="space-y-3">
                         <div>
@@ -337,7 +337,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                     {/* Status Checklist */}
                     <div>
-                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Readiness Checklist</h4>
+                      <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Readiness Checklist</h4>
 
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
@@ -405,7 +405,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   <div key={hub.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{hub.hub_name}</h4>
+                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{hub.hub_name}</h4>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{hub.location_description}</p>
                       </div>
                       <button

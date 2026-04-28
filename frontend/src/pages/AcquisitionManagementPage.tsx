@@ -335,7 +335,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             {funds.map((f) => (
               <div key={f.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <div className="flex justify-between items-start mb-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
                   <div className="flex gap-2">
                     <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit fund ${f.name}`}>
                       <Edit2 className="w-4 h-4" />

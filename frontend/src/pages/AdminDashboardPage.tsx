@@ -384,7 +384,7 @@ export default function AdminDashboardPage() {
                     <div className="flex items-start justify-between mb-3">
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
                     <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{card.description}</p>
                     <p className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">{card.stats}</p>
                   </div>
@@ -500,7 +500,7 @@ export default function AdminDashboardPage() {
                 >
                   <div className="flex items-center gap-3 mb-2">
                     <div className="text-lsc-orange group-hover:scale-110 transition-transform">{item.icon}</div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h3>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
                 </Link>
@@ -553,7 +553,7 @@ export default function AdminDashboardPage() {
             <div className="flex gap-4">
               <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h3>
+                <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h3>
                 <ul className="space-y-1 text-sm text-earth-800 dark:text-lsc-orange-light/80">
                   <li>- Regularly review audit logs to track configuration changes</li>
                   <li>- Enable feature flags gradually to test new functionality</li>

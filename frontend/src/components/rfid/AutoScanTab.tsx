@@ -30,7 +30,7 @@ export function AutoScanTab({
   return (
     <div className="space-y-6">
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <RefreshCw className="w-4 h-4" />Start Auto-Scan
         </h3>
         <div className="grid md:grid-cols-2 gap-4">
@@ -98,7 +98,7 @@ export function AutoScanTab({
 
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Active Auto-Scans</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Active Auto-Scans</h3>
           <button
             onClick={onLoadAutoScanStatus}
             className="text-sm text-lsc-orange hover:underline flex items-center gap-1"

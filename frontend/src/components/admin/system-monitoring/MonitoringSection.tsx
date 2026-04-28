@@ -317,7 +317,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'privacy' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Privacy Alerts (Last 24 Hours)</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Privacy Alerts (Last 24 Hours)</h3>
               </div>
               {privacyAlerts.length === 0 ? (
                 <div className="p-8 text-center">
@@ -361,7 +361,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'moderation' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Moderation Queue Alerts</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Moderation Queue Alerts</h3>
               </div>
               {moderationAlerts.length === 0 ? (
                 <div className="p-8 text-center">
@@ -391,7 +391,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'settings' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Alert Thresholds</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Alert Thresholds</h3>
               </div>
               {thresholds.length === 0 ? (
                 <div className="p-8 text-center">

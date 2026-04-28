@@ -587,7 +587,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
 
               {showTemplateForm && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                  <h3 className="text-md font-semibold mb-4">Create Template</h3>
+                  <h3 className="font-serif text-md font-semibold mb-4">Create Template</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template Name</label>
@@ -685,7 +685,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     <div key={t.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t.name}</h3>
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t.name}</h3>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
                           </p>

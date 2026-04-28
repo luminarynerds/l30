@@ -169,7 +169,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
             </div>
 
             <div className="border-t pt-4">
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
+              <h3 className="font-serif font-semibold mb-3 flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
                 Check-in Meetings
               </h3>
@@ -203,7 +203,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
 
             {onboarding.buddy_mentor_id && (
               <div className="border-t pt-4">
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
+                <h3 className="font-serif font-semibold mb-2 flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   Buddy/Mentor Assigned
                 </h3>
@@ -214,7 +214,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
 
           {/* Checklist Tab */}
           <TabsContent value="checklist" className="space-y-3">
-            <h3 className="font-semibold">Pre-Arrival Checklist</h3>
+            <h3 className="font-serif font-semibold">Pre-Arrival Checklist</h3>
             {onboarding.pre_arrival_checklist && onboarding.pre_arrival_checklist.length > 0 ? (
               <div className="space-y-2">
                 {onboarding.pre_arrival_checklist.map((item) => (
@@ -237,7 +237,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
             )}
 
             <div className="pt-4 border-t">
-              <h3 className="font-semibold mb-3">Orientation Schedule</h3>
+              <h3 className="font-serif font-semibold mb-3">Orientation Schedule</h3>
               {onboarding.orientation_schedule && onboarding.orientation_schedule.length > 0 ? (
                 <div className="space-y-2">
                   {onboarding.orientation_schedule.map((item) => (
@@ -266,7 +266,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 {onboarding.training_assignments.map((assignment) => (
                   <div key={assignment.id} className="p-4 border rounded">
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold">{assignment.training_module?.title}</h4>
+                      <h4 className="font-serif font-semibold">{assignment.training_module?.title}</h4>
                       <Badge
                         variant={
                           assignment.status === 'completed'

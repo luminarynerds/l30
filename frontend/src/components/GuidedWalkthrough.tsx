@@ -237,7 +237,7 @@ export default function GuidedWalkthrough({
           {/* Tips */}
           {currentStep.tips && currentStep.tips.length > 0 && (
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-lsc-orange" />
                 Helpful Tips
               </h3>
@@ -255,7 +255,7 @@ export default function GuidedWalkthrough({
           {/* Troubleshooting */}
           {currentStep.troubleshooting && (
             <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-900/50 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Troubleshooting
               </h3>

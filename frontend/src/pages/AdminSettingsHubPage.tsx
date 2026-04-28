@@ -205,7 +205,7 @@ export default function AdminSettingsHubPage() {
                       <Icon className="w-5 h-5 text-lsc-orange" />
                     </div>
                     <div>
-                      <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {category.title}
                       </h2>
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">

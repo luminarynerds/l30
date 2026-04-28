@@ -32,7 +32,7 @@ export function ExportTab({
   return (
     <div className="max-w-2xl space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Export Report Data</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Export Report Data</h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           Download home delivery service data in your preferred format for external analysis or record-keeping.
         </p>

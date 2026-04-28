@@ -202,7 +202,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
           <button
             onClick={() => { setActiveTab('clinics'); setShowClinicModal(true) }}
@@ -237,7 +237,7 @@ export default function AdminLegalPage(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
+          <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
           <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-orange hover:underline">View all</button>
         </div>
         {clinicsLoading ? (
@@ -281,7 +281,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderClinics = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
         <button
           onClick={() => setShowClinicModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -341,7 +341,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderProviders = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/providers/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -411,7 +411,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderForms = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/forms/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -490,7 +490,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderGuides = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
         <button
           onClick={() => setShowGuideModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -557,7 +557,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderCourts = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/courts/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"

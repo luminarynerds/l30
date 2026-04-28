@@ -353,7 +353,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <Medal className={`w-7 h-7 ${achievement?.earned ? '' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`} />
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{achievement?.name}</h4>
+                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{achievement?.name}</h4>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{achievement?.description}</p>
                         <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{achievement?.xp ?? 0} XP</p>
                         {achievement?.earned && achievement?.earned_at ? (

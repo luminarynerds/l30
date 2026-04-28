@@ -413,7 +413,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           ) : (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -489,7 +489,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           ) : (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

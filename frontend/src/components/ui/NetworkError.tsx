@@ -225,7 +225,7 @@ export function NetworkError({
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-red-900 dark:text-red-100 mb-1">
+          <h3 className="font-serif font-semibold text-red-900 dark:text-red-100 mb-1">
             {content.title}
           </h3>
           <p className="text-sm text-red-800 dark:text-red-200 mb-2">

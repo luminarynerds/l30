@@ -233,7 +233,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{cohort.name}</h3>
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{cohort.name}</h3>
                         <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(cohort.status)}`}>
                           {cohort.status}
                         </span>

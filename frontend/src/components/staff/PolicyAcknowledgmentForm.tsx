@@ -127,7 +127,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold">{policy.title}</h3>
+                          <h3 className="font-serif font-semibold">{policy.title}</h3>
                           {isMandatory && (
                             <Badge className="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">Mandatory</Badge>
                           )}
