@@ -388,7 +388,7 @@ export default function CheckoutModal({
             {/* Patron Info Header */}
             <div className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700">
               <div>
-                <h3 className="font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
                   {patronState.patron.first_name} {patronState.patron.last_name}
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">

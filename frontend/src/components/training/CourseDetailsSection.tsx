@@ -29,7 +29,7 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
     >
       <h2
         id="course-details-heading"
-        className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+        className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
       >
         Course Details
       </h2>

@@ -705,7 +705,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Upload className="w-5 h-5 text-amber-500" />
           Add Document
         </h2>
@@ -830,7 +830,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               {getDocIcon(doc.document_type)}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{doc.title}</h2>
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{doc.title}</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>

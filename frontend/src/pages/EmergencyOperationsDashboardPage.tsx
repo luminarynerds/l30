@@ -258,7 +258,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Critical Actions */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-red-600" />
               Critical Actions
             </h2>
@@ -289,7 +289,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
           {/* Recovery & Assessment */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
               <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Recovery & Assessment
             </h2>

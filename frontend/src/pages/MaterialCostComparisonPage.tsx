@@ -86,7 +86,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h4 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+            <h4 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
               {format.format_name}
             </h4>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

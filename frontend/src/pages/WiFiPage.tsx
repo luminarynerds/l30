@@ -28,7 +28,7 @@ export default function WiFiPage() {
           <div className="p-3 bg-lsc-orange/10 rounded-full">
             <Wifi className="w-8 h-8 text-lsc-orange" />
           </div>
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Free High-Speed WiFi</h1>
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Free High-Speed WiFi</h1>
         </div>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Connect to our library network and enjoy high-speed internet access from anywhere in the building.

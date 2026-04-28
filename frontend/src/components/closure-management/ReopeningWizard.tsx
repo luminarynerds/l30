@@ -165,7 +165,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'message' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Craft Your Reopening Message
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -215,7 +215,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'timing' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 When to Announce Reopening?
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -268,7 +268,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'preview' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Preview
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -305,7 +305,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'confirm' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Confirm Reopening Schedule
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

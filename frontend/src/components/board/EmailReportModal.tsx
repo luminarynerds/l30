@@ -62,7 +62,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
       <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 id="email-report-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 id="email-report-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Send className="w-5 h-5" />
               Email Report to Board
             </h2>

@@ -129,7 +129,7 @@ export default function BoardMemberForm({
           <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               {member ? 'Edit Board Member' : 'Add Board Member'}
             </h2>

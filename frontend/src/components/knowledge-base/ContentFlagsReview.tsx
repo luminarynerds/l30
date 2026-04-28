@@ -90,7 +90,7 @@ export default function ContentFlagsReview() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Flag className="w-6 h-6 text-orange-500" />
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
       </div>
 
       {/* Status Filters */}

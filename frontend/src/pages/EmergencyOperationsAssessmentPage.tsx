@@ -114,7 +114,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         {/* Assessment Guidance */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-orange-600" />
               Initial Assessment (First 24hrs)
             </h3>
@@ -128,7 +128,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
               <ClipboardList className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Detailed Assessment (24-72hrs)
             </h3>
@@ -142,7 +142,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
               <FileText className="w-5 h-5 text-green-600" />
               Recovery Planning (After Assessment)
             </h3>

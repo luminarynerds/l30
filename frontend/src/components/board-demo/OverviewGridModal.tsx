@@ -9,7 +9,7 @@ export function OverviewGridModal({ onSelect, currentScene }: { onSelect: (i: nu
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-lg" onClick={(e) => e.stopPropagation()}>
-        <h2 id="scene-overview-title" className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 id="scene-overview-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Grid3X3 className="w-5 h-5 text-lsc-orange" />
           Scene Overview
         </h2>

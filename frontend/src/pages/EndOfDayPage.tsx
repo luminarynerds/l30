@@ -142,7 +142,7 @@ const ConfirmationDialog = ({
           ) : (
             <AlertCircle size={24} className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
           )}
-          <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+          <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{message}</p>
         <div className="flex gap-3 justify-end">
@@ -488,7 +488,7 @@ export default function EndOfDayPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <Clock size={64} className="mx-auto mb-6 text-lsc-orange" />
-            <h1 className="text-4xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">End-of-Day Closing</h1>
+            <h1 className="font-serif text-4xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">End-of-Day Closing</h1>
             <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
               Automate your closing procedures and finish in 5 minutes instead of 20
             </p>
@@ -564,7 +564,7 @@ export default function EndOfDayPage(): React.ReactElement {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
           {/* Tasks Column */}
           <div className="md:col-span-2 space-y-4">
-            <h2 className="text-lg md:text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Closing Tasks</h2>
+            <h2 className="font-serif text-lg md:text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Closing Tasks</h2>
 
             {session.tasks.map((task) => (
               <div

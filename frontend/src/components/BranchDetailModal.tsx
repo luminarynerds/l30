@@ -88,7 +88,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
             {/* Header */}
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-start justify-between">
               <div>
-                <h2 id={`${modalId}-title`} className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 id={`${modalId}-title`} className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {branch.name}
                 </h2>
                 <div className="flex items-center gap-2 mt-2 flex-wrap">

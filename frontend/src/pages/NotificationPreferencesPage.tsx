@@ -200,7 +200,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
     return (
       <div className="py-12 text-center">
         <Bell className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
       </div>
     )

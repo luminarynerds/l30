@@ -158,7 +158,7 @@ export function ConditionalConfirm({
               <div className="flex-1">
                 <h3
                   id="confirm-title"
-                  className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
                 >
                   {title}
                 </h3>

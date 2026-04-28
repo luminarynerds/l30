@@ -154,7 +154,7 @@ export function KeyboardShortcutsOverlay({
             </div>
             <h2
               id="keyboard-shortcuts-title"
-              className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
             >
               Keyboard Shortcuts
             </h2>

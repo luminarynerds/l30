@@ -165,7 +165,7 @@ export default function BoardCommittees() {
           {/* Active Committees */}
           {activeCommittees.length > 0 && (
             <section className="mb-12">
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
                 Active Committees
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -179,7 +179,7 @@ export default function BoardCommittees() {
           {/* Inactive/Dissolved Committees */}
           {includeInactive && inactiveCommittees.length > 0 && (
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
                 Inactive & Dissolved Committees
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

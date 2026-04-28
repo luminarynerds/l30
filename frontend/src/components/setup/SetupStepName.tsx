@@ -119,7 +119,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Your Library</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Your Library</h2>
         </div>
 
         <div className="space-y-4">
@@ -207,7 +207,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Your Admin Account</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Your Admin Account</h2>
         </div>
 
         <div className="space-y-4">

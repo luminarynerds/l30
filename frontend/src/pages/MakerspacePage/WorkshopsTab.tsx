@@ -48,7 +48,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
             <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">
                     {event.title}
                   </h3>
                   {event.skill_level && (

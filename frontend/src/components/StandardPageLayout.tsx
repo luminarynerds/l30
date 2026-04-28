@@ -89,7 +89,7 @@ export default function StandardPageLayout({
               />
             </div>
           )}
-          <h1 className="text-3xl md:text-4xl font-bold text-earth-700 dark:text-lsc-cream">
+          <h1 className="font-serif text-3xl md:text-4xl font-bold text-earth-700 dark:text-lsc-cream">
             {title}
           </h1>
         </div>

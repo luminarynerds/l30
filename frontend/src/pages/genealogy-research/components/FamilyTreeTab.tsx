@@ -97,7 +97,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">Add Person</h2>
+        <h2 className="font-serif text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">Add Person</h2>
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>

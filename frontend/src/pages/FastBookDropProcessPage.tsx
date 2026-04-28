@@ -515,7 +515,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               {damageCheckPending && lastResult && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 max-w-sm">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Damage Check Required</h3>
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Damage Check Required</h3>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{lastResult.exception_message}</p>
                     <div className="flex gap-4">
                       <button

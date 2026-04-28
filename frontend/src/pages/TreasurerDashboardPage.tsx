@@ -650,7 +650,7 @@ export default function TreasurerDashboardPage() {
           <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full border border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Record Payment</h2>
+                <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Record Payment</h2>
                 <button
                   onClick={() => setPaymentModal({ isOpen: false, billingId: null, paymentReference: '', isProcessing: false })}
                   className="p-1 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors"

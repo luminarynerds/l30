@@ -171,7 +171,7 @@ export default function PartnershipTierManagementPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Partnership Tier Management
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

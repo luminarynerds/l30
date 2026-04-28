@@ -262,7 +262,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                   </span>
                 )}
               </div>
-              <h3 className="font-semibold text-lg mb-1">{subject.name}</h3>
+              <h3 className="font-serif font-semibold text-lg mb-1">{subject.name}</h3>
               <p className={`text-sm ${selectedSubject === subject.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                 {subject.description}
               </p>
@@ -326,7 +326,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                         {getResourceTypeIcon(resource.resource_type)}
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
+                        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {resource.source_organization || resource.provider} • {capitalizeFirst(resource.resource_type)}
                         </p>

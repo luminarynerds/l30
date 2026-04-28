@@ -98,7 +98,7 @@ export default function DocumentVersionHistory({
           <div className="flex items-center gap-3">
             <History className="w-5 h-5 text-lsc-orange" />
             <div>
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Version History
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">

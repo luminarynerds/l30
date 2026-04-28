@@ -45,7 +45,7 @@ export function CatalogMatchesSection({
         <Library className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
         <h2
           id="catalog-matches-heading"
-          className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
         >
           In Our Collection
         </h2>

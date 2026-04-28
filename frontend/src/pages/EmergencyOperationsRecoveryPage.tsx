@@ -223,7 +223,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{project.project_name}</h3>
+                      <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{project.project_name}</h3>
                       {project.project_description && (
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{project.project_description}</p>
                       )}

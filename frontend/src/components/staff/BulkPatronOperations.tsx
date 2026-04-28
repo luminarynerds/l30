@@ -462,7 +462,7 @@ export default function BulkPatronOperations({
               <div>
                 <h3
                   id="waive-fines-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   Waive Fines
                 </h3>
@@ -551,7 +551,7 @@ export default function BulkPatronOperations({
               <div>
                 <h3
                   id="notification-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   Send Notification
                 </h3>

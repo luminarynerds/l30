@@ -8,7 +8,7 @@ export function WelcomeScene() {
   return (
     <div className="space-y-8">
       <div className="text-center space-y-4">
-        <h2 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">
           L/30 Library System
         </h2>
         <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">

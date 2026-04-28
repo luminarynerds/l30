@@ -169,7 +169,7 @@ const EmotionalSupportPanel: React.FC = () => {
   return (
     <section className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
       <div className="border-b border-lsc-border dark:border-earth-700 px-6 py-4">
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <HeartHandshake className="h-5 w-5 text-rose-500" />
           Emotional Support & Recovery
         </h2>

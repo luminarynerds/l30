@@ -52,7 +52,7 @@ export function HoldsTab({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                     <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 dark:bg-amber-900/30 text-amber dark:text-amber-300' :

@@ -89,7 +89,7 @@ export function CheckoutsTab({
                         {isLibrary ? t('account.book') : t('account.ebook')}
                       </span>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
                     {author && (
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('account.byAuthor')} {author}</p>
                     )}

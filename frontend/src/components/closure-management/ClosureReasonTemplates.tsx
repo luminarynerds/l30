@@ -96,7 +96,7 @@ export const ClosureReasonTemplates: React.FC<
     <div className="space-y-6">
       {/* Templates Grid */}
       <div>
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Common Closure Reasons
         </h3>
 
@@ -148,7 +148,7 @@ export const ClosureReasonTemplates: React.FC<
       {/* Custom Reason */}
       <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">Custom Reason</h3>
+          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">Custom Reason</h3>
           <button
             onClick={() => setShowCustom(!showCustom)}
             className="px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium flex items-center gap-2 transition text-sm"

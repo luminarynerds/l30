@@ -117,7 +117,7 @@ export default function LabsPage() {
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors">
+                      <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors">
                         {lab.title}
                       </h2>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

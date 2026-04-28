@@ -48,7 +48,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
     <div>
       {/* Submit New Job */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
           Submit a New Print Job
         </h3>
 
@@ -157,7 +157,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
 
       {/* My Jobs List */}
       <div>
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
           Your Print Jobs
         </h3>
         {jobsLoading ? (

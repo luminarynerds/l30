@@ -39,7 +39,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
 
       {/* My Certifications */}
       <div className="mb-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
           Your Certifications
         </h3>
         {myCertsLoading ? (
@@ -89,7 +89,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
 
       {/* Available Certifications */}
       <div>
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
           Available Certification Programs
         </h3>
         {certTypesLoading ? (

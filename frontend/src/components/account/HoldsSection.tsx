@@ -81,7 +81,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
                       {hold.item_title}
                     </h3>
                     <span

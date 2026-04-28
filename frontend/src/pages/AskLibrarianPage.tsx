@@ -184,7 +184,7 @@ export default function AskLibrarianPage() {
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="text-xl font-bold">
+                    <h2 className="font-serif text-xl font-bold">
                       {chatSession.agent.name}
                       <span className="ml-2 text-xs font-medium bg-white/20 px-1.5 py-0.5 rounded">(AI)</span>
                     </h2>
@@ -262,7 +262,7 @@ export default function AskLibrarianPage() {
           <div>
             <div className="flex items-center gap-2 mb-8">
               <Users className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Choose a Librarian to Chat With
               </h2>
             </div>
@@ -323,7 +323,7 @@ export default function AskLibrarianPage() {
 
                       <div className="text-center flex-1 flex flex-col">
                         <div className="flex items-center justify-center gap-2 mb-1">
-                          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             {agent.name}
                           </h3>
                           <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">

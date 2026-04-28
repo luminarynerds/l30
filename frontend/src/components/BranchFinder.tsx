@@ -283,7 +283,7 @@ export function BranchFinder({
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
+                    <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
                     <span
                       className={`px-2 py-0.5 text-xs rounded-full ${
                         branch.branch_type === 'bookmobile'

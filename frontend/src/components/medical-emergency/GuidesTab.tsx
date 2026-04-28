@@ -268,7 +268,7 @@ export default function GuidesTab() {
   return (
     <div className="space-y-6">
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
+        <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
           <AlertTriangle className="w-6 h-6" />
           Critical: Always Call 911 First
         </h3>

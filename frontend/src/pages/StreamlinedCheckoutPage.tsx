@@ -553,7 +553,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           </button>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
-            <h1 className="text-4xl font-bold text-center mb-2 text-earth-800 dark:text-earth-100">
+            <h1 className="font-serif text-4xl font-bold text-center mb-2 text-earth-800 dark:text-earth-100">
               Fast Checkout
             </h1>
             <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
@@ -696,7 +696,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h1 className="text-4xl font-bold text-earth-800 dark:text-earth-100">Fast Checkout</h1>
+              <h1 className="font-serif text-4xl font-bold text-earth-800 dark:text-earth-100">Fast Checkout</h1>
               <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">{patronInfo!.name}</p>
             </div>
             <div className="flex gap-3">
@@ -850,7 +850,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            <h1 className="text-4xl font-bold mb-2 text-earth-800 dark:text-earth-100">
+            <h1 className="font-serif text-4xl font-bold mb-2 text-earth-800 dark:text-earth-100">
               Checkout Complete
             </h1>
             <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
@@ -858,7 +858,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             </p>
 
             <div className="bg-earth-50 dark:bg-earth-700 rounded-lg p-6 mb-6 text-left">
-              <h2 className="font-bold text-lg text-earth-800 dark:text-earth-100 mb-4">Checked Out Items:</h2>
+              <h2 className="font-serif font-bold text-lg text-earth-800 dark:text-earth-100 mb-4">Checked Out Items:</h2>
               <div className="space-y-2">
                 {checkedOutItems.map((item, idx) => (
                   <div key={item.id} className="border-b border-lsc-border dark:border-earth-700 pb-3 last:border-b-0">

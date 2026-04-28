@@ -230,7 +230,7 @@ export function CommentPeriodsTab({
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       {period.title}
                     </h3>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${

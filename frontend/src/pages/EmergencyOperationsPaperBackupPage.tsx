@@ -262,7 +262,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         {/* Submissions List */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="p-4 bg-earth-100 dark:bg-earth-700 border-b-2 border-lsc-border dark:border-earth-700 flex items-center justify-between">
-            <h3 className="font-bold text-lg">Submissions ({filteredSubmissions.length})</h3>
+            <h3 className="font-serif font-bold text-lg">Submissions ({filteredSubmissions.length})</h3>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"

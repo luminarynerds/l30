@@ -210,7 +210,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                       <div className="flex items-start gap-3 mb-4">
                         <AlertTriangle className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
                         <div>
-                          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h3>
+                          <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h3>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {new Date(closure.closure_start).toLocaleString()}
                           </p>
@@ -355,7 +355,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         {/* Past Closures */}
         {closures.filter((c) => !c.is_active).length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-xl font-bold mb-4">Past Closures</h2>
+            <h2 className="font-serif text-xl font-bold mb-4">Past Closures</h2>
             <div className="space-y-3">
               {closures
                 .filter((c) => !c.is_active)

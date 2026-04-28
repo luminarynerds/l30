@@ -145,7 +145,7 @@ export default function BoardManagementPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-4">
               <ClipboardList className="w-6 h-6 text-lsc-orange" />
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
             </div>
 
             {prepLoading && (

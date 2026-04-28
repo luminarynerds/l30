@@ -135,7 +135,7 @@ export function CheckInTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{session.session_name}</h2>
+            <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{session.session_name}</h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
               {session.session_date} &middot; <StatusBadge status={session.status} />
             </p>

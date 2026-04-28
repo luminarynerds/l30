@@ -72,7 +72,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             <div className="bg-red-600 text-white p-6">
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-6 h-6" />
-                <h2 className="text-xl font-bold">Close Branch Today</h2>
+                <h2 className="font-serif text-xl font-bold">Close Branch Today</h2>
               </div>
               <p className="text-red-100 text-sm">
                 This action will immediately close the branch for today and notify

@@ -392,7 +392,7 @@ export default function MotionsSection({
                         <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                           {motion.motion_number}
                         </span>
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                           {motion.title}
                         </h3>
                         <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(motion.status)}`}>
@@ -500,7 +500,7 @@ export default function MotionsSection({
                       <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                         {resolution.resolution_number}
                       </span>
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                         {resolution.title}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getResolutionStatusColor(resolution.status)}`}>

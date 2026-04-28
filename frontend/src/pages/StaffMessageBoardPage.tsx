@@ -374,7 +374,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                           {getCategoryLabel(selectedPost.category)}
                         </span>
                       </div>
-                      <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedPost.title}</h2>
+                      <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedPost.title}</h2>
                       <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                         <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {selectedPost.author?.full_name || 'Staff'}</span>
                         <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDate(selectedPost.created_at)}</span>

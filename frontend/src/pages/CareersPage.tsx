@@ -123,7 +123,7 @@ export default function CareersPage(): React.ReactElement {
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <GraduationCap className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 An MLS/MLIS opens doors, but we value demonstrated skill and diverse backgrounds. Library science, social work, IT, education, and community health all prepare you for this work.
               </p>
@@ -144,7 +144,7 @@ export default function CareersPage(): React.ReactElement {
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <BarChart3 className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Modern library roles span community services, technology, data privacy, creative programming, and specialized reference — far beyond the traditional desk.
               </p>
@@ -165,7 +165,7 @@ export default function CareersPage(): React.ReactElement {
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <Lightbulb className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 The field is evolving fast. We invest in continuous learning — certifications, conferences, and dedicated on-the-clock growth time for every staff member.
               </p>

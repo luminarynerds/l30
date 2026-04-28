@@ -53,7 +53,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <Type aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Hero Section</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Hero Section</h2>
         </div>
 
         <div className="space-y-4">

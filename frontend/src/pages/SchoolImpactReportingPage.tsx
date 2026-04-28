@@ -252,7 +252,7 @@ export default function SchoolImpactReportingPage() {
     <AdminShell title="School Comparison Report">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             School Impact Reporting
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -424,7 +424,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
               </button>
             )}
             <div>
-              <h1 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h1 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <ScanBarcode className="w-5 h-5 text-lsc-orange" />
                 Inventory Scan
               </h1>

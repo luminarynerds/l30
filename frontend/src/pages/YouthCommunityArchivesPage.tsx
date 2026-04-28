@@ -440,7 +440,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
+                      <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
                       <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-earth-800/50 px-2 py-1 rounded inline-block mt-2">
                         {resource.type}
                       </span>

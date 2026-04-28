@@ -163,7 +163,7 @@ export default function LibraryVisitSchedulingPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Library Visit Scheduling
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -236,7 +236,7 @@ export default function LibraryVisitSchedulingPage() {
                   <div key={visit.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                           {visit.schoolName}
                         </h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -114,7 +114,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
             background: `linear-gradient(135deg, ${config.primary_color}, ${config.accent_color})`,
           }}
         >
-          <h2 className="text-xl font-bold text-white mb-1">
+          <h2 className="font-serif text-xl font-bold text-white mb-1">
             {config.hero_title || `Welcome to ${config.library_name}`}
           </h2>
           <p className="text-white/90 text-sm">

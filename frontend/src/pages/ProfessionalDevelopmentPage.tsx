@@ -216,7 +216,7 @@ export default function ProfessionalDevelopmentPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Professional Development
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -306,7 +306,7 @@ export default function ProfessionalDevelopmentPage() {
                     >
                       <div className="flex items-start justify-between mb-4">
                         <div>
-                          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                          <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                             {module.title}
                           </h3>
                           <div className="flex gap-2 mb-3">

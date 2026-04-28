@@ -202,7 +202,7 @@ export const PTOManagementPage: React.FC = () => {
         <div className="lg:col-span-1 space-y-6">
           {/* PTO Balance Cards */}
           <div className="space-y-3">
-            <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">Your PTO Balance</h2>
+            <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">Your PTO Balance</h2>
             <PTOBalanceCard />
           </div>
 
@@ -233,7 +233,7 @@ export const PTOManagementPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Calendar View */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </h2>
             <PTOCalendarView requests={[]} />

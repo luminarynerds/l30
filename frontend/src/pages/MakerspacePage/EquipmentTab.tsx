@@ -60,7 +60,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
             >
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">
                     {resource.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

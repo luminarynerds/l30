@@ -202,7 +202,7 @@ export function ConfirmationDialog({
         </div>
 
         {/* Title */}
-        <h2 id="confirm-title" className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 id="confirm-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           {title}
         </h2>
 
