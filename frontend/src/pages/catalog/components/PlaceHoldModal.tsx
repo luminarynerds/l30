@@ -124,7 +124,7 @@ export function PlaceHoldModal({
               id="hold-format"
               value={selectedItemId}
               onChange={(e) => setSelectedItemId(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               {formats.length > 0 ? (
                 formats.map((f) => (
@@ -145,7 +145,7 @@ export function PlaceHoldModal({
               id="pickup-location"
               value={selectedBranchId ?? ''}
               onChange={(e) => setSelectedBranchId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">Default (home branch)</option>
               {branches?.map((branch) => (

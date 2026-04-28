@@ -144,7 +144,7 @@ export default function BoardDemoPage(): React.ReactElement {
         />
       )}
 
-      <div className="sticky top-0 z-40 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-earth-200 dark:border-earth-700">
+      <div className="sticky top-0 z-40 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -230,7 +230,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 <scene.icon className={`w-7 h-7 ${scene.color}`} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">{scene.title}</h1>
+                <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">{scene.title}</h1>
                 <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
               </div>
               <div className="ml-auto text-right hidden sm:block">
@@ -260,7 +260,7 @@ export default function BoardDemoPage(): React.ReactElement {
         </main>
       </SceneTransition>
 
-      <div className="sticky bottom-0 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-earth-200 dark:border-earth-700">
+      <div className="sticky bottom-0 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <button
             onClick={goPrev}

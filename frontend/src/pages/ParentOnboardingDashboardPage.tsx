@@ -90,7 +90,7 @@ export default function ParentOnboardingDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -118,7 +118,7 @@ export default function ParentOnboardingDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Parent Onboarding Dashboard')}
           </h1>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
@@ -182,7 +182,7 @@ export default function ParentOnboardingDashboardPage() {
         {/* Recent Sessions */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('Recent Sessions')}
             </h2>
             <Calendar className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
@@ -220,7 +220,7 @@ export default function ParentOnboardingDashboardPage() {
         {/* Overdue Check-ins */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('Overdue Check-ins')}
             </h2>
             <Clock className="w-5 h-5 text-red-400" />
@@ -266,7 +266,7 @@ export default function ParentOnboardingDashboardPage() {
       {/* Upcoming Home Visits */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('Upcoming Home Visits')}
           </h2>
           <Home className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />

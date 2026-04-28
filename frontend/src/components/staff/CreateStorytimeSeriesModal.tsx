@@ -112,7 +112,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             required
             maxLength={255}
             placeholder="e.g. Toddler Tales Tuesday"
-            className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
           />
         </div>
 
@@ -126,7 +126,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             value={formData.description}
             onChange={handleChange}
             rows={2}
-            className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
           />
         </div>
 
@@ -140,7 +140,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="series_type"
               value={formData.series_type}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
             >
               <option value="weekly">Weekly</option>
               <option value="biweekly">Biweekly</option>
@@ -159,7 +159,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="primary_age_group"
               value={formData.primary_age_group}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
             >
               {AGE_GROUPS.map(ag => (
                 <option key={ag.value} value={ag.value}>{ag.label}</option>
@@ -180,7 +180,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             onChange={handleChange}
             required
             placeholder="e.g. Children's Area, Community Room"
-            className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
           />
         </div>
 
@@ -194,7 +194,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="day_of_week"
               value={formData.day_of_week}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
             >
               <option value="">Not set</option>
               {DAYS.map(d => <option key={d} value={d}>{d}</option>)}
@@ -210,7 +210,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               type="time"
               value={formData.start_time}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
             />
           </div>
           <div>
@@ -225,7 +225,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               max="180"
               value={formData.duration_minutes}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
             />
           </div>
         </div>
@@ -242,7 +242,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             value={formData.max_capacity}
             onChange={handleChange}
             placeholder="Unlimited"
-            className="w-full px-3 py-2 border border-earth-200 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
           />
         </div>
 
@@ -251,7 +251,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-earth-600 dark:text-earth-300 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-earth-600 dark:text-earth-300 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
           </button>

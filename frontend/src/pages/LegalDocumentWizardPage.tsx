@@ -106,10 +106,10 @@ function QuestionCard({
                 <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
                   localAnswer === option.value
                     ? 'border-lsc-orange bg-lsc-orange'
-                    : 'border-lsc-border dark:border-earth-500'
+                    : 'border-lsc-border dark:border-earth-700'
                 }`}>
                   {localAnswer === option.value && (
-                    <div className="w-full h-full rounded-full bg-white dark:bg-earth-800 scale-50 block" />
+                    <div className="w-full h-full rounded-full bg-lsc-white dark:bg-earth-800 scale-50 block" />
                   )}
                 </div>
                 <div>
@@ -148,7 +148,7 @@ function QuestionCard({
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center ${
-                    selected ? 'border-lsc-orange bg-lsc-orange' : 'border-lsc-border dark:border-earth-500'
+                    selected ? 'border-lsc-orange bg-lsc-orange' : 'border-lsc-border dark:border-earth-700'
                   }`}>
                     {selected && <CheckCircle className="w-3 h-3 text-white" />}
                   </div>
@@ -199,7 +199,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
         <AlertCircle className="w-12 h-12 mx-auto text-amber-500 mb-4" />
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
           Your situation may be complex
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
@@ -370,7 +370,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <div className="space-y-2">
             {(results.printable_checklist as Array<{ item: string; form_number?: string; completed: boolean }>).map((item, idx) => (
               <div key={idx} className="flex items-center gap-3 text-sm text-lsc-dark dark:text-earth-50">
-                <div className="w-4 h-4 border-2 border-lsc-border dark:border-earth-500 rounded flex-shrink-0" />
+                <div className="w-4 h-4 border-2 border-lsc-border dark:border-earth-700 rounded flex-shrink-0" />
                 <span>{item.item}</span>
                 {item.form_number && <span className="font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/70">({item.form_number})</span>}
               </div>
@@ -552,7 +552,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
           <div className="space-y-6">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
               <Scale className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-              <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Find the Right Legal Forms
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-lg mx-auto">
@@ -661,7 +661,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'complete' && results && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Your Recommended Resources</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Your Recommended Resources</h2>
               <button
                 onClick={handleReset}
                 className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50"
@@ -678,7 +678,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'referred' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <CheckCircle className="w-12 h-12 mx-auto text-green-600 mb-4" />
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">Help Request Submitted</h2>
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">Help Request Submitted</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
               A staff member will follow up to assist you with your legal question. In the meantime, you can also:
             </p>
@@ -709,7 +709,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'error' && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-8 text-center">
             <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">
               <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm">
@@ -728,7 +728,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-md">
             <div className="p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">Request Human Help</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">Request Human Help</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                 Tell us what you need help with and a staff member will follow up with you.
               </p>

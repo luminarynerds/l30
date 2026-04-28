@@ -65,7 +65,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
         )}
 
         {/* Date badge overlay */}
-        <div className="absolute top-2 left-2 w-12 h-12 bg-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
+        <div className="absolute top-2 left-2 w-12 h-12 bg-lsc-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
           <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
             {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
           </span>
@@ -186,7 +186,7 @@ export default function HorizontalEventCarousel({
       {canScrollLeft && (
         <button
           onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
+          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-lsc-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
           aria-label={t('aria.events.scrollLeft')}
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -197,7 +197,7 @@ export default function HorizontalEventCarousel({
       {canScrollRight && (
         <button
           onClick={() => scroll('right')}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-lsc-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
           aria-label={t('aria.events.scrollRight')}
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />

@@ -46,13 +46,13 @@ export function AddTimelineEventModal({ projectId, personId, onClose, onCreated 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Timeline Event</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">Add Timeline Event</h2>
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Event Type</label>
             <select value={formData.event_type} onChange={e => setFormData(p => ({ ...p, event_type: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               {eventTypes.map(type => <option key={type} value={type}>{type.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
@@ -60,27 +60,27 @@ export function AddTimelineEventModal({ projectId, personId, onClose, onCreated 
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder={t('placeholder.familyTree.egBornInCounty')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Date</label>
               <input type="text" value={formData.event_date} onChange={e => setFormData(p => ({ ...p, event_date: e.target.value }))}
                 placeholder={t('placeholder.familyTree.eg15Mar1845')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Location</label>
               <input type="text" value={formData.location} onChange={e => setFormData(p => ({ ...p, location: e.target.value }))}
                 placeholder={t('placeholder.familyTree.cityCountyCountry')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description</label>
             <textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
               rows={2} placeholder={t('placeholder.familyTree.additionalDetails')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-5">

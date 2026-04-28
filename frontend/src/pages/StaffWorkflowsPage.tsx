@@ -143,7 +143,7 @@ function StatusBadge({ status }: { status: string }) {
   const color = statusColors[status] || 'text-earth-600 dark:text-earth-300'
   return (
     <span className={`inline-flex items-center gap-1 text-sm font-medium ${color}`}>
-      <Icon className={`w-4 h-4 ${status === 'running' ? 'animate-spin' : ''}`} />
+      <Icon className={`w-4 h-4 ${status === 'running' ? 'motion-safe:animate-spin' : ''}`} />
       {status}
     </span>
   )
@@ -175,7 +175,7 @@ const PALETTE_ITEMS = [
 
 function StepPalette({ onAdd }: { onAdd: (stepType: string) => void }) {
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-earth-50 dark:bg-earth-900">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-earth-50 dark:bg-earth-900">
       <h4 className="text-sm font-semibold text-earth-700 dark:text-earth-300 mb-3">Step Palette</h4>
       <div className="grid grid-cols-2 gap-2">
         {PALETTE_ITEMS.map((item) => {
@@ -184,7 +184,7 @@ function StepPalette({ onAdd }: { onAdd: (stepType: string) => void }) {
             <button
               key={item.step_type}
               onClick={() => onAdd(item.step_type)}
-              className="flex items-start gap-2 p-2 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 transition-colors text-left"
+              className="flex items-start gap-2 p-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 transition-colors text-left"
             >
               <Icon className="w-4 h-4 mt-0.5 text-earth-600 dark:text-earth-300" />
               <div>
@@ -264,7 +264,7 @@ function WorkflowDetail({
 
       {/* Live preview */}
       {previewData && previewData.estimated_affected_items > 0 && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">Live Preview</span>
@@ -291,7 +291,7 @@ function WorkflowDetail({
                   <div className="w-0.5 h-6 bg-earth-200 dark:bg-earth-700" />
                 )}
               </div>
-              <div className="flex-1 border border-earth-200 dark:border-earth-700 rounded-lg p-3 bg-white dark:bg-earth-800">
+              <div className="flex-1 border border-lsc-border dark:border-earth-700 rounded-lg p-3 bg-lsc-white dark:bg-earth-800">
                 <div className="flex items-center gap-2 mb-1">
                   <GripVertical className="w-3.5 h-3.5 text-earth-600 dark:text-earth-300 cursor-grab" />
                   <StepBadge stepType={step.step_type} />
@@ -328,7 +328,7 @@ function WorkflowDetail({
         )}
         <div className="space-y-2">
           {execData?.executions?.map((exec) => (
-            <div key={exec.id} className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
+            <div key={exec.id} className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <button
                 onClick={() => setExpandedExec(expandedExec === exec.id ? null : exec.id)}
                 className="w-full flex items-center justify-between p-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
@@ -351,7 +351,7 @@ function WorkflowDetail({
                 )}
               </button>
               {expandedExec === exec.id && exec.step_results && (
-                <div className="border-t border-earth-200 dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
+                <div className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
                   {exec.step_results.map((sr, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${
@@ -408,7 +408,7 @@ function TemplatesPanel({ onInstantiate }: { onInstantiate: (key: string) => voi
       {data?.templates?.map((tmpl) => (
         <div
           key={tmpl.key}
-          className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
+          className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-lsc-white dark:bg-earth-800 hover:border-lsc-border dark:hover:border-earth-600 transition-colors"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -521,12 +521,12 @@ export default function StaffWorkflowsPage() {
       </div>
 
       {/* Tab bar */}
-      <div className="flex items-center gap-4 border-b border-earth-200 dark:border-earth-700 mb-6">
+      <div className="flex items-center gap-4 border-b border-lsc-border dark:border-earth-700 mb-6">
         <button
           onClick={() => setTab('workflows')}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             tab === 'workflows'
-              ? 'border-earth-800 text-earth-900 dark:border-earth-200 dark:text-earth-100'
+              ? 'border-earth-800 text-earth-900 dark:border-lsc-border dark:text-earth-100'
               : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300'
           }`}
         >
@@ -536,7 +536,7 @@ export default function StaffWorkflowsPage() {
           onClick={() => setTab('templates')}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             tab === 'templates'
-              ? 'border-earth-800 text-earth-900 dark:border-earth-200 dark:text-earth-100'
+              ? 'border-earth-800 text-earth-900 dark:border-lsc-border dark:text-earth-100'
               : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300'
           }`}
         >
@@ -556,7 +556,7 @@ export default function StaffWorkflowsPage() {
 
             {isLoading && <p className="text-sm text-earth-600 dark:text-earth-300">Loading...</p>}
             {!isLoading && workflows.length === 0 && (
-              <div className="text-center py-8 border border-dashed border-earth-300 dark:border-earth-700 rounded-xl">
+              <div className="text-center py-8 border border-dashed border-lsc-border dark:border-earth-700 rounded-xl">
                 <Settings2 className="w-8 h-8 mx-auto text-earth-600 dark:text-earth-300 mb-2" />
                 <p className="text-sm text-earth-600 dark:text-earth-300">No workflows yet</p>
                 <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
@@ -577,8 +577,8 @@ export default function StaffWorkflowsPage() {
                 onClick={() => setSelectedId(w.id)}
                 className={`w-full text-left border rounded-xl p-4 transition-colors ${
                   selectedId === w.id
-                    ? 'border-earth-400 bg-earth-50 dark:border-earth-500 dark:bg-earth-800'
-                    : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                    ? 'border-earth-400 bg-earth-50 dark:border-earth-700 dark:bg-earth-800'
+                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
@@ -612,7 +612,7 @@ export default function StaffWorkflowsPage() {
           {/* Detail pane */}
           <div className="lg:col-span-2">
             {selectedWorkflow ? (
-              <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-6 bg-white dark:bg-earth-800/50">
+              <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 bg-lsc-white dark:bg-earth-800/50">
                 <WorkflowDetail
                   workflow={selectedWorkflow}
                   onClose={() => setSelectedId(null)}
@@ -621,7 +621,7 @@ export default function StaffWorkflowsPage() {
                 />
 
                 {/* Delete button */}
-                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700">
+                <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
                   {confirmDeleteId === selectedWorkflow.id ? (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-red-600 dark:text-red-400">Delete this workflow?</span>
@@ -650,7 +650,7 @@ export default function StaffWorkflowsPage() {
                 </div>
               </div>
             ) : (
-              <div className="border border-dashed border-earth-300 dark:border-earth-700 rounded-xl p-12 flex flex-col items-center justify-center text-center">
+              <div className="border border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-12 flex flex-col items-center justify-center text-center">
                 <GitBranch className="w-12 h-12 text-earth-300 dark:text-earth-300 mb-3" />
                 <p className="text-sm text-earth-600 dark:text-earth-300">
                   Select a workflow to view its steps and execution history

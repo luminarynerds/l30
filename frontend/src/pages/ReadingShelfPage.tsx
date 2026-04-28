@@ -32,7 +32,7 @@ export default function ReadingShelfPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Sign in to track your reading.</p>
         <Link to="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
           Sign in
@@ -48,11 +48,11 @@ export default function ReadingShelfPage() {
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-6">
           <BookMarked className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-12 text-center">
           <BookOpen className="w-14 h-14 mx-auto mb-4 text-lsc-orange/40" aria-hidden="true" />
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Start your reading journey
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
@@ -76,7 +76,7 @@ export default function ReadingShelfPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <BookMarked className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
         </div>
         <button
           onClick={() => setPrefsOpen(!prefsOpen)}

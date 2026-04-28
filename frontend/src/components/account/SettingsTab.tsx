@@ -11,7 +11,7 @@ export function SettingsTab(): React.ReactElement {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
       <div className="space-y-4">
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
@@ -64,7 +64,7 @@ export function SettingsTab(): React.ReactElement {
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('account.trackMyReadingHistory')}</div>
                 <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.whenEnabledYourCheckoutHistory')}</div>
               </div>
-              {isSavingPrivacy && <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />}
+              {isSavingPrivacy && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />}
             </div>
           </label>
         </div>

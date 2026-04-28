@@ -95,15 +95,15 @@ const HoldQueueStatus: React.FC = () => {
       </div>
 
       {/* Wait time metrics */}
-      <div className="border-t border-earth-200 dark:border-earth-700 pt-6 space-y-3">
-        <h4 className="font-semibold text-earth-900 dark:text-white">Wait Time Statistics</h4>
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6 space-y-3">
+        <h4 className="font-semibold text-earth-900 dark:text-lsc-cream">Wait Time Statistics</h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
             <p className="text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">
               Average Wait
             </p>
-            <p className="text-2xl font-bold text-earth-900 dark:text-white mt-2">
+            <p className="text-2xl font-bold text-earth-900 dark:text-lsc-cream mt-2">
               {holds.average_wait_days.toFixed(1)}
             </p>
             <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">days</p>
@@ -116,7 +116,7 @@ const HoldQueueStatus: React.FC = () => {
             <p className={`text-2xl font-bold mt-2 ${
               holds.longest_wait_days > 14
                 ? 'text-red-600 dark:text-red-400'
-                : 'text-earth-900 dark:text-white'
+                : 'text-earth-900 dark:text-lsc-cream'
             }`}>
               {holds.longest_wait_days}
             </p>
@@ -126,7 +126,7 @@ const HoldQueueStatus: React.FC = () => {
       </div>
 
       {/* Queue health indicator */}
-      <div className="border-t border-earth-200 dark:border-earth-700 pt-6">
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
             Queue Health

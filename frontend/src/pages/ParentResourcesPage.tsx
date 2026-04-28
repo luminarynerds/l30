@@ -64,7 +64,7 @@ export default function ParentResourcesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -84,7 +84,7 @@ export default function ParentResourcesPage() {
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="text-center space-y-2 print:mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('Welcome to Parenthood')}
         </h1>
         <p className="text-lsc-dark/60 dark:text-lsc-cream/70 max-w-2xl mx-auto">
@@ -140,7 +140,7 @@ export default function ParentResourcesPage() {
                       {SECTION_ICONS[section.icon ?? ''] ?? <BookOpen className="w-5 h-5 text-lsc-orange" />}
                     </div>
                     <div>
-                      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         {section.title}
                       </h2>
                       {section.description && (

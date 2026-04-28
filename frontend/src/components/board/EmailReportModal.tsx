@@ -59,7 +59,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="email-report-title">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
+      <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 id="email-report-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -90,7 +90,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
                     addEmail();
                   }
                 }}
-                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm"
                 placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
               />
               <button

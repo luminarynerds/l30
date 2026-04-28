@@ -51,7 +51,7 @@ export function CreateRequestModal({
               value={newRequest.requesting_agency}
               onChange={(e) => onFieldChange('requesting_agency', e.target.value)}
               placeholder={t('placeholder.adminLawEnforcement.egLocalPoliceDepartment')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -63,7 +63,7 @@ export function CreateRequestModal({
                 type="date"
                 value={newRequest.date_received}
                 onChange={(e) => onFieldChange('date_received', e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -73,7 +73,7 @@ export function CreateRequestModal({
               <select
                 value={newRequest.request_type}
                 onChange={(e) => onFieldChange('request_type', e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="subpoena">Subpoena</option>
                 <option value="warrant">Warrant</option>
@@ -92,7 +92,7 @@ export function CreateRequestModal({
               onChange={(e) => onFieldChange('data_requested', e.target.value)}
               rows={2}
               placeholder={t('admin.adminLawEnforcement.descriptionOfDataBeingRequested')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
@@ -104,7 +104,7 @@ export function CreateRequestModal({
               value={newRequest.patron_name_on_request}
               onChange={(e) => onFieldChange('patron_name_on_request', e.target.value)}
               placeholder={t('admin.adminLawEnforcement.nameAsItAppearsOn')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -116,7 +116,7 @@ export function CreateRequestModal({
                 type="text"
                 value={newRequest.requesting_officer_name}
                 onChange={(e) => onFieldChange('requesting_officer_name', e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -127,7 +127,7 @@ export function CreateRequestModal({
                 type="text"
                 value={newRequest.requesting_officer_badge}
                 onChange={(e) => onFieldChange('requesting_officer_badge', e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ export function CreateRequestModal({
               onChange={(e) => onFieldChange('description', e.target.value)}
               rows={2}
               placeholder={t('admin.adminLawEnforcement.additionalDescriptionOfTheRequest')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
         </div>

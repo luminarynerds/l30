@@ -30,7 +30,7 @@ export function NotificationListItem({
       className={clsx(
         'relative transition-colors',
         notification.is_read
-          ? 'bg-white dark:bg-earth-800'
+          ? 'bg-lsc-white dark:bg-earth-800'
           : 'bg-lsc-cream/30 dark:bg-earth-700/30'
       )}
     >

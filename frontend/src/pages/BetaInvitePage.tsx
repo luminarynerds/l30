@@ -40,7 +40,7 @@ export default function BetaInvitePage() {
           <div className="w-16 h-16 bg-lsc-orange/10 rounded-xl flex items-center justify-center mx-auto mb-6">
             <Sparkles className="w-8 h-8 text-lsc-orange" />
           </div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             You're Invited to the Beta
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -51,7 +51,7 @@ export default function BetaInvitePage() {
         {/* Status */}
         {status === 'loading' && (
           <div className="text-center py-8">
-            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Verifying your invite...</p>
           </div>
         )}
@@ -59,7 +59,7 @@ export default function BetaInvitePage() {
         {status === 'invalid' && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center mb-8">
             <XCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-            <h2 className="text-lg font-semibold text-red-700 dark:text-red-300 mb-1">Invite Not Valid</h2>
+            <h2 className="font-serif text-lg font-semibold text-red-700 dark:text-red-300 mb-1">Invite Not Valid</h2>
             <p className="text-red-600/70 dark:text-red-400/70">{message}</p>
           </div>
         )}
@@ -68,7 +68,7 @@ export default function BetaInvitePage() {
           <>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center mb-8">
               <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-3" />
-              <h2 className="text-lg font-semibold text-green-700 dark:text-green-300 mb-1">{message}</h2>
+              <h2 className="font-serif text-lg font-semibold text-green-700 dark:text-green-300 mb-1">{message}</h2>
               <p className="text-green-600/70 dark:text-green-400/70">{t('betaInvite.createAnAccountToGet')}</p>
             </div>
 
@@ -77,7 +77,7 @@ export default function BetaInvitePage() {
               {features.map((f) => {
                 const Icon = f.icon
                 return (
-                  <div key={f.title} className="p-4 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+                  <div key={f.title} className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                     <Icon className="w-6 h-6 text-lsc-orange mb-2" />
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h3>
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{f.desc}</p>

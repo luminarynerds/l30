@@ -110,7 +110,7 @@ const severityColors: Record<string, { bg: string; border: string; icon: React.R
   },
   info: {
     bg: "bg-earth-50 dark:bg-earth-800/20",
-    border: "border-earth-200 dark:border-earth-700",
+    border: "border-lsc-border dark:border-earth-700",
     icon: <CheckCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />,
   },
 }
@@ -118,8 +118,8 @@ const severityColors: Record<string, { bg: string; border: string; icon: React.R
 const priorityColors: Record<string, string> = {
   urgent: "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700",
   high: "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border border-orange-300 dark:border-orange-700",
-  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 border border-earth-300 dark:border-earth-600",
-  low: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200 border border-earth-300 dark:border-earth-700",
+  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 border border-lsc-border dark:border-earth-600",
+  low: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200 border border-lsc-border dark:border-earth-700",
 }
 
 export function PatronContextCard({ patronId }: PatronContextCardProps) {
@@ -214,7 +214,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           <div className="flex-1">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   {displayName}
                 </h2>
                 {data.pronouns && (

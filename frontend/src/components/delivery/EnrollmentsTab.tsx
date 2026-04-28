@@ -36,7 +36,7 @@ export function EnrollmentsTab({
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {enrollments.map((enrollment) => (
-          <div key={enrollment.id} className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div key={enrollment.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50">{enrollment.patron_name}</h3>

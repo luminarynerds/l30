@@ -108,7 +108,7 @@ export default function ExternalResourcesSection({
       <div className="w-full">
         {showTitle && (
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
               Curated External Resources
             </h2>
             <p className="text-earth-600 dark:text-earth-300">
@@ -142,7 +142,7 @@ export default function ExternalResourcesSection({
 
   if (resources.length === 0) {
     return (
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6 text-center">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6 text-center">
         <Zap className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
         <p className="text-lsc-orange dark:text-lsc-orange-light">
           No resources found matching your filters.
@@ -156,7 +156,7 @@ export default function ExternalResourcesSection({
       {/* Header */}
       {showTitle && (
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
             Curated External Resources
           </h2>
           <p className="text-earth-600 dark:text-earth-300">
@@ -178,9 +178,9 @@ export default function ExternalResourcesSection({
 
           {/* Filter Panel */}
           {showFilterPanel && (
-            <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg">
+            <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-earth-900 dark:text-white">Filter Resources</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-lsc-cream">Filter Resources</h3>
                 <button
                   onClick={() => setShowFilterPanel(false)}
                   className="text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"

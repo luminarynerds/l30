@@ -167,7 +167,7 @@ export default function CardApplicationPage(): React.ReactElement {
       </section>
 
       {/* Info Banner */}
-      <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
+      <section className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
             <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -208,7 +208,7 @@ export default function CardApplicationPage(): React.ReactElement {
       </section>
 
       {/* Cross-link: account login/register */}
-      <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
+      <div className="bg-earth-50 dark:bg-earth-800/30 border border-lsc-border dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
         Already have an account?{' '}
         <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
           Sign in

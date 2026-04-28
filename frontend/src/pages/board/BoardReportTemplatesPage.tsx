@@ -92,7 +92,7 @@ export default function BoardReportTemplatesPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
-          <div><h1 className="text-2xl font-bold text-earth-900 dark:text-lsc-cream">Report Templates</h1></div>
+          <div><h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream">Report Templates</h1></div>
           <button
             onClick={() => {
               setEditingId(null);
@@ -121,11 +121,11 @@ export default function BoardReportTemplatesPage() {
             {templates.map((template) => (
               <div
                 key={template.id}
-                className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+                className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {template.name}
                     </h3>
                     {template.description && (
@@ -310,7 +310,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
                 required
                 aria-required="true"
               />
@@ -324,7 +324,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 id="template-description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
                 rows={3}
               />
             </div>

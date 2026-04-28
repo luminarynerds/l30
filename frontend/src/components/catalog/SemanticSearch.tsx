@@ -96,7 +96,7 @@ function SearchResultCard({
   onAuthorClick?: (author: string) => void
 }) {
   return (
-    <div className="border border-earth-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-earth-800 dark:border-earth-700">
+    <div className="border border-lsc-border rounded-lg p-4 hover:shadow-md transition-shadow bg-lsc-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex gap-4">
         {/* Cover */}
         <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden">
@@ -205,7 +205,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
 function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
   return (
-    <div className="border border-earth-200 rounded-lg p-4 bg-white dark:bg-earth-800 dark:border-earth-700">
+    <div className="border border-lsc-border rounded-lg p-4 bg-lsc-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
@@ -250,7 +250,7 @@ function AutocompleteDropdown({
   if (!visible || suggestions.length === 0) return null
 
   return (
-    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
+    <div className="absolute z-50 w-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
       {suggestions.map((s, i) => (
         <Button variant="tertiary"
           key={`${s.id}-${i}`}
@@ -488,7 +488,7 @@ export function SemanticSearch() {
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
           <div className="absolute left-3 text-earth-600 dark:text-earth-300">
-            {loading ? <Loader className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+            {loading ? <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
             <input
@@ -502,7 +502,7 @@ export function SemanticSearch() {
                   : 'Search by title, author, or topic...'
               }
               aria-label={mode === 'semantic' ? 'AI semantic search' : 'Hybrid search'}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'similar-authors' && (
@@ -513,7 +513,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
               aria-label={t('aria.catalog.authorNameSearch')}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'hidden-gems' && (
@@ -524,7 +524,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
               aria-label={t('aria.catalog.hiddenGemsSubjectFilter')}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           <Button variant="primary"

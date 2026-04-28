@@ -694,7 +694,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                       />
                       <div
                         ref={calendarMenuRef}
-                        className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
+                        className="absolute left-0 bottom-full mb-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
                         role="menu"
                         aria-label={t('events.agenda.calendarOptions')}
                         onKeyDown={handleCalendarMenuKeyDown}

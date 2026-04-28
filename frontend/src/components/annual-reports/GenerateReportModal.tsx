@@ -41,7 +41,7 @@ export default function GenerateReportModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">Generate Annual Report</h2>
@@ -66,7 +66,7 @@ export default function GenerateReportModal({
               value={fiscalYear}
               onChange={(e) => setFiscalYear(parseInt(e.target.value))}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {fiscalYears.map((year) => (
                 <option key={year} value={year}>
@@ -89,7 +89,7 @@ export default function GenerateReportModal({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {states.map((state) => (
                 <option key={state.code} value={state.code}>
@@ -114,12 +114,12 @@ export default function GenerateReportModal({
               onChange={(e) => setLibraryName(e.target.value)}
               disabled={isLoading}
               placeholder={t('placeholder.annual-reports.enterLibraryName')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 
           {/* Info Box */}
-          <div className="bg-earth-50 dark:bg-earth-700/40 border border-earth-200 dark:border-earth-700 rounded p-3">
+          <div className="bg-earth-50 dark:bg-earth-700/40 border border-lsc-border dark:border-earth-700 rounded p-3">
             <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
               <strong>Auto-populated fields:</strong> The system will automatically aggregate:
               circulation, patrons, collection, programs, finance, staff, facility, and technology
@@ -133,7 +133,7 @@ export default function GenerateReportModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
             >
               Cancel
             </button>
@@ -142,7 +142,7 @@ export default function GenerateReportModal({
               disabled={isLoading}
               className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {isLoading ? 'Generating...' : 'Generate Report'}
             </button>
           </div>

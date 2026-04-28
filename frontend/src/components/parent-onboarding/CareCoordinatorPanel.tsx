@@ -77,7 +77,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 animate-pulse">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 animate-pulse">
         <div className="h-5 bg-earth-200 dark:bg-earth-700 rounded w-1/3 mb-4" />
         <div className="space-y-3">
           <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-2/3" />
@@ -94,12 +94,12 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
     !!(assignment.next_check_in_due && new Date(assignment.next_check_in_due) < new Date())
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       {/* Header */}
-      <div className="p-5 border-b border-earth-200 dark:border-earth-700">
+      <div className="p-5 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Care Assignment
             </h3>
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
@@ -115,7 +115,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
       </div>
 
       {/* Details grid */}
-      <div className="grid grid-cols-2 gap-4 p-5 border-b border-earth-200 dark:border-earth-700">
+      <div className="grid grid-cols-2 gap-4 p-5 border-b border-lsc-border dark:border-earth-700">
         <DetailItem
           icon={User}
           label="Coordinator"
@@ -144,7 +144,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
 
       {/* Goals */}
       {assignment.goals && assignment.goals.length > 0 && (
-        <div className="p-5 border-b border-earth-200 dark:border-earth-700">
+        <div className="p-5 border-b border-lsc-border dark:border-earth-700">
           <h4 className="text-sm font-semibold text-earth-800 dark:text-earth-200 mb-2">Goals</h4>
           <ul className="space-y-1">
             {assignment.goals.map((goal, i) => (

@@ -96,7 +96,7 @@ const StatCard: React.FC<StatCardProps> = ({
   onClick,
 }) => {
   const colorMap = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-lsc-border dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
@@ -162,7 +162,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
           <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
@@ -210,9 +210,9 @@ const DataTable: React.FC<TableProps> = ({
   onExport,
 }) => {
   return (
-    <div className="bg-white dark:bg-earth-800 p-6 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 p-6 mb-6 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold">{title}</h3>
+        <h3 className="font-serif text-lg font-semibold">{title}</h3>
         {onExport && (
           <button
             onClick={onExport}
@@ -237,7 +237,7 @@ const DataTable: React.FC<TableProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+              <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 {headers.map((header) => (
                   <th
                     key={header}
@@ -250,7 +250,7 @@ const DataTable: React.FC<TableProps> = ({
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={idx} className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
+                <tr key={idx} className="border-b border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                   {headers.map((header) => (
                     <td
                       key={`${idx}-${header}`}
@@ -678,8 +678,8 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
         />
 
         {/* Summary Statistics */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-earth-200 dark:border-earth-700">
-          <h3 className="text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
+        <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-lsc-border dark:border-earth-700">
+          <h3 className="font-serif text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -737,7 +737,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
           <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>

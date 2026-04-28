@@ -26,7 +26,7 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
           min={new Date().toISOString().split('T')[0]}
-          className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded mb-4 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+          className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
         />
         {loading ? (
           <div className="animate-pulse space-y-2">

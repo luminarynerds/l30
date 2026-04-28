@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 export function DatabaseItemSkeleton(): React.ReactElement {
   return (
     <div
-      className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
+      className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
       aria-label={t('aria.skeletons.loadingDatabaseItem')}
     >
@@ -50,7 +50,7 @@ export function DatabaseItemSkeletonList({ count = 5 }: { count?: number }): Rea
 export function DatabaseCardSkeleton(): React.ReactElement {
   return (
     <div
-      className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
+      className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
       aria-label={t('aria.skeletons.loadingDatabase')}
     >

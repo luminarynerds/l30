@@ -107,7 +107,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
   const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">{monthName}</h3>
         <div className="flex gap-2">
@@ -181,7 +181,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition border-l-4 border-earth-600 dark:border-earth-400">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition border-l-4 border-earth-600 dark:border-earth-400">
       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
 
       <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
@@ -278,7 +278,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
 
   return (
     <>
-      <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
+      <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center mb-3">
           <div>
             <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Title</p>
@@ -319,7 +319,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
 
       {showConfirmation && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
             <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Cancel Booking?</h3>
 
             <p className="text-earth-600 dark:text-earth-300 mb-6">
@@ -401,8 +401,8 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">Confirm Booking</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+        <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">Confirm Booking</h2>
 
         <div className="space-y-4 mb-6 bg-earth-50 dark:bg-earth-700/50 p-4 rounded-lg">
           <div>
@@ -437,7 +437,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('librarianConsultation.anySpecificTopicsYouD')}
             rows={4}
-            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-earth-600"
+            className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-earth-600"
           />
         </div>
 
@@ -646,7 +646,7 @@ export default function LibrarianConsultationPage() {
 
         {/* School Selector */}
         {schools.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
               Select Your School
             </label>
@@ -658,7 +658,7 @@ export default function LibrarianConsultationPage() {
                   className={`p-4 rounded-lg text-left transition border-2 ${
                     selectedSchool?.id === school.id
                       ? 'bg-earth-600 text-white border-earth-700'
-                      : 'bg-earth-50 dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-200 dark:border-earth-500 hover:border-earth-400 dark:hover:border-earth-500'
+                      : 'bg-earth-50 dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                   }`}
                 >
                   <p className="font-semibold">{school.name}</p>
@@ -680,7 +680,7 @@ export default function LibrarianConsultationPage() {
                 className={`px-6 py-3 rounded-lg font-medium transition ${
                   view === 'available'
                     ? 'bg-earth-600 text-white shadow-lg'
-                    : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
+                    : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
                 Available Slots ({filteredSlots.length})
@@ -690,7 +690,7 @@ export default function LibrarianConsultationPage() {
                 className={`px-6 py-3 rounded-lg font-medium transition relative ${
                   view === 'booked'
                     ? 'bg-earth-600 text-white shadow-lg'
-                    : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
+                    : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
                 My Bookings
@@ -714,7 +714,7 @@ export default function LibrarianConsultationPage() {
                   />
 
                   {consultationTypes.length > 0 && (
-                    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Filter by Type</h3>
                       <div className="space-y-2">
                         <button
@@ -749,11 +749,11 @@ export default function LibrarianConsultationPage() {
                 <div className="lg:col-span-2">
                   {loading ? (
                     <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-                      <div className="inline-block animate-spin mb-4">Loading...</div>
+                      <div className="inline-block motion-safe:animate-spin mb-4">Loading...</div>
                       <p>Fetching consultation slots...</p>
                     </div>
                   ) : filteredSlots.length === 0 ? (
-                    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                       <p className="text-earth-600 dark:text-earth-300 mb-4">
                         No available consultations on {selectedDate.toLocaleDateString()}.
                       </p>
@@ -781,11 +781,11 @@ export default function LibrarianConsultationPage() {
             {view === 'booked' && (
               <div>
                 {!isLoggedIn ? (
-                  <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                     <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.pleaseSignInToView')}</p>
                   </div>
                 ) : userRegistrations.length === 0 ? (
-                  <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                     <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.youHavenTBookedAny')}</p>
                     <button
                       onClick={() => setView('available')}

@@ -276,7 +276,7 @@ function getBannerConfig(health: HealthLevel): BannerConfig {
     default:
       return {
         bg: 'bg-earth-50 dark:bg-earth-800/20',
-        border: 'border-earth-200 dark:border-earth-700',
+        border: 'border-lsc-border dark:border-earth-700',
         icon: Info,
         iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
         textColor: 'text-earth-800 dark:text-lsc-orange-light',

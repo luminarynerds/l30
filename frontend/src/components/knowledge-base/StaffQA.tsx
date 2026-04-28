@@ -139,7 +139,7 @@ export default function StaffQA() {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('components.knowledgeBase.staffQA.searchQuestionsAndAnswers')}
             aria-label={t('aria.knowledge-base.searchQuestions')}
-            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+            className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
           />
         </div>
 
@@ -148,8 +148,8 @@ export default function StaffQA() {
             onClick={() => setFilterAnswered(false)}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               !filterAnswered
-                ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light border border-earth-200 dark:border-earth-700'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700'
+                ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light border border-lsc-border dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700'
             }`}
           >
             All
@@ -159,7 +159,7 @@ export default function StaffQA() {
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               filterAnswered
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700'
             }`}
           >
             Answered
@@ -169,9 +169,9 @@ export default function StaffQA() {
 
       {/* New Question Form */}
       {showNewQuestion && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6 mb-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Ask a Question</h3>
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Ask a Question</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
               className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
@@ -188,7 +188,7 @@ export default function StaffQA() {
               <select
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -204,7 +204,7 @@ export default function StaffQA() {
                 onChange={e => setNewQuestion(e.target.value)}
                 placeholder={t('components.knowledgeBase.staffQA.whatDoYouNeedHelp')}
                 rows={4}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
@@ -229,7 +229,7 @@ export default function StaffQA() {
       {/* Questions List */}
       <div className="space-y-4">
         {!filteredQuestions || filteredQuestions.length === 0 ? (
-          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
             <MessageSquare className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
             <p className="text-earth-600 dark:text-earth-300">
               {searchQuery
@@ -246,12 +246,12 @@ export default function StaffQA() {
               className={`border rounded-lg p-6 ${
                 q.is_answered
                   ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                  : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
               }`}
             >
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+                  <h4 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">
                     {q.question}
                   </h4>
                   {q.is_answered && (
@@ -271,7 +271,7 @@ export default function StaffQA() {
               </div>
 
               {q.is_answered && q.answer && (
-                <div className="bg-white dark:bg-earth-800 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
+                <div className="bg-lsc-white dark:bg-earth-800 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
                   <h5 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Answer:</h5>
                   <p className="text-earth-700 dark:text-earth-200 mb-3 whitespace-pre-wrap">{q.answer}</p>
                   {q.answered_at && (
@@ -301,7 +301,7 @@ export default function StaffQA() {
                     onChange={e => setAnswerText(e.target.value)}
                     placeholder={t('components.knowledgeBase.staffQA.shareYourKnowledgeWithYour')}
                     rows={4}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
                   />
                   <div className="flex gap-3">
                     <button
@@ -333,7 +333,7 @@ export default function StaffQA() {
               )}
 
               {!q.is_answered && !isStaff && (
-                <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-center text-earth-800 dark:text-lsc-orange-light">
+                <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 text-center text-earth-800 dark:text-lsc-orange-light">
                   <p className="text-sm font-medium">{t('components.knowledgeBase.staffQA.awaitingAnswerFromAColleague')}</p>
                 </div>
               )}

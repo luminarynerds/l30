@@ -94,14 +94,14 @@ export function RoomStatsPanel({
               type="date"
               value={reportStartDate}
               onChange={(e) => onReportStartDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
             />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
             <input
               type="date"
               value={reportEndDate}
               onChange={(e) => onReportEndDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
@@ -137,7 +137,7 @@ export function RoomStatsPanel({
 
               {isLoadingUtilization ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : utilizationReport && utilizationReport.length > 0 ? (
                 <div className="overflow-x-auto">
@@ -214,7 +214,7 @@ export function RoomStatsPanel({
 
               {isLoadingPopularTimes ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : popularTimesReport ? (
                 <div className="grid md:grid-cols-2 gap-6">
@@ -278,7 +278,7 @@ export function RoomStatsPanel({
 
               {isLoadingNoShow ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : noShowReport ? (
                 <>

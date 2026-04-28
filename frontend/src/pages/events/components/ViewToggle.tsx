@@ -114,7 +114,7 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
             />
             <div
               ref={calendarMenuRef}
-              className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
+              className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
               role="menu"
               aria-label={t('events.calendarViewOptions')}
             >

@@ -107,7 +107,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   return (
     <div>
       {/* Recovery Email */}
-      <div className="mb-4 p-4 bg-white dark:bg-lsc-brown rounded-xl">
+      <div className="mb-4 p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl">
         <div className="flex items-center gap-2 mb-2">
           <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('accountSecurity.recovery.recoveryEmail')}</span>
@@ -152,7 +152,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder={t('placeholder.account.backupexamplecom')}
-              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               required
             />
             <button
@@ -168,7 +168,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
 
       {/* Recovery Codes */}
       {totpEnabled && (
-        <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
@@ -216,7 +216,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                   autoComplete="current-password"
                   value={regenPassword}
                   onChange={e => setRegenPassword(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   required
                 />
               </div>
@@ -230,7 +230,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                   maxLength={6}
                   value={regenCode}
                   onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
                   required
                 />
               </div>
@@ -245,7 +245,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRegenerate(false)}
-                  className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
                   {t('accountSecurity.twoFactor.cancel')}
                 </button>

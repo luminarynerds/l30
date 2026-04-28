@@ -179,7 +179,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                 <div className={`p-3 rounded-xl ${situation.color}`}>
                   {situation.icon}
                 </div>
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {situation.title}
                 </h2>
               </div>

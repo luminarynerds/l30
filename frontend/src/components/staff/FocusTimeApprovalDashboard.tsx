@@ -137,7 +137,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-2">{t('components.staff.focusTimeApprovalDashboard.focusTimeApprovalQueue')}</h2>
+        <h2 className="text-2xl font-serif font-bold mb-2">{t('components.staff.focusTimeApprovalDashboard.focusTimeApprovalQueue')}</h2>
         <p className="text-earth-600 dark:text-earth-300">
           Review and approve focus time requests from your team members
         </p>
@@ -154,7 +154,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
         </Card>
       ) : (
         <>
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-start gap-3">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">
@@ -305,7 +305,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
               >
                 {approveMutation.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                     Approving...
                   </>
                 ) : (
@@ -324,7 +324,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
               >
                 {rejectMutation.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                     Rejecting...
                   </>
                 ) : (

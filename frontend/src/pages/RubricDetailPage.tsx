@@ -143,7 +143,7 @@ export default function RubricDetailPage() {
         <div className="flex gap-2">
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 flex items-center gap-2"
+            className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -160,14 +160,14 @@ export default function RubricDetailPage() {
 
       {/* Content */}
       {activeTab === 'view' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
           <RubricViewer rubric={rubric} />
         </div>
       )}
 
       {activeTab === 'assessments' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4">
             My Assessments
           </h2>
 
@@ -189,12 +189,12 @@ export default function RubricDetailPage() {
               {assessments.map((assessment) => (
                 <div
                   key={assessment.id}
-                  className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 cursor-pointer"
+                  className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 cursor-pointer"
                   onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`))(); } }}
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-medium text-earth-900 dark:text-white">
+                      <h3 className="font-medium text-earth-900 dark:text-lsc-cream">
                         {assessment.target_identifier}
                       </h3>
                       {assessment.target_description && (

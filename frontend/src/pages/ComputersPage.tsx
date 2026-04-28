@@ -73,13 +73,13 @@ export default function ComputersPage() {
       <div className="flex items-center gap-3 mb-6">
         <Monitor className="w-8 h-8 text-lsc-orange" />
         <div>
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Public Computers</h1>
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">Public Computers</h1>
           <p className="text-earth-600 dark:text-earth-300">Browse, reserve, and manage computer sessions</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-earth-200 dark:border-earth-700 mb-6">
+      <div className="flex border-b border-lsc-border dark:border-earth-700 mb-6">
         {tabs.map(({ key, label, icon: Icon }) => (
           <button
             key={key}

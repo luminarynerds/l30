@@ -75,14 +75,14 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
   const priorityColors = ['text-earth-600 dark:text-earth-300', 'text-amber-500', 'text-red-500']
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Guidance</h2>
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">Research Guidance</h2>
           <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.aiPoweredSuggestionsForYour')}</p>
         </div>
         <button
@@ -90,26 +90,26 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
           disabled={generating}
           className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
         >
-          {generating ? <Loader className="w-4 h-4 animate-spin" /> : <Lightbulb className="w-4 h-4" />}
+          {generating ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Lightbulb className="w-4 h-4" />}
           {generating ? 'Generating...' : 'Generate Suggestions'}
         </button>
       </div>
 
       {suggestions.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Lightbulb className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsClickQuot')}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {suggestions.map((s) => (
-            <div key={s.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-5">
+            <div key={s.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <Lightbulb className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-medium text-sm text-earth-900 dark:text-white">{s.title}</h4>
+                      <h4 className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{s.title}</h4>
                       <span className={`text-xs font-medium ${priorityColors[s.priority]}`}>
                         {priorityLabels[s.priority]}
                       </span>

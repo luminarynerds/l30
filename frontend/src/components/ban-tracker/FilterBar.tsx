@@ -38,7 +38,7 @@ export function FilterBar({
 }): React.ReactElement {
   const { t } = useTranslation()
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 mb-6">
       <div className="flex items-center gap-2 mb-3">
         <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Filters</span>
@@ -66,7 +66,7 @@ export function FilterBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('publicBanTracker.searchTitleOrAuthor')}
-            className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             aria-label={t('publicBanTracker.searchByTitleOrAuthor')}
           />
         </div>
@@ -75,7 +75,7 @@ export function FilterBar({
         <select
           value={selectedState}
           onChange={(e) => onStateChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           aria-label={t('aria.publicBanTracker.filterByState')}
         >
           <option value="">All States</option>
@@ -92,7 +92,7 @@ export function FilterBar({
         <select
           value={selectedBanType}
           onChange={(e) => onBanTypeChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           aria-label={t('publicBanTracker.filterByBanType')}
         >
           <option value="">All Types</option>
@@ -107,7 +107,7 @@ export function FilterBar({
         <select
           value={selectedReason}
           onChange={(e) => onReasonChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           aria-label={t('publicBanTracker.filterByReasonCategory')}
         >
           <option value="">All Reasons</option>
@@ -124,7 +124,7 @@ export function FilterBar({
         <select
           value={selectedSource}
           onChange={(e) => onSourceChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           aria-label={t('aria.publicBanTracker.filterBySource')}
         >
           <option value="">All Sources</option>

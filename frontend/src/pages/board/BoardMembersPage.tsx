@@ -122,7 +122,7 @@ export default function BoardMembersPage() {
       {/* Page header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2 max-w-2xl">
             The L/30 Community Library is governed by a Board of Trustees who
             volunteer their time to oversee library operations and ensure the
@@ -141,7 +141,7 @@ export default function BoardMembersPage() {
               onClick={() => setViewMode("gallery")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 viewMode === "gallery"
-                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  ? "bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
                   : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
               aria-pressed={viewMode === "gallery"}
@@ -153,7 +153,7 @@ export default function BoardMembersPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 viewMode === "list"
-                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  ? "bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
                   : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
               aria-pressed={viewMode === "list"}
@@ -181,7 +181,7 @@ export default function BoardMembersPage() {
         /* List view — original table-style layout */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {members.map((member) => (
-            <div key={member.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden border border-earth-200 dark:border-earth-700">
+            <div key={member.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden border border-lsc-border dark:border-earth-700">
               <div className="p-6">
                 {member.photo_url && (
                   <img
@@ -190,7 +190,7 @@ export default function BoardMembersPage() {
                     className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
                   />
                 )}
-                <h3 className="text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
+                <h3 className="font-serif text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
                 <div className="text-center mt-1">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
                     {positionLabels[member.position] || member.position}
@@ -242,7 +242,7 @@ export default function BoardMembersPage() {
 
       {/* About the Board */}
       <div className="mt-12 bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About the Board</h2>
+        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About the Board</h2>
         <p className="text-earth-600 dark:text-earth-200 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}

@@ -116,7 +116,7 @@ export function ErrorAlert({
       buttonOutline: 'border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-400 dark:text-amber-400 dark:hover:bg-amber-400 dark:hover:text-white',
     },
     info: {
-      container: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
+      container: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
       icon: 'text-lsc-orange dark:text-lsc-orange-light',
       title: 'text-earth-900 dark:text-earth-200',
       message: 'text-earth-800 dark:text-lsc-orange-light/80',
@@ -201,7 +201,7 @@ export function ErrorAlert({
         {dismissible && (
           <button
             onClick={handleDismiss}
-            className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10 ${styles.icon}`}
+            className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-lsc-white dark:bg-earth-800/10 ${styles.icon}`}
             aria-label={t('aria.staff.dismissAlert')}
           >
             <X className="w-4 h-4" />
@@ -234,7 +234,7 @@ export function ErrorAlertCompact({
   const variantStyles = {
     error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
     warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
-    info: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-earth-800 dark:text-lsc-orange-light/80',
+    info: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-earth-800 dark:text-lsc-orange-light/80',
   }
 
   return (
@@ -247,7 +247,7 @@ export function ErrorAlertCompact({
       {dismissible && (
         <button
           onClick={handleDismiss}
-          className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10"
+          className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-lsc-white dark:bg-earth-800/10"
           aria-label={t('aria.account.dismiss')}
         >
           <X className="w-3.5 h-3.5" />

@@ -19,14 +19,14 @@ export function SettingsToggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-5 h-5 rounded mt-1 flex-shrink-0"
+        className="w-5 h-5 rounded mt-1 flex-shrink-0 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
       />
       <div className="flex-1">
-        <span className="text-earth-700 dark:text-earth-300 block">
+        <span className="text-lsc-dark dark:text-lsc-cream block">
           {label}
         </span>
         {description && (
-          <span className="text-sm text-earth-600 dark:text-earth-300 block mt-1">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 block mt-1">
             {description}
           </span>
         )}

@@ -205,7 +205,7 @@ export default function ExpandableFormCard({
             badge="Help"
             isOpen={expandedSections['tips'] || false}
             onToggle={() => toggleSection('tips')}
-            className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
+            className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
           >
             <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <li className="flex gap-2">

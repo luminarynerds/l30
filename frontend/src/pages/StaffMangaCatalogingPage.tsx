@@ -310,7 +310,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   }
 
   if (authLoading) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></div>
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   const tabs: { key: ActiveTab; label: string; icon: React.ReactNode }[] = [
@@ -328,7 +328,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex space-x-1 bg-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6">
+          <div className="flex space-x-1 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6">
             {tabs.map(tab => (
               <button
                 key={tab.key}
@@ -349,8 +349,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           {activeTab === "quick-add" && (
             <div className="space-y-6">
               {/* Series Lookup */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4">Series Lookup</h2>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <h2 className="font-serif text-lg font-semibold mb-4">Series Lookup</h2>
                 <div className="flex gap-3">
                   <input
                     type="text"
@@ -365,7 +365,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     disabled={isLoading || !seriesTitle.trim()}
                     className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
                   >
-                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    {isLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Lookup
                   </button>
                 </div>
@@ -384,8 +384,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               </div>
 
               {/* ISBN Lookup & Auto-Fill */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4">ISBN Lookup & Auto-Fill</h2>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <h2 className="font-serif text-lg font-semibold mb-4">ISBN Lookup & Auto-Fill</h2>
                 <div className="flex gap-3 mb-4">
                   <input
                     type="text"
@@ -400,7 +400,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     disabled={isLookingUp || !quickAddForm.isbn.trim()}
                     className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
                   >
-                    {isLookingUp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    {isLookingUp ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Lookup ISBN
                   </button>
                 </div>
@@ -421,8 +421,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               </div>
 
               {/* Quick Add Form */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4">Add Volume</h2>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <h2 className="font-serif text-lg font-semibold mb-4">Add Volume</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Volume Number</label>
@@ -512,15 +512,15 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     disabled={isSaving}
                     className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
                   >
-                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                     Add Volume
                   </button>
                 </div>
               </div>
 
               {/* Copy & Increment */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <h2 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
                   <Copy className="w-5 h-5" /> Copy Previous Volume & Increment
                 </h2>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
@@ -564,7 +564,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   disabled={isCopying}
                   className="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
                 >
-                  {isCopying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
+                  {isCopying ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Copy className="w-4 h-4" />}
                   Copy & Increment
                 </button>
               </div>
@@ -575,7 +575,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           {activeTab === "templates" && (
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold">Manga Cataloging Templates</h2>
+                <h2 className="font-serif text-lg font-semibold">Manga Cataloging Templates</h2>
                 <button
                   onClick={() => setShowTemplateForm(!showTemplateForm)}
                   className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
@@ -586,7 +586,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               </div>
 
               {showTemplateForm && (
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
                   <h3 className="text-md font-semibold mb-4">Create Template</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -668,7 +668,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </div>
                   <button onClick={handleCreateTemplate} disabled={isSaving}
                     className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                     Create Template
                   </button>
                 </div>
@@ -677,12 +677,12 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               {/* Template List */}
               <div className="space-y-3">
                 {templates.length === 0 ? (
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
                     No templates yet. Create one to speed up cataloging.
                   </div>
                 ) : (
                   templates.map(t => (
-                    <div key={t.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
+                    <div key={t.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
                       <div className="flex justify-between items-start">
                         <div>
                           <h3 className="font-semibold text-earth-900 dark:text-earth-50">{t.name}</h3>
@@ -712,8 +712,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           {/* Batch Create Tab */}
           {activeTab === "batch" && (
             <div className="space-y-6">
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+                <h2 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
                   <Layers className="w-5 h-5" /> Batch Create Volumes
                 </h2>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
@@ -763,7 +763,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </button>
                   <button onClick={handleBatchCreate} disabled={isBatchCreating}
                     className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-                    {isBatchCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
+                    {isBatchCreating ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Layers className="w-4 h-4" />}
                     Create {batchVolumes.length} Volume{batchVolumes.length !== 1 ? "s" : ""}
                   </button>
                 </div>
@@ -785,7 +785,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <Search className="w-4 h-4" /> Search
                 </button>
               </div>
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-earth-600 dark:text-earth-300">
                     <tr>
@@ -833,30 +833,30 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               {stats ? (
                 <>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_templates}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Templates</p>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_volumes}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Total Volumes</p>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_series}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Unique Series</p>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.avg_volumes_per_series}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Avg Volumes/Series</p>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-green-600">{stats.templates_with_auto_cover}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Auto-Cover Templates</p>
                   </div>
                 </>
               ) : (
-                <div className="col-span-full bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-earth-600 dark:text-earth-300" />
+                <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center">
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin mx-auto mb-2 text-earth-600 dark:text-earth-300" />
                   <p className="text-earth-600 dark:text-earth-300">Loading statistics...</p>
                 </div>
               )}

@@ -43,7 +43,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
   const isFull = !hasSpace
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
       <div className="space-y-3">
         {/* Type badge */}
         <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${typeConfig.color}`}>

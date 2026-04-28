@@ -51,7 +51,7 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
   return (
-    <label className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
+    <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
       <div className="flex-shrink-0 mt-0.5">
         <div
           role="switch"
@@ -72,7 +72,7 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
         >
           <div
             className={`
-              absolute top-1 w-5 h-5 rounded-full bg-white dark:bg-earth-800 shadow-md transition-transform
+              absolute top-1 w-5 h-5 rounded-full bg-lsc-white dark:bg-earth-800 shadow-md transition-transform
               ${checked ? 'translate-x-6' : 'translate-x-1'}
             `}
           />
@@ -126,7 +126,7 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
         </div>
       </button>
       {isOpen && (
-        <div className="p-4 bg-white dark:bg-earth-800 border-t border-sage/20 dark:border-earth-700 space-y-3">
+        <div className="p-4 bg-lsc-white dark:bg-earth-800 border-t border-sage/20 dark:border-earth-700 space-y-3">
           {children}
         </div>
       )}
@@ -166,7 +166,7 @@ function ReadingPreferencesSection() {
       icon={<BookOpen className="w-5 h-5" />}
     >
       {/* Preferred Formats */}
-      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+      <div className="p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown">
         <div className="flex items-center gap-2 mb-3">
           <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">Preferred Formats</span>
@@ -195,7 +195,7 @@ function ReadingPreferencesSection() {
       </div>
 
       {/* Default Catalog View */}
-      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+      <div className="p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown">
         <div className="flex items-center gap-2 mb-3">
           <Eye className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">Default Catalog View</span>
@@ -294,7 +294,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
     <div className="space-y-8">
       {/* Header with clear purpose */}
       <div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Accessibility Settings
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
@@ -320,7 +320,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
                 flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left
                 ${currentPreset === preset.id
                   ? 'border-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20'
-                  : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                 }
               `}
               aria-pressed={currentPreset === preset.id}
@@ -377,7 +377,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
           disabled={saving}
         />
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown">
           <div className="flex items-center gap-2 mb-3">
             <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Text Size</span>
@@ -409,7 +409,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown">
           <div className="flex items-center gap-2 mb-3">
             <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Line Spacing</span>
@@ -437,7 +437,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown">
           <div className="flex items-center gap-2 mb-3">
             <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Letter Spacing</span>

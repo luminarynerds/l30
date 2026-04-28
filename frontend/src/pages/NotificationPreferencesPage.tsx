@@ -217,7 +217,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           Back to Account
         </Link>
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin mb-4" />
+          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin mb-4" />
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading notification preferences...</p>
         </div>
       </div>
@@ -251,7 +251,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Notification Preferences
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -261,7 +261,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       </div>
 
       {/* Channel Legend */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
         <div className="flex flex-wrap items-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <span className="flex items-center gap-2">
             <Mail className="w-4 h-4" /> Email
@@ -283,7 +283,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           const isExpanded = expandedCategories.has(category)
 
           return (
-            <div key={category} className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+            <div key={category} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
               <button
                 onClick={() => toggleCategory(category)}
                 className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
@@ -357,7 +357,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       </div>
 
       {/* Digest Settings */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
           Digest Mode
         </h2>
@@ -385,7 +385,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
               <select
                 value={digestFrequency}
                 onChange={(e) => setDigestFrequency(e.target.value as 'daily' | 'weekly')}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -397,7 +397,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={digestTime}
                 onChange={(e) => setDigestTime(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       </div>
 
       {/* Quiet Hours */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
           Quiet Hours
         </h2>
@@ -434,7 +434,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={quietStart}
                 onChange={(e) => setQuietStart(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
             <div>
@@ -443,7 +443,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={quietEnd}
                 onChange={(e) => setQuietEnd(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
           </div>
@@ -468,7 +468,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           disabled={saving}
           className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex-shrink-0"
         >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? 'Saving...' : 'Save Preferences'}
         </button>
       </div>

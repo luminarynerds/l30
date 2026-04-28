@@ -11,7 +11,7 @@ export function StaffReadersTab({ readers, onAddReader }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Readers</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Readers</h2>
         <button onClick={onAddReader} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
           <Plus className="w-4 h-4" />Add Reader
         </button>

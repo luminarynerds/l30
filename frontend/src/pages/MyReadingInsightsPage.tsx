@@ -38,7 +38,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             My Reading Insights
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -56,7 +56,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div className="flex flex-wrap gap-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -82,7 +82,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
         <div className="space-y-6">
           {/* Summary Stats Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-lsc-orange" />
@@ -95,7 +95,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -108,7 +108,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <Flame className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -121,7 +121,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                   <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -136,7 +136,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           </div>
 
           {/* Reading Activity Heatmap Placeholder */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
               Reading Activity
             </h3>
@@ -153,7 +153,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           <div className="grid sm:grid-cols-2 gap-4">
             <Link
               to="/reading-challenge"
-              className="flex items-center gap-4 bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
               <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                 <Award className="w-5 h-5 text-lsc-orange" />
@@ -166,7 +166,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
             </Link>
             <Link
               to="/account"
-              className="flex items-center gap-4 bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
               <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                 <BookOpen className="w-5 h-5 text-lsc-orange" />
@@ -183,7 +183,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
       {/* Trends Tab */}
       {activeTab === 'trends' && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Monthly Reading Velocity
           </h3>
@@ -199,7 +199,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
       {/* Genres Tab */}
       {activeTab === 'genres' && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Genre Breakdown
           </h3>
@@ -233,7 +233,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 Start Reading
               </Link>
               <button
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
                 disabled
               >
                 <Share2 className="w-5 h-5" />

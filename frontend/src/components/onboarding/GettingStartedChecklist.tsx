@@ -94,7 +94,7 @@ export default function GettingStartedChecklist({
   return (
     <div
       className={clsx(
-        'bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden',
+        'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden',
         className
       )}
     >

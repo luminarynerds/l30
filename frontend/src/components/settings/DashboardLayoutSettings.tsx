@@ -56,11 +56,11 @@ export function DashboardLayoutSettings() {
 
   return (
     <div className="space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         Dashboard Layout
       </h2>
 
-      <div className="bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-600 rounded-lg p-4">
         <p className="text-earth-800 dark:text-earth-200 text-sm">
           Manage your dashboard widgets here. Reorder them by dragging or remove
           widgets you don't use.
@@ -72,14 +72,14 @@ export function DashboardLayoutSettings() {
           <button
             type="button"
             onClick={() => setDraft([...LAYOUT_PRESETS.focused])}
-            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-500 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+            className="px-3 py-2 text-sm rounded border border-lsc-border dark:border-earth-700 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
           >
             Apply Focused preset
           </button>
           <button
             type="button"
             onClick={() => setDraft([...LAYOUT_PRESETS.analytics])}
-            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-500 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+            className="px-3 py-2 text-sm rounded border border-lsc-border dark:border-earth-700 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
           >
             Apply Analytics preset
           </button>
@@ -101,7 +101,7 @@ export function DashboardLayoutSettings() {
             {draft.map((widget: { id: string; type?: string; name?: string; position: { x: number; y: number }; size: { width: number; height: number }; settings: Record<string, unknown> }, index: number) => (
               <div
                 key={widget.id}
-                className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
+                className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
               >
                 <div className="flex items-center gap-4 flex-1">
                   <div className="text-earth-600 dark:text-earth-300">
@@ -114,7 +114,7 @@ export function DashboardLayoutSettings() {
                     </svg>
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-medium text-earth-900 dark:text-white">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {widget.type || widget.name || 'Widget'}
                     </h4>
                     <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
@@ -125,7 +125,7 @@ export function DashboardLayoutSettings() {
                     {index > 0 && (
                       <button
                         onClick={() => handleReorderWidget(index, index - 1)}
-                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
+                        className="p-2 text-earth-600 hover:text-lsc-dark dark:text-earth-300 dark:hover:text-lsc-cream rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
                         title="Move up"
                       >
                         <svg
@@ -144,7 +144,7 @@ export function DashboardLayoutSettings() {
                     {index < draft.length - 1 && (
                       <button
                         onClick={() => handleReorderWidget(index, index + 1)}
-                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
+                        className="p-2 text-earth-600 hover:text-lsc-dark dark:text-earth-300 dark:hover:text-lsc-cream rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
                         title="Move down"
                       >
                         <svg

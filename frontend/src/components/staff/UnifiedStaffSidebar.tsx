@@ -619,7 +619,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
 
       {/* Collapse toggle — desktop only */}
       {!isMobile && onToggleCollapse && (
-        <div className="mt-auto p-2 border-t border-earth-200 dark:border-earth-700 rounded-b-2xl">
+        <div className="mt-auto p-2 border-t border-lsc-border dark:border-earth-700 rounded-b-2xl">
           <button
             onClick={onToggleCollapse}
             className={clsx(

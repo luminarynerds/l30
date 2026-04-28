@@ -100,7 +100,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
               <BookOpen className="w-6 h-6" aria-hidden="true" />
               Book Club Management
             </h1>
@@ -120,7 +120,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading book clubs">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-gold" />
           </div>
         ) : clubs.length === 0 ? (
           <div className="text-center py-16 text-earth-600 dark:text-earth-400">
@@ -128,7 +128,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
             <p>No book clubs yet.</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
             <table className="w-full text-left">
               <thead className="bg-earth-50 dark:bg-earth-900">
                 <tr>

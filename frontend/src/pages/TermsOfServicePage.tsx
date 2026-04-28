@@ -26,7 +26,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <FileText aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -41,7 +41,7 @@ export default function TermsOfServicePage(): React.ReactElement {
 
       {/* Introduction */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Agreement to Terms
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -60,7 +60,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Library Card Usage
             </h3>
           </div>
@@ -94,7 +94,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Borrowing Policies
             </h3>
           </div>
@@ -128,7 +128,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookHeadphones aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Digital Resources and eBooks
             </h3>
           </div>
@@ -162,7 +162,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Computer and Internet Usage
             </h3>
           </div>
@@ -196,7 +196,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               User Conduct Expectations
             </h3>
           </div>
@@ -230,7 +230,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <PenTool aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Indie Author Platform
             </h3>
           </div>
@@ -265,7 +265,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <UserX aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Account Termination
           </h3>
         </div>
@@ -305,7 +305,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Flag aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             DMCA and Copyright Notices
           </h3>
         </div>
@@ -344,7 +344,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Intellectual Property
           </h3>
         </div>
@@ -376,7 +376,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Limitation of Liability
           </h3>
         </div>
@@ -412,7 +412,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Privacy and Your Data
           </h3>
         </div>
@@ -448,7 +448,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Data Retention and Account Deletion
           </h3>
         </div>
@@ -478,7 +478,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <RefreshCw aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Changes to Terms
           </h3>
         </div>
@@ -510,7 +510,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions About These Terms?
           </h3>
         </div>

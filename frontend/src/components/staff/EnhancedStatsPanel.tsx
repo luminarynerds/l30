@@ -89,7 +89,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
           <Clock className="w-5 h-5 text-lsc-orange" />
           Busiest Hour Analysis
         </h3>
-        <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+        <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg">
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-1">Busiest Time</p>
           <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
             {(() => { const d = new Date(); d.setUTCHours(stats.busiest_hour, 0, 0, 0); const h = d.getHours(); return `${String(h).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:59`; })()}

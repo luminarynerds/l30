@@ -129,7 +129,7 @@ export function ReleasesTab({
             <select
               value={releaseStatusFilter}
               onChange={(e) => onReleaseStatusFilter(e.target.value as typeof releaseStatusFilter)}
-              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All</option>
               <option value="upcoming">Upcoming</option>
@@ -143,7 +143,7 @@ export function ReleasesTab({
             <select
               value={libraryStatusFilter}
               onChange={(e) => onLibraryStatusFilter(e.target.value as typeof libraryStatusFilter)}
-              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All</option>
               <option value="new">{t('releasesManagement.newNotInLibrary')}</option>
@@ -158,7 +158,7 @@ export function ReleasesTab({
             <select
               value={ageRatingFilter}
               onChange={(e) => onAgeRatingFilter(e.target.value as typeof ageRatingFilter)}
-              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All</option>
               <option value="child">Children</option>
@@ -175,7 +175,7 @@ export function ReleasesTab({
               min="0"
               value={minDemandFilter}
               onChange={(e) => onMinDemandFilter(parseInt(e.target.value) || 0)}
-              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
         </div>

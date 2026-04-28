@@ -324,7 +324,7 @@ export function AccessibilityOnboarding({
   const Icon = currentStep.icon;
 
   const content = (
-    <div className={`bg-white dark:bg-earth-900 rounded-xl overflow-hidden ${className}`}>
+    <div className={`bg-lsc-white dark:bg-earth-900 rounded-xl overflow-hidden ${className}`}>
       {/* Progress bar */}
       <div className="h-1 bg-earth-100 dark:bg-earth-800">
         <div
@@ -345,7 +345,7 @@ export function AccessibilityOnboarding({
               <Icon className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="onboarding-title" className="text-xl font-semibold text-earth-900 dark:text-earth-100">
+              <h2 id="onboarding-title" className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
                 {currentStep.title}
               </h2>
               <p className="text-sm text-earth-600 dark:text-earth-300 mt-0.5">
@@ -415,7 +415,7 @@ export function AccessibilityOnboarding({
                           p-3 rounded-xl border-2 text-left transition-all
                           ${isSelected
                             ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                            : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                            : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                           }
                         `}
                         aria-pressed={isSelected}
@@ -426,7 +426,7 @@ export function AccessibilityOnboarding({
                               w-4 h-4 rounded-full border-2 flex items-center justify-center
                               ${isSelected
                                 ? 'border-amber-500 bg-amber-500'
-                                : 'border-earth-300 dark:border-earth-500'
+                                : 'border-lsc-border dark:border-earth-700'
                               }
                             `}
                           >

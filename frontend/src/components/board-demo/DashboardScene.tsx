@@ -31,7 +31,7 @@ export function DashboardScene() {
           {metrics.map((m) => {
             const colorMap = { blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
             return (
-              <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-earth-600 dark:text-earth-300">{m.label}</p>
@@ -50,8 +50,8 @@ export function DashboardScene() {
         </StaggeredList>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
-        <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <h4 className="font-semibold text-earth-900 dark:text-earth-50 flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-600" />
             Collection Performance by Category
@@ -93,7 +93,7 @@ export function DashboardScene() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
           Monthly Checkouts Trend
@@ -123,7 +123,7 @@ export function DashboardScene() {
         </ResponsiveContainer>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Users className="w-4 h-4 text-green-600" />
           Active Patron Growth

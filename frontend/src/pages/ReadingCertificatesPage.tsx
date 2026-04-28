@@ -45,7 +45,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 shadow-sm hover:shadow-md transition-shadow">
       <div className="h-2 bg-gradient-to-r from-lsc-orange to-amber-500 rounded-t-[10px]" />
       <div className="p-5">
         <div className="flex items-start gap-4">

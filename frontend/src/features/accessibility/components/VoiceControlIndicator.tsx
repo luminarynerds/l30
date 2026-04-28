@@ -98,7 +98,7 @@ export function VoiceControlIndicator() {
 
         <button
           onClick={() => setShowHelp(true)}
-          className="p-1 hover:bg-white dark:bg-earth-800/10 rounded transition-colors"
+          className="p-1 hover:bg-lsc-white dark:bg-earth-800/10 rounded transition-colors"
           aria-label={t('aria.accessibility.showVoiceCommandsHelp')}
         >
           <HelpCircle className="w-4 h-4" aria-hidden="true" />
@@ -139,10 +139,10 @@ export function VoiceControlIndicator() {
         >
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
-            className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
+            <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2
                 id="voice-help-title"
                 className="text-lg font-semibold text-earth-900 dark:text-earth-100"
@@ -183,7 +183,7 @@ export function VoiceControlIndicator() {
               ))}
             </div>
 
-            <div className="p-4 bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700">
+            <div className="p-4 bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700">
               <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
                 Tip: Speak clearly and wait for the "Listening..." indicator
               </p>

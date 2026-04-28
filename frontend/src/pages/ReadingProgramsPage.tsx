@@ -187,7 +187,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Flame className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Featured Program
             </h2>
           </div>
@@ -245,7 +245,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               <div>
                 <div className="flex items-center gap-2 mb-4">
                   <Trophy className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Your Programs ({joinedPrograms.length})
                   </h2>
                 </div>
@@ -270,7 +270,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Available Programs {activePrograms.length > 0 && `(${activePrograms.length})`}
                   </h2>
                 </div>
@@ -367,7 +367,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
           />
           <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Filters & Search
               </h2>
               <button

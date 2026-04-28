@@ -20,7 +20,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
           <select
             value={sourceFilter}
             onChange={(e) => onSourceFilter(e.target.value)}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Sources</option>
             {LINK_SOURCES.map((source) => (

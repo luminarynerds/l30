@@ -55,7 +55,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
               onChange={(e) => setResolveAction(e.target.value)}
               placeholder={t('resolveException.describeHowThisExceptionWas')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />
           </div>
         </div>

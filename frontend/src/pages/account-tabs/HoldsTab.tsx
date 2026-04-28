@@ -29,7 +29,7 @@ export default function HoldsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
         <button
           onClick={onRefresh}
           disabled={loading}

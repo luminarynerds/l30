@@ -52,7 +52,7 @@ export default function ReportsList({
 
   return (
     <>
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
         <table className="w-full">
           <thead className="bg-earth-50 dark:bg-earth-900 border-b">
             <tr>

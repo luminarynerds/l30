@@ -152,7 +152,7 @@ export default function AISaidWhatLab() {
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Nice Work!
             </h1>
             <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-4">
@@ -217,9 +217,9 @@ export default function AISaidWhatLab() {
                 Round {currentRound + 1} of {ROUNDS.length}
               </span>
             </div>
-            <div className="mt-2 h-1 bg-white dark:bg-earth-800/30 rounded-full">
+            <div className="mt-2 h-1 bg-lsc-white dark:bg-earth-800/30 rounded-full">
               <div
-                className="h-full bg-white dark:bg-earth-800 rounded-full transition-all"
+                className="h-full bg-lsc-white dark:bg-earth-800 rounded-full transition-all"
                 style={{ width: `${((currentRound + 1) / ROUNDS.length) * 100}%` }}
               />
             </div>
@@ -229,7 +229,7 @@ export default function AISaidWhatLab() {
             {/* Topic */}
             <div className="text-center mb-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {round.topic}
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
@@ -280,7 +280,7 @@ export default function AISaidWhatLab() {
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
                                   'bg-lsc-orange text-white'
-                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
+                                : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
                             )}
                           >
                             {label}

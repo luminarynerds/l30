@@ -75,9 +75,9 @@ export default function ExternalResourceCard({
     <div
       className={`flex flex-col h-full border rounded-lg overflow-hidden transition-all duration-300 ${
         isHovered
-          ? 'shadow-lg border-earth-300 dark:border-earth-600'
-          : 'shadow-md border-earth-200 dark:border-earth-700'
-      } bg-white dark:bg-earth-900`}
+          ? 'shadow-lg border-lsc-border dark:border-earth-600'
+          : 'shadow-md border-lsc-border dark:border-earth-700'
+      } bg-lsc-white dark:bg-earth-900`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -103,7 +103,7 @@ export default function ExternalResourceCard({
       {/* Content */}
       <div className="flex flex-col flex-grow p-4">
         {/* Title */}
-        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-white line-clamp-2" title={title}>
+        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-lsc-cream line-clamp-2" title={title}>
           {title}
         </h3>
 

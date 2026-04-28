@@ -260,7 +260,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         ) : activeTab === 'vendors' ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <input type="text" placeholder={t('placeholder.acquisitionManagement.searchVendors')} value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label={t('aria.acquisitionManagement.searchVendors')} className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <input type="text" placeholder={t('placeholder.acquisitionManagement.searchVendors')} value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label={t('aria.acquisitionManagement.searchVendors')} className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full" aria-label={t('aria.acquisitionManagement.vendorsList')}>

@@ -53,7 +53,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
   const open = openStatus?.is_open ?? false
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl bg-white dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700/30 text-sm text-earth-600 dark:text-earth-400">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl bg-lsc-white dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700/30 text-sm text-earth-600 dark:text-earth-400">
       {/* Open/Closed status */}
       <span className="inline-flex items-center gap-2">
         {open ? (

@@ -151,7 +151,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
             <FileText className="w-5 h-5 text-amber-500" />
             Document Management
           </h2>
@@ -169,7 +169,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-earth-200 dark:border-earth-700">
+      <div className="border-b border-lsc-border dark:border-earth-700">
         <nav className="flex gap-1 -mb-px">
           {([
             { id: 'documents', label: 'All Documents', count: documents.length },
@@ -211,14 +211,14 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
                   onKeyDown={e => e.key === 'Enter' && loadDocuments()}
                   placeholder={t('genealogyDocuments.searchByTitleDescriptionOr')}
                   aria-label={t('genealogyDocuments.searchByTitleDescriptionOr2')}
-                  className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
+                  className="w-full pl-9 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream"
                 />
               </div>
             </div>
             <select
               value={typeFilter}
               onChange={e => setTypeFilter(e.target.value)}
-              className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream"
             >
               <option value="">All Types</option>
               {DOCUMENT_TYPES.map(t => (
@@ -227,7 +227,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
             </select>
             <button
               onClick={loadDocuments}
-              className="p-2 border border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-300"
+              className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-300"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -235,10 +235,10 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
 
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader className="w-6 h-6 animate-spin text-amber-500" />
+              <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" />
             </div>
           ) : documents.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+            <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <FileText className="w-14 h-14 mx-auto text-earth-300 mb-4" />
               <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No Documents Yet</h3>
               <p className="text-earth-600 dark:text-earth-300 text-sm mb-5 max-w-sm mx-auto">
@@ -326,13 +326,13 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
   ocrLoading: boolean
 }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
           {getDocIcon(doc.document_type)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-sm text-earth-900 dark:text-white leading-snug line-clamp-2" title={doc.title}>{doc.title}</p>
+          <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream leading-snug line-clamp-2" title={doc.title}>{doc.title}</p>
           <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
         </div>
       </div>
@@ -359,7 +359,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
               className="p-1.5 text-earth-600 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
               title="Run OCR"
             >
-              {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              {ocrLoading ? <Loader className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             </button>
           )}
           <button
@@ -406,7 +406,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
   const completed = documents.filter(d => d.status === 'ocr_complete' || d.status === 'verified')
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin text-amber-500" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" /></div>
   }
 
   return (
@@ -418,8 +418,8 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       </div>
 
       {processing.length > 0 && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
-          <Loader className="w-4 h-4 animate-spin text-earth-600 flex-shrink-0" />
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
+          <Loader className="w-4 h-4 motion-safe:animate-spin text-earth-600 flex-shrink-0" />
           <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
             {processing.length} document{processing.length !== 1 ? 's are' : ' is'} currently being processed by OCR. Results will appear shortly.
           </p>
@@ -428,17 +428,17 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 
       {pending.length > 0 && (
         <div>
-          <h3 className="font-medium text-earth-900 dark:text-white mb-3 flex items-center gap-2">
+          <h3 className="font-medium text-earth-900 dark:text-lsc-cream mb-3 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
             Documents Awaiting OCR
           </h3>
           <div className="space-y-2">
             {pending.map(doc => (
-              <div key={doc.id} className="flex items-center justify-between p-4 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+              <div key={doc.id} className="flex items-center justify-between p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
                   {getDocIcon(doc.document_type)}
                   <div>
-                    <p className="font-medium text-sm text-earth-900 dark:text-white">{doc.title}</p>
+                    <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{doc.title}</p>
                     <p className="text-xs text-earth-600 dark:text-earth-300 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
                   </div>
                 </div>
@@ -451,7 +451,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                     disabled={ocrLoading === doc.id}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50"
                   >
-                    {ocrLoading === doc.id ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                    {ocrLoading === doc.id ? <Loader className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     Run OCR
                   </button>
                 </div>
@@ -463,17 +463,17 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 
       {completed.length > 0 && (
         <div>
-          <h3 className="font-medium text-earth-900 dark:text-white mb-3 flex items-center gap-2">
+          <h3 className="font-medium text-earth-900 dark:text-lsc-cream mb-3 flex items-center gap-2">
             <Check className="w-4 h-4 text-green-500" />
             OCR Completed
           </h3>
           <div className="space-y-2">
             {completed.map(doc => (
-              <div key={doc.id} className="flex items-center justify-between p-4 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+              <div key={doc.id} className="flex items-center justify-between p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
                   {getDocIcon(doc.document_type)}
                   <div>
-                    <p className="font-medium text-sm text-earth-900 dark:text-white">{doc.title}</p>
+                    <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{doc.title}</p>
                     <div className="flex items-center gap-3 mt-0.5">
                       <p className="text-xs text-earth-600 dark:text-earth-300 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
                       {doc.ocr_confidence !== null && doc.ocr_confidence !== undefined && (
@@ -484,7 +484,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                     </div>
                   </div>
                 </div>
-                <button onClick={() => onViewDoc(doc)} className="flex items-center gap-1.5 px-3 py-1.5 border border-earth-300 dark:border-earth-500 rounded-lg text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
+                <button onClick={() => onViewDoc(doc)} className="flex items-center gap-1.5 px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
                   <Eye className="w-3.5 h-3.5" />
                   View OCR
                 </button>
@@ -495,7 +495,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       )}
 
       {documents.length === 0 && (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 mx-auto text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyDocuments.noDocumentsInTheProject')}</p>
         </div>
@@ -507,7 +507,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
     amber: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
   }
   return (
@@ -566,7 +566,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={onRefresh} className="p-2 border border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-300">
+          <button onClick={onRefresh} className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-300">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
@@ -574,7 +574,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
           >
-            {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            {loading ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             {loading ? 'Analyzing...' : 'Find Matches'}
           </button>
         </div>
@@ -583,12 +583,12 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="text-center">
-            <Loader className="w-8 h-8 animate-spin text-amber-500 mx-auto mb-3" />
+            <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-500 mx-auto mb-3" />
             <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyDocuments.analyzingDocumentsAndPersonsFor')}</p>
           </div>
         </div>
       ) : links.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Link2 className="w-14 h-14 mx-auto text-earth-300 mb-4" />
           <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No Pending Matches</h3>
           <p className="text-earth-600 dark:text-earth-300 text-sm mb-5 max-w-sm mx-auto">
@@ -609,7 +609,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
               matchReasons = []
             }
             return (
-              <div key={link.id} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+              <div key={link.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
                 <div className="flex items-start gap-4 justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
@@ -618,12 +618,12 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
                       </span>
                     </div>
                     <div className="flex items-center gap-3 text-sm">
-                      <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-white">
+                      <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-lsc-cream">
                         {getEntityIcon(link.source_person_id, link.source_document_id)}
                         {getEntityName(link.source_person_id, link.source_document_id)}
                       </div>
                       <span className="text-earth-600 dark:text-earth-300">matches</span>
-                      <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-white">
+                      <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-lsc-cream">
                         {getEntityIcon(link.target_person_id, link.target_document_id)}
                         {getEntityName(link.target_person_id, link.target_document_id)}
                       </div>
@@ -704,8 +704,8 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream flex items-center gap-2">
           <Upload className="w-5 h-5 text-amber-500" />
           Add Document
         </h2>
@@ -714,12 +714,12 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder={t('placeholder.genealogyDocuments.eg1880UsCensus')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Type</label>
             <select value={formData.document_type} onChange={e => setFormData(p => ({ ...p, document_type: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               {DOCUMENT_TYPES.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
@@ -727,45 +727,45 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description</label>
             <textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
               rows={2} placeholder={t('genealogyDocuments.describeTheContentsOfThis')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Date</label>
               <input type="text" value={formData.document_date} onChange={e => setFormData(p => ({ ...p, document_date: e.target.value }))}
                 placeholder={t('placeholder.genealogyDocuments.eg1880OrJun')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Location</label>
               <input type="text" value={formData.document_location} onChange={e => setFormData(p => ({ ...p, document_location: e.target.value }))}
                 placeholder={t('placeholder.genealogyDocuments.countyStateCountry')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Source Repository</label>
             <input type="text" value={formData.source_repository} onChange={e => setFormData(p => ({ ...p, source_repository: e.target.value }))}
               placeholder={t('placeholder.genealogyDocuments.egFamilysearchAncestryCounty')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Source Citation</label>
             <input type="text" value={formData.source_citation} onChange={e => setFormData(p => ({ ...p, source_citation: e.target.value }))}
               placeholder={t('genealogyDocuments.fullSourceCitationForGenealogical')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">File URL (optional)</label>
             <input type="url" value={formData.file_url} onChange={e => setFormData(p => ({ ...p, file_url: e.target.value }))}
               placeholder={t('placeholder.admin.https1')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Tags (comma-separated)</label>
             <input type="text" value={formData.tags} onChange={e => setFormData(p => ({ ...p, tags: e.target.value }))}
               placeholder={t('placeholder.genealogyDocuments.egIreland1880sImmigration')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
@@ -823,14 +823,14 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-earth-100 dark:bg-earth-700 flex items-center justify-center flex-shrink-0">
               {getDocIcon(doc.document_type)}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-earth-900 dark:text-white">{doc.title}</h2>
+              <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream">{doc.title}</h2>
               <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>
@@ -847,7 +847,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
           {doc.status === 'pending' && (
             <button onClick={onOCR} disabled={ocrLoading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50">
-              {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              {ocrLoading ? <Loader className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Run OCR
             </button>
           )}
@@ -899,9 +899,9 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
         )}
 
         {/* Link People */}
-        <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
+        <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
+            <h3 className="font-medium text-earth-900 dark:text-lsc-cream flex items-center gap-2">
               <Link2 className="w-4 h-4 text-earth-600" />
               Link People to Document
             </h3>
@@ -916,7 +916,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Select Person</label>
                 <select value={selectedPersonId} onChange={e => setSelectedPersonId(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
                   <option value="">Choose a person...</option>
                   {persons.map(p => (
                     <option key={p.id} value={p.id}>{p.given_names} {p.surname || ''}</option>
@@ -927,7 +927,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">{t('genealogyDocuments.roleInDocumentOptional')}</label>
                 <input type="text" value={roleInDoc} onChange={e => setRoleInDoc(e.target.value)}
                   placeholder={t('placeholder.genealogyDocuments.egHeadOfHousehold')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
               <div className="flex gap-2">
                 <button onClick={handleLinkPerson} disabled={!selectedPersonId || linking}

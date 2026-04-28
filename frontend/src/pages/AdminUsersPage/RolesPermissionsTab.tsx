@@ -70,9 +70,9 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
           </div>
         </div>
       ) : roles.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-20 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Contact your system administrator to create roles.
           </p>
@@ -81,8 +81,8 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Roles Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
-              <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between gap-2">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm">
+              <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Roles</h3>
                 <button
                   onClick={() => setShowAddRoleModal(true)}
@@ -140,19 +140,19 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
             {selectedRole && (
               <>
                 {/* Role Info Card */}
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 shadow-sm">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 shadow-sm">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-lsc-orange/20 dark:bg-lsc-orange/10 rounded-xl flex items-center justify-center flex-shrink-0">
                       <Shield className="w-6 h-6 text-lsc-orange" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                         {selectedRole.name}
                       </h2>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {selectedRole.description || 'No description'}
                       </p>
-                      <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-700 flex flex-wrap gap-2">
+                      <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex flex-wrap gap-2">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg text-sm font-medium">
                           <Layers className="w-4 h-4" />
                           {selectedRole.permissions.length} permission{selectedRole.permissions.length !== 1 ? 's' : ''}
@@ -163,8 +163,8 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                 </div>
 
                 {/* Permission Templates */}
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 shadow-sm">
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 shadow-sm">
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <Layers className="w-5 h-5" />
                     Quick Templates
                   </h3>
@@ -177,7 +177,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                         key={template.name}
                         onClick={() => setShowTemplateModal(selectedRole.id)}
                         disabled={applyingTemplate}
-                        className="p-4 border-2 border-earth-200 dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed group"
+                        className="p-4 border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed group"
                       >
                         <div className="flex items-start gap-3">
                           <div className="w-8 h-8 bg-lsc-cream dark:bg-earth-700 group-hover:bg-lsc-orange/20 dark:group-hover:bg-lsc-orange/10 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors">
@@ -198,8 +198,8 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                 </div>
 
                 {/* Permissions Grid */}
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
-                  <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-earth-200 dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm">
+                  <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                       <Key className="w-5 h-5" />
                       Permissions
@@ -217,7 +217,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                     ) : (
                       permissionsByCategory.map(({ category, permissions: categoryPermissions }) => (
                         <div key={category}>
-                          <div className="bg-lsc-cream/50 dark:bg-earth-700/50 px-6 py-3 border-b border-earth-200 dark:border-earth-700">
+                          <div className="bg-lsc-cream/50 dark:bg-earth-700/50 px-6 py-3 border-b border-lsc-border dark:border-earth-700">
                             <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                               {category.replace(/_/g, ' ')}
                             </h4>
@@ -250,7 +250,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                                     className={`mt-1 w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                                       hasPermission
                                         ? 'bg-green-600 dark:bg-green-500 border-green-600 dark:border-green-500'
-                                        : 'border-earth-200 dark:border-earth-700 hover:border-lsc-orange'
+                                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
                                     } ${isChanging ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     title={
                                       hasPermission

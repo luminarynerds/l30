@@ -16,7 +16,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingGoal.id ? "Edit Goal" : "Add Goal"}
           </h3>
           <div className="space-y-4">

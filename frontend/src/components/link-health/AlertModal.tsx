@@ -46,7 +46,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
               value={alertNotes}
               onChange={(e) => onNotesChange(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('admin.adminLinkHealth.addNotesAboutThisAlert')}
             />
           </div>

@@ -36,11 +36,11 @@ export function AuthForm(): React.ReactElement {
   return (
     <div className="min-h-screen bg-cream dark:bg-lsc-dark py-12 px-4">
       <div className="max-w-md mx-auto">
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-8">
           <div className="flex items-center justify-center mb-6">
             <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-6">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-6">
             {mode === 'login' ? t('account.signIn') : t('account.createAccount')}
           </h2>
 
@@ -53,7 +53,7 @@ export function AuthForm(): React.ReactElement {
                   placeholder={t('account.yourFirstName')}
                   value={formData.first_name}
                   onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                  className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   required
                 />
               </div>
@@ -66,7 +66,7 @@ export function AuthForm(): React.ReactElement {
                 placeholder={t('account.yourEmail')}
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 required
               />
             </div>
@@ -79,7 +79,7 @@ export function AuthForm(): React.ReactElement {
                   placeholder={t('placeholder.account.input')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   required
                 />
                 <button
@@ -99,7 +99,7 @@ export function AuthForm(): React.ReactElement {
               className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
               ) : mode === 'login' ? (
                 <>
                   <LogIn className="w-5 h-5" />

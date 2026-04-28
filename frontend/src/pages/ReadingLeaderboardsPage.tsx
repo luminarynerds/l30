@@ -96,7 +96,7 @@ function LeaderboardCard({
       className={`w-full text-left p-4 rounded-xl border transition-colors min-h-[44px] ${
         isSelected
           ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange'
-          : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:border-lsc-orange/50'
+          : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -263,11 +263,11 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
 
         {/* Entries panel */}
         <div className="lg:col-span-2">
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
             {/* Header */}
             {selectedId && leaderboards.find((lb) => lb.id === selectedId) && (
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {leaderboards.find((lb) => lb.id === selectedId)?.name}
                 </h3>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">

@@ -79,9 +79,9 @@ export default function CareersPage(): React.ReactElement {
     >
 
       {/* Why Work Here */}
-      <section className="py-12 bg-white dark:bg-earth-800">
+      <section className="py-12 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Library className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -119,7 +119,7 @@ export default function CareersPage(): React.ReactElement {
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             {/* Education */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <GraduationCap className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
@@ -140,7 +140,7 @@ export default function CareersPage(): React.ReactElement {
             </div>
 
             {/* Career Paths */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <BarChart3 className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
@@ -161,7 +161,7 @@ export default function CareersPage(): React.ReactElement {
             </div>
 
             {/* Professional Growth */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <Lightbulb className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
@@ -183,7 +183,7 @@ export default function CareersPage(): React.ReactElement {
           </div>
 
           {/* Resources */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <Globe className="w-6 h-6 text-lsc-orange flex-shrink-0" />
               <div>
@@ -228,7 +228,7 @@ export default function CareersPage(): React.ReactElement {
             {values.map((value) => (
               <div
                 key={value.title}
-                className="bg-white dark:bg-earth-800 rounded-xl p-6 text-center border border-lsc-border dark:border-earth-500"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 text-center border border-lsc-border dark:border-earth-700"
               >
                 <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mx-auto mb-4">
                   <value.icon className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -242,9 +242,9 @@ export default function CareersPage(): React.ReactElement {
       </section>
 
       {/* Current Openings */}
-      <section className="py-16 bg-white dark:bg-earth-800">
+      <section className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Briefcase className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -276,7 +276,7 @@ export default function CareersPage(): React.ReactElement {
       {/* Email Notification Signup */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-lsc-orange" />
@@ -304,7 +304,7 @@ export default function CareersPage(): React.ReactElement {
                       onChange={(e) => setNotifyEmail(e.target.value)}
                       placeholder="your@email.com"
                       aria-label="Email address for job notifications"
-                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
+                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
                     />
                     <button
                       type="submit"
@@ -329,7 +329,7 @@ export default function CareersPage(): React.ReactElement {
           <div className="grid md:grid-cols-2 gap-4">
             {benefits.map((benefit, index) => (
               <div key={index} className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-white dark:bg-earth-700 rounded-full flex items-center justify-center">
+                <div className="flex-shrink-0 w-6 h-6 bg-lsc-white dark:bg-earth-700 rounded-full flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4 text-sage-600 dark:text-sage-400" />
                 </div>
                 <span className="text-earth-700 dark:text-earth-300">{benefit}</span>
@@ -340,9 +340,9 @@ export default function CareersPage(): React.ReactElement {
       </section>
 
       {/* How to Apply */}
-      <section className="py-16 bg-white dark:bg-earth-800">
+      <section className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-white" />
@@ -402,7 +402,7 @@ export default function CareersPage(): React.ReactElement {
             </a>
             <a
               href="/about"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors"
             >
               <Building2 className="w-4 h-4" />
               Learn About Us

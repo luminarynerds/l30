@@ -64,8 +64,8 @@ export function DashboardTab(): React.ReactElement {
         />
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-amber-600" />
           Cost Distribution by Category
         </h3>
@@ -85,7 +85,7 @@ export function DashboardTab(): React.ReactElement {
                       }}
                     />
                   </div>
-                  <span className="text-sm font-medium text-earth-900 dark:text-white w-20 text-right">
+                  <span className="text-sm font-medium text-earth-900 dark:text-lsc-cream w-20 text-right">
                     ${parseFloat(cat.avg_cost).toFixed(2)}
                   </span>
                 </div>
@@ -98,8 +98,8 @@ export function DashboardTab(): React.ReactElement {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4">
           Quick Actions
         </h3>
         <div className="flex flex-wrap gap-3">

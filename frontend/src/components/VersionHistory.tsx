@@ -59,13 +59,13 @@ export function VersionHistory({
       case 'CREATE':
         return 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
       case 'UPDATE':
-        return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700';
+        return 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700';
       case 'DELETE':
         return 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800';
       case 'RESTORE':
         return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800';
       default:
-        return 'bg-earth-50 dark:bg-earth-900 border-earth-200 dark:border-earth-700';
+        return 'bg-earth-50 dark:bg-earth-900 border-lsc-border dark:border-earth-700';
     }
   };
 
@@ -102,7 +102,7 @@ export function VersionHistory({
   return (
     <div className="space-y-3">
       <div className="mb-4">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Version History</h3>
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Version History</h3>
         <p className="text-sm text-earth-600 dark:text-earth-300">
           Total versions: {history.length}
         </p>
@@ -131,7 +131,7 @@ export function VersionHistory({
                     {formatDate(entry.created_at)}
                   </p>
                 </div>
-                <span className="text-xs font-medium px-2 py-1 bg-white dark:bg-earth-800 rounded text-earth-700 dark:text-earth-200">
+                <span className="text-xs font-medium px-2 py-1 bg-lsc-white dark:bg-earth-800 rounded text-earth-700 dark:text-earth-200">
                   {entry.change_type}
                 </span>
               </div>
@@ -169,7 +169,7 @@ export function VersionHistory({
                       {Object.entries(entry.changes).map(([field, change]: [string, any]) => (
                         <div
                           key={field}
-                          className="text-sm bg-white dark:bg-earth-800 bg-opacity-50 rounded p-2"
+                          className="text-sm bg-lsc-white dark:bg-earth-800 bg-opacity-50 rounded p-2"
                         >
                           <p className="font-mono text-earth-700 dark:text-earth-200">{field}</p>
                           {typeof change === 'object' && change.old !== undefined && (
@@ -200,7 +200,7 @@ export function VersionHistory({
                     <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
                       Full State
                     </p>
-                    <pre className="text-xs bg-white dark:bg-earth-800 bg-opacity-50 rounded p-2 mt-2 overflow-auto max-h-48">
+                    <pre className="text-xs bg-lsc-white dark:bg-earth-800 bg-opacity-50 rounded p-2 mt-2 overflow-auto max-h-48">
                       {JSON.stringify(entry.entity_state, null, 2)}
                     </pre>
                   </div>

@@ -75,7 +75,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
                   {/* Title */}
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-earth-900 dark:text-white">
+                      <p className="font-medium text-earth-900 dark:text-lsc-cream">
                         {item.title}
                       </p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">
@@ -88,7 +88,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />
-                      <span className="font-semibold text-earth-900 dark:text-white">
+                      <span className="font-semibold text-earth-900 dark:text-lsc-cream">
                         {item.checkout_count}
                       </span>
                     </div>

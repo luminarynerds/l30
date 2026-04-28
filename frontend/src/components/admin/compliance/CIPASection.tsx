@@ -238,7 +238,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
@@ -482,7 +482,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                     type="date"
                     value={reportPeriod.start}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, start: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -493,7 +493,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                     type="date"
                     value={reportPeriod.end}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, end: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <button

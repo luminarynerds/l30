@@ -5,8 +5,8 @@ import type { ReportStats } from "./BoardReportTypes";
 export function PeriodComparison({ data }: { data: ReportStats }) {
   if (!data.comparison || !data.trends) {
     return (
-      <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-amber-600" />
           Period Comparison
         </h3>
@@ -45,8 +45,8 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
   ];
 
   return (
-    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+    <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
         <TrendingUp className="w-5 h-5 text-amber-600" />
         Period Comparison
       </h3>

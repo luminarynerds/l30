@@ -33,7 +33,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
         <select
           value={filter}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         >
           <option value="all">All Exception Types</option>
           {EXCEPTION_TYPES.map((t) => (
@@ -52,7 +52,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
         ) : exceptions.length === 0 ? (
           <div className="p-8 text-center">
             <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No Pending Exceptions
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">

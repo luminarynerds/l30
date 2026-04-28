@@ -677,7 +677,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
               {suspendModalCert && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-lg">
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Suspend Certification
                     </h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -849,19 +849,19 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Resource</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Resource</h3>
                 <button onClick={() => setShowResourceModal(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"><XCircle className="w-5 h-5" /></button>
               </div>
               <form onSubmit={handleAddResource} className="p-4 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Name *</label>
                   <input type="text" required value={resourceForm.name} onChange={(e) => setResourceForm({ ...resourceForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Prusa i3 MK3S+" />
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Prusa i3 MK3S+" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Type *</label>
                   <select required value={resourceForm.resource_type} onChange={(e) => setResourceForm({ ...resourceForm, resource_type: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
                     <option value="printer_3d">3D Printer</option>
                     <option value="laser_cutter">Laser Cutter</option>
                     <option value="cnc_router">CNC Router</option>
@@ -879,24 +879,24 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Location</label>
                     <input type="text" value={resourceForm.location} onChange={(e) => setResourceForm({ ...resourceForm, location: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Makerspace" />
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Makerspace" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Hourly Cost</label>
                     <input type="number" min="0" step="0.50" value={resourceForm.hourly_cost} onChange={(e) => setResourceForm({ ...resourceForm, hourly_cost: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Manufacturer</label>
                     <input type="text" value={resourceForm.manufacturer} onChange={(e) => setResourceForm({ ...resourceForm, manufacturer: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Model</label>
                     <input type="text" value={resourceForm.model} onChange={(e) => setResourceForm({ ...resourceForm, model: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                 </div>
                 <label className="flex items-center gap-2">

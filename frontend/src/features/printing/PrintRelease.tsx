@@ -24,7 +24,7 @@ export function PrintRelease() {
         ) : (
           <div className="space-y-3">
             {heldJobs.map((job) => (
-              <div key={job.id} className="flex justify-between items-center p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800">
+              <div key={job.id} className="flex justify-between items-center p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800">
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">{job.job_name}</div>
                   <div className="text-sm text-earth-600 dark:text-earth-300">

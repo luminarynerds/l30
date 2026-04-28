@@ -26,7 +26,7 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       {/* Total Users */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 shadow-sm">
         {statsLoading ? (
           <StatCardSkeleton />
         ) : (
@@ -47,7 +47,7 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
       </div>
 
       {/* Active Users */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 shadow-sm">
         {statsLoading ? (
           <StatCardSkeleton />
         ) : (
@@ -68,7 +68,7 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
       </div>
 
       {/* New This Month */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 shadow-sm">
         {statsLoading ? (
           <StatCardSkeleton />
         ) : (
@@ -89,7 +89,7 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
       </div>
 
       {/* Locked Accounts */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 shadow-sm">
         {statsLoading ? (
           <StatCardSkeleton />
         ) : (

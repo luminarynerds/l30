@@ -11,7 +11,7 @@ export function SaveBar({ isDirty, isSaving = false, onSave, onDiscard }: SaveBa
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 shadow-lg z-50">
+    <div className="fixed bottom-0 left-0 right-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 shadow-lg z-50">
       <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" />
@@ -36,7 +36,7 @@ export function SaveBar({ isDirty, isSaving = false, onSave, onDiscard }: SaveBa
           >
             {isSaving ? (
               <>
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
                 Saving...
               </>
             ) : (

@@ -28,8 +28,8 @@ interface ModerationStats {
 
 export const ReviewModerationQueue: React.FC = () => {
   return (
-    <div className="p-6 bg-white dark:bg-earth-800 rounded-lg shadow">
-      <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+    <div className="p-6 bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
         Review Moderation Queue
       </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

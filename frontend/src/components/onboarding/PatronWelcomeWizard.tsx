@@ -207,7 +207,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-2xl bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+      <div className="relative w-full max-w-2xl bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
         {/* Skip button */}
         <button
           onClick={handleSkip}

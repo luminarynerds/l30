@@ -48,7 +48,7 @@ export function CreateAuthorModal({
               type="text"
               value={authorForm.name}
               onChange={(e) => onFormChange({ ...authorForm, name: e.target.value })}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               required
             />
           </div>
@@ -61,7 +61,7 @@ export function CreateAuthorModal({
               value={authorForm.google_id || ''}
               onChange={(e) => onFormChange({ ...authorForm, google_id: e.target.value })}
               placeholder={t('releasesManagement.optionalForExternalDataSync')}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
@@ -73,7 +73,7 @@ export function CreateAuthorModal({
               value={authorForm.image_url || ''}
               onChange={(e) => onFormChange({ ...authorForm, image_url: e.target.value })}
               placeholder={t('placeholder.admin.https1')}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
@@ -85,7 +85,7 @@ export function CreateAuthorModal({
               value={authorForm.website || ''}
               onChange={(e) => onFormChange({ ...authorForm, website: e.target.value })}
               placeholder={t('placeholder.admin.https1')}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function CreateAuthorModal({
               value={authorForm.bio || ''}
               onChange={(e) => onFormChange({ ...authorForm, bio: e.target.value })}
               rows={3}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">

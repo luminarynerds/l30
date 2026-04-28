@@ -19,7 +19,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
   const canCheckIn = reservation.status === 'confirmed'
 
   return (
-    <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg">
+    <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg">
       <div className="flex justify-between items-start">
         <div>
           <div className="font-medium text-earth-900 dark:text-earth-50">Computer #{reservation.computer_id}</div>
@@ -41,7 +41,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
             </button>
           )}
           {canCancel && (
-            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border border-earth-200 dark:border-earth-700 text-red-600 dark:text-red-400 text-sm rounded">
+            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border border-lsc-border dark:border-earth-700 text-red-600 dark:text-red-400 text-sm rounded">
               Cancel
             </button>
           )}

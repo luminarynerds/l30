@@ -275,7 +275,7 @@ export default function PurchaseOrderTimeline({
                       transition-all duration-200
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
-                      ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-500' : ''}
+                      ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                     `}

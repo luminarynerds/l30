@@ -171,7 +171,7 @@ export default function AskLibrarianPage() {
         {chatSession ? (
           // Chat View
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
               <div className="bg-lsc-orange dark:bg-lsc-orange-dark text-white p-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -179,7 +179,7 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    className="hover:bg-white dark:bg-earth-800/20 p-2 rounded-lg transition"
+                    className="hover:bg-lsc-white dark:bg-earth-800/20 p-2 rounded-lg transition"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>
@@ -277,8 +277,8 @@ export default function AskLibrarianPage() {
                 </div>
               </div>
             ) : agentsError ? (
-              <div className="max-w-2xl bg-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
-                <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
+              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
                   Unable to load librarians right now
                 </h3>
                 <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
@@ -300,8 +300,8 @@ export default function AskLibrarianPage() {
                 </div>
               </div>
             ) : agents.length === 0 ? (
-              <div className="max-w-2xl bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No librarians are available right now
                 </h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -312,7 +312,7 @@ export default function AskLibrarianPage() {
               <ul role="list" aria-label={t('aria.askLibrarian.availableLibrarians')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {agents.map((agent) => (
                   <li key={agent.id}>
-                    <article className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
+                    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
                       <div
                         style={{ backgroundColor: agent.avatar_color || "var(--text-muted)" }}
                         className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"

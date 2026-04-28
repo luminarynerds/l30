@@ -133,9 +133,9 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Certificate Preview */}
-          <div className="bg-white dark:bg-earth-800 border-2 border-earth-200 dark:border-earth-700 p-8 rounded-lg text-center space-y-4 shadow-sm">
+          <div className="bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-8 rounded-lg text-center space-y-4 shadow-sm">
             <p className="text-sm text-earth-600 dark:text-earth-300">Certificate of Completion</p>
-            <h2 className="text-3xl font-bold text-earth-900 dark:text-lsc-orange-light">{userName}</h2>
+            <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-orange-light">{userName}</h2>
             <p className="text-earth-700 dark:text-earth-200">has successfully completed</p>
             <p className="text-xl font-semibold text-earth-900 dark:text-lsc-orange-light">{certificate.course_title}</p>
             <p className="text-sm text-earth-600 dark:text-earth-300">Issued: {issuedDate}</p>
@@ -191,7 +191,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
               </Button>
 
               {showShareOptions && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-earth-800 border dark:border-earth-700 rounded-lg shadow-lg p-2 z-10">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-lsc-white dark:bg-earth-800 border dark:border-earth-700 rounded-lg shadow-lg p-2 z-10">
                   <button
                     onClick={() => handleShare('bluesky')}
                     className="w-full px-4 py-2 text-left hover:bg-earth-100 dark:hover:bg-earth-700 rounded text-sm"
@@ -214,7 +214,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
             </Button>
           </div>
 
-          <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
+          <Alert className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700">
             <AlertDescription className="text-sm text-earth-900 dark:text-lsc-orange-light">
               This certificate verifies your completion of the course. Keep it for your records and share it with others to showcase your learning achievement.
             </AlertDescription>

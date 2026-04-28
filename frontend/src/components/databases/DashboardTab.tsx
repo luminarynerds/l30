@@ -53,7 +53,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
 
       {dashboard.expiring_alerts.length > 0 && (
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2 mb-4">
+          <h3 className="font-serif text-lg font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2 mb-4">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             Subscriptions Requiring Attention ({dashboard.expiring_alerts.length})
           </h3>
@@ -61,10 +61,10 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
             {dashboard.expiring_alerts.map((alert) => (
               <div
                 key={alert.id}
-                className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-lg p-4 border border-amber-100 dark:border-amber-900"
+                className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-amber-100 dark:border-amber-900"
               >
                 <div>
-                  <h4 className="font-medium text-earth-900 dark:text-white">{alert.name}</h4>
+                  <h4 className="font-medium text-earth-900 dark:text-lsc-cream">{alert.name}</h4>
                   <p className="text-sm text-earth-600 dark:text-earth-300">
                     {alert.vendor_name && `${alert.vendor_name} • `}
                     Expires: {new Date(alert.subscription_end).toLocaleDateString()}

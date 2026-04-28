@@ -33,7 +33,7 @@ export function StatCard({
 
   return (
     <Component
-      className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700 text-left ${
+      className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700 text-left ${
         onClick ? 'cursor-pointer hover:shadow-md hover:border-lsc-orange/50 transition-all' : ''
       } ${className}`}
       onClick={onClick}

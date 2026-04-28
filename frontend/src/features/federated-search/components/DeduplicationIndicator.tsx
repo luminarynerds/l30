@@ -84,13 +84,13 @@ export function DeduplicationIndicator({
           {/* Expanded Details */}
           <div
             className={clsx(
-              'absolute z-10 mt-1 bg-white dark:bg-earth-900 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-3 min-w-max'
+              'absolute z-10 mt-1 bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 p-3 min-w-max'
             )}
             role="region"
             aria-label={t('aria.federated-search.deduplicationDetails')}
           >
             {/* Confidence Score */}
-            <div className="mb-3 pb-3 border-b border-earth-200 dark:border-earth-700">
+            <div className="mb-3 pb-3 border-b border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-semibold text-earth-700 dark:text-earth-300">
                   Match Confidence
@@ -139,7 +139,7 @@ export function DeduplicationIndicator({
 
             {/* Merge Reason */}
             {dedup.mergeReason && (
-              <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+              <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
                 <p className="text-xs text-earth-600 dark:text-earth-300">
                   <strong>Reason:</strong> {dedup.mergeReason}
                 </p>

@@ -79,7 +79,7 @@ export default function EditUserModal({
           <div className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Email
           </div>
-          <div className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-lsc-cream/30 dark:bg-earth-700/50 text-earth-700 dark:text-lsc-cream">
+          <div className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/50 text-earth-700 dark:text-lsc-cream">
             {user.email}
           </div>
           <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
@@ -99,7 +99,7 @@ export default function EditUserModal({
             value={form.formData.first_name}
             onChange={form.handleChange}
             placeholder={t('placeholder.addUserModal.john')}
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
 
@@ -115,7 +115,7 @@ export default function EditUserModal({
             value={form.formData.last_name}
             onChange={form.handleChange}
             placeholder={t('placeholder.addUserModal.doe')}
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
 
@@ -132,14 +132,14 @@ export default function EditUserModal({
             aria-required="true"
             aria-invalid={!!form.errors.role}
             aria-describedby={form.errors.role ? 'edit-user-role-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
               form.errors.role
                 ? 'border-red-500 dark:border-red-400'
-                : 'border-earth-300 dark:border-earth-500'
+                : 'border-lsc-border dark:border-earth-700'
             }`}
           >
             {USER_ROLES.map((role) => (
-              <option key={role} value={role} className="bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream">
+              <option key={role} value={role} className="bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream">
                 {role}
               </option>
             ))}
@@ -166,10 +166,10 @@ export default function EditUserModal({
                 is_active: e.target.value === 'active',
               }))
             }
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           >
             {USER_STATUS_OPTION_KEYS.map(({ value, labelKey }) => (
-              <option key={String(value)} value={value ? 'active' : 'inactive'} className="bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream">
+              <option key={String(value)} value={value ? 'active' : 'inactive'} className="bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream">
                 {t(labelKey)}
               </option>
             ))}
@@ -177,7 +177,7 @@ export default function EditUserModal({
         </div>
 
         {/* Account Status Info */}
-        <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 border border-earth-200 dark:border-earth-700 rounded-lg">
+        <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg">
           <p className="text-xs text-lsc-dark dark:text-lsc-cream space-y-1">
             <span className="block font-semibold">Account Info:</span>
             <span className="block">
@@ -204,12 +204,12 @@ export default function EditUserModal({
         )}
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+        <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
           <button
             type="button"
             onClick={onClose}
             disabled={form.loading}
-            className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
           >
             Cancel
           </button>

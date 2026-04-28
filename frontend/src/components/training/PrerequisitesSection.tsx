@@ -106,7 +106,7 @@ export default function PrerequisitesSection({
                         ${
                           isSelected
                             ? 'bg-lsc-orange border-lsc-orange'
-                            : 'border-lsc-border dark:border-earth-500'
+                            : 'border-lsc-border dark:border-earth-700'
                         }
                       `}
                       aria-hidden="true"

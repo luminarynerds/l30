@@ -84,7 +84,7 @@ export const FocusTimeWidget: React.FC = () => {
           <div className="space-y-2">
             <h4 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase">Today</h4>
             {todayBlocks.map((block) => (
-              <div key={block.id} className="text-sm p-2 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+              <div key={block.id} className="text-sm p-2 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
                 <div className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">
                   {block.work_type.replace(/_/g, ' ')}
                 </div>

@@ -117,7 +117,7 @@ const LibraryDashboardPage: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream">
               Library Operations Dashboard
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-2">
@@ -145,8 +145,8 @@ const LibraryDashboardPage: React.FC = () => {
                     className="fixed inset-0 z-30"
                     onClick={() => setCustomizeOpen(false)}
                   />
-                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 z-40 p-4">
-                    <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-40 p-4">
+                    <h3 className="text-sm font-semibold text-earth-900 dark:text-lsc-cream mb-3">
                       Show/Hide Tiles
                     </h3>
                     <div className="space-y-2">
@@ -173,7 +173,7 @@ const LibraryDashboardPage: React.FC = () => {
                     {hiddenTiles.length > 0 && (
                       <button
                         onClick={() => { resetToDefaults(); setCustomizeOpen(false); }}
-                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-earth-200 dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         Reset to defaults

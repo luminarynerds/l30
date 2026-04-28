@@ -123,7 +123,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="text-sm text-earth-800 dark:text-lsc-orange-light">
@@ -145,7 +145,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
               className={`border rounded-lg transition ${
                 isCompleted
                   ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                  : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
               }`}
             >
               <button
@@ -184,7 +184,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
               </button>
 
               {expandedService === service.key && (
-                <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-4 space-y-3">
+                <div className="bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 p-4 space-y-3">
                   {service.link && (
                     <a
                       href={service.link}
@@ -197,7 +197,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     </a>
                   )}
 
-                  <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded p-4 text-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 text-sm">
                     <p className="font-medium text-earth-900 dark:text-earth-50 mb-2">
                       Suggested message:
                     </p>
@@ -227,7 +227,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
       </div>
 
       {/* Summary */}
-      <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+      <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <p className="text-sm text-earth-700 dark:text-earth-200">
           <strong>Progress:</strong>{' '}
           {[website, phoneMessage, socialMedia, googleMaps, appleMaps].filter(Boolean)

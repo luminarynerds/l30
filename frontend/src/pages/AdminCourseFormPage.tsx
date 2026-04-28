@@ -455,7 +455,7 @@ export default function AdminCourseFormPage() {
             disabled={saving}
             className="
               px-6 py-4 rounded-xl font-semibold
-              border border-lsc-border dark:border-earth-500
+              border border-lsc-border dark:border-earth-700
               text-lsc-dark dark:text-lsc-cream
               hover:bg-lsc-cream dark:hover:bg-earth-700
               motion-safe:transition-colors

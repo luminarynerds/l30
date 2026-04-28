@@ -55,7 +55,7 @@ export function CrudTable<T>({
 }: CrudTableProps<T>): React.ReactElement {
   if (loading) {
     return (
-      <div className="flex justify-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="flex justify-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <RefreshCw
           className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
           aria-hidden="true"
@@ -66,7 +66,7 @@ export function CrudTable<T>({
 
   if (!rows || rows.length === 0) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 py-12 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 py-12 text-center">
         {EmptyIcon && (
           <EmptyIcon
             className="h-12 w-12 mx-auto text-earth-600 dark:text-earth-400 mb-3"
@@ -79,7 +79,7 @@ export function CrudTable<T>({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full" aria-label={ariaLabel}>
           <thead className="bg-earth-50 dark:bg-earth-700">
@@ -108,7 +108,7 @@ export function CrudTable<T>({
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
             {rows.map((row) => (
               <tr
                 key={getRowKey(row)}

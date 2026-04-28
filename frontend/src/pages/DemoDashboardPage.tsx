@@ -274,10 +274,10 @@ export default function DemoDashboardPage(): React.ReactElement {
           return (
             <div
               key={tier.id}
-              className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border transition-colors duration-300 ${
+              className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border transition-colors duration-300 ${
                 enabled
                   ? 'border-[#8B5E5E]/30 dark:border-[#8B5E5E]/20'
-                  : 'border-earth-200 dark:border-earth-700'
+                  : 'border-lsc-border dark:border-earth-700'
               }`}
             >
               {/* Tier Header */}
@@ -299,7 +299,7 @@ export default function DemoDashboardPage(): React.ReactElement {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {tier.name}
                     </h2>
                     {tier.locked && (
@@ -410,7 +410,7 @@ export default function DemoDashboardPage(): React.ReactElement {
       </div>
 
       {/* Bottom Status Bar */}
-      {!staticMode && <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 z-40">
+      {!staticMode && <div className="fixed bottom-0 left-0 right-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 z-40">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">

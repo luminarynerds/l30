@@ -87,8 +87,8 @@ function StatCard({ icon: Icon, label, value, alert }: {
   alert?: boolean
 }) {
   return (
-    <div className={`bg-white dark:bg-earth-800 rounded-xl border p-4 ${
-      alert ? 'border-amber-300 dark:border-amber-700' : 'border-earth-200 dark:border-earth-700'
+    <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-4 ${
+      alert ? 'border-amber-300 dark:border-amber-700' : 'border-lsc-border dark:border-earth-700'
     }`}>
       <div className="flex items-center gap-3">
         <div className={`p-2 rounded-lg ${alert ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-earth-50 dark:bg-earth-900'}`}>
@@ -172,7 +172,7 @@ export default function StaffStorytimePage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
               <Baby className="w-6 h-6" aria-hidden="true" />
               Storytime Program
             </h1>
@@ -212,20 +212,20 @@ export default function StaffStorytimePage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading storytime data">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-gold" />
           </div>
         ) : (
           <div className="space-y-8">
             {/* Series Table */}
             <div>
-              <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Series</h2>
+              <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Series</h2>
               {(seriesList?.length ?? 0) === 0 ? (
-                <div className="text-center py-12 text-earth-600 dark:text-earth-400 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+                <div className="text-center py-12 text-earth-600 dark:text-earth-400 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                   <Baby className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
                   <p>No storytime series yet. Create one to get started.</p>
                 </div>
               ) : (
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
                   <table className="w-full text-left">
                     <thead className="bg-earth-50 dark:bg-earth-900">
                       <tr>
@@ -299,8 +299,8 @@ export default function StaffStorytimePage(): React.ReactElement {
             {/* Upcoming Sessions */}
             {sessions && sessions.length > 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Upcoming Sessions</h2>
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+                <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Upcoming Sessions</h2>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
                   <table className="w-full text-left">
                     <thead className="bg-earth-50 dark:bg-earth-900">
                       <tr>
@@ -342,7 +342,7 @@ export default function StaffStorytimePage(): React.ReactElement {
         )}
 
         {/* Content Library Tabs */}
-        <div className="border-b border-earth-200 dark:border-earth-700 mb-6 mt-8">
+        <div className="border-b border-lsc-border dark:border-earth-700 mb-6 mt-8">
           <nav className="flex gap-4">
             {(['program', 'books', 'songs', 'rhymes'] as ContentTab[]).map(tab => (
               <button key={tab} onClick={() => setContentTab(tab)} className={`pb-3 px-1 border-b-2 font-medium capitalize text-sm ${contentTab === tab ? 'border-lsc-gold text-lsc-gold' : 'border-transparent text-earth-600 dark:text-earth-400'}`}>{tab}</button>
@@ -353,13 +353,13 @@ export default function StaffStorytimePage(): React.ReactElement {
         {contentTab !== 'program' && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">{contentTab} Library</h2>
+              <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">{contentTab} Library</h2>
               <button onClick={() => { setContentForm({ title: '', author: '', text: '', lyrics: '', illustrator: '' }); setShowAddContent(true) }} className="inline-flex items-center gap-2 px-3 py-1.5 bg-lsc-gold text-white rounded-lg text-sm hover:bg-lsc-gold/90">
                 <Plus className="w-4 h-4" /> Add {contentTab.slice(0, -1)}
               </button>
             </div>
             {contentItems && contentItems.length > 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 divide-y divide-earth-100 dark:divide-earth-700">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 divide-y divide-earth-100 dark:divide-earth-700">
                 {contentItems.map(item => (
                   <div key={item.id} className="px-4 py-3 flex items-center justify-between">
                     <div>
@@ -371,47 +371,47 @@ export default function StaffStorytimePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-earth-600 dark:text-earth-400 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+              <div className="text-center py-8 text-earth-600 dark:text-earth-400 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 No {contentTab} yet. Add some to build your library.
               </div>
             )}
 
             {showAddContent && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full">
-                  <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">Add {contentTab.slice(0, -1)}</h3>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+                  <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                    <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">Add {contentTab.slice(0, -1)}</h3>
                     <button onClick={() => setShowAddContent(false)} className="text-earth-600 hover:text-earth-700"><span className="sr-only">Close</span>&times;</button>
                   </div>
                   <form onSubmit={handleAddContent} className="p-4 space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Title *</label>
-                      <input type="text" required value={contentForm.title} onChange={e => setContentForm({...contentForm, title: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
+                      <input type="text" required value={contentForm.title} onChange={e => setContentForm({...contentForm, title: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">{contentTab === 'songs' ? 'Composer' : 'Author'}</label>
-                      <input type="text" value={contentForm.author} onChange={e => setContentForm({...contentForm, author: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
+                      <input type="text" value={contentForm.author} onChange={e => setContentForm({...contentForm, author: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
                     </div>
                     {contentTab === 'books' && (
                       <div>
                         <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Illustrator</label>
-                        <input type="text" value={contentForm.illustrator || ''} onChange={e => setContentForm({...contentForm, illustrator: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
+                        <input type="text" value={contentForm.illustrator || ''} onChange={e => setContentForm({...contentForm, illustrator: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
                       </div>
                     )}
                     {contentTab === 'songs' && (
                       <div>
                         <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Lyrics</label>
-                        <textarea value={contentForm.lyrics} onChange={e => setContentForm({...contentForm, lyrics: e.target.value})} rows={4} className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
+                        <textarea value={contentForm.lyrics} onChange={e => setContentForm({...contentForm, lyrics: e.target.value})} rows={4} className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
                       </div>
                     )}
                     {contentTab === 'rhymes' && (
                       <div>
                         <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Text *</label>
-                        <textarea required value={contentForm.text} onChange={e => setContentForm({...contentForm, text: e.target.value})} rows={4} className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
+                        <textarea required value={contentForm.text} onChange={e => setContentForm({...contentForm, text: e.target.value})} rows={4} className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50" />
                       </div>
                     )}
                     <div className="flex justify-end gap-2 pt-2">
-                      <button type="button" onClick={() => setShowAddContent(false)} className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300">Cancel</button>
+                      <button type="button" onClick={() => setShowAddContent(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-earth-700 dark:text-earth-300">Cancel</button>
                       <button type="submit" disabled={addingContent} className="px-4 py-2 rounded-lg bg-lsc-gold text-white hover:bg-lsc-gold/90 disabled:opacity-50">
                         {addingContent ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}
                       </button>

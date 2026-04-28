@@ -382,7 +382,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center gap-2 mb-4">
               <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Date Range Filter</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Date Range Filter</h2>
             </div>
             <div className="grid md:grid-cols-3 gap-4">
               <div>
@@ -485,7 +485,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
           {utilization && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                   Room Utilization
                 </h2>
@@ -546,7 +546,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
               {/* By Hour */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                     <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Popular Hours
                   </h2>
@@ -580,7 +580,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
 
               {/* By Day of Week */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                   Popular Days
                 </h2>
@@ -610,7 +610,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
             <div className="grid md:grid-cols-2 gap-6">
               {/* No-Show Summary */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
                   No-Show Statistics
                 </h2>
@@ -639,7 +639,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
               {/* Top No-Show Patrons */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                     <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Top No-Show Patrons
                   </h2>
@@ -687,7 +687,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
           {/* No-Show Weekly Trend */}
           {noShows && noShows.weekly_trend.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                 <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 No-Show Trend by Week
               </h2>
@@ -739,7 +739,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
           {utilization && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   Detailed Room Performance
                 </h2>
               </div>

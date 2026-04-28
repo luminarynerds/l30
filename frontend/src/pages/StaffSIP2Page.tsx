@@ -414,7 +414,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               onClick={() => setViewMode("terminals")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "terminals"
-                  ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                   : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >
@@ -425,7 +425,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               onClick={() => setViewMode("transactions")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "transactions"
-                  ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                   : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >
@@ -448,13 +448,13 @@ export default function StaffSIP2Page(): React.ReactElement {
                     aria-label={t('aria.staffSIP2.searchTerminals')}
                     value={terminalSearch}
                     onChange={(e) => setTerminalSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
                 <select
                   value={terminalFilter}
                   onChange={(e) => setTerminalFilter(e.target.value as "all" | "active" | "inactive")}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
                   <option value="all">All Terminals</option>
                   <option value="active">Active Only</option>
@@ -471,7 +471,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                 ) : terminals.length === 0 ? (
                   <div className="p-8 text-center">
                     <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Terminals Found
                     </h3>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -608,7 +608,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                 <select
                   value={transactionFilters.terminal_id}
                   onChange={(e) => setTransactionFilters({ ...transactionFilters, terminal_id: e.target.value })}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
                   <option value="">All Terminals</option>
                   {terminals.map((t) => (
@@ -618,7 +618,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                 <select
                   value={transactionFilters.command}
                   onChange={(e) => setTransactionFilters({ ...transactionFilters, command: e.target.value })}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
                   <option value="">All Commands</option>
                   {SIP2_COMMANDS.map((c) => (
@@ -628,7 +628,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                 <select
                   value={transactionFilters.success}
                   onChange={(e) => setTransactionFilters({ ...transactionFilters, success: e.target.value as "" | "true" | "false" })}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
                   <option value="">All Results</option>
                   <option value="true">Successful</option>
@@ -645,7 +645,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                 ) : transactions.length === 0 ? (
                   <div className="p-8 text-center">
                     <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Transactions Found
                     </h3>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -781,7 +781,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     onChange={(e) => setTerminalForm({ ...terminalForm, terminal_id: e.target.value })}
                     disabled={isEditing}
                     placeholder={t('placeholder.staffSIP2.egSc001')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
                   />
                 </div>
                 <div>
@@ -793,7 +793,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     value={terminalForm.name}
                     onChange={(e) => setTerminalForm({ ...terminalForm, name: e.target.value })}
                     placeholder={t('placeholder.staffSIP2.egMainEntranceCheckout')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -806,7 +806,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   value={terminalForm.description}
                   onChange={(e) => setTerminalForm({ ...terminalForm, description: e.target.value })}
                   placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -819,7 +819,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     value={terminalForm.location}
                     onChange={(e) => setTerminalForm({ ...terminalForm, location: e.target.value })}
                     placeholder={t('placeholder.staffSIP2.egFirstFloor')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -831,7 +831,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     value={terminalForm.institution_id}
                     onChange={(e) => setTerminalForm({ ...terminalForm, institution_id: e.target.value })}
                     placeholder={t('placeholder.cashDrawer.optional')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -844,7 +844,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   value={terminalForm.password}
                   onChange={(e) => setTerminalForm({ ...terminalForm, password: e.target.value })}
                   placeholder={isEditing ? "Leave blank to keep current" : "Set a password"}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
 

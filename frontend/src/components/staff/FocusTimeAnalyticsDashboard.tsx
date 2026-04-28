@@ -40,7 +40,7 @@ const MetricCard: React.FC<{
 }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
   const bgColor = {
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
     orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
     red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
   }[color]
@@ -145,7 +145,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
+        <h2 className="text-2xl font-serif font-bold mb-2">Focus Time Analytics</h2>
         <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeAnalyticsDashboard.trackYourDeepWorkPatterns')}</p>
       </div>
 
@@ -348,7 +348,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.avgDuration < 1 && (
-                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
                       <strong>Short blocks:</strong> Your average focus block is{' '}
@@ -359,7 +359,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.totalBlocks < 4 && (
-                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
                       <strong>Low volume:</strong> You're scheduling less than 1 block per week.

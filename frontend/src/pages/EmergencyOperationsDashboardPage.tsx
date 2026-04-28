@@ -170,7 +170,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {stats.offline_status && (
             <button
               onClick={() => navigate("/emergency-operations/data-sync")}
-              className="p-4 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-100 transition-colors text-left"
+              className="p-4 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-100 transition-colors text-left"
             >
               <div className="flex items-center gap-3 mb-2">
                 <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -257,7 +257,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         {/* Management Sections */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Critical Actions */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-red-600" />
               Critical Actions
@@ -288,7 +288,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           </div>
 
           {/* Recovery & Assessment */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
               <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Recovery & Assessment
@@ -320,7 +320,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         </div>
 
         {/* Service Continuity Info */}
-        <div className="mt-6 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-6">
+        <div className="mt-6 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3 flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Service Continuity Status

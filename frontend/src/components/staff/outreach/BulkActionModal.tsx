@@ -55,7 +55,7 @@ export function BulkActionModal({
                 <select
                   value={newPartnerStatus}
                   onChange={(e) => setNewPartnerStatus(e.target.value as PartnerStatus)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -75,7 +75,7 @@ export function BulkActionModal({
                   onChange={(e) => setCancellationReason(e.target.value)}
                   placeholder={t('placeholder.staffOutreach.cancellationReason')}
                   rows={3}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 />
               </>
             )}
@@ -95,7 +95,7 @@ export function BulkActionModal({
                     max={90}
                     value={extensionDays}
                     onChange={(e) => setExtensionDays(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </>
@@ -111,7 +111,7 @@ export function BulkActionModal({
                   onChange={(e) => setForfeitReason(e.target.value)}
                   placeholder={t('placeholder.staffOutreach.reasonForForfeiture')}
                   rows={3}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 />
               </>
             )}

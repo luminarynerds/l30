@@ -41,7 +41,7 @@ export default function StaffReviewsPage() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <Star className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Reviews</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Reviews</h1>
       </div>
 
       {isLoading ? (

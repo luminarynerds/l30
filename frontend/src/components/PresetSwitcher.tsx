@@ -33,7 +33,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
   }
 
   return (
-    <div className="p-6 bg-white dark:bg-earth-800 rounded-lg shadow-lg">
+    <div className="p-6 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg">
       <div className="mb-6">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Accessibility Presets

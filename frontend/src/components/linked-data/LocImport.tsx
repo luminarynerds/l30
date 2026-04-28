@@ -259,7 +259,7 @@ export default function LocImport({
             {results.map((result) => (
               <div
                 key={result.uri}
-                className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
+                className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-border dark:hover:border-earth-600 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">

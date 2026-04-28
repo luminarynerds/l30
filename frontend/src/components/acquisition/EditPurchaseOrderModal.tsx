@@ -315,7 +315,7 @@ export default function EditPurchaseOrderModal({
       className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
       title="Lookup ISBN"
     >
-      {isbnLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+      {isbnLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
     </button>
   )
 
@@ -347,7 +347,7 @@ export default function EditPurchaseOrderModal({
         <div className="p-6 space-y-6">
           {/* PO Metadata Section */}
           <div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="po-vendor-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
@@ -445,7 +445,7 @@ export default function EditPurchaseOrderModal({
           {/* Line Items Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Line Items</h3>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Line Items</h3>
               <button
                 onClick={() => setShowAddItem(true)}
                 disabled={!isEditable || loading || showAddItem}

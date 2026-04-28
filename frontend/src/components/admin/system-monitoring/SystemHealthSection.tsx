@@ -127,7 +127,7 @@ function DependencyCard({
   children?: React.ReactNode
 }) {
   return (
-    <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
@@ -239,7 +239,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={refresh}
                     disabled={loading}
                     aria-label="Refresh health data now"
-                    className="p-2 rounded-lg bg-white/90 dark:bg-earth-800/40 hover:bg-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-white"
+                    className="p-2 rounded-lg bg-white/90 dark:bg-earth-800/40 hover:bg-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
                   >
                     <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
                   </button>
@@ -248,7 +248,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={() => setAutoRefresh(!autoRefresh)}
                     aria-pressed={autoRefresh}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      autoRefresh ? 'bg-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-white' : 'bg-white/20 hover:bg-white/30 text-white'
+                      autoRefresh ? 'bg-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-white/20 hover:bg-white/30 text-white'
                     }`}
                   >
                     {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
@@ -358,7 +358,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     <HardDrive className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Cache Status
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
                       <HealthChip
                         status={toHealthStatus(data.checks.cache.status)}
@@ -380,7 +380,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Scheduled Jobs ({data.checks.scheduler.jobs.length})
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm" aria-label={t('aria.adminSystemHealth.scheduledJobs')}>
                         <thead>
@@ -416,7 +416,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     </h2>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {Object.entries(data.checks.websockets.patron.channel_subscriptions).map(([ch, count]) => (
-                        <div key={ch} className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
+                        <div key={ch} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
                           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
                           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{count}</p>
                         </div>

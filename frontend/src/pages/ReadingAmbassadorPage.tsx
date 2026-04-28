@@ -200,7 +200,7 @@ export default function ReadingAmbassadorPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Total Ambassadors
             </h3>
@@ -208,7 +208,7 @@ export default function ReadingAmbassadorPage() {
               {certifications.length}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Active
             </h3>
@@ -216,7 +216,7 @@ export default function ReadingAmbassadorPage() {
               {certifications.filter((c) => c.status === 'active').length}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Pending
             </h3>
@@ -224,7 +224,7 @@ export default function ReadingAmbassadorPage() {
               {certifications.filter((c) => c.status === 'pending').length}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Expired
             </h3>
@@ -235,7 +235,7 @@ export default function ReadingAmbassadorPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label htmlFor="school-filter" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
@@ -245,7 +245,7 @@ export default function ReadingAmbassadorPage() {
                 id="school-filter"
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -263,7 +263,7 @@ export default function ReadingAmbassadorPage() {
                 id="level-filter"
                 value={filterLevel}
                 onChange={(e) => setFilterLevel(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Levels --</option>
                 {levels.map((level) => (
@@ -281,7 +281,7 @@ export default function ReadingAmbassadorPage() {
                 id="status-filter"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Status --</option>
                 {statuses.map((status) => (
@@ -300,7 +300,7 @@ export default function ReadingAmbassadorPage() {
             Loading certifications...
           </div>
         ) : filteredCerts.length === 0 ? (
-          <div aria-live="polite" className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+          <div aria-live="polite" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
             <p className="text-earth-600 dark:text-earth-300">
               No reading ambassador certifications found.
             </p>
@@ -310,7 +310,7 @@ export default function ReadingAmbassadorPage() {
             {filteredCerts.map((cert) => (
               <div
                 key={cert.id}
-                className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -411,8 +411,8 @@ export default function ReadingAmbassadorPage() {
             aria-labelledby="cert-modal-title"
             onKeyDown={(e) => { if (e.key === 'Escape') setShowCertModal(false) }}
           >
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
-              <h2 id="cert-modal-title" className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
+              <h2 id="cert-modal-title" className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
                 Reading Ambassador Certificate
               </h2>
 
@@ -440,7 +440,7 @@ export default function ReadingAmbassadorPage() {
                   </p>
                 </div>
 
-                <div className="border-t-2 border-earth-300 dark:border-earth-500 pt-6">
+                <div className="border-t-2 border-lsc-border dark:border-earth-700 pt-6">
                   <p className="text-sm text-earth-600 dark:text-earth-300">Date Earned</p>
                   <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
                     {selectedCert.date_earned ? new Date(selectedCert.date_earned).toLocaleDateString() : 'N/A'}
@@ -485,8 +485,8 @@ export default function ReadingAmbassadorPage() {
             aria-labelledby="create-cert-title"
             onKeyDown={(e) => { if (e.key === 'Escape') setShowCreateModal(false) }}
           >
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-8 my-8">
-              <h2 id="create-cert-title" className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-8 my-8">
+              <h2 id="create-cert-title" className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
                 New Ambassador Certification
               </h2>
 
@@ -500,7 +500,7 @@ export default function ReadingAmbassadorPage() {
                     type="number"
                     value={newCert.user_id}
                     onChange={(e) => setNewCert({ ...newCert, user_id: e.target.value })}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                     placeholder="Teacher's user ID"
                   />
                 </div>
@@ -513,7 +513,7 @@ export default function ReadingAmbassadorPage() {
                     id="create-school"
                     value={newCert.partner_id}
                     onChange={(e) => setNewCert({ ...newCert, partner_id: e.target.value })}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                   >
                     <option value="">-- Select School --</option>
                     {schools.map((school) => (
@@ -539,7 +539,7 @@ export default function ReadingAmbassadorPage() {
                         certification_name: `Reading Ambassador - ${level.charAt(0).toUpperCase() + level.slice(1)}`,
                       })
                     }}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                   >
                     <option value="bronze">Bronze</option>
                     <option value="silver">Silver</option>
@@ -557,7 +557,7 @@ export default function ReadingAmbassadorPage() {
                     type="text"
                     value={newCert.certification_name}
                     onChange={(e) => setNewCert({ ...newCert, certification_name: e.target.value })}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                   />
                 </div>
               </div>

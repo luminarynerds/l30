@@ -45,7 +45,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 const COLOR_MAP: Record<string, { bg: string; border: string; text: string }> = {
   blue: {
     bg: 'bg-earth-50 dark:bg-earth-800/20',
-    border: 'border-earth-200 dark:border-earth-700',
+    border: 'border-lsc-border dark:border-earth-700',
     text: 'text-lsc-orange dark:text-lsc-orange-light',
   },
   green: {
@@ -90,7 +90,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
     <div
       className={`
         relative rounded-xl border-2 transition-all
-        ${isActive ? `${colors.border} ${colors.bg}` : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'}
+        ${isActive ? `${colors.border} ${colors.bg}` : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'}
       `}
     >
       <button
@@ -227,13 +227,13 @@ export function AccessibilityPresetSelector({
             placeholder={t('placeholder.accessibility.searchPresets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
             aria-label={t('aria.accessibility.searchAccessibilityPresets')}
           />
         </div>
         <button
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           aria-label={t('aria.accessibility.resetToDefaultSettings')}
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />

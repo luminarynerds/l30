@@ -83,7 +83,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                   {/* Title */}
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-earth-900 dark:text-white">
+                      <p className="font-medium text-earth-900 dark:text-lsc-cream">
                         {item.item_title}
                       </p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">
@@ -95,7 +95,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                   {/* Patron */}
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-earth-900 dark:text-white">
+                      <p className="font-medium text-earth-900 dark:text-lsc-cream">
                         {item.patron_name}
                       </p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">
@@ -120,7 +120,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                   {/* Fine */}
                   <td className="px-4 py-3 text-right">
                     <div>
-                      <p className="font-semibold text-earth-900 dark:text-white">
+                      <p className="font-semibold text-earth-900 dark:text-lsc-cream">
                         ${item.fine_amount.toFixed(2)}
                       </p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">

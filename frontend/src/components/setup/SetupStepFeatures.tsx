@@ -193,7 +193,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-2">
+      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
         What does your library offer?
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -212,7 +212,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
               className={`relative p-5 rounded-xl border-2 text-left transition-all ${
                 selected
                   ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
               }`}
             >
               {p.star && (
@@ -220,7 +220,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
                   Recommended
                 </span>
               )}
-              <h3 className="font-bold text-earth-900 dark:text-white mb-1">{p.title}</h3>
+              <h3 className="font-bold text-earth-900 dark:text-lsc-cream mb-1">{p.title}</h3>
               <p className="text-sm text-earth-600 dark:text-earth-400">{p.desc}</p>
             </button>
           )
@@ -232,13 +232,13 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
       )}
 
       {/* Customize accordion */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm mb-8">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm mb-8">
         <button
           type="button"
           onClick={() => setCustomizeOpen(!customizeOpen)}
           className="w-full flex items-center justify-between px-6 py-4 text-left"
         >
-          <span className="font-medium text-earth-900 dark:text-white">Customize</span>
+          <span className="font-medium text-earth-900 dark:text-lsc-cream">Customize</span>
           {customizeOpen ? (
             <ChevronUp aria-hidden="true" className="w-5 h-5 text-earth-500" />
           ) : (
@@ -292,7 +292,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Back
         </button>

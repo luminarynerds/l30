@@ -84,7 +84,7 @@ export default function PrintJobDetailPanel({
     <div className={`flex flex-col h-full ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Job Details</h2>
+        <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100">Job Details</h2>
         {onClose && (
           <button
             onClick={onClose}
@@ -118,7 +118,7 @@ export default function PrintJobDetailPanel({
         </div>
 
         {/* Release Code */}
-        <div className="mb-6 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <div className="mb-6 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
           <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">Release Code</p>
           <p className="font-mono text-2xl font-bold text-earth-900 dark:text-earth-200 text-center">
             {job.release_code}
@@ -151,7 +151,7 @@ export default function PrintJobDetailPanel({
         </div>
 
         {/* Cost */}
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 mb-4">
           <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Total Cost</p>
           <p className="text-3xl font-bold text-green-700 dark:text-green-300">
             ${job.cost.toFixed(2)}
@@ -186,7 +186,7 @@ export default function PrintJobDetailPanel({
         )}
 
         {isAlreadyReleased && (
-          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-center font-semibold">
+          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-center font-semibold">
             Job already released
           </div>
         )}

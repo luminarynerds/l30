@@ -88,7 +88,7 @@ export default function EventManagementPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function EventManagementPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'all'
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
                 All Events
@@ -207,7 +207,7 @@ export default function EventManagementPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'upcoming'
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
                 Upcoming
@@ -218,7 +218,7 @@ export default function EventManagementPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'past'
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
                 Past
@@ -234,7 +234,7 @@ export default function EventManagementPage(): React.ReactElement {
                   aria-label={t('aria.eventManagement.searchByTitle')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
             </div>

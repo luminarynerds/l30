@@ -96,7 +96,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
           badge: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
           bar: "bg-green-500",
           border: "border-lsc-border dark:border-earth-700",
-          bg: "bg-white dark:bg-earth-800",
+          bg: "bg-lsc-white dark:bg-earth-800",
         }
     }
   }
@@ -123,7 +123,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Budget Intelligence
         </h3>
         <button

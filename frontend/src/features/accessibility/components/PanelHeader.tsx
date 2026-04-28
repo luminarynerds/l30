@@ -17,7 +17,7 @@ export default function PanelHeader({
   closeLabel
 }: PanelHeaderProps) {
   return (
-    <div className="p-4 border-b dark:border-dark-border sticky top-0 bg-white dark:bg-dark-bg dark:bg-dark-bg-secondary z-10">
+    <div className="p-4 border-b dark:border-dark-border sticky top-0 bg-lsc-white dark:bg-dark-bg dark:bg-dark-bg-secondary z-10">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Eye

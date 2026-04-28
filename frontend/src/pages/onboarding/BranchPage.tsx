@@ -68,7 +68,7 @@ export default function BranchPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Which branch is closest to you?
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -81,7 +81,7 @@ export default function BranchPage(): React.ReactElement {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-28 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse" />
+                <div key={i} className="h-28 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse" />
               ))}
             </div>
           ) : branches.length === 0 ? (
@@ -99,7 +99,7 @@ export default function BranchPage(): React.ReactElement {
                   className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
                     selected
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                   }`}
                   aria-pressed={selected}
                 >
@@ -149,7 +149,7 @@ export default function BranchPage(): React.ReactElement {
 
         {/* Upcoming events placeholder */}
         {selectedBranchId && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
               <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream">

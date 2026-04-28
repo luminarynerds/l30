@@ -166,7 +166,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5 text-sm"
+            className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5 text-sm"
           >
             <option value="">All</option>
             <option value="pending_approval">Pending</option>
@@ -180,8 +180,8 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
 
         {/* Volunteers Table */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border dark:border-earth-700">
-          <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <GraduationCap className="w-5 h-5" /> Volunteers
             </h2>
           </div>
@@ -241,8 +241,8 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
 
         {/* Advisory Board */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border dark:border-earth-700">
-          <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Award className="w-5 h-5 text-lsc-orange" /> Teen Advisory Board
             </h2>
           </div>

@@ -12,7 +12,7 @@ export function AccessibilityScene() {
             <Eye className="w-7 h-7 text-teal-600" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.margaretAposSStory')}</h3>
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.margaretAposSStory')}</h3>
             <p className="text-earth-600 dark:text-earth-300 mt-1">
               Margaret, 74, is legally blind. Before L30, she couldn&apos;t use any library website independently.
               Now she searches the catalog, places holds, and manages her account&mdash;all with a screen reader.
@@ -32,7 +32,7 @@ export function AccessibilityScene() {
             { title: 'High Contrast Mode', detail: 'Toggle in user preferences, persisted across sessions', icon: Eye, status: 'Built In' },
             { title: 'Reduced Motion', detail: 'Respects prefers-reduced-motion, no forced animations', icon: RefreshCw, status: 'Automatic' },
           ].map((f) => (
-            <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div key={f.title} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
               <div className="flex items-center gap-2 mb-2">
                 <f.icon className="w-4 h-4 text-teal-600" />
                 <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
@@ -46,7 +46,7 @@ export function AccessibilityScene() {
         </StaggeredList>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-green-500" />
           Automated Accessibility Testing

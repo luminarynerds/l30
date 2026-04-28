@@ -40,10 +40,10 @@ export default function StaffOnboardingPage(): React.ReactElement {
   return (
       <AdminShell title="Staff Onboarding">
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
+      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">
         {t('staff.onboarding.title', 'Staff Onboarding')}
       </h1>
-      <div className="flex gap-2 border-b border-earth-200 dark:border-earth-700">
+      <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setSearchParams({ tab: 'overview' })}
           className={tab === 'overview' ? activeClass : inactiveClass}
@@ -67,7 +67,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
         ) : (
           <div className="space-y-3">
             {onboardings.map((ob) => (
-              <div key={ob.id} className="p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900">
+              <div key={ob.id} className="p-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900">
                 <div className="flex justify-between items-center">
                   <div>
                     <span className="font-medium text-earth-900 dark:text-earth-100">{ob.user_name || `Staff #${ob.user_id}`}</span>

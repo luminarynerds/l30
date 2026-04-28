@@ -119,7 +119,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
             <p className="font-semibold mb-4">Question {idx + 1}: {question.question_text}</p>
             <div className="space-y-2">
               {question.options.map((option, optionIdx) => (
-                <label key={optionIdx} className={`flex items-center p-3 border rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 ${answers[question.id] === optionIdx ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20' : 'border-earth-200 dark:border-earth-600'}`}>
+                <label key={optionIdx} className={`flex items-center p-3 border rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 ${answers[question.id] === optionIdx ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20' : 'border-lsc-border dark:border-earth-600'}`}>
                   <input type="radio" name={`question-${question.id}`} checked={answers[question.id] === optionIdx} onChange={() => handleAnswerSelect(question.id, optionIdx)} className="w-4 h-4" />
                   <span className="ml-3">{option.text}</span>
                 </label>

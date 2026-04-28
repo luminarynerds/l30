@@ -177,11 +177,11 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
         Item Lifecycle History ({events.length} event{events.length !== 1 ? 's' : ''})
       </h3>
 
-      <div className="relative border-l-2 border-earth-300 dark:border-earth-500 pl-6 space-y-6">
+      <div className="relative border-l-2 border-lsc-border dark:border-earth-700 pl-6 space-y-6">
         {events.map((event, _index) => {
           const isExpanded = expandedEvents.has(event.id)
           const hasMetadata = event.metadata && Object.keys(event.metadata).length > 0
@@ -189,7 +189,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
           return (
             <div key={event.id} className="relative">
               {/* Timeline dot */}
-              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white dark:bg-earth-800 border-2 border-earth-400 dark:border-earth-500 flex items-center justify-center">
+              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-lsc-white dark:bg-earth-800 border-2 border-earth-400 dark:border-earth-700 flex items-center justify-center">
                 {(() => {
                   const IconComponent = eventTypeIcons[event.event_type]
                   return <IconComponent className="w-3 h-3" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
               </div>
 
               {/* Event card */}
-              <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
@@ -232,7 +232,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
                 {/* Expanded metadata */}
                 {isExpanded && hasMetadata && (
-                  <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
                     <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 mb-2">Details:</p>
                     <div className="bg-earth-50 dark:bg-earth-900 rounded p-2">
                       <pre className="text-xs text-earth-600 dark:text-earth-300 overflow-x-auto">

@@ -46,7 +46,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           My Holds
         </h2>
         <button
@@ -76,7 +76,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
           {holds.map((hold) => (
             <div
               key={hold.id}
-              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">

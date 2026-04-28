@@ -64,7 +64,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-950 border-b border-lsc-dark/10 dark:border-lsc-cream/10 sticky top-0 z-40">
+      <div className="bg-lsc-white dark:bg-earth-950 border-b border-lsc-dark/10 dark:border-lsc-cream/10 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -196,7 +196,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                 <BookOpen className="w-8 h-8 text-education-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Reading Program Dashboard
                 </h1>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
@@ -247,7 +247,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Reading Programs Section */}
-          <div className="lg:col-span-2 bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
+          <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
             <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -294,7 +294,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           {/* Sidebar - Badges & Quick Stats */}
           <div className="space-y-6">
             {/* School Badges */}
-            <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
+            <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
               <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                 School Badges
@@ -352,7 +352,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         </div>
 
         {/* Reading Lists Section */}
-        <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
+        <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
           <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Shared Reading Lists
@@ -390,7 +390,7 @@ function MetricCard({
   trend: string
 }): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">{label}</span>
         <div className="text-education-primary">{icon}</div>

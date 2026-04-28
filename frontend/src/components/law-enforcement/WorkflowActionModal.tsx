@@ -68,7 +68,7 @@ export function WorkflowActionModal({
                       data: { ...workflowAction.data, status: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">Select status</option>
                   <option value="pending">Pending Review</option>
@@ -86,7 +86,7 @@ export function WorkflowActionModal({
                   onChange={(e) => onNoteChange(e.target.value)}
                   rows={3}
                   placeholder={t('placeholder.adminLawEnforcement.legalReviewNotes')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             </>
@@ -105,7 +105,7 @@ export function WorkflowActionModal({
                     data: { ...workflowAction.data, status: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Select status</option>
                 <option value="received">Received</option>
@@ -133,7 +133,7 @@ export function WorkflowActionModal({
                       data: { ...workflowAction.data, response_date: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -145,7 +145,7 @@ export function WorkflowActionModal({
                   onChange={(e) => onNoteChange(e.target.value)}
                   rows={3}
                   placeholder={t('placeholder.adminLawEnforcement.summaryOfResponse')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             </>
@@ -165,7 +165,7 @@ export function WorkflowActionModal({
                     data: { ...workflowAction.data, notification_date: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           )}

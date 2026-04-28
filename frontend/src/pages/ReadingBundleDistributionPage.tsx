@@ -196,7 +196,7 @@ export default function ReadingBundleDistributionPage() {
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
@@ -205,7 +205,7 @@ export default function ReadingBundleDistributionPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -223,7 +223,7 @@ export default function ReadingBundleDistributionPage() {
               <select
                 value={filterTheme}
                 onChange={(e) => setFilterTheme(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Themes --</option>
                 {themes.map((theme) => (
@@ -275,7 +275,7 @@ export default function ReadingBundleDistributionPage() {
                 Loading bundles...
               </div>
             ) : filteredBundles.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                 <p className="text-earth-600 dark:text-earth-300">{t('readingBundleDistribution.noReadingBundlesAvailable')}</p>
               </div>
             ) : (
@@ -283,7 +283,7 @@ export default function ReadingBundleDistributionPage() {
                 {filteredBundles.map((bundle) => (
                   <div
                     key={bundle.id}
-                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                   >
                     <div className="flex justify-between items-start mb-4">
                       <div>
@@ -354,7 +354,7 @@ export default function ReadingBundleDistributionPage() {
 
         {/* Distributions */}
         {view === 'distributions' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {distributions.length === 0 ? (
               <div className="p-12 text-center text-earth-600 dark:text-earth-300">
                 No bundles distributed yet.
@@ -362,7 +362,7 @@ export default function ReadingBundleDistributionPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         Bundle
@@ -430,8 +430,8 @@ export default function ReadingBundleDistributionPage() {
         {/* Distribution Modal */}
         {showDistributionModal && selectedBundle && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="distribute-modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setShowDistributionModal(false) }}>
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 id="distribute-modal-title" className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 id="distribute-modal-title" className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Distribute Bundle
               </h2>
 
@@ -450,7 +450,7 @@ export default function ReadingBundleDistributionPage() {
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder={t('placeholder.readingBundleDistribution.enterStudentName')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -464,7 +464,7 @@ export default function ReadingBundleDistributionPage() {
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
                     placeholder={t('placeholder.readingBundleDistribution.eg3rdGradeA')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

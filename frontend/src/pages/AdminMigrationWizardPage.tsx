@@ -42,7 +42,7 @@ export default function AdminMigrationWizardPage() {
       case 'executing':
         return 'bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80'
       default:
-        return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+        return 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
     }
   }
 
@@ -69,59 +69,59 @@ export default function AdminMigrationWizardPage() {
         )}
 
         {/* Migration History */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-            <h3 className="font-semibold text-gray-900 dark:text-white">Migration History</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
+          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Migration History</h3>
             <button
               onClick={loadHistory}
               disabled={loading}
-              className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-50"
+              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-white disabled:opacity-50"
             >
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
             </button>
           </div>
 
           {loading ? (
             <div className="p-6 text-center">
-              <RefreshCw className="w-8 h-8 animate-spin text-lsc-orange mx-auto" />
-              <p className="text-gray-600 dark:text-gray-400 mt-2">Loading migration history...</p>
+              <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mx-auto" />
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Loading migration history...</p>
             </div>
           ) : !history || history.items.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+            <div className="p-6 text-center text-lsc-dark/60 dark:text-lsc-cream/70">
               No migrations yet. Start your first migration to get started!
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-700">
+                <thead className="bg-lsc-cream dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Filename
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Source System
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Rows
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Date
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {history.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                    <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-earth-700">
                       <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={item.original_filename}>
+                        <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.original_filename}>
                           {item.original_filename}
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-600 dark:text-gray-400 capitalize">
+                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                           {item.source_system}
                         </div>
                       </td>
@@ -131,7 +131,7 @@ export default function AdminMigrationWizardPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-600 dark:text-gray-400">
+                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span className="text-green-600 dark:text-green-400 font-medium">{item.processed_rows}</span>
                           {item.failed_rows > 0 && (
                             <>
@@ -140,10 +140,10 @@ export default function AdminMigrationWizardPage() {
                             </>
                           )}
                           <br />
-                          <span className="text-xs text-gray-500">of {item.total_rows} total</span>
+                          <span className="text-xs text-lsc-dark/60">of {item.total_rows} total</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+                      <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {new Date(item.created_at).toLocaleDateString()}
                         <br />
                         <span className="text-xs">
@@ -162,7 +162,7 @@ export default function AdminMigrationWizardPage() {
         </div>
 
         {/* Info Section */}
-        <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-600 rounded-lg p-6">
+        <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-lg p-6">
           <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-3">About Data Migrations</h3>
           <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
             <li>✓ Supported sources: Sirsi/Symphony, Koha, and generic CSV files</li>

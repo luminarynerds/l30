@@ -101,7 +101,7 @@ export default function StaffTransitPage(): React.ReactElement {
     ))
   }
 
-  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
@@ -184,7 +184,7 @@ export default function StaffTransitPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
                 <button onClick={() => setShowNewRequest(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitRequest} className="p-4 space-y-4">
@@ -211,7 +211,7 @@ export default function StaffTransitPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
                 <button onClick={() => setShowNewShipment(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitShipment} className="p-4 space-y-4">

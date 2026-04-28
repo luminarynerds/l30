@@ -12,10 +12,10 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-lsc-dark rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-lsc-dark rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-lsc-cream dark:border-lsc-brown/50 sticky top-0 bg-white dark:bg-lsc-dark">
-          <h2 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="flex items-center justify-between p-6 border-b border-lsc-cream dark:border-lsc-brown/50 sticky top-0 bg-lsc-white dark:bg-lsc-dark">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Staff Details
           </h2>
           <button
@@ -30,7 +30,7 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
         <div className="p-6 space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : (
             <>

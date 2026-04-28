@@ -86,7 +86,7 @@ export default function CheckoutsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
         <div className="flex items-center gap-2">
           {showRenewAll && (
             <button

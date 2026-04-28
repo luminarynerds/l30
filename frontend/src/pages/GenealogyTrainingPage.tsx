@@ -234,7 +234,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       </div>
 
       {/* Key Information */}
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-5 flex gap-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5 flex gap-4">
         <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
           <p className="font-medium text-earth-900 dark:text-earth-200 mb-2">

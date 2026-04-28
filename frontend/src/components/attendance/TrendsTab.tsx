@@ -14,7 +14,7 @@ export function TrendsTab() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+        <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
       </div>
     )
   }
@@ -22,7 +22,7 @@ export function TrendsTab() {
   return (
     <div className="space-y-6">
       {roi && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+        <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
             <DollarSign size={16} />
             ROI Report — {roi.period_label}
@@ -44,7 +44,7 @@ export function TrendsTab() {
                 {roi.top_programs.slice(0, 5).map((prog, i) => (
                   <div key={i} className="flex items-center justify-between text-sm">
                     <span className="text-gray-700 dark:text-gray-300">{prog.name}</span>
-                    <span className="font-medium text-gray-900 dark:text-white">{prog.attendance}</span>
+                    <span className="font-medium text-gray-900 dark:text-lsc-cream">{prog.attendance}</span>
                   </div>
                 ))}
               </div>
@@ -54,7 +54,7 @@ export function TrendsTab() {
       )}
 
       {!roi && (
-        <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <TrendingUp size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('attendanceTracking.noTrendDataAvailableYet')}</p>
         </div>

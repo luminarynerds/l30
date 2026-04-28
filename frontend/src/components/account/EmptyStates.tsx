@@ -58,12 +58,12 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       role="status"
     >
       {/* Icon */}
-      <div className="w-16 h-16 rounded-xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
+      <div className="w-16 h-16 rounded-xl bg-lsc-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
         <span className="text-lsc-dark/40 dark:text-lsc-cream/70">{icon}</span>
       </div>
 
       {/* Title */}
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         {title}
       </h3>
 
@@ -207,7 +207,7 @@ export const SuccessState: React.FC<{ title: string; description: string }> = ({
     <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
       <Sparkles className="w-8 h-8 text-green-600 dark:text-green-400" />
     </div>
-    <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+    <h3 className="font-serif text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
       {title}
     </h3>
     <p className="text-green-700 dark:text-green-300 max-w-sm">
@@ -239,7 +239,7 @@ export const ErrorState: React.FC<{
         </svg>
       </span>
     </div>
-    <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
+    <h3 className="font-serif text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
       {title}
     </h3>
     <p className="text-red-700 dark:text-red-300 max-w-sm mb-4">

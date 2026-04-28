@@ -143,7 +143,7 @@ export default function SetupWizardPage(): React.ReactElement {
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Progress bar */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 px-4 py-4">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-4">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             {STEPS.map((s, i) => (

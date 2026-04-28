@@ -44,7 +44,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
               value={form.title}
               onChange={(e) => onFormChange({ ...form, title: e.target.value })}
               placeholder={t('placeholder.staffPicks.egSummerReadingPicks')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <div>
@@ -56,7 +56,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
               placeholder={t('staffPicks.aBriefDescriptionOfThis')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           {isEditing && (
@@ -70,7 +70,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
                   value={form.display_order}
                   onChange={(e) => onFormChange({ ...form, display_order: parseInt(e.target.value) || 0 })}
                   min={0}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Lower numbers appear first. Set to 0 for featured.

@@ -136,7 +136,7 @@ export function NetworkError({
           {onRetry && !isRetrying && (
             <button
               onClick={handleRetry}
-              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 hover:bg-white/20 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-800/10 hover:bg-white/20 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               aria-label={t('aria.ui.retryConnection')}
             >
               <RefreshCw className="w-4 h-4" />
@@ -145,7 +145,7 @@ export function NetworkError({
           )}
           {isRetrying && (
             <div className="flex items-center gap-2 text-red-100">
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
               Reconnecting...
             </div>
           )}
@@ -177,7 +177,7 @@ export function NetworkError({
           </p>
 
           {/* Tip */}
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
             <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
               {content.tip}
             </p>
@@ -203,7 +203,7 @@ export function NetworkError({
               className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
               aria-label={t('aria.ui.retryConnection')}
             >
-              <RefreshCw className={`w-5 h-5 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCw className={`w-5 h-5 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
               {isRetrying ? 'Retrying...' : 'Try again'}
             </button>
           )}
@@ -244,7 +244,7 @@ export function NetworkError({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                 aria-label={t('aria.ui.retryConnection')}
               >
-                <RefreshCw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <RefreshCw className={`w-4 h-4 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
                 {isRetrying ? 'Retrying...' : 'Try again'}
               </button>
             )}

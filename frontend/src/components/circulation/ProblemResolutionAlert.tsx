@@ -76,7 +76,7 @@ interface ProblemResolutionAlertProps {
 const severityStyles = {
   info: {
     bg: 'bg-earth-50 dark:bg-earth-800/20',
-    border: 'border-earth-200 dark:border-earth-700',
+    border: 'border-lsc-border dark:border-earth-700',
     header: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
     icon: Info,
   },
@@ -328,7 +328,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                             e.target.value ? parseFloat(e.target.value) : null
                           )
                         }
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -342,7 +342,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egLibraryErrorHardship')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -356,7 +356,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egStaffDiscretionException')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -370,7 +370,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egIdVerifiedRenewal')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}

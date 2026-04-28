@@ -427,7 +427,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
       </div>
 
       {/* Contact Info */}
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 space-y-3">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 space-y-3">
         <h3 className="font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <AlertCircle className="w-5 h-5" aria-hidden="true" />
           Questions?

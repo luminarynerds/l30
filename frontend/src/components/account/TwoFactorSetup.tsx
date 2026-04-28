@@ -134,7 +134,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           {twoFALabel}
         </p>
 
-        <div className={`p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
+        <div className={`p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
             {simplifiedView ? 'Extra login security is active' : t('accountSecurity.twoFactor.active')}
           </p>
@@ -196,7 +196,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               autoComplete="current-password"
               value={disablePassword}
               onChange={e => setDisablePassword(e.target.value)}
-              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               required
             />
           </div>
@@ -212,7 +212,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               maxLength={6}
               value={disableCode}
               onChange={e => setDisableCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-lg"
+              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-lg"
               required
             />
           </div>
@@ -231,7 +231,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             <button
               type="button"
               onClick={() => { setStep('idle'); setError('') }}
-              className="px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
+              className="px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
             >
               {t('accountSecurity.twoFactor.cancel')}
             </button>
@@ -261,7 +261,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           {recoveryCodes.map((code, i) => (
             <code
               key={i}
-              className="px-3 py-2 bg-white dark:bg-lsc-brown rounded-lg text-center font-mono text-sm text-lsc-dark dark:text-lsc-cream border border-sage/20 dark:border-earth-600"
+              className="px-3 py-2 bg-lsc-white dark:bg-lsc-brown rounded-lg text-center font-mono text-sm text-lsc-dark dark:text-lsc-cream border border-sage/20 dark:border-earth-600"
             >
               {code}
             </code>
@@ -271,7 +271,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           <button
             type="button"
             onClick={handleCopyCodes}
-            className="flex items-center gap-2 px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
           >
             {copiedCodes ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
             {copiedCodes ? t('accountSecurity.twoFactor.copied') : t('accountSecurity.twoFactor.copy')}
@@ -301,7 +301,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         </p>
 
         <div className="flex justify-center mb-4">
-          <div className="p-4 bg-white rounded-xl">
+          <div className="p-4 bg-lsc-white rounded-xl">
             <img
               src={setupData.qr_image}
               alt="Scan this QR code with your authenticator app"
@@ -315,7 +315,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           <summary className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream">
             {t('accountSecurity.twoFactor.cantScan')}
           </summary>
-          <code className="block mt-2 p-3 bg-white dark:bg-lsc-brown rounded-lg text-center font-mono text-sm break-all text-lsc-dark dark:text-lsc-cream">
+          <code className="block mt-2 p-3 bg-lsc-white dark:bg-lsc-brown rounded-lg text-center font-mono text-sm break-all text-lsc-dark dark:text-lsc-cream">
             {setupData.secret}
           </code>
         </details>
@@ -333,7 +333,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               maxLength={6}
               value={code}
               onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-3 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-xl"
+              className="w-full px-4 py-3 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-xl"
               autoFocus
               required
             />
@@ -353,7 +353,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             <button
               type="button"
               onClick={() => { setStep('idle'); setSetupData(null); setCode(''); setError('') }}
-              className="px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
+              className="px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
             >
               {t('accountSecurity.twoFactor.cancel')}
             </button>
@@ -376,7 +376,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           : t('accountSecurity.twoFactor.description')}
       </p>
 
-      <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
+      <div className="p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
         <div className="flex items-start gap-4">
           {!focusMode && (
             <div className={`p-2 rounded-full ${quietMode ? 'bg-gray-100 dark:bg-gray-800' : 'bg-amber-100 dark:bg-amber-900/30'}`}>

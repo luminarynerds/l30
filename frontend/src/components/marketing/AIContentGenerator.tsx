@@ -176,7 +176,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors text-center ${
                   contentType === option.value
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 }`}
               >
                 {option.label}
@@ -201,7 +201,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             <select
               value={selectedProgramId ?? ''}
               onChange={(e) => setSelectedProgramId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">{t('components.marketing.aIContentGenerator.noneNoProgramContext')}</option>
               {programs.map((p: ProgramSummary) => (
@@ -221,7 +221,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             <select
               value={selectedEventId ?? ''}
               onChange={(e) => setSelectedEventId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">{t('components.marketing.aIContentGenerator.noneNoEventContext')}</option>
               {events.map((e: EventSummary) => (
@@ -244,7 +244,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder={getPlaceholder(contentType)}
-            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
+            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
           />
         </div>
 
@@ -268,7 +268,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
               <select
                 value={tone}
                 onChange={(e) => setTone(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               >
                 <option value="">Default</option>
                 <option value="playful">Playful</option>
@@ -322,7 +322,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
 
       {/* Result */}
       {result && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           {/* Result Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2">

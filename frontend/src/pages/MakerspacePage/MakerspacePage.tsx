@@ -61,7 +61,7 @@ export default function MakerspacePage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Jump Right In
             </h2>
           </div>
@@ -96,7 +96,7 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Queue Status Banner */}
         {queueData && queueData.total_jobs > 0 && (
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <div>

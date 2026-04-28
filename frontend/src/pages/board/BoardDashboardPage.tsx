@@ -213,7 +213,7 @@ export default function BoardDashboardPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Board of Trustees
           </h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2">
@@ -223,14 +223,14 @@ export default function BoardDashboardPage() {
 
         {/* Next Meeting Hero */}
         <section className="mb-8" aria-label="Next meeting">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md border border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md border border-lsc-border dark:border-earth-700 p-6">
             {nextMeeting ? (
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-lsc-orange uppercase tracking-wide mb-1">
                     Next Meeting
                   </p>
-                  <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     {nextMeeting.title}
                   </h2>
                   <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-earth-600 dark:text-earth-200">
@@ -274,9 +274,9 @@ export default function BoardDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Recent Motions */}
           <section aria-label="Recent motions">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md border border-earth-200 dark:border-earth-700 p-6 h-full">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md border border-lsc-border dark:border-earth-700 p-6 h-full">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <Gavel className="h-5 w-5 text-lsc-orange" />
                   Recent Motions
                 </h2>
@@ -330,9 +330,9 @@ export default function BoardDashboardPage() {
 
           {/* Open Comment Periods */}
           <section aria-label="Public comment periods">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md border border-earth-200 dark:border-earth-700 p-6 h-full">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md border border-lsc-border dark:border-earth-700 p-6 h-full">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <MessageSquare className="h-5 w-5 text-lsc-orange" />
                   Public Comment Periods
                 </h2>
@@ -380,7 +380,7 @@ export default function BoardDashboardPage() {
 
         {/* Quick Links */}
         <section aria-label="Board sections">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Board Sections
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -388,7 +388,7 @@ export default function BoardDashboardPage() {
               <Link
                 key={to}
                 to={to}
-                className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md hover:border-lsc-orange/50 transition-all text-center group"
+                className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md hover:border-lsc-orange/50 transition-all text-center group"
               >
                 <Icon className="h-6 w-6 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">

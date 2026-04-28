@@ -132,14 +132,14 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             {remainingEvents.map((event) => (
               <div
                 key={event.event_id}
-                className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
+                className="border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
               >
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
                     checked={selectedEvents.includes(event.event_id)}
                     onChange={() => handleToggleEvent(event.event_id)}
-                    className="w-5 h-5 rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
+                    className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
                   />
                   <div className="flex-1">
                     <h4 className="font-medium text-earth-900 dark:text-earth-50">
@@ -191,7 +191,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
               placeholder={t('components.closureManagement.eventCancellationForm.messageToSendToEvent')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
             />
             <p className="text-xs text-earth-600 dark:text-earth-300">
               This message will be sent to all registered attendees via email.
@@ -202,13 +202,13 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
 
       {/* Notification Options */}
       {selectedEvents.length > 0 && (
-        <div className="border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <div className="border border-lsc-border dark:border-earth-700 rounded-lg p-4">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={notifyAttendees}
               onChange={(e) => setNotifyAttendees(e.target.checked)}
-              className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
             />
             <span className="font-medium text-earth-700 dark:text-earth-200">
               Notify attendees via email
@@ -226,8 +226,8 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {selectedEvents.length > 0 && notifyAttendees && (
         <div>
           <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-2">Email Preview</h4>
-          <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded p-4 max-h-40 overflow-y-auto text-sm">
+          <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 max-h-40 overflow-y-auto text-sm">
               <p className="font-medium text-earth-900 dark:text-earth-50 mb-2">Subject: Event Cancelled</p>
               <p className="text-earth-700 dark:text-earth-200 whitespace-pre-wrap">
                 {`Dear Attendee,\\We regret to inform you that the following event has been cancelled:\\${selectedEvents

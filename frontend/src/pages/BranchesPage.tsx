@@ -39,7 +39,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 ${
               selectedFilter === 'all'
                 ? 'bg-lsc-orange text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
             All Locations
@@ -49,7 +49,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 ${
               selectedFilter === 'bookmobile'
                 ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
             Bookmobiles Only
@@ -58,7 +58,7 @@ export function BranchesPage() {
       </div>
 
       {/* Branch finder */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
         <BranchFinder
           {...(selectedFilter === 'bookmobile' ? { branchTypes: ['bookmobile'] as const } : {})}
           onSelectBranch={handleSelectBranch}
@@ -70,26 +70,26 @@ export function BranchesPage() {
       {selectedFilter === 'bookmobile' && (
         <div>
           <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-purple-900 dark:text-purple-200 mb-2">About Our Bookmobiles</h2>
+            <h2 className="font-serif text-lg font-semibold text-purple-900 dark:text-purple-200 mb-2">About Our Bookmobiles</h2>
             <p className="text-purple-800 dark:text-purple-300 mb-4">
               Our bookmobiles bring library services directly to your neighborhood! Each bookmobile carries a
               rotating collection of books, audiobooks, DVDs, and more. You can also place holds and return
               items at any bookmobile stop.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Checkout & Returns</h3>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Borrow and return items at any bookmobile stop. Works even when offline!
                 </p>
               </div>
-              <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Library Cards</h3>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Sign up for a new library card or renew your existing card on the bookmobile.
                 </p>
               </div>
-              <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Special Programs</h3>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Bookmobiles host story times, summer reading programs, and community events.

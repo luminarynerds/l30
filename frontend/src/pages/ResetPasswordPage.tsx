@@ -73,13 +73,13 @@ export default function ResetPasswordPage(): React.ReactElement {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
-        <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
+        <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.passwordResetSuccess')}</h2>
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.passwordResetSuccess')}</h2>
           <p className="text-lsc-dark/70 dark:text-earth-300 mb-6">
             {t('auth.passwordResetSuccessMessage')}
           </p>
@@ -96,8 +96,8 @@ export default function ResetPasswordPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
-      <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
+      <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
           {t('auth.resetPassword')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-earth-300 mb-6 text-center">
@@ -123,7 +123,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('auth.newPasswordPlaceholder')}
               required
               minLength={8}
@@ -144,7 +144,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('auth.confirmPasswordPlaceholder')}
               required
             />

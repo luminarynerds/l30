@@ -16,12 +16,12 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
   ];
 
   return (
-    <div className="mt-6 bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+    <div className="mt-6 bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-between p-6 text-left"
       >
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-purple-600" />
           Discussion Prompts for Board
         </h3>

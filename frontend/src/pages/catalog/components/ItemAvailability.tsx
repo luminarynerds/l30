@@ -70,7 +70,7 @@ export function ItemAvailability({
       {/* Location section -- only shown for physical (local) items */}
       {!digital && (
         <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Location
           </h2>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -100,7 +100,7 @@ export function ItemAvailability({
       {/* Digital source info -- shown for non-local items */}
       {digital && (
         <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Source
           </h2>
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
@@ -111,7 +111,7 @@ export function ItemAvailability({
 
       {/* Availability table */}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Availability
         </h2>
         <div className="overflow-x-auto">

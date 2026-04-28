@@ -69,7 +69,7 @@ export function ScheduleModal({
                   type="date"
                   value={scheduleDate}
                   onChange={(e) => onScheduleDateChange(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div className="flex items-end">
@@ -92,7 +92,7 @@ export function ScheduleModal({
                     type="time"
                     value={scheduleStartTime}
                     onChange={(e) => onScheduleStartTimeChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -101,7 +101,7 @@ export function ScheduleModal({
                     type="time"
                     value={scheduleEndTime}
                     onChange={(e) => onScheduleEndTimeChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -112,7 +112,7 @@ export function ScheduleModal({
                     max="20"
                     value={scheduleMaxDeliveries}
                     onChange={(e) => onScheduleMaxDeliveriesChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -125,7 +125,7 @@ export function ScheduleModal({
               disabled={createScheduleMutation.isPending}
               className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded text-sm font-medium"
             >
-              {createScheduleMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {createScheduleMutation.isPending && <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />}
               <Plus className="w-3.5 h-3.5" />
               Add Entry
             </button>

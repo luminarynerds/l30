@@ -40,11 +40,11 @@ export function CreateSessionModal({
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
-        role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-lg mx-4 p-6"
+        role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-lsc-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-lg mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 id="attendance-session-title" className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
+          <h2 id="attendance-session-title" className="text-lg font-bold text-gray-900 dark:text-lsc-cream">New Attendance Session</h2>
           <button onClick={onClose} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>
@@ -72,7 +72,7 @@ export function CreateSessionModal({
               onChange={(e) => setName(e.target.value)}
               placeholder={tHook('placeholder.attendanceTracking.egSummerReadingKickoff')}
               required
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
             />
           </div>
 
@@ -83,7 +83,7 @@ export function CreateSessionModal({
               value={sessionDate}
               onChange={(e) => setSessionDate(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
             />
           </div>
 
@@ -98,7 +98,7 @@ export function CreateSessionModal({
               placeholder={tHook('placeholder.staff.000')}
               min="0"
               step="0.01"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
             />
           </div>
 
@@ -131,7 +131,7 @@ export function CreateSessionModal({
                 value={surveyLink}
                 onChange={(e) => setSurveyLink(e.target.value)}
                 placeholder={tHook('placeholder.attendanceTracking.httpsformsexamplecomsurvey')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
               />
             </div>
           )}
@@ -149,7 +149,7 @@ export function CreateSessionModal({
               disabled={!name.trim() || createMutation.isPending}
               className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
             >
-              {createMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+              {createMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Plus size={14} />}
               Create Session
             </button>
           </div>

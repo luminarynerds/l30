@@ -106,7 +106,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 
 function BadgeCard({ badge }: { badge: Achievement }) {
   return (
-    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-500" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
+    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-700" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
       <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"}`}>
         {ICON_MAP[badge.icon] || <Star className="w-6 h-6" />}
       </div>
@@ -330,13 +330,13 @@ export default function ReadToReducePage(): React.ReactElement {
       )}
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Trophy className="w-5 h-5 text-lsc-orange" />Your Badges</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Trophy className="w-5 h-5 text-lsc-orange" />Your Badges</h2>
         <div className="grid grid-cols-5 gap-3">{achievements.map(badge => <BadgeCard key={badge.slug} badge={badge} />)}</div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-orange" />Log Your Reading</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-orange" />Log Your Reading</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('readToReduce.howManyMinutesDidYou')}</label>
@@ -361,7 +361,7 @@ export default function ReadToReducePage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Star className="w-5 h-5 text-lsc-orange" />Recent Activity</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Star className="w-5 h-5 text-lsc-orange" />Recent Activity</h2>
               <button onClick={() => setShowExport(true)} className="text-sm text-lsc-orange hover:text-lsc-orange flex items-center gap-1"><Download className="w-4 h-4" />Export</button>
             </div>
             {logs.length > 0 ? (

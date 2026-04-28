@@ -241,13 +241,13 @@ export function AdvancedStaffSearchModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
       <div
         ref={modalRef}
-        className="w-full max-w-2xl rounded-lg bg-white dark:bg-earth-800 shadow-lg"
+        className="w-full max-w-2xl rounded-lg bg-lsc-white dark:bg-earth-800 shadow-lg"
       >
         {/* Search Input */}
-        <div className="border-b border-earth-200 dark:border-earth-700 p-4">
+        <div className="border-b border-lsc-border dark:border-earth-700 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-earth-600 dark:text-earth-300" />
+              <Loader2 className="h-5 w-5 motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
             ) : (
               <Search className="h-5 w-5 text-earth-600 dark:text-earth-300" />
             )}
@@ -341,7 +341,7 @@ export function AdvancedStaffSearchModal({
 
               {/* Pagination */}
               {filteredResults.has_more && (
-                <div className="p-4 text-center border-t border-earth-200 dark:border-earth-700">
+                <div className="p-4 text-center border-t border-lsc-border dark:border-earth-700">
                   <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
                     Load more results
                   </button>
@@ -349,7 +349,7 @@ export function AdvancedStaffSearchModal({
               )}
 
               {/* Result count */}
-              <div className="p-2 text-xs text-earth-600 dark:text-earth-300 text-center border-t border-earth-200 dark:border-earth-700">
+              <div className="p-2 text-xs text-earth-600 dark:text-earth-300 text-center border-t border-lsc-border dark:border-earth-700">
                 {filteredResults.total_results} result
                 {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
                 <span className="font-medium">search</span>
@@ -396,9 +396,9 @@ export function AdvancedStaffSearchModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-300">
+        <div className="border-t border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-300">
           <div className="flex justify-between items-center">
-            <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Press <kbd className="px-2 py-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded font-mono text-xs">ESC</kbd> to close</span>
             <span>{t('components.advancedStaffSearch.voiceSearchAvailableForAccessibility')}</span>
           </div>
         </div>

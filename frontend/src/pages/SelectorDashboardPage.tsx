@@ -85,7 +85,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
       </StatGrid>
 
       {/* ─── Tab bar ──────────────────────────────────────────── */}
-      <div className="mt-6 border-b border-earth-200 dark:border-earth-700" role="tablist" aria-label={t('aria.selectorDashboard.selectorTabs')}>
+      <div className="mt-6 border-b border-lsc-border dark:border-earth-700" role="tablist" aria-label={t('aria.selectorDashboard.selectorTabs')}>
         <div className="flex gap-1">
           {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
             <button
@@ -96,7 +96,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === id
                   ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-earth-300'
+                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border'
               }`}
             >
               <Icon className="w-4 h-4" />

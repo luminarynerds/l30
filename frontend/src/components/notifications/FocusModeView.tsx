@@ -55,7 +55,7 @@ export function FocusModeView({
                 className={clsx(
                   'p-6 rounded-xl border-2 transition-colors',
                   notification.is_read
-                    ? 'border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-800'
+                    ? 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                     : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
                 )}
               >
@@ -74,7 +74,7 @@ export function FocusModeView({
                         </span>
                       )}
                     </div>
-                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream leading-relaxed">
                       {notification.title}
                     </h3>
                   </div>

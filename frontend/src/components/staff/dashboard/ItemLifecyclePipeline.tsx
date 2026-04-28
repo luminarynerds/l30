@@ -46,7 +46,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
     path: "/staff/acquisition",
     color: "text-lsc-orange dark:text-lsc-orange-light",
     bgColor: "bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 dark:hover:bg-earth-800/40",
-    borderColor: "border-earth-200 dark:border-earth-700",
+    borderColor: "border-lsc-border dark:border-earth-700",
   },
   {
     id: "cataloging",

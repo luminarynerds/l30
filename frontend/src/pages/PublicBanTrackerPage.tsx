@@ -40,7 +40,7 @@ function StatCard({
   colorClass: string
 }): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
       <div className="flex justify-center mb-3">
         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClass}`}>
           <Icon className="w-5 h-5" aria-hidden="true" />
@@ -102,7 +102,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label={t('aria.account.previousPage')}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -124,7 +124,7 @@ function Pagination({
               className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
                 p === page
                   ? 'bg-lsc-orange text-white'
-                  : 'border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700'
+                  : 'border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700'
               }`}
               aria-label={`Page ${p}`}
               aria-current={p === page ? 'page' : undefined}
@@ -137,7 +137,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label={t('aria.account.nextPage')}
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -189,7 +189,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         <div className="flex items-start gap-4">
           <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
-            <h2 className="text-2xl font-bold mb-2">{t('publicBanTracker.theFreedomToReadIs')}</h2>
+            <h2 className="text-2xl font-serif font-bold mb-2">{t('publicBanTracker.theFreedomToReadIs')}</h2>
             <p className="text-white/85 text-base leading-relaxed max-w-2xl mb-4">
               Book bans are accelerating across the country. School boards, legislatures, and
               library committees are removing or restricting access to books at unprecedented
@@ -300,7 +300,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         {/* Loading state */}
         {reportsLoading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" aria-hidden="true" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
             <span className="ml-3 text-lsc-dark/60 dark:text-lsc-cream/60">Loading reports...</span>
           </div>
         )}
@@ -394,7 +394,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                   className={`rounded-xl border p-4 text-left transition-all hover:shadow-md ${
                     selectedBanType === item.ban_type
                       ? 'border-lsc-orange ring-2 ring-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                   }`}
                   aria-pressed={selectedBanType === item.ban_type}
                   aria-label={`Filter by ${badge.label}: ${item.count} reports`}
@@ -417,7 +417,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
       {/* Report a Ban */}
       <section aria-labelledby="report-ban-heading">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
             <FileQuestion className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
@@ -479,7 +479,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
       {/* About This Data */}
       <section aria-labelledby="about-data-heading">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
             <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
@@ -524,7 +524,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
       {/* Learn More Resources */}
       <section aria-labelledby="resources-heading">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
             <Globe className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
@@ -539,7 +539,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               href="https://pen.org/report/banned-in-the-usa/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <Scale className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
@@ -551,7 +551,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               href="https://www.ala.org/advocacy/bbooks"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
@@ -563,7 +563,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               href="https://www.ala.org/aboutala/offices/oif"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <ShieldAlert className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
@@ -573,7 +573,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             </a>
             <Link
               to="/banned-books"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <Library className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
@@ -583,7 +583,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             </Link>
             <Link
               to="/advocacy"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <Megaphone className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
@@ -595,7 +595,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               href="https://ncac.org/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 p-4 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
+              className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
               <Users className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>

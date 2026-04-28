@@ -91,7 +91,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
       </section>
 
       {/* Contact */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 flex gap-3">
         <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
           Questions about this transition? Contact the director's office or review the full cost analysis in the March 2026 board packet.

@@ -144,14 +144,14 @@ export default function VendorPerformanceSection({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
         Vendor Performance
       </h3>
 
       {/* Metrics Grid */}
       {loadingStats ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
+          <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
           <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading metrics...
           </span>
@@ -220,7 +220,7 @@ export default function VendorPerformanceSection({
 
         {loadingResponses ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
+            <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
             <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Loading responses...
             </span>

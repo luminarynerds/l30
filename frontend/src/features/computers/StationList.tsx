@@ -25,7 +25,7 @@ export function StationList() {
       <CardContent>
         <div className="grid gap-3">
           {stations.map((station) => (
-            <div key={station.id} className="flex justify-between items-center p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
+            <div key={station.id} className="flex justify-between items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
               <div>
                 <div className="font-medium text-earth-900 dark:text-earth-50">{station.name}</div>
                 <div className="text-sm text-earth-600 dark:text-earth-300">{station.location} | {station.computer_type}</div>

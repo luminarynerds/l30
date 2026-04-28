@@ -239,7 +239,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                    ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >
@@ -367,7 +367,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t('staffLinkedData.searchWorksByTitleContributor')}
                     aria-label={t('staffLinkedData.searchWorksByTitleContributor2')}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <button

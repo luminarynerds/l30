@@ -767,7 +767,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
                         : alert.priority === "medium"
                         ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
-                        : "bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
+                        : "bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">

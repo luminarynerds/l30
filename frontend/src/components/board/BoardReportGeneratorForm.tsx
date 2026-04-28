@@ -75,7 +75,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
   return (
 
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="generator-form-title">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
+      <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 id="generator-form-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -96,7 +96,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
                   type="date"
                   value={formData.start_date}
                   onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm"
                   required
                 />
               </div>
@@ -108,7 +108,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
                   type="date"
                   value={formData.end_date}
                   onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm"
                   required
                 />
               </div>
@@ -121,7 +121,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
               <select
                 value={formData.export_format}
                 onChange={(e) => setFormData({ ...formData, export_format: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -156,7 +156,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
                       addEmail();
                     }
                   }}
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm"
                   placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
                 />
                 <button

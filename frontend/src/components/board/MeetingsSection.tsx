@@ -167,7 +167,7 @@ export default function MeetingsSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Board Meetings
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -219,7 +219,7 @@ export default function MeetingsSection({
       {/* Meetings List */}
       <div className="space-y-4">
         {filteredMeetings.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
             <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {filterStatus !== 'ALL'
@@ -231,7 +231,7 @@ export default function MeetingsSection({
           filteredMeetings.map((meeting) => (
             <div
               key={meeting.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">

@@ -230,7 +230,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                   <div className="space-y-6">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{activeAudit.name}</h2>
+                        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{activeAudit.name}</h2>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Location: {activeAudit.location_filter || "All"}</p>
                       </div>
                       <button onClick={handleCompleteAudit} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Check aria-hidden="true" className="w-4 h-4" />Complete Audit</button>
@@ -255,7 +255,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                 ) : (
                   <>
                     <div className="flex justify-between items-center">
-                      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Inventory Audits</h2>
+                      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Inventory Audits</h2>
                       <button onClick={() => setShowAuditForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Audit</button>
                     </div>
                     {audits.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No audits yet</p> : (

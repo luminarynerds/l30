@@ -22,7 +22,7 @@ export function AutocompleteDropdown({
 
   return (
     <div
-      className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
+      className="absolute z-50 w-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
       role="listbox"
       aria-label={t('aria.headerSearch.searchSuggestions')}
     >
@@ -30,7 +30,7 @@ export function AutocompleteDropdown({
         <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
           {loading ? (
             <>
-              <Loader2 className="w-3 h-3 animate-spin" />
+              <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
               Finding suggestions...
             </>
           ) : (
@@ -50,7 +50,7 @@ export function AutocompleteDropdown({
       </div>
       {loading && suggestions.length === 0 && (
         <div className="p-4 text-center text-xs text-earth-600 dark:text-earth-300">
-          <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" />
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin inline-block mr-2" />
           Searching catalog for matches...
         </div>
       )}

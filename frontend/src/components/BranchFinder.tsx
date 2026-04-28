@@ -197,7 +197,7 @@ export function BranchFinder({
             aria-label={t('components.branchFinder.searchByNameCityOr2')}
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+            className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           />
         </div>
 
@@ -206,7 +206,7 @@ export function BranchFinder({
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
             aria-label={t('aria.branchFinder.filterLocationsByBranchType')}
-            className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>
             <option value="main">Main Library</option>
@@ -278,7 +278,7 @@ export function BranchFinder({
           filteredBranches.map((branch) => (
             <div
               key={branch.id}
-              className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:border-earth-300 hover:shadow-sm transition-all bg-white dark:bg-earth-800"
+              className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-border hover:shadow-sm transition-all bg-lsc-white dark:bg-earth-800"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1">

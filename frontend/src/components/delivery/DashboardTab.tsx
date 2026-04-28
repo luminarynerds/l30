@@ -27,7 +27,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Active Patrons</p>
@@ -36,7 +36,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <Users className="w-10 h-10 text-amber-500" />
           </div>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Pending Applications</p>
@@ -45,7 +45,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <ClipboardList className="w-10 h-10 text-yellow-500" />
           </div>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Active Volunteers</p>
@@ -54,7 +54,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <Heart className="w-10 h-10 text-red-500" />
           </div>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Deliveries This Month</p>
@@ -66,7 +66,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center gap-3">
             <Package className="w-8 h-8 text-earth-600" />
             <div>
@@ -75,7 +75,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             </div>
           </div>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center gap-3">
             <Star className="w-8 h-8 text-yellow-500" />
             <div>
@@ -86,7 +86,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             </div>
           </div>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center gap-3">
             <Clock className="w-8 h-8 text-purple-500" />
             <div>
@@ -97,8 +97,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <h3 className="font-serif text-lg font-semibold mb-4">Quick Actions</h3>
         <div className="flex flex-wrap gap-3">
           <button
             onClick={onReviewApplications}
@@ -124,12 +124,12 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">Dedicated Management Pages</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <h3 className="font-serif text-lg font-semibold mb-4">Dedicated Management Pages</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             to="/staff/home-delivery/deliveries"
-            className="flex items-center justify-between p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
+            className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
               <Truck className="w-5 h-5 text-amber-600" />
@@ -142,7 +142,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
           </Link>
           <Link
             to="/staff/home-delivery/volunteers"
-            className="flex items-center justify-between p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
+            className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
               <Heart className="w-5 h-5 text-amber-600" />
@@ -155,7 +155,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
           </Link>
           <Link
             to="/staff/home-delivery/reports"
-            className="flex items-center justify-between p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
+            className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
               <BarChart3 className="w-5 h-5 text-amber-600" />

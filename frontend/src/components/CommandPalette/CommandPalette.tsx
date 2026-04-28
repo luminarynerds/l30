@@ -339,7 +339,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
         aria-label={t('aria.commandPalette.commandPalette')}
         aria-modal="true"
       >
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           {/* Search Input */}
           <div className="flex items-center gap-3 px-4 border-b border-lsc-border dark:border-earth-700">
             <Search className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0" />
@@ -443,15 +443,15 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50">
             <div className="flex items-center gap-4 text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">↑↓</kbd>
+                <kbd className="px-1.5 py-0.5 bg-lsc-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-700 font-mono text-xs">↑↓</kbd>
                 Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">↵</kbd>
+                <kbd className="px-1.5 py-0.5 bg-lsc-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-700 font-mono text-xs">↵</kbd>
                 Open
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 bg-lsc-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-700 font-mono text-xs">Esc</kbd>
                 Close
               </span>
             </div>

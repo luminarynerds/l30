@@ -70,7 +70,7 @@ export default function BookClubDetailPage(): React.ReactElement {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -108,10 +108,10 @@ export default function BookClubDetailPage(): React.ReactElement {
       </Link>
 
       {/* Club Header */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {club.name}
             </h1>
             {club.description && (
@@ -138,7 +138,7 @@ export default function BookClubDetailPage(): React.ReactElement {
             disabled={joining}
           >
             {joining ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
             ) : club.is_member ? (
               <UserMinus />
             ) : (
@@ -150,7 +150,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div role="tablist" className="flex gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div role="tablist" className="flex gap-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -174,7 +174,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tab Content */}
-      <div role="tabpanel" className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div role="tabpanel" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         {activeTab === 'about' && (
           <div className="space-y-6">
             {/* Members */}

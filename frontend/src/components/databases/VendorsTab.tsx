@@ -38,7 +38,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
           vendor ? (
             <div
               key={vendor.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
                     />
                   </div>
                   <div>
-                    <h3 className="font-medium text-earth-900 dark:text-white">{vendor.name}</h3>
+                    <h3 className="font-medium text-earth-900 dark:text-lsc-cream">{vendor.name}</h3>
                     {vendor.short_name && (
                       <p className="text-sm text-earth-600 dark:text-earth-300">
                         {vendor.short_name}

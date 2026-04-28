@@ -24,7 +24,7 @@ export function CostRangeInput({
           min="0"
           value={lowValue}
           onChange={(e) => onLowChange(e.target.value)}
-          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="w-24 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
         />
         <span className="text-earth-600 dark:text-earth-300">to</span>
         <span className="text-earth-600 dark:text-earth-300">$</span>
@@ -34,7 +34,7 @@ export function CostRangeInput({
           min="0"
           value={highValue}
           onChange={(e) => onHighChange(e.target.value)}
-          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="w-24 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
         />
       </div>
     </div>

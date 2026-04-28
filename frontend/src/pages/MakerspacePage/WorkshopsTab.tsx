@@ -27,7 +27,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6">
         <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
           <strong>{t('makerspace.allWorkshopsAreFree')}</strong> Registration is required as space is limited.
           Some workshops provide certification for equipment use.

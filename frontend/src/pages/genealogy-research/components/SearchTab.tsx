@@ -53,14 +53,14 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-white mb-1">Full-Text Search</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-1">Full-Text Search</h2>
         <p className="text-sm text-earth-600 dark:text-earth-300">
           Search across all persons, documents (including OCR text), and research notes in this project.
         </p>
       </div>
 
       {/* Search Input */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <div className="flex gap-3 mb-4">
           <div className="flex-1 relative">
             <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
@@ -71,7 +71,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument')}
               aria-label={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument2')}
-              className="w-full pl-10 pr-4 py-2.5 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
             />
           </div>
           <button
@@ -79,7 +79,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
             disabled={!query.trim() || loading}
             className="px-5 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium flex items-center gap-2"
           >
-            {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            {loading ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             Search
           </button>
         </div>
@@ -104,10 +104,10 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       {/* Results */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader className="w-6 h-6 animate-spin text-amber-500" />
+          <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" />
         </div>
       ) : searched && results.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">No results found for "{query}"</p>
           <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
@@ -117,14 +117,14 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
           <p className="text-sm text-earth-600 dark:text-earth-300">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
           {results.map((result, i) => (
             <div key={`${result.result_type}-${result.id}-${i}`}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
                   {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-sm text-earth-900 dark:text-white">{result.title}</h4>
+                    <h4 className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{result.title}</h4>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
                       {result.result_type}
                     </span>

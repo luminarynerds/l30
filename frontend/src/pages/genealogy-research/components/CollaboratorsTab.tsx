@@ -45,29 +45,29 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-earth-900 dark:text-white mb-4">Project Settings</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4">Project Settings</h3>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Project Name</label>
-            <p className="text-earth-900 dark:text-white">{project.name}</p>
+            <p className="text-earth-900 dark:text-lsc-cream">{project.name}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Visibility</label>
-            <p className="text-earth-900 dark:text-white flex items-center gap-2">
+            <p className="text-earth-900 dark:text-lsc-cream flex items-center gap-2">
               {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
               {project.is_public ? 'Public' : 'Private'}
             </p>
           </div>
           <div>
             <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">License</label>
-            <p className="text-earth-900 dark:text-white">{project.default_license}</p>
+            <p className="text-earth-900 dark:text-lsc-cream">{project.default_license}</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-4 h-4" />
           Collaborators
         </h3>
@@ -76,7 +76,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
           Admin (manage members), Editor (add/edit data), Viewer (read-only).
         </p>
         {loading ? (
-          <Loader className="w-5 h-5 animate-spin" />
+          <Loader className="w-5 h-5 motion-safe:animate-spin" />
         ) : (
           <div className="space-y-2">
             {collaborators.map(c => (
@@ -85,7 +85,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
                   <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-sm font-medium text-amber-700 dark:text-amber-300">
                     U
                   </div>
-                  <span className="text-sm text-earth-900 dark:text-white">User #{c.user_id}</span>
+                  <span className="text-sm text-earth-900 dark:text-lsc-cream">User #{c.user_id}</span>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[c.role] || roleColors.viewer}`}>
                   {c.role}

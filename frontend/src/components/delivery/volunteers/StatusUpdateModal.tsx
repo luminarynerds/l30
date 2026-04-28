@@ -52,7 +52,7 @@ export function StatusUpdateModal({
               <select
                 value={newStatus}
                 onChange={(e) => onNewStatusChange(e.target.value as VolunteerStatus)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -81,7 +81,7 @@ export function StatusUpdateModal({
                       type="date"
                       value={bgCheckDate}
                       onChange={(e) => onBgCheckDateChange(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -90,7 +90,7 @@ export function StatusUpdateModal({
                       type="date"
                       value={bgCheckExpiry}
                       onChange={(e) => onBgCheckExpiryChange(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export function StatusUpdateModal({
                     type="date"
                     value={trainingDate}
                     onChange={(e) => onTrainingDateChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               )}
@@ -131,7 +131,7 @@ export function StatusUpdateModal({
               disabled={updateStatusMutation.isPending}
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
             >
-              {updateStatusMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {updateStatusMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Save
             </button>
           </div>

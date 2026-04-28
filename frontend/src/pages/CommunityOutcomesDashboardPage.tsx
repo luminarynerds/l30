@@ -55,9 +55,9 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ElementType; 
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+    <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
+      <p className="text-xl font-bold text-gray-900 dark:text-lsc-cream">{value}</p>
     </div>
   )
 }
@@ -85,7 +85,7 @@ function CategoryCard({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
+    <div className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
         <Icon size={16} />
         {config.label}
@@ -190,7 +190,7 @@ export default function CommunityOutcomesDashboardPage() {
           <select
             value={branchId ?? ''}
             onChange={(e) => setBranchId(e.target.value ? Number(e.target.value) : undefined)}
-            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
           >
             <option value="">All Branches</option>
             {branches.map((b: { id: number; name: string }) => (
@@ -206,7 +206,7 @@ export default function CommunityOutcomesDashboardPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="animate-spin text-lsc-orange" size={32} />
+          <Loader2 className="motion-safe:animate-spin text-lsc-orange" size={32} />
         </div>
       ) : dashboard ? (
         <div className="grid md:grid-cols-2 gap-6">

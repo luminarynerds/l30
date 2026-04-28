@@ -133,7 +133,7 @@ export const DeliveryRequestsSection: React.FC<
       {requests.map((request) => (
         <div
           key={request.id}
-          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
+          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -185,7 +185,7 @@ export const DeliveryRequestsSection: React.FC<
                 className="ml-4 px-3 py-1 text-sm rounded-lg border border-rose/30 text-rose hover:bg-rose/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {cancellingId === request.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   'Cancel'
                 )}

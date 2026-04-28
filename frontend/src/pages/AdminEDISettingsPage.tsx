@@ -332,7 +332,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   onClick={() => setViewMode(mode)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                     viewMode === mode
-                      ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                      ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                       : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
@@ -573,7 +573,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                 <select
                   value={profileForm.vendor_id || 0}
                   onChange={(e) => setProfileForm({ ...profileForm, vendor_id: parseInt(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value={0}>Select vendor...</option>
                   {vendorsList.map(v => (
@@ -589,7 +589,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <select
                     value={profileForm.edi_standard}
                     onChange={(e) => setProfileForm({ ...profileForm, edi_standard: e.target.value as "edifact" | "x12" })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="edifact">EDIFACT</option>
                     <option value="x12">X12</option>
@@ -602,7 +602,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <select
                     value={profileForm.transport_protocol}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_protocol: e.target.value as ediApi.TransportProtocol })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="sftp">SFTP</option>
                     <option value="ftp">FTP</option>
@@ -621,7 +621,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     type="text"
                     value={profileForm.transport_host || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_host: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -632,7 +632,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     type="number"
                     value={profileForm.transport_port || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, ...(parseInt(e.target.value) ? { transport_port: parseInt(e.target.value) } : {}) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>

@@ -42,13 +42,13 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
         onClick={handleClick}
         disabled={isLoading}
         aria-label={t('aria.googleSignInButton.signInWithYourGoogle')}
-        className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       >
         {isLoading ? (
           reduceMotion ? (
             <span className="text-sm text-gray-500">Connecting...</span>
           ) : (
-            <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-gray-500" />
           )
         ) : (
           <>

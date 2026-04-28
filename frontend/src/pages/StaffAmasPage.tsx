@@ -157,7 +157,7 @@ export default function StaffAmasPage(): React.ReactElement {
     <AdminShell title="Ask Me Anything">    <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
             <MessageCircle className="w-6 h-6" aria-hidden="true" />
             AMA Session Management
           </h1>
@@ -188,7 +188,7 @@ export default function StaffAmasPage(): React.ReactElement {
             className={`px-3 py-1 text-xs rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-gold ${
               statusFilter === opt.value
                 ? 'bg-lsc-gold text-white border-lsc-gold'
-                : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-earth-200 dark:border-earth-700 hover:border-lsc-gold'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-lsc-border dark:border-earth-700 hover:border-lsc-gold'
             }`}
           >
             {opt.label}
@@ -198,7 +198,7 @@ export default function StaffAmasPage(): React.ReactElement {
 
       {isLoading ? (
         <div className="flex justify-center py-16" role="status" aria-label={t('aria.staffAmas.loadingSessions')}>
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-gold" />
         </div>
       ) : sessions.length === 0 ? (
         <div className="text-center py-16 text-earth-600 dark:text-earth-400">
@@ -206,7 +206,7 @@ export default function StaffAmasPage(): React.ReactElement {
           <p>No AMA sessions found.</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-left">
             <thead className="bg-earth-50 dark:bg-earth-900">
               <tr>

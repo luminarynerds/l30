@@ -119,7 +119,7 @@ export function PatronHistoryTab({
           <select
             value={activityTypeFilter}
             onChange={(e) => onActivityTypeFilterChange(e.target.value as PatronActivityType | "")}
-            className="text-sm border border-lsc-border dark:border-earth-500 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+            className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="">All Activities</option>
             <option value="checkout">Checkouts</option>
@@ -161,7 +161,7 @@ export function PatronHistoryTab({
             {activityData.activities.map((activity) => (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-500/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
               >
                 {/* Icon */}
                 <div className={`p-2 rounded-full ${getBgColor(activity.activity_type)}`}>

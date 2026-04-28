@@ -21,7 +21,7 @@ export function ToggleRow({
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <h3 className="font-medium text-earth-900 dark:text-white">{label}</h3>
+        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</h3>
         {description && (
           <div className="text-sm text-earth-600 dark:text-earth-300">{description}</div>
         )}
@@ -41,7 +41,7 @@ export function ToggleRow({
       >
         <span
           className={clsx(
-            'inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform',
+            'inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform',
             checked ? 'translate-x-6' : 'translate-x-1',
           )}
         />

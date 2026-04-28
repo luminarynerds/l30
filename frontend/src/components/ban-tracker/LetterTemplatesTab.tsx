@@ -29,7 +29,7 @@ function FormInput({
         onChange={(e) => onChange(e.target.value)}
         required={required}
         placeholder={placeholder}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       />
     </div>
   )
@@ -54,7 +54,7 @@ function FormSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -124,8 +124,8 @@ export function LetterTemplatesTab({
 
       {/* Template Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingId ? 'Edit Template' : 'New Letter Template'}
           </h3>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -149,7 +149,7 @@ export function LetterTemplatesTab({
                 onChange={(e) => onFormChange({ ...form, body_template: e.target.value })}
                 rows={8}
                 required
-                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y font-mono"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y font-mono"
                 placeholder={t('admin.adminBanTracker.dearRecipientNameIAm')}
               />
             </div>
@@ -168,7 +168,7 @@ export function LetterTemplatesTab({
                   id="template-active"
                   checked={form.is_active}
                   onChange={(e) => onFormChange({ ...form, is_active: e.target.checked })}
-                  className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
                 />
                 <label
                   htmlFor="template-active"
@@ -198,7 +198,7 @@ export function LetterTemplatesTab({
 
       {/* Template List */}
       {templates.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8 text-center">
           <FileText className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No letter templates yet. Create one to get started with advocacy.
@@ -209,7 +209,7 @@ export function LetterTemplatesTab({
           {templates.map((template) => (
             <div
               key={template.id}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
             >
               {/* Template header row */}
               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
@@ -269,13 +269,13 @@ export function LetterTemplatesTab({
               </div>
               {/* Expanded content */}
               {expandedId === template.id && (
-                <div className="border-t border-earth-200 dark:border-earth-700 p-4 bg-earth-50/50 dark:bg-earth-800/50">
+                <div className="border-t border-lsc-border dark:border-earth-700 p-4 bg-earth-50/50 dark:bg-earth-800/50">
                   {template.subject_line && (
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                       <span className="font-medium">Subject:</span> {template.subject_line}
                     </p>
                   )}
-                  <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono bg-white dark:bg-earth-800 p-3 rounded-lg border border-earth-200 dark:border-earth-700 max-h-64 overflow-y-auto">
+                  <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono bg-lsc-white dark:bg-earth-800 p-3 rounded-lg border border-lsc-border dark:border-earth-700 max-h-64 overflow-y-auto">
                     {template.body_template}
                   </pre>
                   <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">

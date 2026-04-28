@@ -20,7 +20,7 @@ export const RubricCard: React.FC<Props> = ({
   onAssess,
 }) => {
   const containerClassName =
-    'bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700';
+    'bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700';
 
   const content = (
     <div className="p-5">
@@ -30,7 +30,7 @@ export const RubricCard: React.FC<Props> = ({
             <Scale className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h3 className="font-semibold text-earth-900 dark:text-white text-lg line-clamp-2" title={rubric.title}>
+            <h3 className="font-semibold text-earth-900 dark:text-lsc-cream text-lg line-clamp-2" title={rubric.title}>
               {rubric.title}
             </h3>
             {rubric.category && (
@@ -114,7 +114,7 @@ export const RubricCard: React.FC<Props> = ({
     return (
       <Link
         to={linkTo}
-        className={`block ${containerClassName} hover:border-earth-300 dark:border-earth-600 dark:hover:border-lsc-orange hover:shadow-md transition-all duration-200`}
+        className={`block ${containerClassName} hover:border-lsc-border dark:border-earth-600 dark:hover:border-lsc-orange hover:shadow-md transition-all duration-200`}
       >
         {content}
       </Link>

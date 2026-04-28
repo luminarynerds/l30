@@ -230,7 +230,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                         value={config.bluesky_handle || ''}
                         onChange={(e) => setConfig({ ...config, bluesky_handle: e.target.value })}
                         placeholder={t('placeholder.adminSocialSharing.yourlibrarybskysocial')}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -247,7 +247,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                         value={config.mastodon_handle || ''}
                         onChange={(e) => setConfig({ ...config, mastodon_handle: e.target.value })}
                         placeholder={t('placeholder.adminSocialSharing.yourlibrarymastodonsocial')}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                           type="checkbox"
                           checked={config[key] as boolean}
                           onChange={(e) => setConfig({ ...config, [key]: e.target.checked })}
-                          className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                          className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                         />
                         {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
                         {label}

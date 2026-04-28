@@ -101,14 +101,14 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
               placeholder={t('placeholder.adminMaterialCosts.categoryName')}
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
             />
             <input
               type="text"
               placeholder={t('placeholder.adminMaterialCosts.description')}
               value={newCategoryDescription}
               onChange={(e) => setNewCategoryDescription(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
             />
             <div className="flex gap-2">
               <button
@@ -138,7 +138,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
         {categories?.map((category) => (
           <div
             key={category.id}
-            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4"
           >
             {editingCategory?.id === category.id ? (
               <div className="space-y-3">
@@ -148,7 +148,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
                 />
                 <input
                   type="text"
@@ -156,7 +156,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
                 />
                 <div className="flex gap-2">
                   <button
@@ -189,7 +189,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                       <FolderOpen className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-earth-900 dark:text-white">
+                      <h3 className="font-medium text-earth-900 dark:text-lsc-cream">
                         {category.name}
                       </h3>
                       <p className="text-sm text-earth-600 dark:text-earth-300">

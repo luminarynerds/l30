@@ -26,7 +26,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
         {/* Discussion Threads - Main Area */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Discussion Threads
             </h2>
             <button
@@ -37,7 +37,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
             </button>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <EmptyState
               icon={MessageCircle}
               title={t('bookClubDiscussion.noDiscussionThreadsYet')}
@@ -49,7 +49,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
 
         {/* Live Chat Sidebar */}
         <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 flex flex-col h-[500px]">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 flex flex-col h-[500px]">
             {/* Chat Header */}
             <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -84,7 +84,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder={t('placeholder.bookClubDiscussion.typeAMessage')}
-                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   maxLength={500}
                   disabled
                 />

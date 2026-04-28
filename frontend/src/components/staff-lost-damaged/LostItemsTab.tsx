@@ -43,7 +43,7 @@ export function LostItemsTab({
         <select
           value={lostStatusFilter}
           onChange={(e) => setLostStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="reported">Reported</option>
@@ -55,7 +55,7 @@ export function LostItemsTab({
         <select
           value={lostTypeFilter}
           onChange={(e) => setLostTypeFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Types</option>
           <option value="lost_by_patron">Lost by Patron</option>

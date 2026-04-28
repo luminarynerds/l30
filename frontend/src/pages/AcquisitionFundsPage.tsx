@@ -153,7 +153,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
               <DollarSign className="w-8 h-8 text-lsc-orange" />
               Acquisition Funds
             </h1>
@@ -162,7 +162,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowRolloverModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-4 h-4" />
               Rollover
@@ -184,7 +184,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             aria-label={t('acquisitionFunds.filterByFiscalYear')}
             value={fiscalYear}
             onChange={(e) => setFiscalYear(parseInt(e.target.value))}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((year) => (
               <option key={year} value={year}>FY {year}</option>
@@ -195,7 +195,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             aria-label={t('aria.acquisition.filterByStatus')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -206,7 +206,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
@@ -217,7 +217,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               </div>
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Available</p>
@@ -228,7 +228,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               </div>
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Encumbered</p>
@@ -239,7 +239,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               </div>
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Spent</p>
@@ -258,11 +258,11 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+                  <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
                     <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Fund</th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Code</th>
                     <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Initial</th>
@@ -336,9 +336,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Create/Edit Modal */}
         {showModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingFund ? 'Edit Fund' : 'New Fund'}
                 </h3>
                 <button onClick={() => { setShowModal(false); setEditingFund(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
@@ -353,7 +353,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 {!editingFund && (
@@ -366,7 +366,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                         required
                         placeholder={t('placeholder.acquisitionFunds.egAdultfic')}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -375,7 +375,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         id="fund-form-fiscal-year"
                         value={formData.fiscal_year}
                         onChange={(e) => setFormData({ ...formData, fiscal_year: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       >
                         {[currentYear - 1, currentYear, currentYear + 1].map((year) => (
                           <option key={year} value={year}>FY {year}</option>
@@ -393,7 +393,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           required
                           min="0"
                           step="0.01"
-                          className="w-full pl-7 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                          className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                         />
                       </div>
                     </div>
@@ -405,15 +405,15 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </form>
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingFund(null) }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -434,9 +434,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Rollover Modal */}
         {showRolloverModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Rollover Funds</h3>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">Rollover Funds</h3>
               </div>
               <div className="p-4 space-y-4">
                 <p className="text-earth-600 dark:text-earth-300">
@@ -448,7 +448,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     id="rollover-target-year"
                     value={rolloverTarget}
                     onChange={(e) => setRolloverTarget(parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value={currentYear + 1}>FY {currentYear + 1}</option>
                     <option value={currentYear + 2}>FY {currentYear + 2}</option>
@@ -461,10 +461,10 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                   </p>
                 </div>
               </div>
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowRolloverModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

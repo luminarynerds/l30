@@ -384,7 +384,7 @@ export default function LessonViewerPage() {
         </div>
 
         {lesson.sensory_notes && (
-          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
+          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
             <div>
               <strong className="font-medium">Sensory Note:</strong> {lesson.sensory_notes}
@@ -505,7 +505,7 @@ export default function LessonViewerPage() {
                             >
                               <span className="flex items-center gap-3">
                                 <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm ${
-                                  isSelected ? 'border-lsc-orange bg-lsc-orange text-white' : 'border-lsc-border dark:border-earth-500'
+                                  isSelected ? 'border-lsc-orange bg-lsc-orange text-white' : 'border-lsc-border dark:border-earth-700'
                                 }`}>
                                   {String.fromCharCode(65 + oIndex)}
                                 </span>

@@ -143,7 +143,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
           <div className="space-y-6">
@@ -228,7 +228,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
             disabled={isSaving || isLoading || !isDirty}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
             {t('patronAccountSettings.save')}
           </button>
         </div>

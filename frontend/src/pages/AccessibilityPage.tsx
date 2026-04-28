@@ -10,7 +10,7 @@ export default function AccessibilityPage(): JSX.Element {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <PersonStanding aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -25,7 +25,7 @@ export default function AccessibilityPage(): JSX.Element {
 
       {/* Statement */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Accessibility Statement
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -44,7 +44,7 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Visual Accessibility
             </h3>
           </div>
@@ -78,7 +78,7 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Ear aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Hearing Accessibility
             </h3>
           </div>
@@ -112,7 +112,7 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Hand aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Physical Accessibility
             </h3>
           </div>
@@ -146,7 +146,7 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Digital Accessibility
             </h3>
           </div>
@@ -177,7 +177,7 @@ export default function AccessibilityPage(): JSX.Element {
 
       {/* Assistive Technology */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Assistive Technology Available
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -206,7 +206,7 @@ export default function AccessibilityPage(): JSX.Element {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <MessageCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Accessibility Feedback
           </h3>
         </div>

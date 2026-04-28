@@ -287,7 +287,7 @@ export default function NotificationsPage(): React.ReactElement {
       <div className="min-h-screen py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <Bell className="w-16 h-16 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Sign in to view notifications
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -392,7 +392,7 @@ export default function NotificationsPage(): React.ReactElement {
           )}
 
           {deletedNotification && (
-            <div className="mt-4 p-3 bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl flex items-center justify-between gap-4">
+            <div className="mt-4 p-3 bg-earth-100 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
                 <Trash2 className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span>Notification deleted</span>
@@ -425,7 +425,7 @@ export default function NotificationsPage(): React.ReactElement {
           </p>
         )}
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
           {loading ? (
             <div className="divide-y divide-lsc-border dark:divide-earth-700">
               {[1, 2, 3].map((i) => (

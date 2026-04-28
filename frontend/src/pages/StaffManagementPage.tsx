@@ -130,7 +130,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex gap-2">
-            <input type="text" placeholder={t('staffManagement.searchByNameOrEmail')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label={t('aria.staffManagement.searchStaff')} className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            <input type="text" placeholder={t('staffManagement.searchByNameOrEmail')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label={t('aria.staffManagement.searchStaff')} className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2">
               <Search className="w-5 h-5" />
               Search

@@ -89,12 +89,12 @@ export default function DecisionTreeBrowser() {
           Back to Trees
         </button>
 
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-8">
-          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-8">
+          <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8">
             {selectedTree.title}
           </h2>
 
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-8 mb-8 text-center">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-8 mb-8 text-center">
             <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
               {currentNode.question}
             </p>
@@ -149,12 +149,12 @@ export default function DecisionTreeBrowser() {
     <div>
       {isLoading && (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+          <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
         </div>
       )}
 
       {!isLoading && (!trees || trees.length === 0) && (
-        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
           <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.decisionTreeBrowser.noDecisionTreesAvailableYet')}</p>
         </div>
       )}
@@ -168,9 +168,9 @@ export default function DecisionTreeBrowser() {
               setSelectedTreeId(tree.id);
               setCurrentNodeId(tree.tree_data.root_node);
             }}
-            className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
+            className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
           >
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
               {tree.title}
             </h3>
             {tree.description && (

@@ -128,7 +128,7 @@ export default function BoardCommittees() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="">All Types</option>
             <option value="standing">Standing Committees</option>
@@ -193,7 +193,7 @@ export default function BoardCommittees() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">
+        <h2 className="font-serif text-lg font-semibold mb-4 text-earth-900 dark:text-lsc-cream">
           About Board Committees
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -233,7 +233,7 @@ function CommitteeCard({
         (committee.status !== "active" ? "opacity-75" : "")}
     >
       <div className="flex justify-between items-start mb-3">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           {committee.name}
         </h3>
         <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " +
@@ -278,7 +278,7 @@ function CommitteeCard({
       </div>
 
       {members && members.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+        <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
             <Users className="h-3.5 w-3.5 flex-shrink-0" />
             <span>

@@ -111,7 +111,7 @@ export function StaffExpertiseSettings() {
     <div className="space-y-6">
       {/* Current Status */}
       {expertise && !isEditing && (
-        <Card className="border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
+        <Card className="border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-earth-900 dark:text-earth-200">
@@ -195,7 +195,7 @@ export function StaffExpertiseSettings() {
                     className={`p-3 rounded border-2 text-left transition-all ${
                       selectedTopics.includes(topic.value)
                         ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20'
-                        : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                     }`}
                   >
                     <div className="font-medium text-sm">{topic.name}</div>

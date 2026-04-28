@@ -329,7 +329,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                 onClick={() => setViewMode(id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   viewMode === id
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                    ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >
@@ -375,7 +375,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                     {processingHook.activeSessions.map((session) => (
                       <div
                         key={session.id}
-                        className="bg-white dark:bg-earth-800 rounded-lg p-3 flex items-center justify-between"
+                        className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 flex items-center justify-between"
                       >
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -424,7 +424,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                 ) : processingHook.sessions.length === 0 ? (
                   <div className="p-8 text-center">
                     <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Sessions Found
                     </h3>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">

@@ -125,10 +125,10 @@ export default function ReportDetailsModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
-          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
+        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-lsc-white dark:bg-earth-800">
+          <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
             FY{report.fiscal_year} {report.state_code} Report
           </h2>
           <button onClick={onClose} className="text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200">
@@ -137,7 +137,7 @@ export default function ReportDetailsModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b sticky top-16 bg-white dark:bg-earth-800">
+        <div className="flex border-b sticky top-16 bg-lsc-white dark:bg-earth-800">
           {(['overview', 'statistics', 'yoy', 'validation'] as const).map((tab) => (
             <button
               key={tab}
@@ -178,7 +178,7 @@ export default function ReportDetailsModal({
               </div>
 
               {/* Status */}
-              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-4">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4">
                 <div className="flex items-start gap-3">
                   {report.is_validated ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
@@ -206,7 +206,7 @@ export default function ReportDetailsModal({
                     disabled={isLoading}
                     className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center gap-2"
                   >
-                    {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                     {report.is_validated ? 'Re-validate' : 'Validate Report'}
                   </button>
                 )}
@@ -215,7 +215,7 @@ export default function ReportDetailsModal({
                   disabled={isExporting}
                   className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-2"
                 >
-                  {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isExporting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   <Download className="w-4 h-4" />
                   Export Excel
                 </button>
@@ -224,7 +224,7 @@ export default function ReportDetailsModal({
                   disabled={isExporting}
                   className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:opacity-50 flex items-center gap-2"
                 >
-                  {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isExporting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   <Download className="w-4 h-4" />
                   Export PDF
                 </button>
@@ -329,7 +329,7 @@ export default function ReportDetailsModal({
                   disabled={isLoading}
                   className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Load Year-over-Year Comparison
                 </button>
               ) : (
@@ -374,12 +374,12 @@ export default function ReportDetailsModal({
                   disabled={isLoading}
                   className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Run Validation
                 </button>
               ) : (
                 <>
-                  <div className="flex items-center gap-3 p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+                  <div className="flex items-center gap-3 p-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     {validationData.is_valid ? (
                       <>
                         <CheckCircle className="w-5 h-5 text-green-600" />
@@ -420,7 +420,7 @@ export default function ReportDetailsModal({
         <div className="border-t p-4 flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
+            className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
           >
             Close
           </button>

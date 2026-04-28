@@ -46,11 +46,11 @@ export default function StaffDirectoryPage() {
   const totalPages = Math.ceil(totalStaff / perPage)
 
   return (
-    <div className="min-h-screen bg-white dark:bg-lsc-dark">
+    <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Staff Directory
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -70,7 +70,7 @@ export default function StaffDirectoryPage() {
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-cream dark:border-lsc-brown/50 bg-white dark:bg-lsc-brown/20 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-cream dark:border-lsc-brown/50 bg-lsc-white dark:bg-lsc-brown/20 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
             <button
@@ -86,7 +86,7 @@ export default function StaffDirectoryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Staff List */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50">
+            <div className="bg-lsc-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Staff Members
@@ -131,8 +131,8 @@ export default function StaffDirectoryPage() {
           {/* Detail View */}
           <div className="lg:col-span-2">
             {selectedStaff ? (
-              <div className="bg-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 sticky top-8">
-                <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+              <div className="bg-lsc-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 sticky top-8">
+                <h2 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   {selectedStaff.first_name} {selectedStaff.last_name}
                 </h2>
 
@@ -213,7 +213,7 @@ export default function StaffDirectoryPage() {
                 )}
               </div>
             ) : (
-              <div className="bg-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="bg-lsc-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 <p>{t('staffDirectory.selectAStaffMemberTo')}</p>
               </div>
             )}

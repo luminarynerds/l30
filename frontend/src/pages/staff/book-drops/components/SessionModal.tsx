@@ -46,7 +46,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
               value={form.branch_location}
               onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
               placeholder={t('placeholder.bookDropDetail.egMainLibrary')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
@@ -57,7 +57,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
             <select
               value={form.book_drop_id || ""}
               onChange={(e) => onFormChange({ ...form, book_drop_id: e.target.value ? parseInt(e.target.value) : undefined })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">{t('session.noBookDropManualCheck')}</option>
               {bookDrops.filter((d) => d.status === "active").map((drop) => (
@@ -77,7 +77,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
               value={form.workstation_id}
               onChange={(e) => onFormChange({ ...form, workstation_id: e.target.value })}
               placeholder={t('placeholder.sessionModal.egCirc01')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
@@ -90,7 +90,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
                 type="datetime-local"
                 value={form.backdate_to}
                 onChange={(e) => onFormChange({ ...form, backdate_to: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
           )}

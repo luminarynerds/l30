@@ -76,7 +76,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Comic Series</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Comic Series</h2>
         <div className="flex gap-3">
           <button onClick={onRefresh} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg" title="Refresh">
             <RefreshCw className="w-4 h-4" />
@@ -92,7 +92,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       </div>
 
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
           <h3 className="font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -177,7 +177,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
           <div className="flex gap-3 mt-4">
             <button onClick={handleSubmit} disabled={isSaving}
               className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
               {editSeries ? "Update Series" : "Create Series"}
             </button>
           </div>
@@ -200,16 +200,16 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       {/* Series List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No series found. Create the first one above.
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map(s => (
-            <div key={s.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 flex justify-between items-start">
+            <div key={s.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 flex justify-between items-start">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-semibold text-earth-900 dark:text-earth-50">{s.title}</h3>

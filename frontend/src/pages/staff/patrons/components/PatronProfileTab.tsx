@@ -217,7 +217,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 disabled={isSaving}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 transition-colors"
               >
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                 {t('patronProfileTab.save')}
               </button>
             </div>
@@ -234,7 +234,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
                 />
               </div>
               <div>
@@ -244,7 +244,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
                 />
               </div>
             </div>
@@ -265,7 +265,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={50}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
               />
             </div>
             <div>
@@ -275,7 +275,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 onChange={(e) => setAddress(e.target.value)}
                 maxLength={500}
                 rows={2}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 resize-none"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 resize-none"
               />
             </div>
           </div>
@@ -319,7 +319,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               disabled={isLoadingMinutes}
               className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
             >
-              {isLoadingMinutes ? <Loader2 className="w-4 h-4 animate-spin" /> : t('patronProfileTab.load')}
+              {isLoadingMinutes ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('patronProfileTab.load')}
             </button>
           )}
         </div>
@@ -366,7 +366,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   min={1} max={500}
                   value={addMinutesValue}
                   onChange={(e) => setAddMinutesValue(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800"
                 />
                 <input
                   type="text"
@@ -374,14 +374,14 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   value={addMinutesReason}
                   onChange={(e) => setAddMinutesReason(e.target.value)}
                   maxLength={500}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800"
                 />
                 <button
                   onClick={handleAddMinutesOwed}
                   disabled={isSubmittingMinutes || !addMinutesValue || !addMinutesReason}
                   className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
-                  {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
+                  {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline motion-safe:animate-spin mr-1" /> : null}
                   {t('patronProfileTab.add')}
                 </button>
               </div>
@@ -395,7 +395,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   min={1} max={120}
                   value={logMinutesValue}
                   onChange={(e) => setLogMinutesValue(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800"
                 />
                 <input
                   type="text"
@@ -403,14 +403,14 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   value={logMinutesNote}
                   onChange={(e) => setLogMinutesNote(e.target.value)}
                   maxLength={200}
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800"
                 />
                 <button
                   onClick={handleLogMinutes}
                   disabled={isSubmittingMinutes || !logMinutesValue}
                   className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50"
                 >
-                  {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
+                  {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline motion-safe:animate-spin mr-1" /> : null}
                   {t('patronProfileTab.logReading')}
                 </button>
               </div>
@@ -426,7 +426,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : familyData && familyData.linked_accounts && familyData.linked_accounts.length > 0 ? (
         <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">

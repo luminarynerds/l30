@@ -141,7 +141,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('staffLCSH.searchSubjectHeadingsEG')}
                 aria-label={t('aria.staffLCSH.searchSubjectHeadings')}
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <button
@@ -220,7 +220,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                   {/* Main Label */}
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         {selectedSubject.label}
                       </h4>
                       <button

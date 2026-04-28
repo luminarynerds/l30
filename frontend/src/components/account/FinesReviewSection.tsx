@@ -112,7 +112,7 @@ export function FinesReviewSection() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -121,7 +121,7 @@ export function FinesReviewSection() {
     return (
       <div className="text-center py-12">
         <CheckCircle className="w-12 h-12 text-lsc-green mx-auto mb-3" />
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">No Fines</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">No Fines</h3>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
           Your account is in good standing. Keep it up!
         </p>
@@ -204,7 +204,7 @@ export function FinesReviewSection() {
                   </h4>
                   {loadingPayments === fine.id ? (
                     <div className="flex justify-center py-3">
-                      <Loader2 className="w-4 h-4 animate-spin text-lsc-orange" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
                     </div>
                   ) : payments[fine.id]?.length ? (
                     <div className="space-y-2">

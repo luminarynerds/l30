@@ -95,7 +95,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <Link
             key={item.label}
             to={item.link}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
             <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
@@ -120,7 +120,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none motion-safe:transition-colors duration-300"
+              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none motion-safe:transition-colors duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -146,7 +146,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 key={chip.key}
                 type="button"
                 onClick={() => navigate(chip.link)}
-                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-white dark:bg-earth-800 hover:bg-sage-100 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-sage-200 dark:border-earth-600 hover:border-sage-300 dark:hover:border-earth-500 motion-safe:transition-colors duration-300"
+                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-sage-100 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-sage-200 dark:border-earth-600 hover:border-sage-300 dark:hover:border-earth-500 motion-safe:transition-colors duration-300"
               >
                 {chip.label}
               </button>

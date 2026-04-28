@@ -177,7 +177,7 @@ const ExitStrategySection = React.forwardRef<
             </div>
 
             {/* Timeline Section */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Data & Privacy
@@ -189,7 +189,7 @@ const ExitStrategySection = React.forwardRef<
 
             {/* Alternative Promo Section (Optional) */}
             {alternativePromo && (
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-orange dark:text-lsc-orange-light mb-2">
                   Interested in Alternatives?
                 </h4>

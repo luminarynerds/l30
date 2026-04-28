@@ -155,7 +155,7 @@ const FunnelChart: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold">{JOURNEYS[journeyType as JourneyType]}</h3>
+        <h3 className="font-serif text-lg font-semibold">{JOURNEYS[journeyType as JourneyType]}</h3>
         <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
           {completionRate.toFixed(1)}%
         </div>
@@ -231,7 +231,7 @@ const DropOffAnalysis: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold">Drop-off Points</h3>
+        <h3 className="font-serif text-lg font-semibold">Drop-off Points</h3>
         <div className="text-2xl font-bold text-red-600">
           {abandonment_rate.toFixed(1)}%
         </div>
@@ -288,7 +288,7 @@ const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
               ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
               : alert.severity === 'medium'
                 ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800'
-                : 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700'
+                : 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700'
           )}
         >
           <AlertTriangle
@@ -333,7 +333,7 @@ const SegmentMetricsView: React.FC<{
     <div className="space-y-6">
       {deviceSegments.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold mb-3">By Device</h3>
+          <h3 className="font-serif text-lg font-semibold mb-3">By Device</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {deviceSegments.map((seg, idx) => (
               <Card key={idx}>
@@ -356,7 +356,7 @@ const SegmentMetricsView: React.FC<{
 
       {userTypeSegments.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold mb-3">By User Type</h3>
+          <h3 className="font-serif text-lg font-semibold mb-3">By User Type</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {userTypeSegments.map((seg, idx) => (
               <Card key={idx}>
@@ -379,7 +379,7 @@ const SegmentMetricsView: React.FC<{
 
       {accessibilitySegments.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold mb-3">Accessibility Mode</h3>
+          <h3 className="font-serif text-lg font-semibold mb-3">Accessibility Mode</h3>
           <Card>
             <CardContent className="pt-4">
               <div className="grid grid-cols-3 gap-4">
@@ -457,7 +457,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="animate-spin mb-4">
+          <div className="motion-safe:animate-spin mb-4">
             <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <p className="text-earth-600 dark:text-earth-300">Loading analytics...</p>
@@ -476,7 +476,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
               Journey Analytics Dashboard
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">
@@ -537,7 +537,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
 
         {/* Funnels */}
         <div>
-          <h2 className="text-2xl font-bold mb-4">Journey Funnels</h2>
+          <h2 className="text-2xl font-serif font-bold mb-4">Journey Funnels</h2>
           <Tabs value={selectedJourney} onValueChange={v => setSelectedJourney(v as JourneyType)}>
             <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               {(Object.keys(JOURNEYS) as JourneyType[]).map(journey => (

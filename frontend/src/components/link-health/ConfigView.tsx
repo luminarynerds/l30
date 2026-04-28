@@ -13,7 +13,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
     <div className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Monitoring Configuration
           </h3>
           <button

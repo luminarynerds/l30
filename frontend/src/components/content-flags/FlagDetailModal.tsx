@@ -101,14 +101,14 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
               <Flag className="w-5 h-5 text-lsc-orange" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Flag Details</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Flag Details</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Review ID: {flag.review_id} | {flag.review_type.replace("_", " ")}
               </p>
@@ -189,12 +189,12 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     {flag.review_content?.event_title || "Event"}
                   </span>
                   {flag.review_content?.rating !== null && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
                       Rating: {flag.review_content?.rating}
                     </span>
                   )}
                   {flag.review_content?.moderation_status && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
                       Status: {flag.review_content.moderation_status}
                     </span>
                   )}
@@ -239,7 +239,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     value={editedComment}
                     onChange={(e) => setEditedComment(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
               )}
@@ -252,7 +252,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   value={actionReason}
                   onChange={(e) => setActionReason(e.target.value)}
                   placeholder={t('staffContentFlags.provideContextForYourAction')}
-                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -290,7 +290,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
           )}
 
           {flag.resolved_by && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
               <h3 className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2 flex items-center gap-2">
                 <Info className="w-4 h-4" />
                 Previous Resolution
@@ -366,7 +366,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder={t('staffContentFlags.addNotesAboutHowThis')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -379,7 +379,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   onChange={(e) => setStaffFeedback(e.target.value)}
                   placeholder={t('staffContentFlags.provideFeedbackToImproveThe')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 

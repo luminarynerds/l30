@@ -65,7 +65,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
   if (comm.isLoadingCommunication) {
     return (
       <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin opacity-50" />
+        <Loader2 className="w-8 h-8 mx-auto mb-3 motion-safe:animate-spin opacity-50" />
         <p>Loading communication data...</p>
       </div>
     )
@@ -182,7 +182,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                   disabled={comm.isSavingNote || !comm.noteContent.trim()}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-accent text-white rounded-lg hover:bg-lsc-accent/90 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {comm.isSavingNote && <Loader2 className="w-3 h-3 animate-spin" />}
+                  {comm.isSavingNote && <Loader2 className="w-3 h-3 motion-safe:animate-spin" />}
                   {comm.editingNote ? "Update" : "Save"}
                 </button>
               </div>
@@ -479,7 +479,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               className="flex items-center gap-2 px-5 py-2.5 bg-lsc-accent text-white rounded-lg hover:bg-lsc-accent/90 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {comm.isSendingMessage ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               ) : (
                 <Send className="w-4 h-4" />
               )}

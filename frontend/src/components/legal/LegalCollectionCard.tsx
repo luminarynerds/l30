@@ -77,7 +77,7 @@ export default function LegalCollectionCard({
                 </div>
               )}
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   {collection.title}
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -148,7 +148,7 @@ export default function LegalCollectionCard({
         <div id={`collection-panel-${collection.id}`} className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
           {/* Cost detail (Librarian rec - Priority 1) */}
           {collection.cost_description && (
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-earth-900 dark:text-earth-200">
                 <strong>Cost details:</strong> {collection.cost_description}
               </p>

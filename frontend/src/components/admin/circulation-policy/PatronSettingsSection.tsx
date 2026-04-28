@@ -124,8 +124,8 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
 
   const renderToggle = (value: boolean, onToggle: () => void, label?: string) => (
     <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={onToggle}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${value ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'}`}>
-      <span className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${value ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
 
@@ -147,18 +147,18 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
               <InfoBanner tone="info">
                 <p>Per-type fine rates override the global rate set in Fine Policies.</p>
               </InfoBanner>
-              <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-earth-200 dark:border-earth-700">
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Name</th>
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Checkout Limit</th>
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Hold Limit</th>
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Loan Period</th>
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Renewals</th>
-                        <th className="text-left py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Fine Rate</th>
-                        <th className="text-right py-3 px-2 font-medium text-earth-700 dark:text-earth-300">Actions</th>
+                      <tr className="border-b border-lsc-border dark:border-earth-700">
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Name</th>
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Checkout Limit</th>
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Hold Limit</th>
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Loan Period</th>
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Renewals</th>
+                        <th className="text-left py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Fine Rate</th>
+                        <th className="text-right py-3 px-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -167,14 +167,14 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                         const isEditing = editingName === name && editingPolicy
                         return (
                           <tr key={name} className="border-b border-earth-100 dark:border-earth-700">
-                            <td className="py-2 px-2 text-earth-900 dark:text-white font-medium">{name}</td>
+                            <td className="py-2 px-2 text-lsc-dark dark:text-lsc-cream font-medium">{name}</td>
                             {isEditing ? (
                               <>
-                                <td className="py-2 px-2"><input type="number" min="1" max="200" value={editingPolicy.checkout_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, checkout_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" /></td>
-                                <td className="py-2 px-2"><input type="number" min="1" max="100" value={editingPolicy.hold_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, hold_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" /></td>
-                                <td className="py-2 px-2"><input type="number" min="1" max="365" value={editingPolicy.loan_period_days} onChange={(e) => setEditingPolicy({ ...editingPolicy, loan_period_days: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" /></td>
-                                <td className="py-2 px-2"><input type="number" min="0" max="10" value={editingPolicy.renewal_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, renewal_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" /></td>
-                                <td className="py-2 px-2"><input type="number" min="0" max="10" step="0.01" value={editingPolicy.fine_rate} onChange={(e) => setEditingPolicy({ ...editingPolicy, fine_rate: e.target.value })} className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" /></td>
+                                <td className="py-2 px-2"><input type="number" min="1" max="200" value={editingPolicy.checkout_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, checkout_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
+                                <td className="py-2 px-2"><input type="number" min="1" max="100" value={editingPolicy.hold_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, hold_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
+                                <td className="py-2 px-2"><input type="number" min="1" max="365" value={editingPolicy.loan_period_days} onChange={(e) => setEditingPolicy({ ...editingPolicy, loan_period_days: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
+                                <td className="py-2 px-2"><input type="number" min="0" max="10" value={editingPolicy.renewal_limit} onChange={(e) => setEditingPolicy({ ...editingPolicy, renewal_limit: safeInt(e.target.value, 0) })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
+                                <td className="py-2 px-2"><input type="number" min="0" max="10" step="0.01" value={editingPolicy.fine_rate} onChange={(e) => setEditingPolicy({ ...editingPolicy, fine_rate: e.target.value })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
                                 <td className="py-2 px-2 text-right">
                                   <div className="flex items-center justify-end gap-1">
                                     <button onClick={handleSaveType} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg" aria-label={`Save ${name}`}><Check className="w-4 h-4" /></button>
@@ -184,11 +184,11 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                               </>
                             ) : (
                               <>
-                                <td className="py-2 px-2 text-earth-700 dark:text-earth-300">{policy.checkout_limit}</td>
-                                <td className="py-2 px-2 text-earth-700 dark:text-earth-300">{policy.hold_limit}</td>
-                                <td className="py-2 px-2 text-earth-700 dark:text-earth-300">{policy.loan_period_days}</td>
-                                <td className="py-2 px-2 text-earth-700 dark:text-earth-300">{policy.renewal_limit}</td>
-                                <td className="py-2 px-2 text-earth-700 dark:text-earth-300">${policy.fine_rate}</td>
+                                <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.checkout_limit}</td>
+                                <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.hold_limit}</td>
+                                <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.loan_period_days}</td>
+                                <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.renewal_limit}</td>
+                                <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">${policy.fine_rate}</td>
                                 <td className="py-2 px-2 text-right">
                                   <button onClick={() => handleEditType(name)} className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-lg" aria-label={`Edit ${name}`}><Pencil className="w-4 h-4" /></button>
                                 </td>
@@ -205,21 +205,21 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
           )}
 
           {activeTab === 'registration' && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center">{renderToggle(config.allow_self_registration as boolean, () => toggleField('allow_self_registration'), 'Allow self-registration')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow self-registration</span></div>
-                <div className="flex items-center">{renderToggle(config.require_email_verification as boolean, () => toggleField('require_email_verification'), 'Require email verification')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require email verification</span></div>
-                <div className="flex items-center">{renderToggle(config.require_address_verification as boolean, () => toggleField('require_address_verification'), 'Require address verification')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require address verification</span></div>
-                <div className="flex items-center">{renderToggle(config.allow_guardian_registration as boolean, () => toggleField('allow_guardian_registration'), 'Allow guardian registration')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow guardian registration for minors</span></div>
+                <div className="flex items-center">{renderToggle(config.allow_self_registration as boolean, () => toggleField('allow_self_registration'), 'Allow self-registration')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow self-registration</span></div>
+                <div className="flex items-center">{renderToggle(config.require_email_verification as boolean, () => toggleField('require_email_verification'), 'Require email verification')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require email verification</span></div>
+                <div className="flex items-center">{renderToggle(config.require_address_verification as boolean, () => toggleField('require_address_verification'), 'Require address verification')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require address verification</span></div>
+                <div className="flex items-center">{renderToggle(config.allow_guardian_registration as boolean, () => toggleField('allow_guardian_registration'), 'Allow guardian registration')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow guardian registration for minors</span></div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Minimum age for self-registration</label>
-                  <input type="number" min="0" max="18" value={config.minimum_age_for_self_registration as number} onChange={(e) => setField('minimum_age_for_self_registration', safeInt(e.target.value, 0))} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Minimum age for self-registration</label>
+                  <input type="number" min="0" max="18" value={config.minimum_age_for_self_registration as number} onChange={(e) => setField('minimum_age_for_self_registration', safeInt(e.target.value, 0))} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Default patron type</label>
-                  <select value={config.default_patron_type as string} onChange={(e) => setField('default_patron_type', e.target.value)} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default patron type</label>
+                  <select value={config.default_patron_type as string} onChange={(e) => setField('default_patron_type', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream">
                     {patronTypeNames.map((name) => <option key={name} value={name}>{name}</option>)}
                   </select>
                 </div>
@@ -228,56 +228,56 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
           )}
 
           {activeTab === 'cards' && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Card expiry period (years)</label>
-                  <input type="number" min="1" max="10" value={config.card_expiry_years as number} onChange={(e) => setField('card_expiry_years', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Card expiry period (years)</label>
+                  <input type="number" min="1" max="10" value={config.card_expiry_years as number} onChange={(e) => setField('card_expiry_years', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Grace period after expiry (days)</label>
-                  <input type="number" min="0" max="365" value={config.grace_period_days as number} onChange={(e) => setField('grace_period_days', safeInt(e.target.value, 0))} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Grace period after expiry (days)</label>
+                  <input type="number" min="0" max="365" value={config.grace_period_days as number} onChange={(e) => setField('grace_period_days', safeInt(e.target.value, 0))} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Card number format</label>
-                  <input type="text" value={config.card_number_format as string} onChange={(e) => setField('card_number_format', e.target.value)} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Card number format</label>
+                  <input type="text" value={config.card_number_format as string} onChange={(e) => setField('card_number_format', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
-                <div className="flex items-center">{renderToggle(config.allow_renewal_online as boolean, () => toggleField('allow_renewal_online'), 'Allow renewal online')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow renewal online</span></div>
-                <div className="flex items-center">{renderToggle(config.auto_renew_before_expiry as boolean, () => toggleField('auto_renew_before_expiry'), 'Auto-renew before expiry')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Auto-renew before expiry</span></div>
-                <div className="flex items-center">{renderToggle(config.require_id_for_renewal as boolean, () => toggleField('require_id_for_renewal'), 'Require ID for renewal')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require ID for card renewal</span></div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center">{renderToggle(config.allow_renewal_online as boolean, () => toggleField('allow_renewal_online'), 'Allow renewal online')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow renewal online</span></div>
+                <div className="flex items-center">{renderToggle(config.auto_renew_before_expiry as boolean, () => toggleField('auto_renew_before_expiry'), 'Auto-renew before expiry')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Auto-renew before expiry</span></div>
+                <div className="flex items-center">{renderToggle(config.require_id_for_renewal as boolean, () => toggleField('require_id_for_renewal'), 'Require ID for renewal')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require ID for card renewal</span></div>
               </div>
             </div>
           )}
 
           {activeTab === 'privacy' && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <div className="flex items-center">{renderToggle(config.default_reading_history_tracking as boolean, () => toggleField('default_reading_history_tracking'), 'Default reading history tracking')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Default reading history tracking</span></div>
+                  <div className="flex items-center">{renderToggle(config.default_reading_history_tracking as boolean, () => toggleField('default_reading_history_tracking'), 'Default reading history tracking')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Default reading history tracking</span></div>
                   <p className="text-xs text-yellow-700 dark:text-yellow-400 mt-1 ml-14">Warning: Enabling this by default may raise patron privacy concerns.</p>
                 </div>
-                <div className="flex items-center">{renderToggle(config.allow_opt_out_of_history as boolean, () => toggleField('allow_opt_out_of_history'), 'Allow opt out')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow patrons to opt out of history</span></div>
-                <div className="flex items-center">{renderToggle(config.anonymous_usage_statistics as boolean, () => toggleField('anonymous_usage_statistics'), 'Anonymous usage statistics')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Anonymous usage statistics</span></div>
+                <div className="flex items-center">{renderToggle(config.allow_opt_out_of_history as boolean, () => toggleField('allow_opt_out_of_history'), 'Allow opt out')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow patrons to opt out of history</span></div>
+                <div className="flex items-center">{renderToggle(config.anonymous_usage_statistics as boolean, () => toggleField('anonymous_usage_statistics'), 'Anonymous usage statistics')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Anonymous usage statistics</span></div>
                 <div>
-                  <div className="flex items-center">{renderToggle(config.coppa_compliance_for_minors as boolean, () => toggleField('coppa_compliance_for_minors'), 'COPPA compliance')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">COPPA compliance for minors</span></div>
+                  <div className="flex items-center">{renderToggle(config.coppa_compliance_for_minors as boolean, () => toggleField('coppa_compliance_for_minors'), 'COPPA compliance')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">COPPA compliance for minors</span></div>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 ml-14">Enforces COPPA requirements for patrons under 13.</p>
                 </div>
               </div>
-              <div className="pt-4 border-t border-earth-200 dark:border-earth-700 max-w-xs">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Data retention period (years)</label>
-                <input type="number" min="1" max="10" value={config.data_retention_years as number} onChange={(e) => setField('data_retention_years', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+              <div className="pt-4 border-t border-lsc-border dark:border-earth-700 max-w-xs">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Data retention period (years)</label>
+                <input type="number" min="1" max="10" value={config.data_retention_years as number} onChange={(e) => setField('data_retention_years', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
               </div>
             </div>
           )}
 
           {activeTab === 'comms' && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Default notification method</label>
-                  <select value={config.default_notification_method as string} onChange={(e) => setField('default_notification_method', e.target.value)} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default notification method</label>
+                  <select value={config.default_notification_method as string} onChange={(e) => setField('default_notification_method', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream">
                     <option value="Email">Email</option>
                     <option value="SMS">SMS</option>
                     <option value="Both">Both</option>
@@ -285,14 +285,14 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Reminder days before expiry</label>
-                  <input type="number" min="1" max="90" value={config.reminder_days_before_expiry as number} onChange={(e) => setField('reminder_days_before_expiry', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reminder days before expiry</label>
+                  <input type="number" min="1" max="90" value={config.reminder_days_before_expiry as number} onChange={(e) => setField('reminder_days_before_expiry', safeInt(e.target.value, 1))} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
-                <div className="flex items-center">{renderToggle(config.send_welcome_message as boolean, () => toggleField('send_welcome_message'), 'Send welcome message')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Send welcome message</span></div>
-                <div className="flex items-center">{renderToggle(config.send_expiry_reminders as boolean, () => toggleField('send_expiry_reminders'), 'Send expiry reminders')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Send expiry reminders</span></div>
-                <div className="flex items-center">{renderToggle(config.allow_marketing_communications as boolean, () => toggleField('allow_marketing_communications'), 'Allow marketing')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow marketing communications</span></div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center">{renderToggle(config.send_welcome_message as boolean, () => toggleField('send_welcome_message'), 'Send welcome message')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Send welcome message</span></div>
+                <div className="flex items-center">{renderToggle(config.send_expiry_reminders as boolean, () => toggleField('send_expiry_reminders'), 'Send expiry reminders')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Send expiry reminders</span></div>
+                <div className="flex items-center">{renderToggle(config.allow_marketing_communications as boolean, () => toggleField('allow_marketing_communications'), 'Allow marketing')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow marketing communications</span></div>
               </div>
             </div>
           )}

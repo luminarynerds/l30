@@ -26,7 +26,7 @@ function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'}`}>
-      <span className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
 }
@@ -138,11 +138,11 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Add Resource</h4>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <input type="text" value={newResourceName} onChange={(e) => setNewResourceName(e.target.value)}
-                    placeholder="Resource name" className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                    placeholder="Resource name" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
                   <input type="text" value={newResourceUrl} onChange={(e) => setNewResourceUrl(e.target.value)}
-                    placeholder="URL (optional)" className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                    placeholder="URL (optional)" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
                   <input type="text" value={newResourceCategory} onChange={(e) => setNewResourceCategory(e.target.value)}
-                    placeholder="Category" className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                    placeholder="Category" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
                   <button onClick={handleAddResource} disabled={!newResourceName.trim() || createMutation.isPending}
                     className="flex items-center justify-center gap-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                     <Plus className="w-4 h-4" /> Add
@@ -186,7 +186,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                                     }}
                                     className={`px-2 py-0.5 text-xs rounded-full border ${(resource.page_contexts || []).includes(ctx.value)
                                       ? 'bg-lsc-orange/10 border-lsc-orange text-lsc-orange'
-                                      : 'border-earth-200 dark:border-earth-600 text-earth-500 dark:text-earth-400'}`}>
+                                      : 'border-lsc-border dark:border-earth-600 text-earth-500 dark:text-earth-400'}`}>
                                     {ctx.label}
                                   </button>
                                 ))}
@@ -214,7 +214,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                 <div className="flex gap-3">
                   <input type="text" value={discoverQuery} onChange={(e) => setDiscoverQuery(e.target.value)}
                     placeholder="e.g., mental health services, food banks, job training..."
-                    className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
                   <button onClick={handleDiscover} disabled={discovering || !discoverQuery.trim()}
                     className="flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                     {discovering ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Sparkles className="w-4 h-4" />}
@@ -244,7 +244,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                               return next
                             })
                           }}
-                          className="mt-1 rounded border-earth-300" />
+                          className="mt-1 rounded border-lsc-border" />
                         <div>
                           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{suggestion.name}</span>
                           {suggestion.url && <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{suggestion.url}</span>}

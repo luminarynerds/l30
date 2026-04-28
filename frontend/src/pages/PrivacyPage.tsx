@@ -10,7 +10,7 @@ export default function PrivacyPage(): React.ReactElement {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -25,7 +25,7 @@ export default function PrivacyPage(): React.ReactElement {
 
       {/* Introduction */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Our Commitment to Privacy
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -41,7 +41,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Database aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Information We Collect
             </h3>
           </div>
@@ -71,7 +71,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               How We Use Your Information
             </h3>
           </div>
@@ -101,7 +101,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Lock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Data Protection
             </h3>
           </div>
@@ -131,7 +131,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <UserCheck aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Your Rights
             </h3>
           </div>
@@ -162,7 +162,7 @@ export default function PrivacyPage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Third-Party Services
           </h3>
         </div>
@@ -181,7 +181,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Cookie aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Cookies
             </h3>
           </div>
@@ -208,7 +208,7 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Analytics
             </h3>
           </div>
@@ -246,7 +246,7 @@ export default function PrivacyPage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions or Concerns?
           </h3>
         </div>

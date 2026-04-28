@@ -96,7 +96,7 @@ export default function RealOrFakeLab() {
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-pink-500 mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Eagle Eye!' : percentage >= 60 ? 'Good Instincts!' : 'AI Is Tricky!'}
             </h1>
             <p className="text-5xl font-bold text-pink-600 dark:text-pink-400 mb-4">

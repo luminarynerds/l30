@@ -183,7 +183,7 @@ export function ConfirmationDialog({
       aria-labelledby="confirm-title"
       onKeyDown={(e) => { if (e.key === 'Escape') onCancel() }}
     >
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
         {/* Icon */}
         <div className={`inline-flex items-center justify-center w-12 h-12 rounded-full ${styles.icon}`}>
           {type === 'destructive' ? (

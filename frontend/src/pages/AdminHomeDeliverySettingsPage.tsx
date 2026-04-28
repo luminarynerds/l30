@@ -91,7 +91,7 @@ export default function AdminHomeDeliverySettingsPage() {
     return (
       <AdminShell title="Home Delivery Settings">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       </AdminShell>
     );
@@ -101,8 +101,8 @@ export default function AdminHomeDeliverySettingsPage() {
     <AdminShell title="Home Delivery Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
-          <Truck className="w-8 h-8 text-yellow-600" />
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+          <Truck className="w-8 h-8 text-lsc-orange" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Home Delivery Settings
           </h1>
         </div>
@@ -116,17 +116,17 @@ export default function AdminHomeDeliverySettingsPage() {
         </div>
 
         {/* Delivery Policies */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Package className="w-5 h-5 text-yellow-600" />
-            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+            <Package className="w-5 h-5 text-lsc-orange" />
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Delivery Policies
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="home_delivery_default_checkout_days" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_default_checkout_days" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Default Checkout Period (days)
               </label>
               <input
@@ -136,13 +136,13 @@ export default function AdminHomeDeliverySettingsPage() {
                 max={90}
                 value={config.home_delivery_default_checkout_days}
                 onChange={(e) => handleNumberChange('home_delivery_default_checkout_days', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.loanPeriodForDeliveredItems')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminHomeDeliverySettings.loanPeriodForDeliveredItems')}</p>
             </div>
 
             <div>
-              <label htmlFor="home_delivery_max_items_per_delivery" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_max_items_per_delivery" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Max Items Per Delivery
               </label>
               <input
@@ -152,13 +152,13 @@ export default function AdminHomeDeliverySettingsPage() {
                 max={50}
                 value={config.home_delivery_max_items_per_delivery}
                 onChange={(e) => handleNumberChange('home_delivery_max_items_per_delivery', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.maximumItemsPerSingleDelivery')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminHomeDeliverySettings.maximumItemsPerSingleDelivery')}</p>
             </div>
 
             <div>
-              <label htmlFor="home_delivery_reminder_days" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_reminder_days" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Reminder Before Due (days)
               </label>
               <input
@@ -168,12 +168,12 @@ export default function AdminHomeDeliverySettingsPage() {
                 max={14}
                 value={config.home_delivery_reminder_days}
                 onChange={(e) => handleNumberChange('home_delivery_reminder_days', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
 
             <div>
-              <label htmlFor="home_delivery_feedback_delay_hours" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_feedback_delay_hours" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Feedback Delay (hours)
               </label>
               <input
@@ -183,25 +183,25 @@ export default function AdminHomeDeliverySettingsPage() {
                 max={168}
                 value={config.home_delivery_feedback_delay_hours}
                 onChange={(e) => handleNumberChange('home_delivery_feedback_delay_hours', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.waitTimeBeforeRequestingDelivery')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminHomeDeliverySettings.waitTimeBeforeRequestingDelivery')}</p>
             </div>
           </div>
         </div>
 
         {/* Route Optimization */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-yellow-600" />
-            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+            <Clock className="w-5 h-5 text-lsc-orange" />
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Route Estimates
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="home_delivery_service_time_minutes" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_service_time_minutes" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Service Time Per Stop (minutes)
               </label>
               <input
@@ -211,13 +211,13 @@ export default function AdminHomeDeliverySettingsPage() {
                 max={60}
                 value={config.home_delivery_service_time_minutes}
                 onChange={(e) => handleNumberChange('home_delivery_service_time_minutes', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.averageTimeSpentAtEach')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminHomeDeliverySettings.averageTimeSpentAtEach')}</p>
             </div>
 
             <div>
-              <label htmlFor="home_delivery_average_speed_mph" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_average_speed_mph" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Average Speed (mph)
               </label>
               <input
@@ -228,31 +228,31 @@ export default function AdminHomeDeliverySettingsPage() {
                 step={0.5}
                 value={config.home_delivery_average_speed_mph}
                 onChange={(e) => handleNumberChange('home_delivery_average_speed_mph', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.usedForDeliveryTimeEstimates')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminHomeDeliverySettings.usedForDeliveryTimeEstimates')}</p>
             </div>
           </div>
         </div>
 
         {/* Mapping Provider */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Map className="w-5 h-5 text-yellow-600" />
-            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+            <Map className="w-5 h-5 text-lsc-orange" />
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Mapping Provider
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Provider
               </label>
               <select
                 value={config.mapping_provider}
                 onChange={(e) => handleStringChange('mapping_provider', e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="none">{t('admin.adminHomeDeliverySettings.noneNoRouteOptimization')}</option>
                 <option value="google_maps">Google Maps</option>
@@ -263,7 +263,7 @@ export default function AdminHomeDeliverySettingsPage() {
 
             {config.mapping_provider === 'google_maps' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Google Maps API Key
                 </label>
                 <input
@@ -271,14 +271,14 @@ export default function AdminHomeDeliverySettingsPage() {
                   value={config.google_maps_api_key}
                   onChange={(e) => handleStringChange('google_maps_api_key', e.target.value)}
                   placeholder={t('placeholder.adminHomeDeliverySettings.aiza')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             )}
 
             {config.mapping_provider === 'mapbox' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Mapbox API Key
                 </label>
                 <input
@@ -286,21 +286,21 @@ export default function AdminHomeDeliverySettingsPage() {
                   value={config.mapbox_api_key}
                   onChange={(e) => handleStringChange('mapbox_api_key', e.target.value)}
                   placeholder={t('placeholder.adminHomeDeliverySettings.pk')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             )}
 
             {config.mapping_provider === 'osrm' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   OSRM Server URL
                 </label>
                 <input
                   type="text"
                   value={config.osrm_server_url}
                   onChange={(e) => handleStringChange('osrm_server_url', e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             )}
@@ -308,11 +308,11 @@ export default function AdminHomeDeliverySettingsPage() {
         </div>
 
         {/* Save */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? <RefreshCw className="w-5 h-5 motion-safe:animate-spin" /> : <Save className="w-5 h-5" />}
             {saving ? 'Saving...' : 'Save Home Delivery Settings'}

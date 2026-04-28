@@ -58,7 +58,7 @@ export function CatalogPageSkeleton() {
       {/* Results grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="bg-white dark:bg-earth-800 rounded-xl p-4 space-y-3">
+          <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 space-y-3">
             <ShimmerBlock className="h-48 w-full rounded-lg" />
             <ShimmerBlock className="h-5 w-3/4" />
             <ShimmerBlock className="h-4 w-1/2" />
@@ -116,14 +116,14 @@ export function DashboardPageSkeleton() {
       {/* Stat cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="bg-white dark:bg-earth-800 rounded-xl p-5 space-y-2">
+          <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 space-y-2">
             <ShimmerBlock className="h-4 w-20" />
             <ShimmerBlock className="h-8 w-16" />
           </div>
         ))}
       </div>
       {/* Table placeholder */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 space-y-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-4">
         <ShimmerBlock className="h-6 w-40 mb-4" />
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="flex items-center gap-4">
@@ -147,7 +147,7 @@ export function FormPageSkeleton() {
   return (
     <div className="min-h-[50vh] px-4 py-8 max-w-2xl mx-auto" role="status" aria-label={t('aria.skeletons.loadingForm')} aria-live="polite">
       <ShimmerBlock className="h-9 w-48 rounded-lg mb-8" />
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="space-y-2">
             <ShimmerBlock className="h-4 w-24" />

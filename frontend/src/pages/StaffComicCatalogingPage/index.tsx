@@ -43,7 +43,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   if (authLoading) {
     return (
       <AdminShell title="Comic &amp; Graphic Novel Cataloging">
-        <Loader2 className="w-6 h-6 animate-spin" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
       </AdminShell>
     )
   }
@@ -67,7 +67,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex space-x-1 bg-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6 overflow-x-auto">
+          <div className="flex space-x-1 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6 overflow-x-auto">
             {tabs.map(tab => (
               <button
                 key={tab.key}

@@ -290,7 +290,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div role="note" aria-label={t('aria.legalResources.legalDisclaimer')} className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
+        <div role="note" aria-label={t('aria.legalResources.legalDisclaimer')} className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4">
           <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
@@ -313,7 +313,7 @@ export default function LegalResourcesPage(): React.ReactElement {
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
             <div className="flex items-center gap-2 mb-6">
               <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                 Quick Access to Legal Help
               </h2>
             </div>
@@ -357,7 +357,7 @@ export default function LegalResourcesPage(): React.ReactElement {
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                 Guided Legal Journeys
               </h2>
             </div>
@@ -713,7 +713,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   Step-by-Step Removal Guide
                 </h2>
               </div>
@@ -739,7 +739,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   Google's Official Removal Tools
                 </h2>
               </div>
@@ -778,7 +778,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   Data Broker Opt-Out Links
                 </h2>
               </div>
@@ -810,7 +810,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   Privacy Rights & Additional Resources
                 </h2>
               </div>

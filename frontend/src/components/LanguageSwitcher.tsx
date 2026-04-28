@@ -71,7 +71,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 py-1 min-w-[160px] z-50"
+          className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 min-w-[160px] z-50"
           role="listbox"
           aria-label={t('aria.languageSwitcher.selectLanguage')}
         >

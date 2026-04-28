@@ -23,7 +23,7 @@ export default function ResourcesTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           Staff with Medical Training
@@ -36,7 +36,7 @@ export default function ResourcesTab({
         ) : trainedStaff && trainedStaff.length > 0 ? (
           <div className="space-y-2">
             {trainedStaff.map((staff: TrainedStaff) => (
-              <div key={staff.id} className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+              <div key={staff.id} className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-semibold text-earth-900 dark:text-earth-50">{staff.name}</p>
@@ -58,7 +58,7 @@ export default function ResourcesTab({
         )}
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Zap className="w-6 h-6 text-yellow-600" />
           AED (Automated External Defibrillator) Locations
@@ -97,7 +97,7 @@ export default function ResourcesTab({
         )}
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Home className="w-6 h-6 text-green-600" />
           First Aid Kit Locations

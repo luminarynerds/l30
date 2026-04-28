@@ -168,7 +168,7 @@ export default function LoginPage(): React.ReactElement {
         )}
 
         {/* Card */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Login Method Tabs */}
             <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label={t('auth.loginMethods')}>
@@ -180,7 +180,7 @@ export default function LoginPage(): React.ReactElement {
                 onClick={() => setLoginMethod('email')}
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'email'
-                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
@@ -195,7 +195,7 @@ export default function LoginPage(): React.ReactElement {
                 onClick={() => setLoginMethod('card')}
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'card'
-                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
@@ -210,7 +210,7 @@ export default function LoginPage(): React.ReactElement {
                 onClick={() => setLoginMethod('magic')}
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'magic'
-                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
@@ -239,7 +239,7 @@ export default function LoginPage(): React.ReactElement {
                     autoFocus
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder={t('auth.emailPlaceholder')}
                     maxLength={254}
                   />
@@ -260,7 +260,7 @@ export default function LoginPage(): React.ReactElement {
                       aria-describedby={error ? 'login-error' : undefined}
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('auth.enterPassword')}
                     />
                     <button
@@ -296,7 +296,7 @@ export default function LoginPage(): React.ReactElement {
                   autoFocus
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('auth.emailPlaceholder')}
                   maxLength={254}
                 />
@@ -332,7 +332,7 @@ export default function LoginPage(): React.ReactElement {
                     autoFocus
                     value={formData.card}
                     onChange={(e) => setFormData({ ...formData, card: e.target.value })}
-                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
+                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder={t('auth.libraryCardPlaceholder')}
                   />
                   <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -355,7 +355,7 @@ export default function LoginPage(): React.ReactElement {
                       aria-describedby={error ? 'login-error' : undefined}
                       value={formData.pin}
                       onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('auth.enterPin')}
                     />
                     <button
@@ -421,7 +421,7 @@ export default function LoginPage(): React.ReactElement {
               <div className="w-full border-t border-gray-200 dark:border-gray-700" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400">
+              <span className="px-2 bg-lsc-white dark:bg-gray-900 text-gray-500 dark:text-gray-400">
                 {t('common.or')}
               </span>
             </div>

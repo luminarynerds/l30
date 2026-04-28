@@ -168,7 +168,7 @@ export function ResourceDistributionPanel({
 
           {/* Add Custom Resource Form */}
           {isAddingNew && (
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 space-y-2">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700 space-y-2">
               <div>
                 <Label htmlFor="title" className="text-xs">Title</Label>
                 <Input
@@ -232,7 +232,7 @@ export function ResourceDistributionPanel({
             {libraryResources.map((resource, index) => (
               <div
                 key={index}
-                className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 flex items-start gap-3"
+                className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 flex items-start gap-3"
               >
                 <Checkbox
                   id={`resource-${index}`}
@@ -292,7 +292,7 @@ export function ResourceDistributionPanel({
 
         {/* Selection Summary */}
         {selectedResources.length > 0 && (
-          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
             <div className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-2">
               {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
             </div>

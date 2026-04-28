@@ -258,7 +258,7 @@ function FilterContent({
             value={filters.year_min || ''}
             onChange={(e) => onFilterChange('year_min', e.target.value)}
             aria-label={t('catalog.filterOptions.yearFrom', 'From year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
           />
           <span className="text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
           <input
@@ -269,7 +269,7 @@ function FilterContent({
             value={filters.year_max || ''}
             onChange={(e) => onFilterChange('year_max', e.target.value)}
             aria-label={t('catalog.filterOptions.yearTo', 'To year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
           />
         </div>
       </div>

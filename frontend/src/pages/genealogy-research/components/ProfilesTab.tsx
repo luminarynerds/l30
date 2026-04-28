@@ -32,13 +32,13 @@ export default function DNATab({ projectId }: { projectId: number }) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-earth-900 dark:text-white">DNA Matching Interface</h2>
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">DNA Matching Interface</h2>
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
           <strong>Future Integration Ready.</strong> This interface is designed to integrate with DNA testing services
           (AncestryDNA, 23andMe, etc.). You can record DNA profiles and matches now, and full automated matching
@@ -46,17 +46,17 @@ export default function DNATab({ projectId }: { projectId: number }) {
         </p>
       </div>
       {profiles.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Dna className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDnaProfilesYetAdd')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {profiles.map((profile) => (
-            <div key={profile.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+            <div key={profile.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Dna className="w-5 h-5 text-purple-500" />
-                <span className="font-medium text-sm text-earth-900 dark:text-white">
+                <span className="font-medium text-sm text-earth-900 dark:text-lsc-cream">
                   {profile.test_type.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>

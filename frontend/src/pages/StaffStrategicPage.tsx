@@ -116,7 +116,7 @@ export default function StaffStrategicPage() {
       <AdminShell title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                 This page is available to library staff members.
               </p>
@@ -143,7 +143,7 @@ export default function StaffStrategicPage() {
       <AdminShell title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                 No active strategic plan is currently in place.
               </p>
@@ -244,7 +244,7 @@ export default function StaffStrategicPage() {
       {/* Goals I Can Update */}
       {myGoals.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-green-600" />
             Goals You Can Contribute To
           </h2>
@@ -337,7 +337,7 @@ export default function StaffStrategicPage() {
       {/* Other Strategic Goals */}
       {otherGoals.length > 0 && (
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Building2 className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             Other Library Goals
           </h2>
@@ -413,7 +413,7 @@ export default function StaffStrategicPage() {
                   <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Update Progress
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

@@ -114,7 +114,7 @@ export function EditSubscriptionModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+            className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
           >
             Cancel
           </button>
@@ -248,7 +248,7 @@ export function EditSubscriptionModal({
               type="checkbox"
               checked={form.is_active}
               onChange={(e) => update('is_active', e.target.checked)}
-              className="rounded border-earth-300 dark:border-earth-500"
+              className="rounded border-lsc-border dark:border-earth-700"
             />
             Active
           </label>
@@ -257,7 +257,7 @@ export function EditSubscriptionModal({
               type="checkbox"
               checked={form.is_featured}
               onChange={(e) => update('is_featured', e.target.checked)}
-              className="rounded border-earth-300 dark:border-earth-500"
+              className="rounded border-lsc-border dark:border-earth-700"
             />
             Featured
           </label>

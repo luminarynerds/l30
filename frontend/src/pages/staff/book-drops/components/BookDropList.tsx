@@ -44,7 +44,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
         <select
           value={filter}
           onChange={(e) => onFilterChange(e.target.value as "all" | BookDropStatus)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         >
           <option value="all">All Statuses</option>
           {BOOK_DROP_STATUSES.map((s) => (
@@ -63,7 +63,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
         ) : bookDrops.length === 0 ? (
           <div className="p-8 text-center">
             <Inbox className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No Book Drops Found
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">

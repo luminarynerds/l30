@@ -59,7 +59,7 @@ export function AuthorsTab({
               aria-label={t('aria.indieAuthorBrowse.searchAuthors')}
               value={authorSearch}
               onChange={(e) => onAuthorSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">

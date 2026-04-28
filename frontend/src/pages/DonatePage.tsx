@@ -367,7 +367,7 @@ export default function DonatePage(): React.ReactElement {
           <div className="flex items-center justify-center">
             <a
               href={`mailto:${branding.giving_email}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
               {branding.giving_email}

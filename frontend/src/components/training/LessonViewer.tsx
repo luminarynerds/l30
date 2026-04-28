@@ -289,7 +289,7 @@ export function LessonViewer({
       case "quick-scan":
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
-            <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800/50 rounded-xl">
+            <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800/50 rounded-xl">
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-orange-light mt-0 mb-3 flex items-center gap-2">
                 <Eye aria-hidden="true" className="w-5 h-5" />
                 Key Takeaways
@@ -432,7 +432,7 @@ export function LessonViewer({
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 ttsEnabled
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
-                  : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
+                  : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
               <Volume2 className="w-4 h-4" />
@@ -445,7 +445,7 @@ export function LessonViewer({
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 focusMode
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
-                  : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
+                  : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
               <Focus aria-hidden="true" className="w-4 h-4" />
@@ -458,7 +458,7 @@ export function LessonViewer({
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 pomodoroEnabled
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
-                  : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
+                  : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
               <Timer aria-hidden="true" className="w-4 h-4" />

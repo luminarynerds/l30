@@ -224,7 +224,7 @@ export default function StrategicPlanPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-16">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicPlan.noActiveStrategicPlanHas')}</p>
           {isAdmin && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
@@ -242,7 +242,7 @@ export default function StrategicPlanPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <Target className="h-8 w-8 text-lsc-orange" />
           {plan.title}
         </h1>
@@ -494,7 +494,7 @@ export default function StrategicPlanPage() {
       {showProgressModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Update Progress</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Update Progress</h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Progress (%)</label>
@@ -543,7 +543,7 @@ export default function StrategicPlanPage() {
       {showNewGoal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-lg">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Add Strategic Goal</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Add Strategic Goal</h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>

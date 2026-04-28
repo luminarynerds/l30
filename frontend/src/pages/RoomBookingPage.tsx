@@ -265,7 +265,7 @@ export default function RoomBookingPage() {
             : 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900/30'
         }`}>
           <CheckCircle2 className={`w-16 h-16 mx-auto mb-4 ${isPending ? 'text-amber-600' : 'text-green-600'}`} />
-          <h2 className={`text-3xl font-bold mb-3 ${
+          <h2 className={`text-2xl font-serif font-bold mb-3 ${
             isPending ? 'text-amber-900 dark:text-amber-100' : 'text-green-900 dark:text-green-100'
           }`}>
             {isPending ? 'Reservation Submitted for Approval' : 'Reservation Confirmed!'}
@@ -356,13 +356,13 @@ export default function RoomBookingPage() {
         <div role="tabpanel" id="tabpanel-reservations" aria-labelledby="tab-reservations">
           {loadingBookings && (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-2" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your reservations...</p>
             </div>
           )}
 
           {!loadingBookings && bookings.length === 0 && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
+            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
               <Calendar className="w-12 h-12 text-earth-600 mx-auto mb-4 opacity-50" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">No reservations yet</p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Book a room to see your reservations here.</p>
@@ -380,7 +380,7 @@ export default function RoomBookingPage() {
               {bookings.map(booking => (
                 <div
                   key={booking.id}
-                  className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
@@ -422,7 +422,7 @@ export default function RoomBookingPage() {
                           className="px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition flex items-center gap-1"
                         >
                           {checkingInId === booking.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
                           ) : (
                             <LogIn className="w-3.5 h-3.5" />
                           )}
@@ -436,7 +436,7 @@ export default function RoomBookingPage() {
                           className="px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 disabled:opacity-50 transition flex items-center gap-1"
                         >
                           {cancellingId === booking.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
                           ) : (
                             <X className="w-3.5 h-3.5" />
                           )}
@@ -458,7 +458,7 @@ export default function RoomBookingPage() {
           {/* Loading / Error states */}
           {roomsLoading && (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-2" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading available rooms...</p>
             </div>
           )}
@@ -476,7 +476,7 @@ export default function RoomBookingPage() {
           )}
 
           {!roomsLoading && !roomsError && rooms.length === 0 && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
+            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
               <Calendar className="w-12 h-12 text-earth-600 mx-auto mb-4 opacity-50" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('roomBooking.noRoomsAvailableAtThis')}</p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('roomBooking.pleaseCheckBackLaterOr')}</p>
@@ -486,8 +486,8 @@ export default function RoomBookingPage() {
           {!roomsLoading && rooms.length > 0 && (
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Room Selection */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
                 <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label={t('aria.roomBooking.selectARoom')}>
                   {rooms.map(room => (
                     <label
@@ -559,7 +559,7 @@ export default function RoomBookingPage() {
               )}
 
               {/* Date Selection */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <label htmlFor="room-date" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   <Calendar className="w-4 h-4 inline mr-2" />
                   Date *
@@ -575,7 +575,7 @@ export default function RoomBookingPage() {
                     : undefined
                   }
                   aria-describedby={!selectedRoom ? 'room-date-hint' : undefined}
-                  className={`w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream ${!selectedRoom ? 'bg-earth-100 dark:bg-earth-900 opacity-60' : 'bg-white dark:bg-earth-800'}`}
+                  className={`w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream ${!selectedRoom ? 'bg-earth-100 dark:bg-earth-900 opacity-60' : 'bg-lsc-white dark:bg-earth-800'}`}
                   required
                   disabled={!selectedRoom}
                 />
@@ -586,7 +586,7 @@ export default function RoomBookingPage() {
 
               {/* Available Time Slots */}
               {selectedRoom && selectedDate && (
-                <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                     <Clock className="w-4 h-4 inline mr-2" />
                     Available Time Slots *
@@ -594,7 +594,7 @@ export default function RoomBookingPage() {
 
                   {loadingAvailability && (
                     <div className="text-center py-6">
-                      <Loader2 className="w-6 h-6 animate-spin text-lsc-orange mx-auto mb-2" />
+                      <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checking availability...</p>
                     </div>
                   )}
@@ -649,7 +649,7 @@ export default function RoomBookingPage() {
               )}
 
               {/* Guest Count */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <label htmlFor="room-guests" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   <Users className="w-4 h-4 inline mr-2" />
                   Number of People *
@@ -663,7 +663,7 @@ export default function RoomBookingPage() {
                   value={guestCount}
                   onChange={e => setGuestCount(e.target.value)}
                   aria-describedby={selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity ? 'room-guests-error' : undefined}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
                 {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
                   <p id="room-guests-error" role="alert" className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
@@ -671,7 +671,7 @@ export default function RoomBookingPage() {
               </div>
 
               {/* Purpose */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <label htmlFor="room-purpose" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Purpose (optional)</label>
                 <input
                   type="text"
@@ -680,15 +680,15 @@ export default function RoomBookingPage() {
                   onChange={e => setPurpose(e.target.value)}
                   placeholder={t('placeholder.roomBooking.egStudyGroupTeam')}
                   maxLength={500}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
               {/* Contact Information */}
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information</h2>
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Your Information</h2>
 
-                <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name *</label>
                   <input
                     type="text"
@@ -697,12 +697,12 @@ export default function RoomBookingPage() {
                     onChange={e => setName(e.target.value)}
                     placeholder={t('placeholder.roomBooking.johnDoe')}
                     autoComplete="name"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
                 </div>
 
-                <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email *</label>
                   <input
                     type="email"
@@ -711,12 +711,12 @@ export default function RoomBookingPage() {
                     onChange={e => setEmail(e.target.value)}
                     placeholder={t('placeholder.registrationModal.johnexamplecom')}
                     autoComplete="email"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
                 </div>
 
-                <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label htmlFor="room-phone" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
                   <input
                     type="tel"
@@ -725,7 +725,7 @@ export default function RoomBookingPage() {
                     onChange={e => setPhone(e.target.value)}
                     placeholder={t('placeholder.guestPassForm.5551234567')}
                     autoComplete="tel"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -741,7 +741,7 @@ export default function RoomBookingPage() {
               )}
 
               {/* Reservation Policy */}
-              <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-earth-200 dark:border-earth-800/30 flex gap-3">
+              <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-lsc-border dark:border-earth-800/30 flex gap-3">
                 <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-earth-900 dark:text-earth-200">
                   <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
@@ -764,7 +764,7 @@ export default function RoomBookingPage() {
                   >
                     {submitting ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                         Submitting...
                       </>
                     ) : (
