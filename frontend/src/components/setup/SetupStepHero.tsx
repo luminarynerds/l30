@@ -117,7 +117,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
             {config.hero_subtitle || 'You belong here.'}
           </p>
           <div className="mt-6 flex justify-center">
-            <div className="bg-white/20 backdrop-blur rounded-xl px-4 py-2 text-white text-sm flex items-center gap-2 w-64">
+            <div className="bg-lsc-white/20 backdrop-blur rounded-xl px-4 py-2 text-white text-sm flex items-center gap-2 w-64">
               <span className="opacity-60">Search the catalog...</span>
             </div>
           </div>

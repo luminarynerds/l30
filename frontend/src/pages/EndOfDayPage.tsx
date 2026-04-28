@@ -570,7 +570,7 @@ export default function EndOfDayPage(): React.ReactElement {
               <div
                 key={task.id}
                 className={`border rounded-lg overflow-hidden transition ${
-                  expandedTask === task.id ? "bg-lsc-white dark:bg-earth-800 shadow-lg" : "bg-white shadow"
+                  expandedTask === task.id ? "bg-lsc-white dark:bg-earth-800 shadow-lg" : "bg-lsc-white shadow"
                 }`}
               >
                 <button

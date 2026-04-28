@@ -518,7 +518,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-white/20 dark:bg-earth-800/10 rounded-full transition-colors"
+                  className="p-2 hover:bg-lsc-white/20 dark:bg-earth-800/10 rounded-full transition-colors"
                   aria-label={t('events.detail.close')}
                 >
                   <X className="w-6 h-6 text-white" />

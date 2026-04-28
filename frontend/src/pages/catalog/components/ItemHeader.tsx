@@ -95,7 +95,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                           onClick={() => setCurrentImageIndex(idx)}
                           className={clsx(
                             'w-2 h-2 rounded-full transition-colors',
-                            idx === safeIndex ? 'bg-white' : 'bg-lsc-white/40 hover:bg-lsc-white/70'
+                            idx === safeIndex ? 'bg-lsc-white' : 'bg-lsc-white/40 hover:bg-lsc-white/70'
                           )}
                           aria-label={`View image ${idx + 1}`}
                         />

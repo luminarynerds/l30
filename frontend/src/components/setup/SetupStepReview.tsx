@@ -121,7 +121,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
             {config.hero_subtitle || 'You belong here.'}
           </p>
           <div className="mt-4 flex justify-center">
-            <div className="bg-white/20 backdrop-blur rounded-xl px-3 py-1.5 text-white text-xs flex items-center gap-2 w-48">
+            <div className="bg-lsc-white/20 backdrop-blur rounded-xl px-3 py-1.5 text-white text-xs flex items-center gap-2 w-48">
               <Search aria-hidden="true" className="w-3 h-3 opacity-60" />
               <span className="opacity-60">Search the catalog...</span>
             </div>

@@ -28,7 +28,7 @@ function ToggleSwitch({ enabled, onChange, disabled }: {
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span
-        className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transform transition-transform duration-200 ${
+        className={`inline-block h-5 w-5 rounded-full bg-lsc-white shadow-sm transform transition-transform duration-200 ${
           enabled ? 'translate-x-6' : 'translate-x-1'
         }`}
       />

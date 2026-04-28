@@ -291,7 +291,7 @@ export default function AdminZ3950SettingsPage() {
                     title={source.is_enabled ? 'Disable' : 'Enable'}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${
                         source.is_enabled ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />

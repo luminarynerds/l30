@@ -222,7 +222,7 @@ export default function HomePage(): React.ReactElement {
                 </div>
                 <button
                   onClick={(e) => dismissAnnouncement(announcement.id, e)}
-                  className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 motion-safe:transition-colors"
+                  className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-lsc-white/10 motion-safe:transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
                   <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />

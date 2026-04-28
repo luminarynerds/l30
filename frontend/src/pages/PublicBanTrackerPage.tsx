@@ -198,7 +198,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             </p>
             <Link
               to="/advocacy"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/20 hover:bg-white/30 rounded-xl text-white font-semibold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white/20 hover:bg-lsc-white/30 rounded-xl text-white font-semibold text-sm transition-colors"
             >
               <Megaphone className="w-4 h-4" aria-hidden="true" />
               Take Action

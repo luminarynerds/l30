@@ -270,7 +270,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                   <div key={rule.id} className="flex items-center gap-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3">
                     <button type="button" role="switch" aria-checked={rule.active} onClick={() => toggleRule(rule.id)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${rule.active ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                     <span className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">{rule.description}</span>
                     <button onClick={() => deleteRule(rule.id)} className="text-red-500 hover:text-red-700 p-1" aria-label={`Delete rule: ${rule.description}`}>

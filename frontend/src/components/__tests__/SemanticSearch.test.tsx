@@ -133,7 +133,7 @@ describe('SemanticSearch', () => {
 
       // Hybrid button should be active (has indigo bg)
       const hybridButton = screen.getByText('Hybrid')
-      expect(hybridButton.closest('button')).toHaveClass('bg-indigo-600')
+      expect(hybridButton.closest('button')).toHaveClass('bg-lsc-orange')
     })
   })
 
@@ -146,7 +146,7 @@ describe('SemanticSearch', () => {
       await user.click(screen.getByText('AI Search'))
 
       const aiButton = screen.getByText('AI Search')
-      expect(aiButton.closest('button')).toHaveClass('bg-indigo-600')
+      expect(aiButton.closest('button')).toHaveClass('bg-lsc-orange')
     })
 
     it('should switch to Hidden Gems mode', async () => {
@@ -155,7 +155,7 @@ describe('SemanticSearch', () => {
       await user.click(screen.getByText('Hidden Gems'))
 
       const gemsButton = screen.getByText('Hidden Gems')
-      expect(gemsButton.closest('button')).toHaveClass('bg-indigo-600')
+      expect(gemsButton.closest('button')).toHaveClass('bg-lsc-orange')
     })
 
     it('should switch to Similar Authors mode', async () => {
@@ -164,7 +164,7 @@ describe('SemanticSearch', () => {
       await user.click(screen.getByText('Similar Authors'))
 
       const authorsButton = screen.getByText('Similar Authors')
-      expect(authorsButton.closest('button')).toHaveClass('bg-indigo-600')
+      expect(authorsButton.closest('button')).toHaveClass('bg-lsc-orange')
     })
 
     it('should clear results when switching modes', async () => {

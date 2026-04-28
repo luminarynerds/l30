@@ -88,7 +88,7 @@ function PublicBoardLayout() {
             </div>
             <button
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              className="sm:hidden p-1.5 hover:bg-white/10 rounded-lg transition-colors"
+              className="sm:hidden p-1.5 hover:bg-lsc-white/10 rounded-lg transition-colors"
               aria-label={mobileNavOpen ? 'Close board menu' : 'Open board menu'} 
               aria-expanded={mobileNavOpen}>
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -120,7 +120,7 @@ function PublicBoardLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileNavOpen(false)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-orange/20 text-white font-medium' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-orange/20 text-white font-medium' : 'text-white/70 hover:bg-lsc-white/10 hover:text-white'}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   {item.label}
                 </Link>
