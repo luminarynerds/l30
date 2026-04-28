@@ -214,7 +214,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Linked Data / BIBFRAME
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage BIBFRAME entities and linked data
               </p>
             </div>
@@ -387,7 +387,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 ) : works.length === 0 ? (
                   <div className="p-8 text-center">
                     <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No works found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No works found</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -472,7 +472,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 {instances.length === 0 ? (
                   <div className="p-8 text-center">
                     <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No instances found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No instances found</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -510,7 +510,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               </p>
               <div className="p-8 border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-lg text-center">
                 <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Use the cataloging interface to search and import records from Library of Congress
                 </p>
                 <button

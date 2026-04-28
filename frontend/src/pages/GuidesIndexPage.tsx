@@ -64,7 +64,7 @@ const guides: Guide[] = [
     description: 'Get your email working on your iPhone or Android phone so you never miss a message.',
     href: '/guides/email-on-phone',
     icon: <Smartphone className="w-6 h-6" />,
-    color: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400',
+    color: 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light',
   },
   {
     title: 'WiFi Troubleshooting',

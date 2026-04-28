@@ -64,7 +64,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm p-5">
       {/* Header */}
       <div className="mb-4">
-        <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-base">
           {enrollment.service_name}
         </h3>
         {enrollment.service_provider && (
@@ -104,7 +104,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center ${
                         isReached
-                          ? 'bg-earth-300 dark:bg-earth-600 text-earth-600 dark:text-earth-300'
+                          ? 'bg-earth-300 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-600'
                       }`}
                     >

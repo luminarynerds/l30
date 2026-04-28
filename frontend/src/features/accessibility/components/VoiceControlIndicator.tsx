@@ -89,7 +89,7 @@ export function VoiceControlIndicator() {
           {isListening ? (
             <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
           ) : (
-            <MicOff className="w-4 h-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+            <MicOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           )}
           <span className="text-sm">
             {isListening ? 'Listening...' : 'Click to start'}
@@ -145,7 +145,7 @@ export function VoiceControlIndicator() {
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2
                 id="voice-help-title"
-                className="text-lg font-semibold text-earth-900 dark:text-earth-100"
+                className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
               >
                 Voice Commands
               </h2>
@@ -161,7 +161,7 @@ export function VoiceControlIndicator() {
             <div className="p-4 overflow-y-auto max-h-[60vh]">
               {Object.entries(groupedCommands).map(([category, cmds]) => (
                 <div key={category} className="mb-6 last:mb-0">
-                  <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider mb-2">
+                  <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
                     {category}
                   </h3>
                   <ul className="space-y-2">
@@ -170,10 +170,10 @@ export function VoiceControlIndicator() {
                         key={index}
                         className="flex items-start gap-3 text-sm"
                       >
-                        <span className="flex-shrink-0 px-2 py-1 bg-earth-100 dark:bg-earth-700 rounded text-earth-700 dark:text-earth-300 font-mono text-xs">
+                        <span className="flex-shrink-0 px-2 py-1 bg-earth-100 dark:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">
                           "{cmd.phrases[0]}"
                         </span>
-                        <span className="text-earth-600 dark:text-earth-300">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                           {cmd.description}
                         </span>
                       </li>
@@ -184,7 +184,7 @@ export function VoiceControlIndicator() {
             </div>
 
             <div className="p-4 bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                 Tip: Speak clearly and wait for the "Listening..." indicator
               </p>
             </div>

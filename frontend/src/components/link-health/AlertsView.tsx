@@ -33,7 +33,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
       {alerts.length === 0 ? (
         <div className="p-8 text-center">
           <Bell className="w-12 h-12 mx-auto text-green-500 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No open alerts</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>
         </div>
       ) : (
         <div className="divide-y divide-lsc-border dark:divide-earth-700">

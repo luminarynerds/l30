@@ -100,7 +100,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
         )}
 
         <div>
-          <label htmlFor="st-title" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="st-title" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Series Title *
           </label>
           <input
@@ -112,12 +112,12 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             required
             maxLength={255}
             placeholder="e.g. Toddler Tales Tuesday"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
         <div>
-          <label htmlFor="st-description" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="st-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Description
           </label>
           <textarea
@@ -126,13 +126,13 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             value={formData.description}
             onChange={handleChange}
             rows={2}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="st-type" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="st-type" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Type *
             </label>
             <select
@@ -140,7 +140,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="series_type"
               value={formData.series_type}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               <option value="weekly">Weekly</option>
               <option value="biweekly">Biweekly</option>
@@ -151,7 +151,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             </select>
           </div>
           <div>
-            <label htmlFor="st-age" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="st-age" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Age Group *
             </label>
             <select
@@ -159,7 +159,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="primary_age_group"
               value={formData.primary_age_group}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               {AGE_GROUPS.map(ag => (
                 <option key={ag.value} value={ag.value}>{ag.label}</option>
@@ -169,7 +169,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
         </div>
 
         <div>
-          <label htmlFor="st-location" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="st-location" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Location *
           </label>
           <input
@@ -180,13 +180,13 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             onChange={handleChange}
             required
             placeholder="e.g. Children's Area, Community Room"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label htmlFor="st-day" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="st-day" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Day
             </label>
             <select
@@ -194,14 +194,14 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               name="day_of_week"
               value={formData.day_of_week}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               <option value="">Not set</option>
               {DAYS.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="st-time" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="st-time" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Start Time
             </label>
             <input
@@ -210,11 +210,11 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               type="time"
               value={formData.start_time}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
           <div>
-            <label htmlFor="st-duration" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="st-duration" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Duration (min)
             </label>
             <input
@@ -225,13 +225,13 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
               max="180"
               value={formData.duration_minutes}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="st-capacity" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="st-capacity" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Max Capacity
           </label>
           <input
@@ -242,7 +242,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             value={formData.max_capacity}
             onChange={handleChange}
             placeholder="Unlimited"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
@@ -251,14 +251,14 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-earth-600 dark:text-earth-300 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white bg-lsc-gold rounded-lg hover:bg-lsc-gold/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2"
+            className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
           >
             {loading ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save Changes' : 'Create Series')}
           </button>

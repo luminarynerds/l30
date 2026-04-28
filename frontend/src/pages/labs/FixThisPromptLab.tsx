@@ -134,7 +134,7 @@ export default function FixThisPromptLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-purple-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-purple-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -160,8 +160,8 @@ export default function FixThisPromptLab() {
 
             {/* Bad Response */}
             <div className="mb-6">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{t('fixThisPromptLab.aiSGenericResponse')}</p>
-              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('fixThisPromptLab.aiSGenericResponse')}</p>
+              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                 "{round.badResponse.slice(0, 150)}..."
               </div>
             </div>

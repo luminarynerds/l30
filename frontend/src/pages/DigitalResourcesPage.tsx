@@ -84,7 +84,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
               </span>
             )}
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {resource.description}
           </p>
 
@@ -96,7 +96,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             </div>
           )}
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
@@ -109,7 +109,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {/* Main description */}
             {resource.details && (
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{resource.details}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{resource.details}</p>
               </div>
             )}
 
@@ -172,7 +172,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 </p>
                 <ul className="space-y-1">
                   {resource.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Zap className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
@@ -185,12 +185,12 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {resource.privacyPolicyUrl && (
               <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <Shield className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
                       {t('digitalResources.privacyAndData')}
                     </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {t('digitalResources.thirdPartyPrivacy')}{' '}
                       <a
                         href={resource.privacyPolicyUrl}
@@ -456,7 +456,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             {t('digitalResources.theEssentials')}
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           {t('digitalResources.theEssentialsDesc')}
         </p>
         <div className="space-y-3">
@@ -476,7 +476,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <h2 id="go-deeper-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           {t('digitalResources.goDeeper')}
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {t('digitalResources.goDeeperDesc')}
         </p>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 italic">
@@ -493,7 +493,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               />
             ))
           ) : (
-            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('digitalResources.noResourcesFound')}
             </div>
           )}
@@ -553,7 +553,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 {t('digitalResources.transitionCompleted')}
               </span>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               {t('digitalResources.oldPlatformExplanation')}
             </p>
 
@@ -575,7 +575,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             {t('digitalResources.faqHeading')}
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           {t('digitalResources.faqSubheading')}
         </p>
         <div className="grid md:grid-cols-2 gap-4">
@@ -584,7 +584,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 {faq.question}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {faq.answer}
                 {'linkHref' in faq && faq.linkHref && (
                   <>

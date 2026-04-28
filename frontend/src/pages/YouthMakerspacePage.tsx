@@ -179,7 +179,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Youth Makerspace
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Create, build, and innovate with our equipment and tools
               </p>
             </div>
@@ -215,7 +215,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -246,7 +246,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 </div>
 
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{item.name}</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{item.description}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{item.description}</p>
 
                 <div className="space-y-3 mb-4">
                   <div className="flex items-center gap-2 text-sm">
@@ -256,8 +256,8 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <Users aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
-                      <span className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <Users aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                         {item.available}/{item.total} available
                       </span>
                     </div>
@@ -317,8 +317,8 @@ export default function YouthMakerspacePage(): React.ReactElement {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cert.type}</h3>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-2">{cert.description}</p>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Duration: {cert.duration}</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-2">{cert.description}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration: {cert.duration}</p>
                       {cert.completedDate && (
                         <p className="text-xs text-green-600 dark:text-green-400 mt-1">
                           Completed: {cert.completedDate}
@@ -368,7 +368,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
                     Make a Reservation
                   </h2>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                     To book Makerspace equipment, please visit our main Makerspace page.
                   </p>
                   <a

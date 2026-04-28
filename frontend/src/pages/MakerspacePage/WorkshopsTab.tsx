@@ -37,7 +37,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
       {workshopsLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading workshops...</p>
         </div>
       ) : workshopsData?.items && workshopsData.items.length > 0 ? (
         workshopsData.items.map((event) => (
@@ -65,8 +65,8 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.short_description ?? ''}</p>
-                <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{event.short_description ?? ''}</p>
+                <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Calendar aria-hidden="true" className="w-4 h-4" />
                     {new Date(event.start_time).toLocaleDateString('en-US', {
@@ -126,7 +126,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
           <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             No upcoming makerspace workshops scheduled.
           </p>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">

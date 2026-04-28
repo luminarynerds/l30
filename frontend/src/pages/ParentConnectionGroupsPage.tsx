@@ -181,7 +181,7 @@ export default function ParentConnectionGroupsPage() {
                   </p>
                 )}
 
-                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex-1">
+                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
                   {group.meeting_schedule && (
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
@@ -217,7 +217,7 @@ export default function ParentConnectionGroupsPage() {
                     {group.topics.slice(0, 4).map((topic, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                       >
                         {topic}
                       </span>

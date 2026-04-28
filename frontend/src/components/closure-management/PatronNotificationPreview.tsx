@@ -101,19 +101,19 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Affected Patrons List */}
       <div>
-        <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">Affected Patrons</h4>
+        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Affected Patrons</h4>
         <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
           <div className="max-h-60 overflow-y-auto">
             <table className="w-full text-sm">
               <thead className="bg-earth-50 dark:bg-earth-900 sticky top-0">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium text-earth-700 dark:text-earth-200">
+                  <th className="px-4 py-2 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Patron
                   </th>
-                  <th className="px-4 py-2 text-left font-medium text-earth-700 dark:text-earth-200">
+                  <th className="px-4 py-2 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Contact
                   </th>
-                  <th className="px-4 py-2 text-left font-medium text-earth-700 dark:text-earth-200">
+                  <th className="px-4 py-2 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Hold Item
                   </th>
                 </tr>
@@ -121,10 +121,10 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
               <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                 {affectedPatrons.map((patron) => (
                   <tr key={patron.patron_id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
-                    <td className="px-4 py-2 text-earth-900 dark:text-earth-50">
+                    <td className="px-4 py-2 text-lsc-dark dark:text-lsc-cream">
                       {patron.patron_name}
                     </td>
-                    <td className="px-4 py-2 text-earth-600 dark:text-earth-300 text-xs">
+                    <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
                       {patron.patron_email && (
                         <div className="flex items-center gap-1">
                           <Mail className="w-3 h-3" />
@@ -132,7 +132,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-2 text-earth-600 dark:text-earth-300">
+                    <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       {patron.item_title}
                     </td>
                   </tr>
@@ -145,14 +145,14 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Notification Type Selection */}
       <div>
-        <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">Notification Method</h4>
+        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Notification Method</h4>
         <div className="flex gap-3">
           <button
             onClick={() => setNotificationType('email')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'email'
                 ? 'bg-lsc-orange text-white'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
+                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             <Mail className="w-4 h-4" />
@@ -163,7 +163,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'sms'
                 ? 'bg-lsc-orange text-white'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
+                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             <Phone className="w-4 h-4" />
@@ -174,7 +174,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Message Preview */}
       <div>
-        <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">Message Preview</h4>
+        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Message Preview</h4>
         <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 max-h-48 overflow-y-auto">
             <p className="text-sm text-earth-800 dark:text-earth-100 whitespace-pre-wrap font-mono">
@@ -183,7 +183,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-sm text-earth-600 dark:text-earth-300">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {notificationType === 'email'
                 ? `${message.length} characters`
                 : `${message.length} characters (SMS: ${Math.ceil(
@@ -192,7 +192,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             </span>
             <button
               onClick={handleCopyMessage}
-              className="ml-auto px-3 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium flex items-center gap-2 transition text-sm"
+              className="ml-auto px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium flex items-center gap-2 transition text-sm"
             >
               {copied ? (
                 <>

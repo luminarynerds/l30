@@ -665,7 +665,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={patron.patron_name || "Unknown"}>
                           {patron.patron_name || "Unknown"}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.patron_email || "No email"}>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.patron_email || "No email"}>
                           {patron.patron_email || "No email"}
                         </p>
                       </div>

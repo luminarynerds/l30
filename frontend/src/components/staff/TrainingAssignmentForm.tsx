@@ -221,7 +221,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                           {assignment.status}
                         </Badge>
                       </div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Duration: {assignment.training_module?.duration_minutes} minutes
                       </p>
                     </div>
@@ -247,7 +247,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-earth-600 dark:text-earth-300">
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                         Due: {new Date(assignment.due_date).toLocaleDateString()}
                       </span>
                       {!assignment.completed_at && (
@@ -257,7 +257,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                               ? 'text-red-600'
                               : daysLeft <= 7
                                 ? 'text-orange-600'
-                                : 'text-earth-600 dark:text-earth-300'
+                                : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >
                           {isOverdue
@@ -271,7 +271,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.trainingAssignmentForm.noTrainingModulesAssignedYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('components.staff.trainingAssignmentForm.noTrainingModulesAssignedYet')}</p>
           )}
         </div>
       </CardContent>

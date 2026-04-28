@@ -27,7 +27,7 @@ export function CreateDeliveryModal({
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Patron</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Patron</label>
               <select
                 value={enrollmentId || ''}
                 onChange={(e) => onEnrollmentChange(Number(e.target.value) || null)}
@@ -44,7 +44,7 @@ export function CreateDeliveryModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Delivery Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Delivery Date</label>
               <input
                 type="date"
                 value={date}

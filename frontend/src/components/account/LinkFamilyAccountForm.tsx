@@ -82,7 +82,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="parentEmail" className="block text-sm font-medium text-earth-700 dark:text-earth-200">
+        <label htmlFor="parentEmail" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
           Parent Email Address
         </label>
         <input
@@ -95,13 +95,13 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Enter the email address of the parent account you want to link to.
         </p>
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-earth-700 dark:text-earth-200">
+        <label htmlFor="message" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
           Message (Optional)
         </label>
         <textarea
@@ -114,7 +114,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           rows={3}
           className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           {message.length}/500 characters
         </p>
       </div>
@@ -132,7 +132,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
+            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
           >
             Cancel
           </button>

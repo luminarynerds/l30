@@ -6,11 +6,11 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
   if (!data.comparison || !data.trends) {
     return (
       <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-amber-600" />
           Period Comparison
         </h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300 text-center py-8">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
           No comparison data available. Generate a report with comparison enabled.
         </p>
       </div>
@@ -46,7 +46,7 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
 
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <TrendingUp className="w-5 h-5 text-amber-600" />
         Period Comparison
       </h3>
@@ -62,7 +62,7 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
             <div key={item.label} className="flex items-center justify-between py-2 border-b border-earth-100 dark:border-earth-800 last:border-0">
               <div>
                 <p className="text-sm font-medium text-earth-800 dark:text-earth-200">{item.label}</p>
-                <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+                <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                   <span>Current: {formatVal(item.current)}</span>
                   <span>Previous: {formatVal(item.previous)}</span>
                 </div>
@@ -73,7 +73,7 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
         })}
       </div>
 
-      <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800 rounded-lg text-xs text-earth-600 dark:text-earth-300">
+      <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800 rounded-lg text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         Comparison period: {new Date(data.comparison.period.start_date).toLocaleDateString()} - {new Date(data.comparison.period.end_date).toLocaleDateString()}
       </div>
     </div>

@@ -151,7 +151,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Submit to Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Share your historical materials with our community.
         </p>
       </div>

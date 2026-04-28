@@ -57,7 +57,7 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   neutral: {
     icon: <Clock className="w-3.5 h-3.5" />,
     bgClass: 'bg-earth-100 dark:bg-earth-800',
-    textClass: 'text-earth-700 dark:text-earth-300',
+    textClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
     borderClass: 'border-lsc-border dark:border-earth-700',
   },
   loading: {

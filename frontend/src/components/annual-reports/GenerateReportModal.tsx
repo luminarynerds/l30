@@ -44,11 +44,11 @@ export default function GenerateReportModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">Generate Annual Report</h2>
+          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Generate Annual Report</h2>
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200"
+            className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-earth-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -58,7 +58,7 @@ export default function GenerateReportModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Fiscal Year */}
           <div>
-            <label htmlFor="fiscalYear" className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            <label htmlFor="fiscalYear" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Fiscal Year *
             </label>
             <select
@@ -74,14 +74,14 @@ export default function GenerateReportModal({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Standard fiscal year runs July - June
             </p>
           </div>
 
           {/* State Code */}
           <div>
-            <label htmlFor="stateCode" className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            <label htmlFor="stateCode" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               State *
             </label>
             <select
@@ -103,7 +103,7 @@ export default function GenerateReportModal({
           <div>
             <label
               htmlFor="libraryName"
-              className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2"
+              className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2"
             >
               Library Name *
             </label>
@@ -133,7 +133,7 @@ export default function GenerateReportModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
             >
               Cancel
             </button>

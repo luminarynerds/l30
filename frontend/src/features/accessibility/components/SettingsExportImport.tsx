@@ -257,11 +257,11 @@ export function SettingsExportImport({
 
   return (
     <div className={`p-4 bg-earth-50 dark:bg-earth-800 rounded-xl ${className}`}>
-      <h3 className="text-sm font-medium text-earth-900 dark:text-earth-100 mb-3">
+      <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
         Export & Import Settings
       </h3>
 
-      <p className="text-xs text-earth-600 dark:text-earth-300 mb-4">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Save your accessibility preferences to a file or share them via link.
       </p>
 

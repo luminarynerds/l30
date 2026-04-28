@@ -28,7 +28,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{value.toLocaleString()} / {max.toLocaleString()}</span>
       </div>
-      <div className="w-full h-2.5 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+      <div className="w-full h-2.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{pct.toFixed(1)}% ready</p>
@@ -43,7 +43,7 @@ export function BucketBadge({ bucket }: { bucket: string }) {
     rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
   }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles[bucket] || 'bg-gray-100 text-gray-800'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles[bucket] || 'bg-lsc-cream text-lsc-dark'}`}>
       {bucket}
     </span>
   )
@@ -53,7 +53,7 @@ export function ScoreBar({ score }: { score: number }) {
   const color = score >= 80 ? 'bg-green-500' : score >= 40 ? 'bg-amber-500' : 'bg-red-500'
   return (
     <div className="flex items-center gap-2">
-      <div className="w-16 h-1.5 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+      <div className="w-16 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${score}%` }} />
       </div>
       <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{score}</span>

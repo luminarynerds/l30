@@ -21,14 +21,14 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-between p-6 text-left"
       >
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-purple-600" />
           Discussion Prompts for Board
         </h3>
         {expanded ? (
-          <ChevronUp className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         )}
       </button>
 
@@ -46,7 +46,7 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
                 </h4>
                 <ul className="space-y-2">
                   {items.map((prompt, idx) => (
-                    <li key={idx} className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+                    <li key={idx} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                       {prompt}
                     </li>
                   ))}

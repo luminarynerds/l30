@@ -125,7 +125,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           {/* Badges */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {ebook.genre && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
                 {formatGenre(ebook.genre)}
               </span>
             )}
@@ -159,7 +159,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                   ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
                   : ebook.demand_level === 'high'
                     ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800 dark:text-lsc-cream/70'
               )}>
                 {ebook.demand_level === 'card_available' ? (
                   <ShoppingCart className="w-3 h-3" />
@@ -204,7 +204,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           </div>
 
           {/* Description */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={ebook.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={ebook.description}>
             {ebook.description}
           </p>
 
@@ -388,7 +388,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             Indie Authors, Independent Voices
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           Independently published eBooks available to borrow for free through the library.
           Real authors, real stories. No waitlists on most titles.
         </p>
@@ -456,7 +456,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={preorder.title}>
                       {preorder.title}
                     </h3>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       by {preorder.author_pen_name}
                     </p>
                     {preorder.release_date && (
@@ -473,7 +473,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={preorder.description}>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={preorder.description}>
                   {preorder.description}
                 </p>
                 {user && (
@@ -536,7 +536,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Written a book?</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               List your eBook in our indie catalog and let patrons borrow it for free
             </p>
           </div>
@@ -658,7 +658,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {error && (
         <div className="text-center py-8">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             Unable to load eBooks right now.
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -671,7 +671,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="sr-only">Browse eBooks</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80" aria-live="polite">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" aria-live="polite">
               {data.total === 0
                 ? 'No eBooks found'
                 : `Showing ${data.items.length} of ${data.total} eBooks`}
@@ -694,7 +694,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           ) : (
             <div className="text-center py-12">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No indie eBooks found. Try adjusting your filters.
               </p>
             </div>
@@ -710,7 +710,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               >
                 Previous
               </button>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Page {page} of {data.pages}
               </span>
               <button

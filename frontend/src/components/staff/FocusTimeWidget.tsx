@@ -56,7 +56,7 @@ export const FocusTimeWidget: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeWidget.noFocusTimeBlocksScheduled')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.focusTimeWidget.noFocusTimeBlocksScheduled')}</p>
           <Button
             size="sm"
             variant="outline"
@@ -82,7 +82,7 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Today's Blocks */}
         {todayBlocks.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase">Today</h4>
+            <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Today</h4>
             {todayBlocks.map((block) => (
               <div key={block.id} className="text-sm p-2 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
                 <div className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">
@@ -119,7 +119,7 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Next Upcoming Block */}
         {nextBlock && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase">Upcoming</h4>
+            <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Upcoming</h4>
             <div className="text-sm p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
               <div className="font-semibold text-green-900 dark:text-green-200">{nextBlock.work_type.replace(/_/g, ' ')}</div>
               <div className="text-xs text-green-800 dark:text-green-300 mt-1">

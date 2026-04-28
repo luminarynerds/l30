@@ -26,7 +26,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
   const getChangeColor = (percent: number) => {
     if (percent > 0) return 'text-green-600 dark:text-green-400'
     if (percent < 0) return 'text-red-600 dark:text-red-400'
-    return 'text-earth-600 dark:text-earth-300'
+    return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
 
   return (
@@ -40,19 +40,19 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.checkouts_today}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.returns_today}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total_transactions_today}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Activity</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Activity</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.active_checkouts}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Items Out</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Out</p>
           </div>
         </div>
       </div>
@@ -70,15 +70,15 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.pending_holds}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Queue</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Queue</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.items_on_hold_shelf}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">On Hold Shelf</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">On Hold Shelf</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_items_on_hold}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total with Holds</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total with Holds</p>
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
                       </span>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={item.author || 'Unknown Author'}>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.author || 'Unknown Author'}>
                       {item.author || 'Unknown Author'}
                     </p>
                   </div>
@@ -207,17 +207,17 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   <div className="text-center p-2 bg-lsc-white/50 dark:bg-lsc-brown/30 rounded">
                     <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{item.checkouts_today}</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts</p>
                   </div>
                   <div className="text-center p-2 bg-lsc-white/50 dark:bg-lsc-brown/30 rounded">
                     <p className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">{item.holds_current}</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Holds</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Holds</p>
                   </div>
                   <div className="text-center p-2 bg-lsc-white/50 dark:bg-lsc-brown/30 rounded">
                     <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {Math.round(item.trend_score)}
                     </p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Trend Score</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Trend Score</p>
                   </div>
                 </div>
               </div>
@@ -235,17 +235,17 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_patrons}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Patrons</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Patrons</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.active_patrons_30d}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Active (30d)</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active (30d)</p>
           </div>
           <div className={`rounded-lg p-4 ${stats.overdue_count > 20 ? 'bg-red-50 dark:bg-red-900/20' : 'bg-lsc-cream dark:bg-lsc-brown/50'}`}>
             <p className={`text-2xl font-bold ${stats.overdue_count > 20 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {stats.overdue_count}
             </p>
-            <p className={`text-sm ${stats.overdue_count > 20 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+            <p className={`text-sm ${stats.overdue_count > 20 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
               Overdue Items
             </p>
           </div>

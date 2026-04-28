@@ -130,11 +130,11 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-gray-600 dark:text-gray-400' : 'text-green-600 dark:text-green-400'}`} />}
+          {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-green-600 dark:text-green-400'}`} />}
           {twoFALabel}
         </p>
 
-        <div className={`p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
+        <div className={`p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-earth-400' : 'border-green-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
             {simplifiedView ? 'Extra login security is active' : t('accountSecurity.twoFactor.active')}
           </p>
@@ -182,7 +182,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           <Shield className="w-5 h-5" />
           {t('accountSecurity.twoFactor.disableTitle')}
         </p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {t('accountSecurity.twoFactor.disableDesc')}
         </p>
         <form onSubmit={handleDisable} className="space-y-4">
@@ -296,7 +296,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           <Shield className="w-5 h-5" />
           {t('accountSecurity.twoFactor.setupTitle')}
         </p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {t('accountSecurity.twoFactor.setupDesc')}
         </p>
 
@@ -370,7 +370,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         {!focusMode && <Shield className="w-5 h-5" />}
         {twoFALabel}
       </p>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         {simplifiedView
           ? 'Add extra security by requiring a code from your phone when you sign in.'
           : t('accountSecurity.twoFactor.description')}
@@ -379,15 +379,15 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
         <div className="flex items-start gap-4">
           {!focusMode && (
-            <div className={`p-2 rounded-full ${quietMode ? 'bg-gray-100 dark:bg-gray-800' : 'bg-amber-100 dark:bg-amber-900/30'}`}>
-              <ShieldOff className={`w-6 h-6 ${quietMode ? 'text-gray-600 dark:text-gray-400' : 'text-amber-600 dark:text-amber-400'}`} />
+            <div className={`p-2 rounded-full ${quietMode ? 'bg-lsc-cream dark:bg-earth-800' : 'bg-amber-100 dark:bg-amber-900/30'}`}>
+              <ShieldOff className={`w-6 h-6 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-amber-600 dark:text-amber-400'}`} />
             </div>
           )}
           <div className="flex-1">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">
               {simplifiedView ? 'Extra login security is not enabled' : t('accountSecurity.twoFactor.notEnabled')}
             </p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {t('accountSecurity.twoFactor.protectAccount')}
             </p>
           </div>

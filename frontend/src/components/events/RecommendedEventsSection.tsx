@@ -179,7 +179,7 @@ export default function RecommendedEventsSection({
         {preferenceTags.map(tag => (
           <span
             key={tag}
-            className="text-xs px-2 py-1 bg-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
+            className="text-xs px-2 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
           >
             {tag}
           </span>

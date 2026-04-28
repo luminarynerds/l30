@@ -71,7 +71,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Notification Preferences
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Manage how you receive updates from the library.
       </p>
 
@@ -104,7 +104,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Checkout Receipt
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Receive an email confirmation when you check out items
                 </div>
               </div>
@@ -123,7 +123,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Due Date Reminder
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Get reminded before your items are due
                 </div>
               </div>
@@ -142,7 +142,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Overdue Notice
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Receive notifications when items become overdue
                 </div>
               </div>
@@ -161,7 +161,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Hold Ready for Pickup
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Get notified when your holds are ready to pick up
                 </div>
               </div>
@@ -180,7 +180,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Hold Expiring Soon
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Receive reminders before your holds expire
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Hold Cancelled
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Be notified if your hold is cancelled
                 </div>
               </div>
@@ -218,7 +218,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Fine Notice
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   Receive notifications about fines on your account
                 </div>
               </div>
@@ -246,7 +246,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 disabled={saving}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How many days before the due date should we remind you?
               </p>
             </div>
@@ -265,7 +265,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 disabled={saving}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How many days before a hold expires should we remind you to pick it up?
               </p>
             </div>
@@ -278,7 +278,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <Smartphone className="w-5 h-5" />
             SMS Notifications
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Receive text message notifications for important library alerts.
           </p>
 
@@ -295,7 +295,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Enable SMS Notifications
               </div>
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 Standard messaging rates may apply
               </div>
             </div>

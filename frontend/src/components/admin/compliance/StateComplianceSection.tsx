@@ -175,7 +175,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
       case 'weak':
         return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
       default:
-        return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+        return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
 
@@ -188,7 +188,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
       case 'medium':
         return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       default:
-        return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+        return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
 
@@ -207,7 +207,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 State Compliance Management
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage state-specific compliance requirements and regulations
               </p>
             </div>
@@ -303,7 +303,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                 ) : states.length === 0 ? (
                   <div className="p-8 text-center">
                     <Building2 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No states configured</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No states configured</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -345,7 +345,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                 {!selectedState ? (
                   <div className="p-8 text-center">
                     <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminStateCompliance.selectAStateToView')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminStateCompliance.selectAStateToView')}</p>
                   </div>
                 ) : stateDetails ? (
                   <div className="p-4 space-y-4">
@@ -405,7 +405,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
               {deadlines.length === 0 ? (
                 <div className="p-8 text-center">
                   <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No upcoming deadlines</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No upcoming deadlines</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -451,7 +451,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
               {alerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No unresolved alerts</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No unresolved alerts</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">

@@ -79,10 +79,10 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               <p className="text-sm text-yellow-800 dark:text-yellow-300">Low</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg">
-              <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
+              <p className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">
                 {engagementAudit.engagement_breakdown.none}
               </p>
-              <p className="text-sm text-earth-700 dark:text-earth-300">None</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">None</p>
             </div>
           </div>
           <div className="space-y-2 max-h-64 overflow-y-auto">

@@ -165,7 +165,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     <div className="bg-lsc-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <span className="text-sm font-medium">
             {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
           </span>
@@ -180,7 +180,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               key={range.months}
               onClick={() => handlePredefinedRange(range.months)}
               disabled={isLoading}
-              className="px-3 py-2 text-sm font-medium bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 text-sm font-medium bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {range.label}
             </button>
@@ -217,7 +217,7 @@ const DataTable: React.FC<TableProps> = ({
           <button
             onClick={onExport}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Download className="w-4 h-4" />
             Export
@@ -232,7 +232,7 @@ const DataTable: React.FC<TableProps> = ({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-300 py-8">No data available</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -241,7 +241,7 @@ const DataTable: React.FC<TableProps> = ({
                 {headers.map((header) => (
                   <th
                     key={header}
-                    className="px-4 py-3 text-left font-medium text-earth-700 dark:text-earth-200"
+                    className="px-4 py-3 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
                     {header}
                   </th>
@@ -455,7 +455,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
       actions={
         <button
           onClick={() => setHideSensitiveData(!hideSensitiveData)}
-          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium rounded transition-colors"
         >
           {hideSensitiveData ? (
             <>
@@ -679,18 +679,18 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
 
         {/* Summary Statistics */}
         <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-lsc-border dark:border-earth-700">
-          <h3 className="font-serif text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Total Collected</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Collected</p>
               <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Total Outstanding</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Outstanding</p>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
@@ -698,13 +698,13 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
             {budgetVsActual && (
               <>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_budget ?? 0)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Actual</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_actual ?? 0)}
                   </p>
@@ -737,8 +737,8 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
-          <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>
     )

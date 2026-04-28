@@ -312,7 +312,7 @@ function WhiteLabelTab({
                         </label>
                       ) : (
                         <span
-                          className={`text-sm font-medium ${(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                          className={`text-sm font-medium ${(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                         >
                           {(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false
                             ? 'Yes'

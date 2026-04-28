@@ -38,7 +38,7 @@ export function StatusTab({
     <div className="space-y-6">
       <SectionCard>
         <div className="flex items-center gap-3 mb-4">
-          <Cpu className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+          <Cpu className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Ollama Server Status</h3>
           {ollamaStatus?.connected ? (
             <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
@@ -49,7 +49,7 @@ export function StatusTab({
 
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Server URL</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Server URL</p>
             <p className="font-mono text-lsc-dark dark:text-earth-300">{ollamaStatus?.base_url}</p>
             {ollamaStatus?.error && (
               <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
@@ -58,7 +58,7 @@ export function StatusTab({
             )}
           </div>
           <div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Available Models</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Available Models</p>
             {ollamaStatus?.models && ollamaStatus.models.length > 0 ? (
               <ul className="space-y-1">
                 {ollamaStatus.models.map((model) => (
@@ -75,7 +75,7 @@ export function StatusTab({
         </div>
 
         <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Pull New Model</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Pull New Model</p>
           <div className="flex gap-2">
             <InputField
               value={pullModelName}
@@ -107,13 +107,13 @@ export function StatusTab({
           </div>
           <div className="mt-4 grid md:grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Avg Generation Time</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Avg Generation Time</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-300">
                 {stats.average_generation_time_ms > 0 ? `${(stats.average_generation_time_ms / 1000).toFixed(1)}s` : "No data"}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Models Used</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Models Used</p>
               {Object.keys(stats.models_used).length > 0 ? (
                 <ul className="text-sm text-lsc-dark dark:text-lsc-cream/80">
                   {Object.entries(stats.models_used).map(([model, count]) => (

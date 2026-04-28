@@ -384,10 +384,10 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         </div>
                       ) : (
                         <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-900/20 rounded-lg">
-                          <Database className="w-5 h-5 text-earth-600 dark:text-earth-300 mt-0.5" />
+                          <Database className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5" />
                           <div>
                             <p className="font-medium text-earth-800 dark:text-earth-300">No data yet</p>
-                            <p className="text-sm text-earth-700 dark:text-earth-300">Cache metrics will appear after requests are made.</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Cache metrics will appear after requests are made.</p>
                           </div>
                         </div>
                       )}
@@ -403,7 +403,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     {Object.keys(stats.app_metrics.per_prefix).length === 0 ? (
                       <div className="text-center py-8">
                         <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Metrics will appear after cached requests are made</p>
                       </div>
                     ) : (
@@ -448,7 +448,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     {Object.keys(stats.app_metrics.ttl_distribution).length === 0 ? (
                       <div className="text-center py-8">
                         <Clock className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No TTL data available</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No TTL data available</p>
                       </div>
                     ) : (
                       <div className="space-y-4">

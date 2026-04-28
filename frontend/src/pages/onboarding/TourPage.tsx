@@ -86,7 +86,7 @@ export default function TourPage(): React.ReactElement {
           <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Quick Tour
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Here&apos;s what you can do with your library account.
           </p>
         </div>
@@ -122,7 +122,7 @@ export default function TourPage(): React.ReactElement {
               {panel.headline}
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
             {panel.description}
           </p>
           <button

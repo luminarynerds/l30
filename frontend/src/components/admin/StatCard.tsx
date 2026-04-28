@@ -16,7 +16,7 @@ const COLOR_CLASSES: Record<StatCardColor, string> = {
   amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
   purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
-  earth: 'bg-earth-100 dark:bg-earth-700/30 text-earth-700 dark:text-earth-200',
+  earth: 'bg-earth-100 dark:bg-earth-700/30 text-lsc-dark/70 dark:text-lsc-cream/70',
 }
 
 export function StatCard({
@@ -33,7 +33,7 @@ export function StatCard({
           <Icon className="h-6 w-6" aria-hidden="true" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
           {subtext && (
             <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{subtext}</p>

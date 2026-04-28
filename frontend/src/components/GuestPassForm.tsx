@@ -59,18 +59,18 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
   return (
     <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-6 max-w-md">
-      <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6 flex items-center gap-2">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6 flex items-center gap-2">
         <Ticket className="w-6 h-6" />
         Issue Guest Pass
       </h2>
 
       {/* Guest Name */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Guest Name *
         </label>
         <div className="relative">
-          <Users className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
+          <Users className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             value={formData.guest_name}
@@ -86,11 +86,11 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Email */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Email (optional)
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
+          <Mail className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="email"
             value={formData.guest_email || ""}
@@ -105,11 +105,11 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Phone */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Phone (optional)
         </label>
         <div className="relative">
-          <Phone className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
+          <Phone className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="tel"
             value={formData.guest_phone || ""}
@@ -124,7 +124,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Max Sessions */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Max Sessions
         </label>
         <select
@@ -146,7 +146,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Session Duration */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Max Duration per Session
         </label>
         <select
@@ -168,7 +168,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Computer Types */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           Allowed Computer Types (leave empty for all)
         </label>
         <div className="space-y-2">
@@ -180,7 +180,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
                 onChange={() => handleToggleComputerType(type.value)}
                 className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
-              <span className="text-sm text-earth-700 dark:text-earth-200">{type.label}</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{type.label}</span>
             </label>
           ))}
         </div>

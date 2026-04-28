@@ -50,7 +50,7 @@ export function ProductivitySettings() {
         {draft.enable_focus_timer && (
           <div className="mt-6 ml-8 space-y-4 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-lsc-border dark:border-earth-700">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Focus duration (minutes)
               </label>
               <input
@@ -66,13 +66,13 @@ export function ProductivitySettings() {
                 }
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Recommended: 25 minutes
               </p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Break duration (minutes)
               </label>
               <input
@@ -88,7 +88,7 @@ export function ProductivitySettings() {
                 }
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Recommended: 5 minutes
               </p>
             </div>

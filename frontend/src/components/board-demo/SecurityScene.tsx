@@ -14,12 +14,12 @@ export function SecurityScene() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-indigo-50 dark:bg-indigo-950/20 rounded-xl p-6 border border-indigo-200 dark:border-indigo-800">
+      <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/30">
         <div className="flex items-center gap-3 mb-4">
-          <Shield className="w-6 h-6 text-indigo-600" />
-          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.alaPrivacyPrinciplesBuiltIn')}</h3>
+          <Shield className="w-6 h-6 text-lsc-orange" />
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('boardDemo.alaPrivacyPrinciplesBuiltIn')}</h3>
         </div>
-        <p className="text-earth-600 dark:text-earth-300 text-sm">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
           Reading history is private by default. Patrons opt in to reading history tracking&mdash;it&apos;s never assumed.
           When law enforcement requests come, there&apos;s a documented compliance workflow that protects patron rights.
         </p>
@@ -55,10 +55,10 @@ export function SecurityScene() {
           ].map((f) => (
             <div key={f.title} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
               <div className="flex items-center gap-2 mb-2">
-                <f.icon className="w-4 h-4 text-indigo-600" />
-                <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+                <f.icon className="w-4 h-4 text-lsc-orange" />
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h4>
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-300">{f.detail}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{f.detail}</p>
             </div>
           ))}
         </StaggeredList>

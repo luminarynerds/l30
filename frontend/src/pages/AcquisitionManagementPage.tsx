@@ -279,7 +279,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{v.name}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.email}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.phone || '-'}</td>
-                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200'}`}>{v.status}</span></td>
+                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
                         <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit vendor ${v.name}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
@@ -413,7 +413,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 </>
               )}
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">
-                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50">
+                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50">
                   Cancel
                 </button>
                 <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50">

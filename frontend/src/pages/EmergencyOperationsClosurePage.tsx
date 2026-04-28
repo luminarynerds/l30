@@ -210,27 +210,27 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                       <div className="flex items-start gap-3 mb-4">
                         <AlertTriangle className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
                         <div>
-                          <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{closure.closure_reason}</h3>
-                          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h3>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {new Date(closure.closure_start).toLocaleString()}
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-earth-700 dark:text-earth-200 mb-4">{closure.reason_details}</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{closure.reason_details}</p>
 
                       <div className="space-y-3 text-sm">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                          <span className="text-earth-700 dark:text-earth-200">
+                          <Calendar className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             <strong>Opened:</strong> {new Date(closure.closure_start).toLocaleDateString()}
                           </span>
                         </div>
 
                         {closure.estimated_reopening && (
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                            <span className="text-earth-700 dark:text-earth-200">
+                            <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                               <strong>Est. Reopening:</strong>{" "}
                               {new Date(closure.estimated_reopening).toLocaleString()}
                             </span>
@@ -240,7 +240,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         {closure.actual_reopening && (
                           <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-green-600" />
-                            <span className="text-earth-700 dark:text-earth-200">
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                               <strong>Reopened:</strong>{" "}
                               {new Date(closure.actual_reopening).toLocaleString()}
                             </span>
@@ -249,7 +249,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                         {closure.areas_affected && closure.areas_affected.length > 0 && (
                           <div className="flex items-start gap-2">
-                            <MapPin className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-1 flex-shrink-0" />
+                            <MapPin className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex-shrink-0" />
                             <div>
                               <strong className="block">Affected Areas:</strong>
                               <div className="flex flex-wrap gap-1 mt-1">
@@ -270,7 +270,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                     {/* Notification Status */}
                     <div>
-                      <h4 className="font-bold text-earth-900 dark:text-earth-50 mb-4">Notification Status</h4>
+                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Notification Status</h4>
 
                       <div className="space-y-3 mb-6">
                         <div
@@ -326,7 +326,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         </button>
                       )}
 
-                      <div className="space-y-2 text-xs text-earth-600 dark:text-earth-300">
+                      <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <p className="flex items-center gap-2">
                           <Mail className="w-3 h-3" />
                           Email notifications will be sent
@@ -348,7 +348,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-8 text-center mb-8">
             <Building2 className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200">{t('emergencyOperationsClosure.noActiveBuildingClosures')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('emergencyOperationsClosure.noActiveBuildingClosures')}</p>
           </div>
         )}
 
@@ -364,8 +364,8 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-earth-900 dark:text-earth-50">{closure.closure_reason}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h4>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {new Date(closure.closure_start).toLocaleDateString()} to{" "}
                           {closure.actual_reopening
                             ? new Date(closure.actual_reopening).toLocaleDateString()

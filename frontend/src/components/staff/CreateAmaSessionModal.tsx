@@ -99,7 +99,7 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
         )}
 
         <div>
-          <label htmlFor="ama-title" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="ama-title" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Title *
           </label>
           <input
@@ -110,12 +110,12 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
             onChange={handleChange}
             required
             placeholder="e.g. AMA with Jane Smith"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
         <div>
-          <label htmlFor="ama-description" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label htmlFor="ama-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Description
           </label>
           <textarea
@@ -125,64 +125,64 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
             onChange={handleChange}
             rows={3}
             placeholder="What this AMA is about..."
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
         <fieldset>
-          <legend className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Author</legend>
+          <legend className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Author</legend>
           <div className="flex gap-2 mb-3">
             <button type="button" onClick={() => setAuthorMode('guest')}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'guest' ? 'bg-lsc-gold text-white border-lsc-gold' : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-lsc-border dark:border-earth-700 hover:border-lsc-gold'}`}>
+              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'guest' ? 'bg-lsc-orange text-white border-lsc-orange' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange'}`}>
               Guest Author
             </button>
             <button type="button" onClick={() => setAuthorMode('indie')}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'indie' ? 'bg-lsc-gold text-white border-lsc-gold' : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-lsc-border dark:border-earth-700 hover:border-lsc-gold'}`}>
+              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'indie' ? 'bg-lsc-orange text-white border-lsc-orange' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange'}`}>
               Indie Author (in system)
             </button>
           </div>
           {authorMode === 'guest' ? (
             <div className="space-y-3">
               <div>
-                <label htmlFor="ama-guest-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Author Name *</label>
+                <label htmlFor="ama-guest-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author Name *</label>
                 <input id="ama-guest-name" name="guest_author_name" type="text" value={formData.guest_author_name} onChange={handleChange} required={authorMode === 'guest'}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
               </div>
               <div>
-                <label htmlFor="ama-guest-bio" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Author Bio</label>
+                <label htmlFor="ama-guest-bio" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author Bio</label>
                 <textarea id="ama-guest-bio" name="guest_author_bio" value={formData.guest_author_bio} onChange={handleChange} rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
               </div>
             </div>
           ) : (
             <div>
-              <label htmlFor="ama-author-id" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Author ID *</label>
+              <label htmlFor="ama-author-id" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author ID *</label>
               <input id="ama-author-id" name="author_id" type="number" min="1" value={formData.author_id} onChange={handleChange} required={authorMode === 'indie'} placeholder="Indie author ID"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
             </div>
           )}
         </fieldset>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="ama-start" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Start Date/Time</label>
+            <label htmlFor="ama-start" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date/Time</label>
             <input id="ama-start" name="scheduled_start" type="datetime-local" value={formData.scheduled_start} onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
           </div>
           <div>
-            <label htmlFor="ama-end" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">End Date/Time</label>
+            <label htmlFor="ama-end" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">End Date/Time</label>
             <input id="ama-end" name="scheduled_end" type="datetime-local" value={formData.scheduled_end} onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
           </div>
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-earth-600 dark:text-earth-300 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors">
+            className="px-4 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors">
             Cancel
           </button>
           <button type="submit" disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white bg-lsc-gold rounded-lg hover:bg-lsc-gold/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2">
+            className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2">
             {loading ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save Changes' : 'Create Session')}
           </button>
         </div>

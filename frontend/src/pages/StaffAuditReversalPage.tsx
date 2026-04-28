@@ -202,7 +202,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       case "delete":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -236,7 +236,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Audit Reversal Operations
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Request and manage reversals of audit log changes
               </p>
             </div>
@@ -302,7 +302,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 ) : auditEntries.length === 0 ? (
                   <div className="p-8 text-center">
                     <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -386,7 +386,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               {reversalRequests.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noPendingReversalRequests')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noPendingReversalRequests')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">

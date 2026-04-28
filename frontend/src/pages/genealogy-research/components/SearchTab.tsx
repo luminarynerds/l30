@@ -53,8 +53,8 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-1">Full-Text Search</h2>
-        <p className="text-sm text-earth-600 dark:text-earth-300">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Full-Text Search</h2>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Search across all persons, documents (including OCR text), and research notes in this project.
         </p>
       </div>
@@ -63,7 +63,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <div className="flex gap-3 mb-4">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
+            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={query}
@@ -71,7 +71,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument')}
               aria-label={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument2')}
-              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <button
@@ -86,15 +86,15 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
 
         {/* Search Scope */}
         <div className="flex gap-4 text-sm">
-          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
             <input type="checkbox" checked={searchPersons} onChange={e => setSearchPersons(e.target.checked)} className="rounded accent-amber-500" />
             Persons
           </label>
-          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
             <input type="checkbox" checked={searchDocuments} onChange={e => setSearchDocuments(e.target.checked)} className="rounded accent-amber-500" />
             Documents
           </label>
-          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
             <input type="checkbox" checked={searchNotes} onChange={e => setSearchNotes(e.target.checked)} className="rounded accent-amber-500" />
             Notes
           </label>
@@ -109,33 +109,33 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       ) : searched && results.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No results found for "{query}"</p>
-          <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No results found for "{query}"</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
         </div>
       ) : results.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-sm text-earth-600 dark:text-earth-300">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
           {results.map((result, i) => (
             <div key={`${result.result_type}-${result.id}-${i}`}
               className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
+                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{result.title}</h4>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
+                    <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{result.title}</h4>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {result.result_type}
                     </span>
                     {result.relevance_score > 0 && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {Math.round(result.relevance_score * 100)}% relevance
                       </span>
                     )}
                   </div>
                   {result.snippet && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 leading-relaxed"
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed"
                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(result.snippet).replace(/\*\*(.*?)\*\*/g, '<mark class="bg-amber-200 dark:bg-amber-900/50 px-0.5 rounded">$1</mark>') }}
                     />
                   )}

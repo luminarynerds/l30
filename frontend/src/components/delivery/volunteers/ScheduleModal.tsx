@@ -160,7 +160,7 @@ export function ScheduleModal({
               ))}
             </div>
           ) : (
-            <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4">
+            <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-4">
               No schedule entries for the next 30 days
             </p>
           )}

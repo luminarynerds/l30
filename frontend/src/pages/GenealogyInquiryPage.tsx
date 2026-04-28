@@ -133,7 +133,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
             </h3>
             <StatusBadge status={inquiry.status} />
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1" title={inquiry.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={inquiry.description}>
             {inquiry.description}
           </p>
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
@@ -517,7 +517,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Genealogy Research Inquiry
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">
           Submit a research question and get personalized help from our local history desk.
         </p>
       </div>

@@ -56,22 +56,22 @@ export default function ReportsList({
         <table className="w-full">
           <thead className="bg-earth-50 dark:bg-earth-900 border-b">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Fiscal Year
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 State
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Library
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Created
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Actions
               </th>
             </tr>
@@ -81,11 +81,11 @@ export default function ReportsList({
               const statusConfig = STATUS_COLORS[report.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.draft
               return (
                 <tr key={report.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
-                  <td className="px-6 py-4 text-sm font-medium text-earth-900 dark:text-earth-50">
+                  <td className="px-6 py-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     FY{report.fiscal_year}
                   </td>
-                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">{report.state_code}</td>
-                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">{report.library_name}</td>
+                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{report.state_code}</td>
+                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{report.library_name}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {report.is_validated ? (
@@ -100,7 +100,7 @@ export default function ReportsList({
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">
+                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatDate(String(report.created_at ?? ''))}
                   </td>
                   <td className="px-6 py-4">

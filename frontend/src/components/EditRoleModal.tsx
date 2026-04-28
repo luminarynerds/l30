@@ -159,7 +159,7 @@ export default function EditRoleModal({
                   disabled={form.loading || deleting}
                   maxLength={500}
                 />
-                <p id="edit-role-desc-count" className="mt-1 text-xs text-earth-600 dark:text-earth-300">
+                <p id="edit-role-desc-count" className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {form.formData.description.length}/500
                 </p>
                 {form.errors.description && (

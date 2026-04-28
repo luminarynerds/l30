@@ -275,7 +275,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Book Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This book may have been removed or is no longer available.
         </p>
         <Link to="/indie" className="text-lsc-orange hover:underline">

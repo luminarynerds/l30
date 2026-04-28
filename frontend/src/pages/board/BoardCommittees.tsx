@@ -48,7 +48,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
   inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
-  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300",
+  dissolved: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 };
 
 export default function BoardCommittees() {
@@ -138,7 +138,7 @@ export default function BoardCommittees() {
             <option value="special">Special Committees</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <input
             type="checkbox"
             checked={includeInactive}
@@ -151,12 +151,12 @@ export default function BoardCommittees() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{error}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{error}</p>
         </div>
       ) : committees.length === 0 ? (
         <div className="text-center py-12">
           <Users className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No committees found matching your criteria.
           </p>
         </div>
@@ -193,15 +193,15 @@ export default function BoardCommittees() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="font-serif text-lg font-semibold mb-4 text-earth-900 dark:text-lsc-cream">
+        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
           About Board Committees
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Board committees meet regularly to review policies, discuss initiatives,
           and make recommendations to the full board. Committee meetings are
           generally open to the public unless otherwise noted.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           For questions about committee activities, please contact{" "}
           <a
             href={`mailto:${branding.contact_email}`}
@@ -247,7 +247,7 @@ function CommitteeCard({
       </span>
 
       {committee.description && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={committee.description}>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={committee.description}>
           {committee.description}
         </p>
       )}
@@ -279,7 +279,7 @@ function CommitteeCard({
 
       {members && members.length > 0 && (
         <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <Users className="h-3.5 w-3.5 flex-shrink-0" />
             <span>
               {members.slice(0, 3).map(m => m.full_name).join(", ")}

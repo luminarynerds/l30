@@ -36,7 +36,7 @@ export default function LearningPathsPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
       </div>
 
       {/* Registration prompt for unauthenticated users */}
@@ -46,7 +46,7 @@ export default function LearningPathsPage() {
             <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
             <p className="text-lsc-dark dark:text-lsc-cream">
               <span className="font-medium">{t('learningPaths.readyToStartALearning')}</span>{' '}
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.registerForFreeToEnroll')}</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningPaths.registerForFreeToEnroll')}</span>
             </p>
           </div>
           <Link

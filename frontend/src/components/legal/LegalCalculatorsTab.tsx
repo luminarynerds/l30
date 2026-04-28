@@ -52,8 +52,8 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
           <div key={calc.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
             <div className={`${calc.color} mb-3`}>{calc.icon}</div>
             <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{calc.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{calc.description}</p>
-            <code className="text-xs bg-lsc-cream dark:bg-earth-900 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/80">{calc.endpoint}</code>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{calc.description}</p>
+            <code className="text-xs bg-lsc-cream dark:bg-earth-900 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70">{calc.endpoint}</code>
           </div>
         ))}
       </div>
@@ -69,19 +69,19 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-lsc-border dark:border-earth-700">
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Rule Name</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Type</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Business Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Jurisdiction</th>
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Rule Name</th>
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Type</th>
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Days</th>
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Business Days</th>
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Jurisdiction</th>
                 </tr>
               </thead>
               <tbody>
                 {deadlineRules.map(rule => (
                   <tr key={rule.id} className="border-b border-lsc-border/50 dark:border-earth-700/50">
                     <td className="py-2 px-3 font-medium text-lsc-dark dark:text-earth-50">{rule.name}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.deadline_type}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.days}</td>
+                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{rule.deadline_type}</td>
+                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{rule.days}</td>
                     <td className="py-2 px-3">
                       {rule.use_business_days ? (
                         <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -89,7 +89,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
                         <XCircle className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                       )}
                     </td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.jurisdiction || 'All'}</td>
+                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{rule.jurisdiction || 'All'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -97,7 +97,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
           </div>
         )}
       </div>

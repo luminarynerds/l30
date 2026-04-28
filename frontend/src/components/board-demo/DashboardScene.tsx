@@ -34,8 +34,8 @@ export function DashboardScene() {
               <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">{m.label}</p>
-                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{m.label}</p>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                       <AnimatedCounter end={m.value} />
                     </p>
                     <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">+{m.trend}% vs last month</p>
@@ -52,7 +52,7 @@ export function DashboardScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h4 className="font-semibold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-600" />
             Collection Performance by Category
           </h4>
@@ -61,20 +61,20 @@ export function DashboardScene() {
           <table className="w-full text-sm">
             <thead className="bg-earth-50 dark:bg-earth-700/50">
               <tr>
-                <th className="text-left p-3 text-earth-600 dark:text-earth-300 font-medium">Category</th>
-                <th className="text-right p-3 text-earth-600 dark:text-earth-300 font-medium">Items</th>
-                <th className="text-right p-3 text-earth-600 dark:text-earth-300 font-medium">Checkouts (YTD)</th>
-                <th className="text-right p-3 text-earth-600 dark:text-earth-300 font-medium">Turnover Rate</th>
-                <th className="text-right p-3 text-earth-600 dark:text-earth-300 font-medium">Health</th>
+                <th className="text-left p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Category</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Items</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Checkouts (YTD)</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Turnover Rate</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Health</th>
               </tr>
             </thead>
             <tbody>
               {collectionData.map((row) => (
                 <tr key={row.category} className="border-t border-earth-100 dark:border-earth-700">
-                  <td className="p-3 text-earth-900 dark:text-earth-50 font-medium">{row.category}</td>
-                  <td className="p-3 text-right text-earth-600 dark:text-earth-300">{row.items.toLocaleString()}</td>
-                  <td className="p-3 text-right text-earth-600 dark:text-earth-300">{row.checkouts.toLocaleString()}</td>
-                  <td className="p-3 text-right text-earth-600 dark:text-earth-300">{row.turnover.toFixed(2)}</td>
+                  <td className="p-3 text-lsc-dark dark:text-lsc-cream font-medium">{row.category}</td>
+                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{row.items.toLocaleString()}</td>
+                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{row.checkouts.toLocaleString()}</td>
+                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{row.turnover.toFixed(2)}</td>
                   <td className="p-3 text-right">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                       row.turnover >= 1.5
@@ -94,7 +94,7 @@ export function DashboardScene() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
           Monthly Checkouts Trend
         </h4>
@@ -124,7 +124,7 @@ export function DashboardScene() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-4 h-4 text-green-600" />
           Active Patron Growth
         </h4>

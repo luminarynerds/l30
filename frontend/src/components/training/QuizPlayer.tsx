@@ -190,7 +190,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       <div className="min-h-[400px] flex items-center justify-center" role="status" aria-live="polite" aria-label={t('aria.training.loadingQuiz')}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-4 border-earth-500 border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading quiz...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading quiz...</p>
         </div>
       </div>
     );
@@ -204,7 +204,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       <div className="max-w-2xl mx-auto">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to lesson
@@ -218,7 +218,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Quiz: {lessonTitle}
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Test your understanding of this lesson. Score 70% or higher to pass.
             </p>
           </div>
@@ -231,7 +231,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
 
           {bestAttempt && (
             <div className="mb-8 p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Previous Attempts ({previousAttempts.length})
               </h3>
               <div className="flex items-center justify-between">
@@ -245,7 +245,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/70">
                       Best: {bestAttempt.percentage}%
                     </p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {bestAttempt.score}/{bestAttempt.total_questions} correct
                     </p>
                   </div>
@@ -297,7 +297,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
         {/* Progress bar */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Question {currentIndex + 1} of {questions.length}
             </span>
             <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
@@ -375,8 +375,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             className={clsx(
               "flex items-center gap-2 px-4 py-2 rounded-xl transition-colors",
               currentIndex === 0
-                ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
-                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange"
+                ? "text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed"
+                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
             )}
           >
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
@@ -391,7 +391,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 "flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors",
                 isAnswered
                   ? "bg-lsc-orange hover:bg-lsc-orange/90 text-white"
-                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed"
               )}
             >
               Next
@@ -405,7 +405,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 "flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors",
                 allAnswered && !isSubmitting
                   ? "bg-lsc-orange hover:bg-lsc-orange/90 text-white"
-                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed"
               )}
             >
               {isSubmitting ? (
@@ -487,7 +487,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             {result.passed ? "Congratulations!" : "Keep Learning!"}
           </h2>
 
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             You scored{" "}
             <span className="font-bold">{result.percentage}%</span> ({result.score}/
             {result.total_questions} correct)
@@ -503,7 +503,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           )}
 
           {!result.passed && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               You need 70% to pass. Review the answers below and try again.
             </p>
           )}
@@ -523,7 +523,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 ) : (
                   <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
                 )}
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Question {reviewIndex + 1} of {result.feedback.length}
                 </span>
               </div>
@@ -557,7 +557,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                               ? "text-lsc-orange dark:text-lsc-orange-light font-medium"
                               : isSelected && !isCorrect
                               ? "text-red-700 dark:text-red-300"
-                              : "text-lsc-dark/70 dark:text-lsc-cream/80"
+                              : "text-lsc-dark/70 dark:text-lsc-cream/70"
                           )}
                         >
                           {opt.text}
@@ -597,8 +597,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-4 py-2 rounded-xl transition-colors",
                 reviewIndex === 0
-                  ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange"
+                  ? "text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
               )}
             >
               <ChevronLeft aria-hidden="true" className="w-5 h-5" />
@@ -630,8 +630,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
               className={clsx(
                 "flex items-center gap-2 px-4 py-2 rounded-xl transition-colors",
                 reviewIndex === result.feedback.length - 1
-                  ? "text-lsc-dark/70 dark:text-lsc-cream/80 cursor-not-allowed"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange"
+                  ? "text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
               )}
             >
               Next

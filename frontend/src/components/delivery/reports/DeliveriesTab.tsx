@@ -152,7 +152,7 @@ export function DeliveriesTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noDeliveryReportData')}</div>
+          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryReports.noDeliveryReportData')}</div>
         )}
       </div>
     </div>

@@ -99,7 +99,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
       <div className="p-5 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Care Assignment
             </h3>
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
@@ -150,7 +150,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
             {assignment.goals.map((goal, i) => (
               <li
                 key={i}
-                className="flex items-start gap-2 text-sm text-earth-700 dark:text-earth-300"
+                className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
               >
                 <CheckCircle2 className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
                 {goal}
@@ -203,7 +203,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                       </div>
 
                       {ci.notes && (
-                        <p className="text-sm text-earth-700 dark:text-earth-300 mb-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           {ci.notes}
                         </p>
                       )}
@@ -213,7 +213,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                           {ci.actions_taken.map((a, i) => (
                             <span
                               key={i}
-                              className="px-2 py-0.5 bg-earth-200 dark:bg-earth-600 rounded text-xs text-earth-700 dark:text-earth-300"
+                              className="px-2 py-0.5 bg-earth-200 dark:bg-earth-600 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70"
                             >
                               {a}
                             </span>

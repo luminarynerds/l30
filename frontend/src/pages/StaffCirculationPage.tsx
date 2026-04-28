@@ -339,7 +339,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === tab.id
                     ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-white/50 dark:hover:bg-earth-800/30"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-white/50 dark:hover:bg-earth-800/30"
                 }`}
               >
                 <tab.icon className="w-4 h-4" aria-hidden="true" />
@@ -365,8 +365,8 @@ export default function StaffCirculationPage(): React.ReactElement {
                     {searchResults.map((patron, index) => (
                       <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-orange/20 dark:bg-lsc-orange/10 ring-2 ring-lsc-orange" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
                         <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
-                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>{patron.email}</p></div>
-                        <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80 hidden sm:block">{patron.library_card}</span>
+                        <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p></div>
+                        <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
                       </button>
                     ))}
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">{t('staffCirculation.useArrowsToNavigateEnter')}</p>
@@ -385,9 +385,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                     <div className="min-w-0"><p className="text-lg md:text-xl font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={`${selectedPatron.first_name} ${selectedPatron.last_name}`}>{selectedPatron.first_name} {selectedPatron.last_name}</p>{!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}</div>
                   </div>
                   <div className="space-y-1.5 md:space-y-2 text-xs md:text-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={selectedPatron.email}><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
-                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
-                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={selectedPatron.email}><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
+                    {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
+                    {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
                   </div>
                   <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">C</kbd></h3>
@@ -470,7 +470,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   {loadingCheckouts ? (
                     <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">{t('staffCirculation.noItemsCheckedOut')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6 md:py-8 text-sm md:text-base">{t('staffCirculation.noItemsCheckedOut')}</p>
                   ) : (
                     <div className="space-y-2 md:space-y-3">
                       {patronCheckouts.map((checkout) => (
@@ -478,9 +478,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                           <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={checkout.item_title || "Unknown Item"}>{checkout.item_title || "Unknown Item"}</p>
-                            {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
+                            {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
                             <div className="flex items-center gap-2 mt-1">
-                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/80"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
+                              {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
                             </div>
                           </div>
                         </div>

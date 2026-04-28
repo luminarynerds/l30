@@ -127,7 +127,7 @@ export function KnowledgeTab({
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                   {entry.question}
                 </p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   {entry.answer}
                 </p>
                 {entry.tags.length > 0 && (

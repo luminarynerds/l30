@@ -58,7 +58,7 @@ export default function FeaturedEventsSection({
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={event.title}>
                     {event.title}
                   </h3>
-                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
                       <Calendar aria-hidden="true" className="w-3.5 h-3.5" />
                       {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -69,7 +69,7 @@ export default function FeaturedEventsSection({
                     </span>
                   </div>
                   {event.description && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={event.description}>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={event.description}>
                       {event.description}
                     </p>
                   )}

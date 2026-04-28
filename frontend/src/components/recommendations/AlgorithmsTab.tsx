@@ -59,13 +59,13 @@ export function AlgorithmsTab({
                     className={`h-5 w-5 ${
                       algorithm.enabled
                         ? 'text-green-600 dark:text-green-400'
-                        : 'text-earth-600 dark:text-earth-300'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   />
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900 dark:text-lsc-cream">{algorithm.name}</h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">{algorithm.description}</p>
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{algorithm.name}</h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{algorithm.description}</p>
                 </div>
               </div>
               <button
@@ -86,10 +86,10 @@ export function AlgorithmsTab({
               <div className="space-y-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-sm font-medium text-earth-700 dark:text-earth-300">
+                    <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Weight
                     </label>
-                    <span className="text-sm text-earth-600 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {(algorithm.weight * 100).toFixed(0)}%
                     </span>
                   </div>

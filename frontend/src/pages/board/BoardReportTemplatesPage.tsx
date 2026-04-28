@@ -92,7 +92,7 @@ export default function BoardReportTemplatesPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
-          <div><h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream">Report Templates</h1></div>
+          <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1></div>
           <button
             onClick={() => {
               setEditingId(null);
@@ -108,7 +108,7 @@ export default function BoardReportTemplatesPage() {
         {/* Templates Grid */}
         {templates.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-            <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
             <button
               onClick={() => setShowForm(true)}
               className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -129,7 +129,7 @@ export default function BoardReportTemplatesPage() {
                       {template.name}
                     </h3>
                     {template.description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {template.description}
                       </p>
                     )}
@@ -141,7 +141,7 @@ export default function BoardReportTemplatesPage() {
 
                 {/* Sections */}
                 <div className="mb-4">
-                  <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-2">
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Included Sections:
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -302,7 +302,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
     >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="template-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="template-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Template Name *
               </label>
               <input
@@ -310,27 +310,27 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 required
                 aria-required="true"
               />
             </div>
 
             <div>
-              <label htmlFor="template-description" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="template-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Description
               </label>
               <textarea
                 id="template-description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 rows={3}
               />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Report Sections
               </p>
               <div className="space-y-2">
@@ -350,7 +350,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                       }
                       className="w-4 h-4"
                     />
-                    <span className="text-sm text-earth-700 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {section.charAt(0).toUpperCase() + section.slice(1)}
                     </span>
                   </label>
@@ -365,14 +365,14 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-earth-700 dark:text-earth-300">Active</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
             </label>
 
             <div className="flex gap-2 justify-end pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
               >
                 Cancel
               </button>

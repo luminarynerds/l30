@@ -165,7 +165,7 @@ export function OverviewView({
                 </div>
                 <button
                   onClick={() => onManageAlert(alert)}
-                  className="px-3 py-1 text-sm bg-white/50 dark:bg-black/20 rounded-lg hover:bg-white/80 dark:hover:bg-black/40"
+                  className="px-3 py-1 text-sm bg-lsc-white/50 dark:bg-black/20 rounded-lg hover:bg-lsc-white/80 dark:hover:bg-black/40"
                 >
                   Manage
                 </button>

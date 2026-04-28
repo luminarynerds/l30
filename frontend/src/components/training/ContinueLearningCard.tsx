@@ -30,9 +30,9 @@ export function ContinueLearningCard() {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <div className="text-center py-8">
-          <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" />
+          <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">No courses yet</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('components.training.continueLearningCard.startLearningSomethingNew')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('components.training.continueLearningCard.startLearningSomethingNew')}</p>
           <Link
             to="/learn/catalog"
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
@@ -66,7 +66,7 @@ export function ContinueLearningCard() {
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={cp.course.title}>
                     {cp.course.title}
                   </h3>
-                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>{cp.completed_lessons}/{cp.total_lessons} lessons</span>
                     {cp.course.estimated_minutes && (
                       <span className="flex items-center gap-1">
@@ -82,7 +82,7 @@ export function ContinueLearningCard() {
                     />
                   </div>
                 </div>
-                <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 flex-shrink-0" />
+                <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0" />
               </div>
             </Link>
           ))}
@@ -91,7 +91,7 @@ export function ContinueLearningCard() {
 
       {completed.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 flex items-center gap-2">
+          <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 flex items-center gap-2">
             <CheckCircle aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
             Completed ({completed.length})
           </h3>

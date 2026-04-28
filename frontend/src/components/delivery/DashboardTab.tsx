@@ -30,8 +30,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Active Patrons</p>
-              <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.active_enrolled_patrons}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Patrons</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_enrolled_patrons}</p>
             </div>
             <Users className="w-10 h-10 text-amber-500" />
           </div>
@@ -39,8 +39,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Pending Applications</p>
-              <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.pending_applications}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Applications</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.pending_applications}</p>
             </div>
             <ClipboardList className="w-10 h-10 text-yellow-500" />
           </div>
@@ -48,8 +48,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Active Volunteers</p>
-              <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.active_volunteers}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Volunteers</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_volunteers}</p>
             </div>
             <Heart className="w-10 h-10 text-red-500" />
           </div>
@@ -57,8 +57,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Deliveries This Month</p>
-              <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.total_deliveries_this_month}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Deliveries This Month</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_deliveries_this_month}</p>
             </div>
             <Truck className="w-10 h-10 text-green-500" />
           </div>
@@ -70,8 +70,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
           <div className="flex items-center gap-3">
             <Package className="w-8 h-8 text-earth-600" />
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.itemsDeliveredThisMonth')}</p>
-              <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_items_delivered_this_month}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.itemsDeliveredThisMonth')}</p>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_items_delivered_this_month}</p>
             </div>
           </div>
         </div>
@@ -79,8 +79,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
           <div className="flex items-center gap-3">
             <Star className="w-8 h-8 text-yellow-500" />
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Average Rating</p>
-              <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Rating</p>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {summary.average_delivery_rating?.toFixed(1) || 'N/A'}
               </p>
             </div>
@@ -90,8 +90,8 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
           <div className="flex items-center gap-3">
             <Clock className="w-8 h-8 text-purple-500" />
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.volunteerHoursThisMonth')}</p>
-              <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.volunteerHoursThisMonth')}</p>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
             </div>
           </div>
         </div>
@@ -134,11 +134,11 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <div className="flex items-center gap-3">
               <Truck className="w-5 h-5 text-amber-600" />
               <div>
-                <p className="font-medium text-earth-900 dark:text-earth-50">Delivery Management</p>
-                <p className="text-xs text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.dayScheduleRoutesTracking')}</p>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">Delivery Management</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.dayScheduleRoutesTracking')}</p>
               </div>
             </div>
-            <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <ExternalLink className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </Link>
           <Link
             to="/staff/home-delivery/volunteers"
@@ -147,11 +147,11 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <div className="flex items-center gap-3">
               <Heart className="w-5 h-5 text-amber-600" />
               <div>
-                <p className="font-medium text-earth-900 dark:text-earth-50">Volunteer Coordination</p>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Roster, schedules, hours</p>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">Volunteer Coordination</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Roster, schedules, hours</p>
               </div>
             </div>
-            <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <ExternalLink className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </Link>
           <Link
             to="/staff/home-delivery/reports"
@@ -160,11 +160,11 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             <div className="flex items-center gap-3">
               <BarChart3 className="w-5 h-5 text-amber-600" />
               <div>
-                <p className="font-medium text-earth-900 dark:text-earth-50">Reports & Analytics</p>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Stats, satisfaction, exports</p>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">Reports & Analytics</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Stats, satisfaction, exports</p>
               </div>
             </div>
-            <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <ExternalLink className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </Link>
         </div>
       </div>

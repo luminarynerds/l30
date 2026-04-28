@@ -77,7 +77,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
           {subtitleOpening && (
-            <p className="text-xl md:text-2xl font-serif font-bold text-earth-700 dark:text-earth-300 leading-snug">
+            <p className="text-xl md:text-2xl font-serif font-bold text-lsc-dark/70 dark:text-lsc-cream/70 leading-snug">
               {subtitleOpening}
             </p>
           )}
@@ -95,10 +95,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <Link
             key={item.label}
             to={item.link}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-lsc-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
-            <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
+            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
             <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-600 group-hover:text-sage-600 dark:group-hover:text-lsc-orange motion-safe:group-hover:translate-x-0.5 motion-safe:transition-all duration-300" aria-hidden="true" />
           </Link>
         ))}

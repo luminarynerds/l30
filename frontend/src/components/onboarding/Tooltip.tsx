@@ -152,7 +152,7 @@ export default function Tooltip({
             <div className="px-3 pb-3">
               <button
                 onClick={handleDismiss}
-                className="w-full py-1.5 bg-lsc-white dark:bg-earth-800/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
+                className="w-full py-1.5 bg-lsc-white dark:bg-earth-800/20 hover:bg-lsc-white/30 rounded-lg text-sm font-medium transition-colors"
               >
                 Got it
               </button>

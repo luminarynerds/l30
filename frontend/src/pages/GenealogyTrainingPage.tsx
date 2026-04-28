@@ -73,7 +73,7 @@ function CourseCard({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
             {course.title}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {course.description}
           </p>
           <div className="flex flex-wrap items-center gap-3 mt-3">
@@ -92,7 +92,7 @@ function CourseCard({
             )}
           </div>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
           {isExpanded ? (
             <ChevronUp className="w-5 h-5" aria-hidden="true" />
           ) : (
@@ -228,7 +228,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Genealogy Research Training
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Learn the fundamentals of family history research through our structured courses.
         </p>
       </div>
@@ -282,7 +282,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <p>{t('genealogyTraining.noCoursesAvailableYetCheck')}</p>
           </div>
         )}
@@ -304,7 +304,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
       {/* Contact Genealogist */}
       <div className="bg-lsc-orange/5 border border-lsc-orange/30 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Have questions before registering? Need a different time?
         </p>
         <a

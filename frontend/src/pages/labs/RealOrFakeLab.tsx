@@ -129,7 +129,7 @@ export default function RealOrFakeLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-pink-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-pink-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -145,7 +145,7 @@ export default function RealOrFakeLab() {
             {/* Image Placeholder */}
             <div className="aspect-video bg-lsc-cream dark:bg-lsc-brown rounded-xl mb-6 flex flex-col items-center justify-center">
               <ImageOff aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center px-4 mb-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center px-4 mb-2">
                 {round.description}
               </p>
               <p className="text-2xl">{round.imageHint}</p>

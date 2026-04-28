@@ -97,7 +97,7 @@ export default function StreamingAvailability({
     return (
       <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label={t('aria.streamingAvailability.checkingStreamingAvailability')}>
         <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
-        <span className="text-earth-600 dark:text-earth-300">Checking streaming...</span>
+        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checking streaming...</span>
       </div>
     )
   }
@@ -149,7 +149,7 @@ export default function StreamingAvailability({
     <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-100 dark:border-purple-800 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Play className="w-5 h-5 text-purple-600" />
-        <h3 className="font-semibold text-earth-900 dark:text-earth-50">Streaming Available</h3>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Available</h3>
       </div>
 
       <div className="space-y-3">
@@ -173,8 +173,8 @@ export default function StreamingAvailability({
                 />
               </div>
               <div>
-                <p className="font-medium text-earth-900 dark:text-earth-50">{serviceLabel}</p>
-                <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{serviceLabel}</p>
+                <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span>{formatContentType(option.content_type)}</span>
                   {option.duration_minutes && (
                     <>
@@ -207,7 +207,7 @@ export default function StreamingAvailability({
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                        : 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                     }`}
                   >
                     {checkingOut === option.id ? (
@@ -222,7 +222,7 @@ export default function StreamingAvailability({
                       href={option.web_deep_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in browser`}
                     >
                       <Globe className="w-5 h-5" aria-hidden="true" />
@@ -231,7 +231,7 @@ export default function StreamingAvailability({
                   {option.app_deep_link && (
                     <a
                       href={option.app_deep_link}
-                      className="p-2 text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in app`}
                     >
                       <Smartphone className="w-5 h-5" aria-hidden="true" />
@@ -239,14 +239,14 @@ export default function StreamingAvailability({
                   )}
                 </>
               ) : (
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.streamingAvailability.signInToCheckOut')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.streamingAvailability.signInToCheckOut')}</p>
               )}
             </div>
           </div>
         )})}
       </div>
 
-      <p className="text-xs text-earth-600 dark:text-earth-300 mt-3">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
         Streaming checkouts count toward your monthly limit and expire automatically.
       </p>
     </div>

@@ -59,34 +59,34 @@ export function ReadingOrderTab() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Reading Order Events</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reading Order Events</h2>
         <button onClick={() => setShowForm(!showForm)}
-          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
+          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-orange text-white hover:bg-lsc-orange/90"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? "Cancel" : "New Event"}
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
           <h3 className="font-semibold mb-4">Create Reading Order Event</h3>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Reading order events group crossover storylines that span multiple series,
             providing patrons with a recommended reading sequence.
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Name *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Event Name *</label>
               <input type="text" value={form.event_name}
                 onChange={e => setForm(prev => ({ ...prev, event_name: e.target.value }))}
                 placeholder={t('placeholder.readingOrderTab.egSecretWarsCivil')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Type</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Event Type</label>
               <select value={form.event_type || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { event_type: e.target.value } : {}) }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
                 <option value="">Select type...</option>
                 <option value="crossover">Crossover Event</option>
                 <option value="mega_event">Mega Event</option>
@@ -97,37 +97,37 @@ export function ReadingOrderTab() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Total Issues</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Issues</label>
               <input type="number" value={form.total_issues || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { total_issues: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.totalIssueCountAcross')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date</label>
               <input type="text" value={form.start_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_date: e.target.value } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">End Date</label>
               <input type="text" value={form.end_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_date: e.target.value } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
               <textarea value={form.description || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.readingOrderTab.overviewOfThisCrossover')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
           </div>
           <button onClick={handleCreate} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+            className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Event
           </button>
@@ -136,9 +136,9 @@ export function ReadingOrderTab() {
 
       {/* Events List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
       ) : events.length === 0 ? (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           No reading order events yet. Create one to track crossover storylines.
         </div>
       ) : (
@@ -148,28 +148,28 @@ export function ReadingOrderTab() {
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-earth-900 dark:text-earth-50">{event.event_name}</h3>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{event.event_name}</h3>
                     {event.event_type && (
-                      <span className="text-xs px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full capitalize">
+                      <span className="text-xs px-2 py-0.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full capitalize">
                         {event.event_type.replace(/_/g, " ")}
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-1">
+                  <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {event.total_issues && <span>{event.total_issues} issues</span>}
                     {event.start_date && <span>Start: {new Date(event.start_date).toLocaleDateString()}</span>}
                     {event.end_date && <span>End: {new Date(event.end_date).toLocaleDateString()}</span>}
                   </div>
                   {event.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2" title={event.description}>{event.description}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={event.description}>{event.description}</p>
                   )}
                   {event.primary_series && event.primary_series.length > 0 && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Primary series: {event.primary_series.join(", ")}
                     </p>
                   )}
                   {event.crossover_series && event.crossover_series.length > 0 && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Also includes: {event.crossover_series.join(", ")}
                     </p>
                   )}

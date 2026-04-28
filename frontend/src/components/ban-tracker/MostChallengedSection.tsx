@@ -6,11 +6,11 @@ function getRankStyle(rank: number): string {
     case 1:
       return 'bg-amber-400 dark:bg-amber-500 text-white'
     case 2:
-      return 'bg-gray-300 dark:bg-gray-500 text-white'
+      return 'bg-earth-300 dark:bg-earth-500 text-white'
     case 3:
       return 'bg-amber-600 dark:bg-amber-700 text-white'
     default:
-      return 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+      return 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
   }
 }
 

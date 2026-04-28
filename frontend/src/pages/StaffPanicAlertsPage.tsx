@@ -48,8 +48,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
-          <p className="text-earth-600 dark:text-earth-300">{t('staffPanicAlerts.youDoNotHavePermission')}</p>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPanicAlerts.youDoNotHavePermission')}</p>
         </div>
       </div>
     )
@@ -124,7 +124,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <Bell className="w-8 h-8 text-red-600" />
-              <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Panic Alerts Management
               </h1>
             </div>
@@ -141,7 +141,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
               Refresh
             </button>
           </div>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Monitor and respond to staff panic alerts. Silent cry for help that needs
             your attention.
           </p>
@@ -152,7 +152,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-300 font-medium">Active Alerts</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Active Alerts</p>
                 <p className="text-3xl font-bold text-red-600">
                   {activeAlerts.length}
                 </p>
@@ -164,7 +164,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-300 font-medium">Acknowledged</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Acknowledged</p>
                 <p className="text-3xl font-bold text-amber-600">
                   {activeAlerts.filter((a) => a.status === 'acknowledged').length}
                 </p>
@@ -176,8 +176,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-300 font-medium">Last Updated</p>
-                <p className="text-sm font-mono text-earth-700 dark:text-earth-200">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Last Updated</p>
+                <p className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date().toLocaleTimeString()}
                 </p>
               </div>
@@ -190,16 +190,16 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="space-y-4">
           {activeAlertsLoading && activeAlerts.length === 0 ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-300">Loading active alerts...</p>
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading active alerts...</p>
             </div>
           ) : activeAlerts.length === 0 ? (
             <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-              <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 No Active Alerts
               </h3>
-              <p className="text-earth-600 dark:text-earth-300">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 All is well. No staff members need assistance right now.
               </p>
             </div>
@@ -236,7 +236,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                       {/* Main Info */}
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">
+                          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             Alert #{alert.id}
                           </h3>
                           <span className="px-2 py-1 text-xs font-semibold rounded-full capitalize" style={{
@@ -245,12 +245,12 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                           }}>
                             {alert.status}
                           </span>
-                          <span className="px-2 py-1 text-xs font-medium rounded bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200">
+                          <span className="px-2 py-1 text-xs font-medium rounded bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                             {getSourceLabel(alert.activation_source)}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-300">
+                        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           <div className="flex items-center gap-1">
                             <Clock className="w-4 h-4" />
                             <span>{formatTime(alert.created_at)}</span>
@@ -266,7 +266,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                     </div>
 
                     {/* Expand Indicator */}
-                    <div className="text-earth-600 dark:text-earth-300">
+                    <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       {expandedAlert === alert.id ? '▼' : '▶'}
                     </div>
                   </div>
@@ -278,10 +278,10 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                     {/* Situation Notes */}
                     {alert.triggered_by_user_id && (
                       <div>
-                        <p className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-1">
+                        <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Triggered By
                         </p>
-                        <p className="text-earth-900 dark:text-earth-50">Staff Member ID: {alert.triggered_by_user_id}</p>
+                        <p className="text-lsc-dark dark:text-lsc-cream">Staff Member ID: {alert.triggered_by_user_id}</p>
                       </div>
                     )}
 

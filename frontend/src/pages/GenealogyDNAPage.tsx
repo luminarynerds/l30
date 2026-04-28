@@ -97,7 +97,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
   }
 
   function getMatchStrength(cM: number | null): { label: string; color: string } {
-    if (!cM) return { label: 'Unknown', color: 'text-earth-600 dark:text-earth-300' }
+    if (!cM) return { label: 'Unknown', color: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
     if (cM >= 2000) return { label: 'Very Close', color: 'text-purple-600 dark:text-purple-400' }
     if (cM >= 900) return { label: 'Close', color: 'text-lsc-orange dark:text-lsc-orange-light' }
     if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
@@ -118,11 +118,11 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Dna className="w-5 h-5 text-purple-500" />
             DNA Analysis
           </h2>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {profiles.length} DNA profile{profiles.length !== 1 ? 's' : ''} &bull; {profileMatches.length} matches loaded
           </p>
         </div>
@@ -159,12 +159,12 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-purple-500 text-purple-600 dark:text-purple-400'
-                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
               }`}
             >
               {tab.label}
               {tab.count !== null && tab.count !== undefined && (
-                <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                   {tab.count}
                 </span>
               )}
@@ -179,8 +179,8 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {profiles.length === 0 ? (
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <Dna className="w-14 h-14 mx-auto text-earth-300 mb-4" />
-              <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">{t('genealogyDNA.noDnaProfilesYet')}</h3>
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-5 max-w-sm mx-auto">
+              <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('genealogyDNA.noDnaProfilesYet')}</h3>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-5 max-w-sm mx-auto">
                 Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
               </p>
               <button onClick={() => setShowAddProfile(true)}
@@ -208,7 +208,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                         <Dna className="w-5 h-5 text-purple-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-earth-900 dark:text-lsc-cream">
+                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {person ? `${person.given_names} ${person.surname || ''}`.trim() : `Person #${profile.person_id}`}
                         </p>
                         <p className="text-sm text-purple-600 dark:text-purple-400">
@@ -216,33 +216,33 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                         </p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-300">
+                    <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {profile.testing_company && (
                         <div>
-                          <span className="text-earth-600 dark:text-earth-300">Company:</span> {profile.testing_company}
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Company:</span> {profile.testing_company}
                         </div>
                       )}
                       {profile.kit_number && (
                         <div>
-                          <span className="text-earth-600 dark:text-earth-300">Kit:</span> {profile.kit_number}
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Kit:</span> {profile.kit_number}
                         </div>
                       )}
                       {profile.haplogroup && (
                         <div>
-                          <span className="text-earth-600 dark:text-earth-300">Haplogroup:</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Haplogroup:</span>
                           <span className="font-mono ml-1 text-purple-600 dark:text-purple-400">{profile.haplogroup}</span>
                         </div>
                       )}
                       {profile.test_date && (
                         <div>
-                          <span className="text-earth-600 dark:text-earth-300">Tested:</span> {profile.test_date}
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Tested:</span> {profile.test_date}
                         </div>
                       )}
                     </div>
                     {profile.ethnicity_estimate && (
                       <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700">
-                        <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Ethnicity Estimate</p>
-                        <p className="text-xs text-earth-700 dark:text-earth-300">{profile.ethnicity_estimate}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Ethnicity Estimate</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{profile.ethnicity_estimate}</p>
                       </div>
                     )}
                     <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between">
@@ -271,16 +271,16 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {!selectedProfile ? (
             <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <Dna className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-              <p className="text-earth-600 dark:text-earth-300">{t('genealogyDNA.selectADnaProfileFrom')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyDNA.selectADnaProfileFrom')}</p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-earth-900 dark:text-lsc-cream">
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     Matches for {getPersonName(selectedProfile.person_id)}
                   </h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {selectedProfile.testing_company} &bull; {selectedProfile.test_type.replace(/_/g, ' ').toUpperCase()}
                   </p>
                 </div>
@@ -300,8 +300,8 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
               ) : profileMatches.length === 0 ? (
                 <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                   <Users className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                  <h3 className="font-semibold text-earth-600 dark:text-earth-300 mb-2">No Matches Recorded</h3>
-                  <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 max-w-sm mx-auto">
+                  <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Matches Recorded</h3>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4 max-w-sm mx-auto">
                     Record DNA matches from your testing platform's results. Enter shared centimorgans (cM) and segment data for relationship analysis.
                   </p>
                   <button onClick={() => setShowAddMatch(true)}
@@ -327,7 +327,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                   <Users className="w-4 h-4 text-purple-500" />
                                 </div>
                                 <div>
-                                  <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream">
+                                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                                     Profile #{otherProfileId}
                                   </p>
                                   {match.predicted_relationship && (
@@ -340,7 +340,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                               <div className="grid grid-cols-3 gap-3 text-xs">
                                 {match.shared_centimorgans !== null && match.shared_centimorgans !== undefined && (
                                   <div>
-                                    <p className="text-earth-600 dark:text-earth-300">Shared cM</p>
+                                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Shared cM</p>
                                     <p className={`font-semibold text-sm ${strength.color}`}>
                                       {match.shared_centimorgans.toFixed(1)} cM
                                     </p>
@@ -349,14 +349,14 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                 )}
                                 {match.shared_segments !== null && match.shared_segments !== undefined && (
                                   <div>
-                                    <p className="text-earth-600 dark:text-earth-300">Segments</p>
-                                    <p className="font-medium text-earth-900 dark:text-lsc-cream">{match.shared_segments}</p>
+                                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Segments</p>
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{match.shared_segments}</p>
                                   </div>
                                 )}
                                 {match.longest_segment !== null && match.longest_segment !== undefined && (
                                   <div>
-                                    <p className="text-earth-600 dark:text-earth-300">Longest</p>
-                                    <p className="font-medium text-earth-900 dark:text-lsc-cream">{match.longest_segment.toFixed(1)} cM</p>
+                                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Longest</p>
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{match.longest_segment.toFixed(1)} cM</p>
                                   </div>
                                 )}
                               </div>
@@ -366,14 +366,14 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                     <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
                                       <div className="h-full bg-purple-500 rounded-full" style={{ width: `${match.confidence_level * 100}%` }} />
                                     </div>
-                                    <span className="text-[10px] text-earth-600 dark:text-earth-300">
+                                    <span className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70">
                                       {Math.round(match.confidence_level * 100)}% confidence
                                     </span>
                                   </div>
                                 </div>
                               )}
                               {match.notes && (
-                                <p className="text-xs text-earth-600 dark:text-earth-300 mt-2 italic">{match.notes}</p>
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">{match.notes}</p>
                               )}
                             </div>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${
@@ -432,11 +432,11 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
     <div className="space-y-6">
       {/* cM Reference Chart */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-purple-500" />
           Shared DNA Reference Chart
         </h3>
-        <p className="text-xs text-earth-600 dark:text-earth-300 mb-4">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Use shared centimorgans (cM) to estimate relationships. Ranges overlap — use in combination with family tree information.
         </p>
         <div className="space-y-2">
@@ -447,8 +447,8 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-earth-700 dark:text-earth-300">{data.cm}</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-300">{data.desc}</span>
+                  <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{data.cm}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{data.desc}</span>
                 </div>
               </div>
             </div>
@@ -458,15 +458,15 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
 
       {/* Test Type Guide */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Dna className="w-4 h-4 text-purple-500" />
           DNA Test Type Guide
         </h3>
         <div className="space-y-3">
           {TEST_TYPES.map(type => (
             <div key={type.value} className="p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50">
-              <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream">{type.label}</p>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{type.desc}</p>
+              <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{type.label}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{type.desc}</p>
             </div>
           ))}
         </div>
@@ -474,7 +474,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
 
       {/* External Databases */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Database className="w-4 h-4 text-earth-600" />
           Recommended DNA Databases
         </h3>
@@ -495,9 +495,9 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="font-medium text-sm text-lsc-orange dark:text-lsc-orange-light">{db.name}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-earth-600 dark:text-earth-300" />
+                <ExternalLink className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-300">{db.desc}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{db.desc}</p>
             </a>
           ))}
         </div>
@@ -580,13 +580,13 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Dna className="w-5 h-5 text-purple-500" />
           Add DNA Profile
         </h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Person *</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Person *</label>
             <select value={formData.person_id} onChange={e => setFormData(p => ({ ...p, person_id: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               <option value="">Select a person...</option>
@@ -596,7 +596,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Test Type</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Test Type</label>
             <select value={formData.test_type} onChange={e => setFormData(p => ({ ...p, test_type: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               {TEST_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
@@ -604,7 +604,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Testing Company</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Testing Company</label>
               <select value={formData.testing_company} onChange={e => setFormData(p => ({ ...p, testing_company: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
                 <option value="">Select...</option>
@@ -612,7 +612,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Kit Number</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Kit Number</label>
               <input type="text" value={formData.kit_number} onChange={e => setFormData(p => ({ ...p, kit_number: e.target.value }))}
                 placeholder={t('placeholder.genealogyDNA.egA123456')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
@@ -620,19 +620,19 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Test Date</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Test Date</label>
               <input type="date" value={formData.test_date} onChange={e => setFormData(p => ({ ...p, test_date: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Haplogroup</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Haplogroup</label>
               <input type="text" value={formData.haplogroup} onChange={e => setFormData(p => ({ ...p, haplogroup: e.target.value }))}
                 placeholder={t('placeholder.genealogyDNA.egRm269OrH1a')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm font-mono" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Ethnicity Estimate</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Ethnicity Estimate</label>
             <textarea value={formData.ethnicity_estimate} onChange={e => setFormData(p => ({ ...p, ethnicity_estimate: e.target.value }))}
               rows={2} placeholder={t('placeholder.genealogyDNA.egIreland45Scotland')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
@@ -640,13 +640,13 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
           <label className="flex items-start gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 cursor-pointer">
             <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-purple-500" />
             <div>
-              <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">Privacy Consent Given</p>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{t('genealogyDNA.thePersonWhoseDnaWas')}</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Privacy Consent Given</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{t('genealogyDNA.thePersonWhoseDnaWas')}</p>
             </div>
           </label>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.person_id || saving}
             className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
             {saving ? 'Adding...' : 'Add Profile'}
@@ -709,10 +709,10 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">Record DNA Match</h2>
+        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Record DNA Match</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Matching Profile *</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Matching Profile *</label>
             <select value={formData.profile2_id} onChange={e => setFormData(p => ({ ...p, profile2_id: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               <option value="">Select a profile...</option>
@@ -726,21 +726,21 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Shared cM</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Shared cM</label>
               <input type="number" min="0" step="0.1" value={formData.shared_centimorgans}
                 onChange={e => setFormData(p => ({ ...p, shared_centimorgans: e.target.value }))}
                 placeholder={t('placeholder.genealogyDNA.eg8472')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Segments</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Segments</label>
               <input type="number" min="0" value={formData.shared_segments}
                 onChange={e => setFormData(p => ({ ...p, shared_segments: e.target.value }))}
                 placeholder={t('placeholder.genealogyDNA.eg24')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Longest (cM)</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Longest (cM)</label>
               <input type="number" min="0" step="0.1" value={formData.longest_segment}
                 onChange={e => setFormData(p => ({ ...p, longest_segment: e.target.value }))}
                 placeholder={t('placeholder.genealogyDNA.eg645')}
@@ -748,14 +748,14 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Predicted Relationship</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Predicted Relationship</label>
             <input type="text" value={formData.predicted_relationship}
               onChange={e => setFormData(p => ({ ...p, predicted_relationship: e.target.value }))}
               placeholder={t('placeholder.genealogyDNA.eg2ndCousinGrandparentgrandchild')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Confidence ({Math.round(Number(formData.confidence_level) * 100)}%)
             </label>
             <input type="range" min="0" max="1" step="0.05" value={formData.confidence_level}
@@ -763,14 +763,14 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
               className="w-full accent-purple-500" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Notes</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
             <textarea value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
               rows={2} placeholder={t('genealogyDNA.additionalObservationsAboutThisMatch')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.profile2_id || saving || otherProfiles.length === 0}
             className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
             {saving ? 'Recording...' : 'Record Match'}

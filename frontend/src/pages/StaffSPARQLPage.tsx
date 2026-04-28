@@ -167,7 +167,7 @@ LIMIT 10`)
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 SPARQL Query Interface
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Query linked data using SPARQL
               </p>
             </div>
@@ -275,7 +275,7 @@ LIMIT 10`)
               {results.results.bindings.length === 0 ? (
                 <div className="p-8 text-center">
                   <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No results found</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No results found</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">

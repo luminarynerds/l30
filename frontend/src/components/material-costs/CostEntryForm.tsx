@@ -88,10 +88,10 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream">
+          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             {entry ? 'Edit Cost Entry' : 'Create Cost Entry'}
           </h2>
-          <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+          <button onClick={onClose} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -99,39 +99,39 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Format Type (slug)
               </label>
               <input
                 type="text"
                 value={formData.format_type}
                 onChange={(e) => setFormData({ ...formData, format_type: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('placeholder.adminMaterialCosts.egPrintbook')}
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Format Name (display)
               </label>
               <input
                 type="text"
                 value={formData.format_name}
                 onChange={(e) => setFormData({ ...formData, format_name: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('placeholder.adminMaterialCosts.egPrintBookHardcover')}
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Category
               </label>
               <select
                 value={formData.category_id}
                 onChange={(e) => setFormData({ ...formData, category_id: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 required
               >
                 {categories.map((cat) => (
@@ -142,21 +142,21 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Simultaneous Users
               </label>
               <input
                 type="text"
                 value={formData.simultaneous_users}
                 onChange={(e) => setFormData({ ...formData, simultaneous_users: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('placeholder.adminMaterialCosts.eg1OrUnlimited')}
               />
             </div>
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-earth-900 dark:text-lsc-cream">Cost Ranges</h3>
+            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">Cost Ranges</h3>
 
             <CostRangeInput
               label="Acquisition Cost"
@@ -193,7 +193,7 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Typical Lifespan (years)
               </label>
               <input
@@ -205,32 +205,32 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
                     typical_lifespan_years: e.target.value ? parseInt(e.target.value) : null,
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('admin.adminMaterialCosts.leaveBlankForDigital')}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Licensing Model
               </label>
               <input
                 type="text"
                 value={formData.licensing_model || ''}
                 onChange={(e) => setFormData({ ...formData, licensing_model: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('placeholder.adminMaterialCosts.egOneCopyoneUser')}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Environmental Notes
             </label>
             <textarea
               value={formData.environmental_notes || ''}
               onChange={(e) => setFormData({ ...formData, environmental_notes: e.target.value })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               rows={2}
               placeholder={t('admin.adminMaterialCosts.environmentalConsiderationsForThisFormat')}
             />
@@ -240,7 +240,7 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
             >
               Cancel
             </button>

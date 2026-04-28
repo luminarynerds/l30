@@ -335,8 +335,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === tab.key
-                    ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300"
-                    : "text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                    ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 }`}
               >
                 {tab.icon}
@@ -358,19 +358,19 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     value={seriesTitle}
                     onChange={e => setSeriesTitle(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && handleFetchSeriesInfo()}
-                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   />
                   <button
                     onClick={handleFetchSeriesInfo}
                     disabled={isLoading || !seriesTitle.trim()}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                   >
                     {isLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Lookup
                   </button>
                 </div>
                 {seriesInfo && (
-                  <div className="mt-3 p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-sm">
+                  <div className="mt-3 p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg text-sm">
                     <p><strong>Volumes in series:</strong> {seriesInfo.total_volumes}</p>
                     <p><strong>Next volume:</strong> #{seriesInfo.next_volume_number}</p>
                     {seriesInfo.auto_populate_info.publisher && (
@@ -393,7 +393,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     value={quickAddForm.isbn}
                     onChange={e => setQuickAddForm(prev => ({ ...prev, isbn: e.target.value }))}
                     onKeyDown={e => e.key === "Enter" && handleISBNLookup()}
-                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   />
                   <button
                     onClick={handleISBNLookup}
@@ -425,67 +425,67 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold mb-4">Add Volume</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Volume Number</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Volume Number</label>
                     <input
                       type="number" min={0}
                       value={quickAddForm.volume_number}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, volume_number: Number(e.target.value) }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Title</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
                     <input
                       type="text"
                       placeholder={seriesTitle ? `${seriesTitle} Vol. ${quickAddForm.volume_number}` : "Volume title"}
                       value={quickAddForm.title}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, title: e.target.value }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Author</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
                     <input
                       type="text"
                       value={quickAddForm.author}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, author: e.target.value }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
                     <input
                       type="text"
                       value={quickAddForm.publisher}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, publisher: e.target.value }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Language</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Language</label>
                     <input
                       type="text"
                       value={quickAddForm.original_language}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, original_language: e.target.value }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publication Date</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publication Date</label>
                     <input
                       type="text"
                       placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
                       value={quickAddForm.publication_date}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, publication_date: e.target.value }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Template</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template</label>
                     <select
                       value={quickAddForm.template_id || ""}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, template_id: e.target.value ? Number(e.target.value) : undefined }))}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     >
                       <option value="">Auto-detect / None</option>
                       {templates.map(t => (
@@ -501,7 +501,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       className="rounded"
                       id="auto-cover"
                     />
-                    <label htmlFor="auto-cover" className="text-sm text-earth-700 dark:text-earth-200 flex items-center gap-1">
+                    <label htmlFor="auto-cover" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                       <Image className="w-4 h-4" /> Auto-fetch cover from ISBN
                     </label>
                   </div>
@@ -510,7 +510,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <button
                     onClick={handleQuickAdd}
                     disabled={isSaving}
-                    className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
+                    className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                   >
                     {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                     Add Volume
@@ -523,39 +523,39 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
                   <Copy className="w-5 h-5" /> Copy Previous Volume & Increment
                 </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Clone all fields from an existing volume record and increment the volume number.
                   This is the fastest way to add sequential volumes in a series.
                 </p>
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Source Volume ID</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Source Volume ID</label>
                     <input
                       type="number"
                       value={copySourceId}
                       onChange={e => setCopySourceId(e.target.value)}
                       placeholder={t('placeholder.staffMangaCataloging.eg42')}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">New Volume Number</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New Volume Number</label>
                     <input
                       type="number"
                       value={copyNewVolNum}
                       onChange={e => setCopyNewVolNum(e.target.value)}
                       placeholder={t('placeholder.staffMangaCataloging.eg5')}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">New ISBN (optional)</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New ISBN (optional)</label>
                     <input
                       type="text"
                       value={copyNewIsbn}
                       onChange={e => setCopyNewIsbn(e.target.value)}
                       placeholder={t('placeholder.issuesTab.978')}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                 </div>
@@ -578,7 +578,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold">Manga Cataloging Templates</h2>
                 <button
                   onClick={() => setShowTemplateForm(!showTemplateForm)}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
                 >
                   {showTemplateForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   {showTemplateForm ? "Cancel" : "New Template"}
@@ -590,48 +590,48 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <h3 className="text-md font-semibold mb-4">Create Template</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Template Name</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template Name</label>
                       <input type="text" value={templateForm.name}
                         onChange={e => setTemplateForm(prev => ({ ...prev, name: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.egShonenJumpStandard')}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series Title</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series Title</label>
                       <input type="text" value={templateForm.series_title}
                         onChange={e => setTemplateForm(prev => ({ ...prev, series_title: e.target.value }))}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Author</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
                       <input type="text" value={templateForm.author}
                         onChange={e => setTemplateForm(prev => ({ ...prev, author: e.target.value }))}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
                       <input type="text" value={templateForm.publisher}
                         onChange={e => setTemplateForm(prev => ({ ...prev, publisher: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.egVizMedia')}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Genre</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Genre</label>
                       <input type="text" value={templateForm.genre}
                         onChange={e => setTemplateForm(prev => ({ ...prev, genre: e.target.value }))}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Subjects</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Subjects</label>
                       <input type="text" value={templateForm.subjects}
                         onChange={e => setTemplateForm(prev => ({ ...prev, subjects: e.target.value }))}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Format</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
                       <select value={templateForm.format}
                         onChange={e => setTemplateForm(prev => ({ ...prev, format: e.target.value }))}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
                         <option value="volume">Volume</option>
                         <option value="omnibus">Omnibus</option>
                         <option value="box_set">Box Set</option>
@@ -639,11 +639,11 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Avg. Page Count</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Avg. Page Count</label>
                       <input type="number" value={templateForm.page_count_average}
                         onChange={e => setTemplateForm(prev => ({ ...prev, page_count_average: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.eg200')}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                     </div>
                   </div>
                   <div className="flex gap-4 mt-4">
@@ -667,7 +667,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     </label>
                   </div>
                   <button onClick={handleCreateTemplate} disabled={isSaving}
-                    className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+                    className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
                     {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                     Create Template
                   </button>
@@ -677,7 +677,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               {/* Template List */}
               <div className="space-y-3">
                 {templates.length === 0 ? (
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                     No templates yet. Create one to speed up cataloging.
                   </div>
                 ) : (
@@ -685,11 +685,11 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     <div key={t.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-semibold text-earth-900 dark:text-earth-50">{t.name}</h3>
-                          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t.name}</h3>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
                           </p>
-                          <div className="flex gap-3 mt-2 text-xs text-earth-600 dark:text-earth-300">
+                          <div className="flex gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             <span>Genre: {formatGenre(t.genre)}</span>
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
@@ -716,20 +716,20 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
                   <Layers className="w-5 h-5" /> Batch Create Volumes
                 </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Add multiple volumes at once for a multi-volume purchase. Template defaults and
                   auto-fetch covers will be applied to each volume.
                 </p>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series Title</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series Title</label>
                   <input type="text" value={batchSeriesTitle}
                     onChange={e => setBatchSeriesTitle(e.target.value)}
                     placeholder={t('placeholder.staffMangaCataloging.egMyHeroAcademia')}
-                    className="w-full max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    className="w-full max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                 </div>
 
                 <div className="space-y-2">
-                  <div className="grid grid-cols-12 gap-2 text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <div className="grid grid-cols-12 gap-2 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     <div className="col-span-2">Vol #</div>
                     <div className="col-span-5">Title</div>
                     <div className="col-span-4">ISBN</div>
@@ -762,7 +762,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     <Plus className="w-3 h-3" /> Add Row
                   </button>
                   <button onClick={handleBatchCreate} disabled={isBatchCreating}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
                     {isBatchCreating ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Layers className="w-4 h-4" />}
                     Create {batchVolumes.length} Volume{batchVolumes.length !== 1 ? "s" : ""}
                   </button>
@@ -779,15 +779,15 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   onChange={e => setVolumeSearchSeries(e.target.value)}
                   placeholder={t('placeholder.staffMangaCataloging.filterBySeriesTitle')}
                   aria-label={t('aria.staffMangaCataloging.filterBySeriesTitle')}
-                  className="flex-1 max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                  className="flex-1 max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
                 <button onClick={() => loadVolumes(volumeSearchSeries)}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2">
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2">
                   <Search className="w-4 h-4" /> Search
                 </button>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-earth-600 dark:text-earth-300">
+                  <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
                     <tr>
                       <th className="px-4 py-3">ID</th>
                       <th className="px-4 py-3">Series</th>
@@ -800,23 +800,23 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </thead>
                   <tbody className="divide-y">
                     {volumes.length === 0 ? (
-                      <tr><td colSpan={7} className="px-4 py-8 text-center text-earth-600 dark:text-earth-300">No volumes found</td></tr>
+                      <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No volumes found</td></tr>
                     ) : (
                       volumes.map(v => (
                         <tr key={v.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
-                          <td className="px-4 py-2 text-earth-600 dark:text-earth-300">{v.id}</td>
+                          <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">{v.id}</td>
                           <td className="px-4 py-2 font-medium">{v.series_title}</td>
                           <td className="px-4 py-2">{v.volume_number}</td>
-                          <td className="px-4 py-2 text-earth-600 dark:text-earth-300">{v.isbn || "-"}</td>
-                          <td className="px-4 py-2 text-earth-600 dark:text-earth-300">{v.publisher || "-"}</td>
+                          <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">{v.isbn || "-"}</td>
+                          <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">{v.publisher || "-"}</td>
                           <td className="px-4 py-2">
                             {v.cover_image_url ? (
                               <img src={v.cover_image_url} alt="" className="w-8 h-12 object-cover rounded" />
                             ) : (
-                              <span className="text-earth-600 dark:text-earth-300">-</span>
+                              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                             )}
                           </td>
-                          <td className="px-4 py-2 text-earth-600 dark:text-earth-300 text-xs">
+                          <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
                             {new Date(v.created_at).toLocaleDateString()}
                           </td>
                         </tr>
@@ -834,30 +834,30 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               {stats ? (
                 <>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
-                    <p className="text-3xl font-bold text-indigo-600">{stats.total_templates}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Templates</p>
+                    <p className="text-3xl font-bold text-lsc-orange">{stats.total_templates}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Templates</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
-                    <p className="text-3xl font-bold text-indigo-600">{stats.total_volumes}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Total Volumes</p>
+                    <p className="text-3xl font-bold text-lsc-orange">{stats.total_volumes}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Total Volumes</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
-                    <p className="text-3xl font-bold text-indigo-600">{stats.total_series}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Unique Series</p>
+                    <p className="text-3xl font-bold text-lsc-orange">{stats.total_series}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Unique Series</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
-                    <p className="text-3xl font-bold text-indigo-600">{stats.avg_volumes_per_series}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Avg Volumes/Series</p>
+                    <p className="text-3xl font-bold text-lsc-orange">{stats.avg_volumes_per_series}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Avg Volumes/Series</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-green-600">{stats.templates_with_auto_cover}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Auto-Cover Templates</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Auto-Cover Templates</p>
                   </div>
                 </>
               ) : (
                 <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center">
-                  <Loader2 className="w-6 h-6 motion-safe:animate-spin mx-auto mb-2 text-earth-600 dark:text-earth-300" />
-                  <p className="text-earth-600 dark:text-earth-300">Loading statistics...</p>
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin mx-auto mb-2 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading statistics...</p>
                 </div>
               )}
             </div>

@@ -280,7 +280,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Legal Resource Center
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Free legal information, forms, and connections to legal aid services
               </p>
             </div>
@@ -329,13 +329,13 @@ export default function LegalResourcesPage(): React.ReactElement {
                   </div>
                   <div className="space-y-2 text-sm">
                     {provider.phone && (
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {provider.phone}
                       </p>
                     )}
                     {provider.city && (
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                         <MapPin aria-hidden="true" className="w-4 h-4" />
                         {provider.city}, {provider.state}
                       </p>
@@ -361,7 +361,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 Guided Legal Journeys
               </h2>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               Curated paths through related forms, guides, and services for common legal situations.
             </p>
             {collectionsLoading ? (
@@ -412,7 +412,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
                     ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
                 }`}
               >
                 {tab.icon}
@@ -429,7 +429,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     placeholder={t('legalResources.searchLegalGuidesAndResources')}
@@ -490,7 +490,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.
                   </p>
                   <span className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
@@ -532,7 +532,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No legal guides found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   {searchQuery || activeCategory
                     ? 'Try adjusting your search or filters.'
                     : 'Legal guides will appear here once they are added to the system.'}
@@ -565,16 +565,16 @@ export default function LegalResourcesPage(): React.ReactElement {
                         )}
                       </div>
                       <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Calendar aria-hidden="true" className="w-4 h-4" />
                           {formatDate(clinic.date)}
                         </p>
-                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Clock aria-hidden="true" className="w-4 h-4" />
                           {formatTime(clinic.start_time)} - {formatTime(clinic.end_time)}
                         </p>
                         {clinic.location_name && (
-                          <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                             <MapPin aria-hidden="true" className="w-4 h-4" />
                             {clinic.location_name}
                           </p>
@@ -606,7 +606,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No upcoming clinics
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Check back soon for scheduled legal clinics.
                 </p>
               </div>
@@ -646,7 +646,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     placeholder={t('placeholder.legalResources.searchLegalForms')}
@@ -678,7 +678,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No forms found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   {searchQuery
                     ? 'Try adjusting your search.'
                     : 'Legal forms will appear here once they are added to the system.'}
@@ -700,7 +700,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
                     Removing Your Information from Google Search
                   </h3>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     Concerned about personal information appearing in search results? You have options.
                     Google provides tools to request removal of certain types of personal information,
                     and there are steps you can take to reduce your online footprint.
@@ -729,7 +729,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                       </span>
                       <h3 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h3>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{item.description}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
                   </div>
                 ))}
               </div>
@@ -757,7 +757,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                             Official
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
                         <a
                           href={resource.url}
                           target="_blank"
@@ -782,7 +782,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   Data Broker Opt-Out Links
                 </h2>
               </div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 People-search websites collect and display personal information. You can request removal from these sites directly.
               </p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -832,7 +832,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                             {resource.type === 'official' ? 'Official' : 'Tool'}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
                         <a
                           href={resource.url}
                           target="_blank"
@@ -879,7 +879,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     {t('legalResources.needHelpNavigatingRemoval', 'Need help navigating the legal resource removal process? Contact us and we\'ll do our best to guide you through it.')}
                   </p>
                   <Link

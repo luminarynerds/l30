@@ -16,7 +16,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
   programming: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   writing: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   analysis: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
-  research: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300',
+  research: 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light',
   strategic_planning: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300',
   collection_development: 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-300',
   training: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
@@ -31,7 +31,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
   const [now] = useState(() => Date.now())
   if (!status.in_focus_time) {
-    return <span className="text-xs text-earth-600 dark:text-earth-300">Available</span>
+    return <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Available</span>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
@@ -41,7 +41,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
     <div className="flex items-center gap-1">
       <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
       <span className="text-xs font-semibold text-red-600">In Focus Time</span>
-      <span className="text-xs text-earth-600 dark:text-earth-300">({minutesLeft}m)</span>
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({minutesLeft}m)</span>
     </div>
   )
 }
@@ -168,7 +168,7 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
     if (variant === 'status-light') {
       return <div className="w-6 h-6 bg-earth-300 dark:bg-earth-600 rounded-full" />
     }
-    return <span className="text-xs text-earth-600 dark:text-earth-300">Loading...</span>
+    return <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</span>
   }
 
   switch (variant) {

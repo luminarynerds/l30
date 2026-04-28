@@ -219,7 +219,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Help preserve our community's history. Share photographs, documents, and memories from local life.
         </p>
       </div>
@@ -264,7 +264,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           How to Submit Your Materials
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           The process is straightforward. Click each step below to learn more.
         </p>
 
@@ -349,7 +349,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Recently Published
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Browse items our community has shared. {stats.published_submissions} items published so far.
           </p>
           {isLoadingSubmissions ? (

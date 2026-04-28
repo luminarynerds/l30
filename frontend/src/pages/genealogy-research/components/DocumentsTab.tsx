@@ -43,7 +43,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex-1 min-w-[200px]">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={search}
@@ -71,8 +71,8 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
         <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
       ) : documents.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-          <FileText className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDocumentsFoundUploadFamily')}</p>
+          <FileText className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noDocumentsFoundUploadFamily')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -81,16 +81,16 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
               <div className="flex items-start gap-3">
                 <FileText className="w-8 h-8 text-amber-500 flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-medium text-sm text-earth-900 dark:text-lsc-cream truncate" title={doc.title}>{doc.title}</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
-                  {doc.document_date && <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{doc.document_date}</p>}
+                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={doc.title}>{doc.title}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
+                  {doc.document_date && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{doc.document_date}</p>}
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-3">
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
                   doc.status === 'verified' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
                   doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' :
-                  'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                  'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}>
                   {doc.status.replace(/_/g, ' ')}
                 </span>

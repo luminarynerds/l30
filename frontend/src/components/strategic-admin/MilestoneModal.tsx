@@ -21,7 +21,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
           </h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
               <input
                 type="text"
                 value={editingMilestone.title}
@@ -50,7 +50,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Type</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Type</label>
                 <select
                   value={editingMilestone.milestone_type}
                   onChange={(e) => setEditingMilestone({ ...editingMilestone, milestone_type: e.target.value })}
@@ -62,7 +62,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Achieved Date</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Achieved Date</label>
                 <input
                   type="date"
                   value={editingMilestone.achieved_date?.split("T")[0] || ""}
@@ -72,7 +72,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
               </div>
             </div>
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Photo URL</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Photo URL</label>
               <input
                 type="text"
                 value={editingMilestone.photo_url || ""}
@@ -89,7 +89,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
                   onChange={(e) => setEditingMilestone({ ...editingMilestone, is_public: e.target.checked })}
                   className="w-4 h-4 rounded border-lsc-border"
                 />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage2')}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAdmin.showOnPublicPage2')}</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -98,7 +98,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
                   onChange={(e) => setEditingMilestone({ ...editingMilestone, is_featured: e.target.checked })}
                   className="w-4 h-4 rounded border-lsc-border"
                 />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.featuredHighlightOnHome')}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAdmin.featuredHighlightOnHome')}</span>
               </label>
             </div>
           </div>

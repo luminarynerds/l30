@@ -183,7 +183,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         ? "text-red-600 dark:text-red-400"
         : data.patron_status === "suspended"
           ? "text-yellow-600 dark:text-yellow-400"
-          : "text-earth-600 dark:text-earth-300"
+          : "text-lsc-dark/70 dark:text-lsc-cream/70"
 
   const frequencyEmoji =
     data.checkout_frequency === "very_active"

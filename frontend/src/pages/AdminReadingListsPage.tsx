@@ -213,7 +213,7 @@ export default function AdminReadingListsPage() {
                                 </button>
                                 <button
                                   onClick={() => setConfirmDelete(null)}
-                                  className="px-2 py-1 rounded bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs hover:bg-earth-300 dark:hover:bg-earth-600"
+                                  className="px-2 py-1 rounded bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs hover:bg-earth-300 dark:hover:bg-earth-600"
                                 >
                                   Cancel
                                 </button>

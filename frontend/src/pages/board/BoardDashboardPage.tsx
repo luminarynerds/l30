@@ -73,7 +73,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   referred: {
     label: "Referred",
     icon: <ArrowRight className="h-4 w-4" />,
-    color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+    color: "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light",
   },
   under_discussion: {
     label: "In Discussion",
@@ -360,7 +360,7 @@ export default function BoardDashboardPage() {
                         Closes {formatDateTime(period.closes_at)}
                       </p>
                       {period.description && (
-                        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {period.description}
                         </p>
                       )}

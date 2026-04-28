@@ -106,11 +106,11 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
       {/* Sidebar Filters */}
       <div className="lg:col-span-1">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 sticky top-20">
-          <h2 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Filters</h2>
+          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Filters</h2>
 
           {/* Category Filter */}
           <div className="mb-6">
-            <label className="text-sm font-medium text-earth-700 dark:text-earth-200 block mb-2">
+            <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">
               Category
             </label>
             <select
@@ -128,7 +128,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
           {/* Content Type Filter */}
           <div className="mb-6">
-            <label className="text-sm font-medium text-earth-700 dark:text-earth-200 block mb-2">
+            <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">
               Content Type
             </label>
             <select
@@ -153,7 +153,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         {isLoading && (
           <div className="text-center py-12">
             <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
-            <p className="mt-4 text-earth-600 dark:text-earth-300">Loading articles...</p>
+            <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading articles...</p>
           </div>
         )}
 
@@ -165,7 +165,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
         {articles && articles.length === 0 && (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-            <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.articleList.noArticlesFoundTryAdjusting')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.knowledgeBase.articleList.noArticlesFoundTryAdjusting')}</p>
           </div>
         )}
 
@@ -187,11 +187,11 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                       {article.category}
                     </span>
                   </div>
-                  <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate" title={article.title}>
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1 truncate" title={article.title}>
                     {article.title}
                   </h2>
                   {article.description && (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2" title={article.description}>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm line-clamp-2" title={article.description}>
                       {article.description}
                     </p>
                   )}
@@ -199,7 +199,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
               </div>
 
               {/* Stats */}
-              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
+              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <div className="flex items-center gap-1">
                   <Eye className="w-4 h-4" />
                   {article.view_count} views

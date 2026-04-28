@@ -158,12 +158,12 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                   <table className="w-full">
                     <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Title</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Ordered</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Already Recv'd</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Receive Now</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Unit Price</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Line Total</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Ordered</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Already Recv'd</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Receive Now</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Unit Price</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Line Total</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-lsc-border dark:divide-earth-700">

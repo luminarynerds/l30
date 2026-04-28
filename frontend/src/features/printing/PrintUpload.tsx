@@ -111,7 +111,7 @@ export function PrintUpload() {
               </button>
             </div>
           ) : (
-            <div className="text-earth-600 dark:text-earth-300">
+            <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
               <p className="text-lg mb-1">Drag & drop your file here</p>
               <p className="text-sm">or click to browse</p>
               <p className="text-xs mt-2">Supported: PDF, PNG, JPG, GIF, WebP (max 25MB)</p>

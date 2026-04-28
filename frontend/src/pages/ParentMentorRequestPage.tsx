@@ -205,7 +205,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
                     }
                     className="accent-lsc-orange"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-300">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {option.label}
                   </span>
                 </label>

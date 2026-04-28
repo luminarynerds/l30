@@ -335,7 +335,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 SIP2 Terminal Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage self-checkout terminals and view transaction logs
               </p>
             </div>
@@ -474,7 +474,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Terminals Found
                     </h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                       Add your first SIP2 self-checkout terminal
                     </p>
                     <button
@@ -510,7 +510,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               ) : statusInfo.status === "offline" ? (
                                 <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" />
                               ) : (
-                                <PowerOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                                <PowerOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                               )}
                             </div>
                             <div>
@@ -523,7 +523,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                                     : statusInfo.status === "offline"
                                     ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
-                                    : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                                    : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                                 }`}>
                                   {statusInfo.label}
                                 </span>
@@ -544,7 +544,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 terminal.is_active
                                   ? "text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20"
-                                  : "text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
+                                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
                               }`}
                               title={terminal.is_active ? "Deactivate" : "Activate"}
                             >
@@ -648,7 +648,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Transactions Found
                     </h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       No SIP2 transactions match your filters.
                     </p>
                   </div>

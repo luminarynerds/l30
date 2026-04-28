@@ -92,7 +92,7 @@ export function AvailabilityTab({ volunteers, availableOnDate, onAvailableDateCh
             </tbody>
           </table>
           {volunteers.filter((v) => v.status === 'active').length === 0 && (
-            <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
               No active volunteers
             </div>
           )}

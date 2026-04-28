@@ -44,7 +44,7 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     description: 'Bright background with dark text, ideal for daytime use',
     preview: (
       <div className="flex items-center justify-center h-16 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded">
-        <span className="text-earth-900 dark:text-earth-50 text-sm">Light Theme</span>
+        <span className="text-lsc-dark dark:text-lsc-cream text-sm">Light Theme</span>
       </div>
     ),
   },
@@ -87,7 +87,7 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     description: 'Standard sans-serif font for general readability',
     preview: (
       <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded font-sans">
-        <span className="text-earth-900 dark:text-earth-50">Aa Default</span>
+        <span className="text-lsc-dark dark:text-lsc-cream">Aa Default</span>
       </div>
     ),
   },

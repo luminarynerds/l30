@@ -451,10 +451,10 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 WiFi Troubleshooting
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Can't connect or connection keeps dropping? Start here.
               </p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 text-sm">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-sm">
                 Before you start, make sure:
                 • Your device is charged and turned on
                 • You are inside or near the library building

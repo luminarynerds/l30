@@ -420,7 +420,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   }`}
                 >
                   {tab.icon}

@@ -513,7 +513,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.equipment_name}>{item.equipment_name}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={`${item.checkout_count} checkouts • ${item.total_hours.toFixed(1)} hours`}>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${item.checkout_count} checkouts • ${item.total_hours.toFixed(1)} hours`}>
                           {item.checkout_count} checkouts • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>

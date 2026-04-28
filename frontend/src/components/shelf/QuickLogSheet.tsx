@@ -92,7 +92,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
           {/* Book selector */}
           {!selectedItemId ? (
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Which book are you reading?
               </p>
               <div className="grid grid-cols-4 gap-3">

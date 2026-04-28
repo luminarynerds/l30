@@ -135,7 +135,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                 ? 'text-green-600 dark:text-green-400'
                 : demandLevel === 'high'
                   ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-slate-500 dark:text-slate-400'
+                  : 'text-lsc-dark/60 dark:text-lsc-cream/60'
             )}>
               <TrendingUp className="w-3 h-3" />
               {demandLevel === 'card_available'

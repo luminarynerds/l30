@@ -98,7 +98,7 @@ export function RequestsTab() {
                         ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
                         : req.priority === "medium"
                           ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                          : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream/70"
                     }`}>
                       {req.priority}
                     </span>

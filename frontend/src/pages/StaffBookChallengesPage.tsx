@@ -141,7 +141,7 @@ export default function StaffBookChallengesPage() {
             <AlertTriangle className="w-8 h-8 text-lsc-orange" />
             Book Challenge Tracking
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Manage and track formal challenges to library materials
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function StaffBookChallengesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <BarChart3 className="w-5 h-5 text-lsc-orange" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total</span>
             </div>
             <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {stats.total_challenges}
@@ -169,7 +169,7 @@ export default function StaffBookChallengesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Loader2 className="w-5 h-5 text-earth-600" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
             </div>
             <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
               {stats.pending_challenges}
@@ -178,7 +178,7 @@ export default function StaffBookChallengesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-5 h-5 text-green-500" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Retained</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Retained</span>
             </div>
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {(stats.outcomes?.RETAINED || 0) + (stats.outcomes?.RETAINED_WITH_CHANGES || 0)}
@@ -187,7 +187,7 @@ export default function StaffBookChallengesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">This Year</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">This Year</span>
             </div>
             <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {stats.resolved_this_year}
@@ -247,7 +247,7 @@ export default function StaffBookChallengesPage() {
                         {challenge.title}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {challenge.author || '-'}
                     </td>
                     <td className="px-4 py-3">
@@ -260,7 +260,7 @@ export default function StaffBookChallengesPage() {
                         {CHALLENGE_STATUS_LABELS[challenge.status]}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(challenge.date_received).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -279,7 +279,7 @@ export default function StaffBookChallengesPage() {
 
             {/* Pagination */}
             <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Showing {((page - 1) * perPage) + 1} - {Math.min(page * perPage, challengesData.total)} of {challengesData.total}
               </div>
               <div className="flex items-center gap-2">
@@ -309,7 +309,7 @@ export default function StaffBookChallengesPage() {
             <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               No Challenges Found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               {statusFilter ? 'No challenges match this filter.' : 'No challenges have been recorded yet.'}
             </p>
             <button
@@ -449,7 +449,7 @@ function CreateChallengeModal({
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Name
                 </label>
                 <input
@@ -460,7 +460,7 @@ function CreateChallengeModal({
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Contact
                 </label>
                 <input
@@ -479,7 +479,7 @@ function CreateChallengeModal({
                 onChange={(e) => setFormData({ ...formData, challenger_is_patron: e.target.checked })}
                 className="rounded"
               />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Challenger is a library patron
               </span>
             </label>
@@ -554,7 +554,7 @@ function ChallengeDetailModal({
               {challenge.title}
             </h2>
             {challenge.author && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {challenge.author}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {challenge.author}</p>
             )}
           </div>
           <button
@@ -666,7 +666,7 @@ function ChallengeDetailModal({
               {editData.is_public && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Public Title (optional, defaults to book title)
                     </label>
                     <input
@@ -677,7 +677,7 @@ function ChallengeDetailModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Public Summary
                     </label>
                     <textarea
@@ -688,7 +688,7 @@ function ChallengeDetailModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Lessons Learned
                     </label>
                     <textarea
@@ -720,7 +720,7 @@ function ChallengeDetailModal({
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">No notes yet.</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notes yet.</p>
               )}
             </div>
             <div className="flex gap-2">

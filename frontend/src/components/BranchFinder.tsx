@@ -167,7 +167,7 @@ export function BranchFinder({
     return (
       <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label={t('aria.branchFinder.loadingLibraryLocations')}>
         <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-lsc-orange" aria-hidden="true" />
-        <span className="ml-3 text-earth-600 dark:text-earth-300">Loading locations...</span>
+        <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading locations...</span>
       </div>
     )
   }
@@ -264,14 +264,14 @@ export function BranchFinder({
       )}
 
       {/* Results count */}
-      <div className="text-sm text-earth-600 dark:text-earth-300">
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         {filteredBranches.length} location{filteredBranches.length !== 1 ? 's' : ''} found
       </div>
 
       {/* Branch list */}
       <div className="space-y-3">
         {filteredBranches.length === 0 ? (
-          <div className="p-6 text-center text-earth-600 dark:text-earth-300 bg-earth-50 dark:bg-earth-900 rounded-lg">
+          <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-50 dark:bg-earth-900 rounded-lg">
             No locations found matching your criteria.
           </div>
         ) : (
@@ -283,7 +283,7 @@ export function BranchFinder({
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lg text-earth-900 dark:text-earth-50">{branch.name}</h3>
+                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
                     <span
                       className={`px-2 py-0.5 text-xs rounded-full ${
                         branch.branch_type === 'bookmobile'
@@ -302,10 +302,10 @@ export function BranchFinder({
                     )}
                   </div>
 
-                  <p className="text-earth-600 dark:text-earth-300 mt-1">{formatBranchAddress(branch)}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{formatBranchAddress(branch)}</p>
 
                   {branch.phone && (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                       <a href={`tel:${branch.phone}`} className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
                         {branch.phone}
                       </a>
@@ -315,19 +315,19 @@ export function BranchFinder({
                   {/* Features */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {branch.is_ada_accessible && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">Accessible</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Accessible</span>
                     )}
                     {branch.has_meeting_rooms && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">Meeting Rooms</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Meeting Rooms</span>
                     )}
                     {branch.has_makerspace && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">Makerspace</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Makerspace</span>
                     )}
                     {branch.has_drive_through && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">Drive-Through</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Drive-Through</span>
                     )}
                     {branch.has_self_checkout && (
-                      <span className="text-xs text-earth-600 dark:text-earth-300">Self-Checkout</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Self-Checkout</span>
                     )}
                   </div>
 
@@ -345,7 +345,7 @@ export function BranchFinder({
                     aria-label={`Directions to ${branch.name}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
+                    className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path

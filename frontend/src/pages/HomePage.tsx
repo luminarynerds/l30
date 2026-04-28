@@ -204,7 +204,7 @@ export default function HomePage(): React.ReactElement {
               <Link
                 key={announcement.id}
                 to="/announcements"
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-earth-900 dark:text-earth-50 no-underline ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-lsc-dark dark:text-lsc-cream no-underline ${
                   announcement.priority === 'urgent' || announcement.priority === 'important'
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
                     : 'bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700'
@@ -216,7 +216,7 @@ export default function HomePage(): React.ReactElement {
                   <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
+                  <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     {announcement.title}
                   </span>
                 </div>
@@ -578,7 +578,7 @@ export default function HomePage(): React.ReactElement {
               </Link>
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 col-span-3 text-center py-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 col-span-3 text-center py-4">
                 {t('home.featured.browseFullCatalog')}
               </p>
             )}

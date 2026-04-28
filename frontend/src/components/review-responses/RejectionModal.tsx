@@ -33,7 +33,7 @@ export function RejectionModal({
           </h2>
         </div>
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Please provide a reason for rejecting {count > 1 ? `these ${count} responses` : 'this response'}.
           </p>
           <div>

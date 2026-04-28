@@ -29,7 +29,7 @@ export function DashboardTab(): React.ReactElement {
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         Unable to load dashboard data.
       </div>
     )
@@ -65,14 +65,14 @@ export function DashboardTab(): React.ReactElement {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-amber-600" />
           Cost Distribution by Category
         </h3>
         <div className="space-y-4">
           {dashboard.formats_by_category.map((cat) => (
             <div key={cat.category_name} className="flex items-center gap-4">
-              <div className="w-32 text-sm text-earth-600 dark:text-earth-300">
+              <div className="w-32 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {cat.category_name}
               </div>
               <div className="flex-1">
@@ -85,12 +85,12 @@ export function DashboardTab(): React.ReactElement {
                       }}
                     />
                   </div>
-                  <span className="text-sm font-medium text-earth-900 dark:text-lsc-cream w-20 text-right">
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream w-20 text-right">
                     ${parseFloat(cat.avg_cost).toFixed(2)}
                   </span>
                 </div>
               </div>
-              <span className="text-sm text-earth-600 dark:text-earth-300 w-16">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-16">
                 {cat.format_count} formats
               </span>
             </div>
@@ -99,7 +99,7 @@ export function DashboardTab(): React.ReactElement {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Quick Actions
         </h3>
         <div className="flex flex-wrap gap-3">
@@ -123,7 +123,7 @@ export function DashboardTab(): React.ReactElement {
         </div>
       </div>
 
-      <div className="text-sm text-earth-600 dark:text-earth-300">
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         Last updated: {new Date(dashboard.last_updated).toLocaleDateString()}
       </div>
     </div>

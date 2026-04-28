@@ -76,7 +76,7 @@ const statusColors: Record<string, string> = {
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
-  referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+  referred: "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
 
@@ -146,12 +146,12 @@ const OutcomeBadge = ({ motion }: { motion: BoardMotion }) => {
       label: "Tabled",
     },
     referred: {
-      bg: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 ring-1 ring-indigo-300 dark:ring-indigo-700",
+      bg: "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light ring-1 ring-lsc-orange/50 dark:ring-lsc-orange/50",
       icon: <ArrowRight className="h-4 w-4" />,
       label: "Referred",
     },
     withdrawn: {
-      bg: "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 ring-1 ring-earth-300 dark:ring-earth-500",
+      bg: "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 ring-1 ring-earth-300 dark:ring-earth-500",
       icon: <Ban className="h-4 w-4" />,
       label: "Withdrawn",
     },
@@ -340,7 +340,7 @@ export default function BoardMotionsPage() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Gavel className="h-8 w-8 text-lsc-orange" />
-          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">Board Motions</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Board Motions</h1>
         </div>
       </div>
 
@@ -360,7 +360,7 @@ export default function BoardMotionsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{motions.length}</div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Motions</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Motions</div>
             </div>
             <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-green-700 dark:text-green-400">{statusCounts.passed || 0}</div>
@@ -377,12 +377,12 @@ export default function BoardMotionsPage() {
               <div className="text-sm text-yellow-600 dark:text-yellow-400">In Progress</div>
             </div>
             <div className="bg-earth-50 dark:bg-earth-800 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-earth-700 dark:text-earth-300">{statusCounts.tabled || 0}</div>
-              <div className="text-sm text-earth-600 dark:text-earth-300">Tabled</div>
+              <div className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">{statusCounts.tabled || 0}</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Tabled</div>
             </div>
-            <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{statusCounts.referred || 0}</div>
-              <div className="text-sm text-indigo-600 dark:text-indigo-400">Referred</div>
+            <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{statusCounts.referred || 0}</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Referred</div>
             </div>
           </div>
 
@@ -476,7 +476,7 @@ export default function BoardMotionsPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
               <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {searchQuery || statusFilter !== "all" || meetingFilter !== "all" || typeFilter !== "all"
                   ? "Try adjusting your filters to see more results."
                   : "No motions have been recorded yet."}
@@ -528,7 +528,7 @@ export default function BoardMotionsPage() {
                             </p>
                           </div>
                         )}
-                        <p className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/80 ${expandedMotions.has(motion.id) || density === "spacious" ? "" : density === "compact" ? "line-clamp-1" : "line-clamp-2"}`}>
+                        <p className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${expandedMotions.has(motion.id) || density === "spacious" ? "" : density === "compact" ? "line-clamp-1" : "line-clamp-2"}`}>
                           {motion.motion_text}
                         </p>
                         {motion.motion_text && motion.motion_text.length > 120 && density !== "spacious" && (
@@ -561,7 +561,7 @@ export default function BoardMotionsPage() {
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <section aria-label="About board motions">
         <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
-        <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Motion Process</h3>
             <ol className="list-decimal list-inside space-y-1">

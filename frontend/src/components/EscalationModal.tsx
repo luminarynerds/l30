@@ -124,7 +124,7 @@ export default function EscalationModal({
             <h2 id="escalation-modal-heading" className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
               Get Support
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               We're here to help with "{guideTitle}"
             </p>
           </div>

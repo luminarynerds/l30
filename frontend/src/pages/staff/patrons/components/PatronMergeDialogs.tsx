@@ -138,7 +138,7 @@ function DuplicatesList({
                   </p>
                   <MatchBadge type={dup.match_type} score={dup.match_score} />
                   {!dup.is_active && (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800 dark:text-lsc-cream/70">
                       Inactive
                     </span>
                   )}

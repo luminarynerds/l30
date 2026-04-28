@@ -24,7 +24,7 @@ const patronActions = (stats?: StaffDashboardStats | null): DeskAction[] => [
 
 const serviceActions: DeskAction[] = [
   { label: "Book a Room", to: "/staff/rooms", icon: DoorOpen, color: "bg-teal-600" },
-  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-indigo-600" },
+  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-lsc-orange" },
   { label: "Cash Drawer", to: "/staff/cash-drawer", icon: Banknote, color: "bg-green-700" },
 ]
 

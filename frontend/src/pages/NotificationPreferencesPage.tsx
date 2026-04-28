@@ -201,7 +201,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       <div className="py-12 text-center">
         <Bell className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
         <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
       </div>
     )
   }
@@ -211,14 +211,14 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       <div className="space-y-6">
         <Link
           to="/account"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Account
         </Link>
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin mb-4" />
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading notification preferences...</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading notification preferences...</p>
         </div>
       </div>
     )
@@ -242,7 +242,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to="/account"
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Account
@@ -254,7 +254,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Notification Preferences
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Choose how and when you hear from us. Your way, your pace.
           </p>
         </div>
@@ -262,7 +262,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
 
       {/* Channel Legend */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-        <div className="flex flex-wrap items-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex flex-wrap items-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-2">
             <Mail className="w-4 h-4" /> Email
           </span>
@@ -291,7 +291,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
               >
                 <Bell className="w-5 h-5 text-lsc-orange flex-shrink-0" />
                 <span className="flex-1 text-left font-semibold text-lsc-dark dark:text-lsc-cream">{category}</span>
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   {categoryPrefs.length}
                 </span>
                 {isExpanded ? <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />}
@@ -361,7 +361,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
           Digest Mode
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Prefer fewer interruptions? Bundle your notifications into a single summary.
         </p>
 
@@ -409,7 +409,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
           Quiet Hours
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Need a break? Pause notifications during specific hours. They'll be waiting for you when you're ready.
         </p>
 
@@ -459,7 +459,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
 
       {/* Save Button & Info Note */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20">
-        <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
           <span>Changes take effect immediately for in-app notifications and within the next scheduled delivery for email and SMS.</span>
         </div>

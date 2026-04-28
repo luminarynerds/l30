@@ -66,7 +66,7 @@ export function WowScene() {
                 <h4 className="font-semibold text-white">{f.title}</h4>
               </div>
               <div className="p-4">
-                <p className="text-sm text-earth-600 dark:text-earth-300">{f.detail}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{f.detail}</p>
               </div>
             </div>
           ))}

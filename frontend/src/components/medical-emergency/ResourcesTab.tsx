@@ -24,7 +24,7 @@ export default function ResourcesTab({
   return (
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           Staff with Medical Training
         </h3>
@@ -39,7 +39,7 @@ export default function ResourcesTab({
               <div key={staff.id} className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-semibold text-earth-900 dark:text-earth-50">{staff.name}</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{staff.name}</p>
                     <div className="flex gap-2 flex-wrap mt-1">
                       {staff.qualifications.map((q: string) => (
                         <span key={q} className="bg-earth-200 text-earth-800 dark:text-lsc-orange-light text-xs px-2 py-1 rounded">
@@ -48,18 +48,18 @@ export default function ResourcesTab({
                       ))}
                     </div>
                   </div>
-                  <span className="text-xs text-earth-600 dark:text-earth-300">{staff.phone}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{staff.phone}</span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noStaffWithMedicalTraining')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffMedicalEmergency.noStaffWithMedicalTraining')}</p>
         )}
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Zap className="w-6 h-6 text-yellow-600" />
           AED (Automated External Defibrillator) Locations
         </h3>
@@ -73,10 +73,10 @@ export default function ResourcesTab({
             {aeds.map((aed: AEDLocation) => (
               <div key={aed.id} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
                 <div>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{aed.location_description}</p>
-                  {aed.room_number && <p className="text-sm text-earth-600 dark:text-earth-300">Room: {aed.room_number}</p>}
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{aed.location_description}</p>
+                  {aed.room_number && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Room: {aed.room_number}</p>}
                   {aed.access_instructions && (
-                    <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       <strong>Access:</strong> {aed.access_instructions}
                     </p>
                   )}
@@ -93,12 +93,12 @@ export default function ResourcesTab({
             ))}
           </div>
         ) : (
-          <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noAedLocationsRegistered')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffMedicalEmergency.noAedLocationsRegistered')}</p>
         )}
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Home className="w-6 h-6 text-green-600" />
           First Aid Kit Locations
         </h3>
@@ -112,11 +112,11 @@ export default function ResourcesTab({
             {firstAidKits.map((kit: FirstAidKit) => (
               <div key={kit.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
                 <div>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{kit.location_description}</p>
-                  {kit.room_number && <p className="text-sm text-earth-600 dark:text-earth-300">Room: {kit.room_number}</p>}
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Type: {kit.kit_type}</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{kit.location_description}</p>
+                  {kit.room_number && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Room: {kit.room_number}</p>}
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Type: {kit.kit_type}</p>
                   {kit.access_instructions && (
-                    <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       <strong>Access:</strong> {kit.access_instructions}
                     </p>
                   )}
@@ -128,7 +128,7 @@ export default function ResourcesTab({
             ))}
           </div>
         ) : (
-          <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noFirstAidKitLocations')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffMedicalEmergency.noFirstAidKitLocations')}</p>
         )}
       </div>
     </div>

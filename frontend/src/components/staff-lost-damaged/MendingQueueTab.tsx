@@ -24,7 +24,7 @@ export function MendingQueueTab({
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             <Clock className="w-4 h-4" />
             <span className="text-sm">Pending</span>
           </div>
@@ -33,7 +33,7 @@ export function MendingQueueTab({
           </p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             <Play className="w-4 h-4" />
             <span className="text-sm">In Progress</span>
           </div>
@@ -42,7 +42,7 @@ export function MendingQueueTab({
           </p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             <AlertCircle className="w-4 h-4" />
             <span className="text-sm">High Priority</span>
           </div>
@@ -51,7 +51,7 @@ export function MendingQueueTab({
           </p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             <CheckCircle className="w-4 h-4" />
             <span className="text-sm">Total</span>
           </div>
@@ -71,7 +71,7 @@ export function MendingQueueTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <th className="px-4 py-3 font-medium">Position</th>
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Priority</th>
@@ -143,7 +143,7 @@ export function MendingQueueTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.mendingQueueTab.noItemsInMendingQueue')}</p>
           </div>

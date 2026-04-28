@@ -99,7 +99,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
                 <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70"
                   aria-hidden="true"
                 />
                 <input
@@ -177,7 +177,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
           </div>
         ) : filings.length > 0 ? (
           <div className="space-y-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {filings.length} filing{filings.length !== 1 ? 's' : ''} found
             </p>
             {filings.map((filing) => (
@@ -190,13 +190,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                     <h3 className="font-semibold text-lsc-dark dark:text-earth-50 truncate" title={filing.case_name}>
                       {filing.case_name}
                     </h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <span>Docket: {filing.docket_number}</span>
                       <span>Filed: {formatDate(filing.date_filed)}</span>
                       <span>{filing.court_name}</span>
                     </div>
                     {filing.trustee && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         Trustee: {filing.trustee}
                       </p>
                     )}
@@ -230,7 +230,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
             <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
               No filings found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {hasSearched
                 ? 'Try adjusting your search query or filters.'
                 : 'No recent bankruptcy filings were found for the selected criteria.'}

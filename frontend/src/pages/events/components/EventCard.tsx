@@ -181,7 +181,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     {formatTime(event.start_time)}
@@ -200,14 +200,14 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
                 </div>
                 {event.description && (
-                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={event.description}>
+                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={event.description}>
                     {event.description}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-2 mt-3">
                   {/* Past event badge */}
                   {isPast && (
-                    <span className="text-xs px-2 py-1 rounded font-semibold bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 flex items-center gap-1">
+                    <span className="text-xs px-2 py-1 rounded font-semibold bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                       <History aria-hidden="true" className="w-3 h-3" />
                       {t('events.pastEvent')}
                     </span>
@@ -249,8 +249,8 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                           : capacityInfo.level === 'urgent'
                           ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-semibold'
                           : capacityInfo.level === 'full'
-                          ? 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-semibold'
-                          : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/80'
+                          ? 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold'
+                          : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                       role="status"
                       aria-live="polite"
@@ -264,7 +264,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
 
                   {!settings.noFOMO && event.registration_count > 0 && (
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {t('events.registeredCount', { count: event.registration_count })}
                     </span>
                   )}
@@ -299,7 +299,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
             {/* Photos/recap indicator for past events */}
             {isPast && event.image_url && (
               <div className="flex-shrink-0 sm:self-start">
-                <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Image aria-hidden="true" className="w-4 h-4" />
                   {t('events.photosAvailable')}
                 </div>

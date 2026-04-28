@@ -63,8 +63,8 @@ export default function BookmarkedArticles() {
   if (!articles || articles.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-300 mb-4">{t('components.knowledgeBase.bookmarkedArticles.noBookmarkedArticlesYet')}</p>
-        <p className="text-sm text-earth-600 dark:text-earth-300">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('components.knowledgeBase.bookmarkedArticles.noBookmarkedArticlesYet')}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Visit the Articles section and click the bookmark icon on any article to save it here.
         </p>
       </div>
@@ -73,7 +73,7 @@ export default function BookmarkedArticles() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Bookmarked Articles ({articles.length})
       </h2>
 
@@ -96,11 +96,11 @@ export default function BookmarkedArticles() {
                   {article.category}
                 </span>
               </div>
-              <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate" title={article.title}>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1 hover:text-lsc-orange truncate" title={article.title}>
                 {article.title}
               </h3>
               {article.description && (
-                <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2" title={article.description}>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm line-clamp-2" title={article.description}>
                   {article.description}
                 </p>
               )}
@@ -109,7 +109,7 @@ export default function BookmarkedArticles() {
             <button
               onClick={() => removeBookmarkMutation.mutate(article.id)}
               disabled={removeBookmarkMutation.isPending}
-              className="flex-shrink-0 p-2 text-earth-600 dark:text-earth-300 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
               title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />
@@ -117,7 +117,7 @@ export default function BookmarkedArticles() {
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
+          <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <div className="flex items-center gap-1">
               <Eye className="w-4 h-4" />
               {article.view_count} views
@@ -126,7 +126,7 @@ export default function BookmarkedArticles() {
               <ThumbsUp className="w-4 h-4" />
               {article.helpful_count} helpful
             </div>
-            <div className="text-xs text-earth-600 dark:text-earth-300 ml-auto">
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">
               Added on {new Date(article.created_at).toLocaleDateString()}
             </div>
           </div>

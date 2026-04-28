@@ -58,7 +58,7 @@ function getChannelInfo(channel: string) {
   return (
     channelConfig[channel] || {
       icon: Bell,
-      colorClass: 'text-earth-600 dark:text-earth-300',
+      colorClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
       bgClass: 'bg-earth-100 dark:bg-earth-900/30',
     }
   )
@@ -97,16 +97,16 @@ function ToastItem({
         <Icon aria-hidden="true" className={`h-4 w-4 ${info.colorClass}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
+        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {toast.title}
         </p>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2" title={toast.message}>
+        <p className="mt-0.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={toast.message}>
           {toast.message}
         </p>
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-600 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-300"
+        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:bg-earth-700 dark:hover:text-earth-300"
         aria-label={t('aria.notificationCenter.dismissNotification')}
       >
         <X aria-hidden="true" className="h-4 w-4" />
@@ -143,17 +143,17 @@ function NotificationItem({
           <p
             className={`text-sm ${
               notification.read
-                ? 'text-earth-700 dark:text-earth-300'
-                : 'font-medium text-earth-900 dark:text-earth-100'
+                ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                : 'font-medium text-lsc-dark dark:text-lsc-cream'
             }`}
           >
             {notification.title}
           </p>
-          <span className="flex-shrink-0 text-xs text-earth-600 dark:text-earth-300">
+          <span className="flex-shrink-0 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formatTimeAgo(notification.timestamp)}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2" title={notification.message}>
+        <p className="mt-0.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={notification.message}>
           {notification.message}
         </p>
       </div>
@@ -273,7 +273,7 @@ export default function NotificationCenter({
           <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-lsc-border bg-lsc-white shadow-lg dark:border-earth-700 dark:bg-earth-800">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-lsc-border px-4 py-3 dark:border-earth-700">
-              <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                 Notifications
               </h3>
               <div className="flex items-center gap-2">
@@ -282,7 +282,7 @@ export default function NotificationCenter({
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
                       ? 'text-green-600 dark:text-green-400'
-                      : 'text-earth-600 dark:text-earth-300'
+                      : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                   title={`WebSocket: ${connectionState}`}
                 >
@@ -291,7 +291,7 @@ export default function NotificationCenter({
                   ) : (
                     <button
                       onClick={reconnect}
-                      className="flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                      className="flex items-center gap-1 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
                       aria-label={t('aria.notificationCenter.reconnectToNotifications')}
                     >
                       <WifiOff aria-hidden="true" className="h-3 w-3" />
@@ -322,8 +322,8 @@ export default function NotificationCenter({
             {/* Notification list */}
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-earth-600 dark:text-earth-300">
-                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+                <div className="px-4 py-8 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                   <p>No notifications yet</p>
                   <p className="mt-1 text-xs">
                     You'll see updates about holds, checkouts, and more here.

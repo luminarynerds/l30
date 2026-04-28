@@ -350,7 +350,7 @@ export default function PrintableCalendar({
           </div>
 
           {/* Print preview content */}
-          <div ref={printRef} className="print-container p-6 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50">
+          <div ref={printRef} className="print-container p-6 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream">
             {/* Header */}
             <div className="print-header">
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream print:text-black">

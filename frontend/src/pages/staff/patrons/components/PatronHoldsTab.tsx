@@ -46,7 +46,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   fulfilled: {
     label: "Fulfilled",
     icon: CheckCircle2,
-    badgeClass: "bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-400",
+    badgeClass: "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800/50 dark:text-lsc-cream/70",
   },
   cancelled: {
     label: "Cancelled",

@@ -38,7 +38,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Accessibility Presets
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Choose a preset that matches your needs. You can customize further after selecting.
         </p>
       </div>
@@ -74,7 +74,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                     {preset.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {preset.description}
                   </p>
                 </div>

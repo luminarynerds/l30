@@ -36,12 +36,12 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
   }, [])
 
   const inputClass =
-    'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors'
-  const labelClass = 'block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1'
+    'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors'
+  const labelClass = 'block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1'
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
+      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
         Welcome your community
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -53,7 +53,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <Type aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream">Hero Section</h2>
+          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Hero Section</h2>
         </div>
 
         <div className="space-y-4">
@@ -133,7 +133,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Back
         </button>

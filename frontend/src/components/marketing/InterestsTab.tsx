@@ -52,7 +52,7 @@ export function InterestsTab({ token }: { token: string }): React.ReactElement {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Manage interest categories for subscriber segmentation
         </p>
         <button
@@ -174,7 +174,7 @@ export function InterestsTab({ token }: { token: string }): React.ReactElement {
       ) : interests.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

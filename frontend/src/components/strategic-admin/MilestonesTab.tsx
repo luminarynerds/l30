@@ -22,7 +22,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
       </div>
       <div className="divide-y divide-lsc-border dark:divide-earth-700">
         {milestones.length === 0 ? (
-          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             No milestones yet. Celebrate your achievements!
           </div>
         ) : (
@@ -40,7 +40,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
                   )}
                 </div>
                 {milestone.celebration_text && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{milestone.celebration_text}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{milestone.celebration_text}</p>
                 )}
                 <div className="flex gap-2 mt-2 text-xs">
                   <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">

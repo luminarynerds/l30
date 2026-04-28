@@ -430,12 +430,12 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
-                          <p className="font-medium text-earth-900 dark:text-lsc-cream">{template.name}</p>
-                          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{template.name}</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Subject: {template.subject}
                           </p>
                         </div>
-                        <span className="text-earth-600 dark:text-earth-300" aria-hidden="true">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                           {isOpen ? '\u25BC' : '\u25B6'}
                         </span>
                       </div>
@@ -443,15 +443,15 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
                     {isOpen && (
                       <div id={`template-panel-${template.id}`} role="region" className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 space-y-3">
                         <div className="pt-4">
-                          <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase mb-1">
+                          <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">
                             Preview
                           </p>
-                          <p className="text-sm text-earth-700 dark:text-earth-300 italic p-2 bg-earth-50 dark:bg-earth-700/50 rounded">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic p-2 bg-earth-50 dark:bg-earth-700/50 rounded">
                             {template.preview}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase mb-2">
+                          <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">
                             Available Variables
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -517,7 +517,7 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('admin.adminEmailNotificationConfig.describeWhyYouReMaking')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
             <StatGrid columns={4}>
               <StatCard

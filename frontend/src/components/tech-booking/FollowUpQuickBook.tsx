@@ -89,7 +89,7 @@ export function FollowUpQuickBook({
     return null
 
   return (
-    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
+    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-lsc-orange/10 dark:from-purple-900/20 dark:to-lsc-orange/20">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
@@ -108,10 +108,10 @@ export function FollowUpQuickBook({
         {/* Recommendation Details */}
         <div className="space-y-3">
           <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border border-purple-200 dark:border-purple-700">
-            <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2">
+            <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Why a Follow-up?
             </h4>
-            <ul className="text-sm text-earth-700 dark:text-earth-200 space-y-1">
+            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
               {!impact.goal_achieved && (
                 <li className="flex items-center gap-2">
                   <span className="text-purple-600">•</span>
@@ -205,7 +205,7 @@ export function FollowUpQuickBook({
 
         {/* Alternative: Patron Decides Later */}
         <div className="text-center">
-          <p className="text-xs text-earth-600 dark:text-earth-300">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             Patron can also rebook anytime from their booking history
           </p>
         </div>

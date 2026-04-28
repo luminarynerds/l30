@@ -455,7 +455,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
               <div className="p-8 text-center">
                 <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Requests Found</h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No law enforcement requests match your criteria.</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No law enforcement requests match your criteria.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -476,7 +476,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
                         <td className="px-4 py-3 whitespace-nowrap font-medium text-lsc-dark dark:text-lsc-cream">{request.tracking_number}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-lsc-dark dark:text-lsc-cream">{request.requesting_agency}</td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300">
+                          <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                             {request.request_type}
                           </span>
                         </td>

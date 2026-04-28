@@ -297,7 +297,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Accessibility Settings
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
           Make this page work better for you. These settings help with reading, focus, and comfort.
           All changes save automatically.
         </p>
@@ -308,7 +308,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Quick Setup
         </h3>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Choose a preset that matches how you like to browse. You can adjust individual settings after.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

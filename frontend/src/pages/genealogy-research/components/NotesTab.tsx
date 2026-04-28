@@ -59,16 +59,16 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">New Research Note</h2>
+        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">New Research Note</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder={t('genealogyResearchPageContent.briefTitleForThisNote')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Note Type</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Note Type</label>
             <select value={formData.note_type} onChange={e => setFormData(p => ({ ...p, note_type: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               {[
@@ -82,13 +82,13 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Content *</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Content *</label>
             <textarea value={formData.content} onChange={e => setFormData(p => ({ ...p, content: e.target.value }))}
               rows={5} placeholder={t('genealogyResearchPageContent.detailedNoteContentObservationsOr')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Priority: {['Low', 'Medium', 'High'][formData.priority]}
             </label>
             <input type="range" min={0} max={2} value={formData.priority}
@@ -96,18 +96,18 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
               className="w-full accent-amber-500" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Sources</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Sources</label>
             <input type="text" value={formData.sources} onChange={e => setFormData(p => ({ ...p, sources: e.target.value }))}
               placeholder={t('genealogyResearchPageContent.documentIdsUrlsOrCitations')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
-          <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
             <input type="checkbox" checked={formData.is_pinned} onChange={e => setFormData(p => ({ ...p, is_pinned: e.target.checked }))} className="rounded accent-amber-500" />
             Pin this note to the top
           </label>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.title.trim() || !formData.content.trim() || saving}
             className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
             {saving ? 'Saving...' : 'Save Note'}
@@ -175,7 +175,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
     brick_wall: <AlertTriangle className="w-4 h-4 text-red-500" />,
     breakthrough: <Star className="w-4 h-4 text-green-500" />,
     question: <Search className="w-4 h-4 text-purple-500" />,
-    todo: <Check className="w-4 h-4 text-earth-600 dark:text-earth-300" />,
+    todo: <Check className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />,
   }
 
   const noteTypeColors: Record<string, string> = {
@@ -204,7 +204,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">Research Notes</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Research Notes</h2>
           {unresolvedCount > 0 && (
             <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">
               {unresolvedCount} unresolved note{unresolvedCount !== 1 ? 's' : ''}
@@ -223,24 +223,24 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('placeholder.notesTab.filterNotes')}
             aria-label={t('aria.notesTab.filterNotes')}
-            className="w-full pl-9 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream"
+            className="w-full pl-9 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           />
         </div>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream">
+          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream">
           <option value="">All Types</option>
           {['observation', 'hypothesis', 'brick_wall', 'breakthrough', 'question', 'todo'].map(t => (
             <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
           <input type="checkbox" checked={unresolvedOnly} onChange={e => setUnresolvedOnly(e.target.checked)} className="rounded accent-amber-500" />
           Unresolved only
         </label>
@@ -248,8 +248,8 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
 
       {filteredNotes.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-          <MessageSquare className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300 mb-4">
+          <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             {notes.length === 0
               ? 'No research notes yet. Document your findings, hypotheses, and brick walls.'
               : 'No notes match your current filters.'}
@@ -268,11 +268,11 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
+                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-earth-900 dark:text-lsc-cream'}`}>
+                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                       {note.title}
                     </h4>
                     {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}
@@ -280,14 +280,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                     {note.priority > 0 && (
                       <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                         note.priority >= 2 ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' :
-                        note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                        note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}>
                         {['Low', 'Medium', 'High'][note.priority]} priority
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={note.content}>{note.content}</p>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-earth-600 dark:text-earth-300">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={note.content}>{note.content}</p>
+                  <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>
                   </div>
@@ -295,14 +295,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => handleToggleResolved(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-600 dark:text-earth-300'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                     title={note.is_resolved ? 'Mark unresolved' : 'Mark resolved'}
                   >
                     {note.is_resolved ? <CheckCircle className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={() => handleTogglePinned(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-600 dark:text-earth-300'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                     title={note.is_pinned ? 'Unpin' : 'Pin note'}
                   >
                     <Star className="w-4 h-4" />

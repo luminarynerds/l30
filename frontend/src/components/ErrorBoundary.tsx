@@ -35,7 +35,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Something unexpected happened
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg">
             Don't worry - this happens sometimes, and we're here to help you get back on track.
           </p>
         </div>

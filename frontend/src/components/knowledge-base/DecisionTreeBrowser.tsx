@@ -90,12 +90,12 @@ export default function DecisionTreeBrowser() {
         </button>
 
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-8">
-          <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-8">
             {selectedTree.title}
           </h2>
 
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-8 mb-8 text-center">
-            <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
+            <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
               {currentNode.question}
             </p>
 
@@ -155,7 +155,7 @@ export default function DecisionTreeBrowser() {
 
       {!isLoading && (!trees || trees.length === 0) && (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-          <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.decisionTreeBrowser.noDecisionTreesAvailableYet')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.knowledgeBase.decisionTreeBrowser.noDecisionTreesAvailableYet')}</p>
         </div>
       )}
 
@@ -170,15 +170,15 @@ export default function DecisionTreeBrowser() {
             }}
             className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
           >
-            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               {tree.title}
             </h3>
             {tree.description && (
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2" title={tree.description}>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4 line-clamp-2" title={tree.description}>
                 {tree.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-300">
+            <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span>{tree.category}</span>
               <ChevronRight className="w-4 h-4" />
             </div>

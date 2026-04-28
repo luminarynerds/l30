@@ -126,7 +126,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               LCSH Subject Heading Lookup
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Search Library of Congress Subject Headings for cataloging
             </p>
           </div>
@@ -166,7 +166,7 @@ export default function StaffLCSHPage(): React.ReactElement {
               {searchResults.length === 0 ? (
                 <div className="p-8 text-center">
                   <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     {isSearching ? "Searching..." : "Search for subject headings to see results"}
                   </p>
                 </div>
@@ -211,7 +211,7 @@ export default function StaffLCSHPage(): React.ReactElement {
               ) : !selectedSubject ? (
                 <div className="p-8 text-center">
                   <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     Select a subject heading to view details
                   </p>
                 </div>
@@ -287,7 +287,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                         {selectedSubject.variants.map((variant, index) => (
                           <span
                             key={index}
-                            className="text-sm px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 rounded"
+                            className="text-sm px-2 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded"
                           >
                             {variant}
                           </span>

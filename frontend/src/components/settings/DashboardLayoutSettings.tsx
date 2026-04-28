@@ -93,7 +93,7 @@ export function DashboardLayoutSettings() {
         </div>
 
         {draft.length === 0 ? (
-          <p className="text-earth-600 dark:text-earth-300 py-8 text-center">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 py-8 text-center">
             No widgets configured yet. Visit your dashboard to add widgets.
           </p>
         ) : (
@@ -104,7 +104,7 @@ export function DashboardLayoutSettings() {
                 className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
               >
                 <div className="flex items-center gap-4 flex-1">
-                  <div className="text-earth-600 dark:text-earth-300">
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     <svg
                       className="w-5 h-5 cursor-grab group-active:cursor-grabbing"
                       fill="currentColor"
@@ -117,7 +117,7 @@ export function DashboardLayoutSettings() {
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {widget.type || widget.name || 'Widget'}
                     </h4>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       ID: {widget.id}
                     </p>
                   </div>

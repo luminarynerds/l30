@@ -144,15 +144,15 @@ export default function BoardDemoPage(): React.ReactElement {
         />
       )}
 
-      <div className="sticky top-0 z-40 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-lsc-border dark:border-earth-700">
+      <div className="sticky top-0 z-40 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-lsc-orange" />
-              <span className="font-semibold text-earth-900 dark:text-earth-50 text-sm">
+              <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
                 L30 Board Demo
               </span>
-              <span className="text-xs text-earth-600 dark:text-earth-300 hidden sm:inline">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:inline">
                 &middot; {scene.title}
               </span>
             </div>
@@ -162,7 +162,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg transition-colors ${
                   autoAdvance
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200'
                 }`}
                 title="Auto-advance scenes"
               >
@@ -172,7 +172,7 @@ export default function BoardDemoPage(): React.ReactElement {
 
               <button
                 onClick={() => setShowOverview((v) => !v)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
                 title="Scene overview (G)"
               >
                 <Grid3X3 className="w-3 h-3" />
@@ -180,17 +180,17 @@ export default function BoardDemoPage(): React.ReactElement {
 
               <button
                 onClick={toggleFullscreen}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
                 title="Fullscreen (F)"
               >
                 {isFullscreen ? <Minimize className="w-3 h-3" /> : <Maximize className="w-3 h-3" />}
               </button>
 
-              <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1 ml-1">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1 ml-1">
                 <Timer className="w-3.5 h-3.5" />
                 {formatTime(elapsed)}
               </span>
-              <span className="text-xs text-earth-600 dark:text-earth-300">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {currentScene + 1} / {SCENES.length}
               </span>
             </div>
@@ -210,7 +210,7 @@ export default function BoardDemoPage(): React.ReactElement {
                   ? 'bg-lsc-orange text-white shadow-sm scale-105'
                   : i < currentScene
                   ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
+                  : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
               }`}
               aria-current={i === currentScene ? 'step' : undefined}
             >
@@ -226,15 +226,15 @@ export default function BoardDemoPage(): React.ReactElement {
         <main className="max-w-6xl mx-auto px-4 py-6">
           <div className={`rounded-xl bg-gradient-to-r ${scene.bgGradient} p-6 mb-6`}>
             <div className="flex items-center gap-4">
-              <div className={`p-3 rounded-xl bg-white/80 dark:bg-earth-800/80 shadow-sm`}>
+              <div className={`p-3 rounded-xl bg-lsc-white/80 dark:bg-earth-800/80 shadow-sm`}>
                 <scene.icon className={`w-7 h-7 ${scene.color}`} />
               </div>
               <div>
-                <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">{scene.title}</h1>
-                <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{scene.title}</h1>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{scene.subtitle}</p>
               </div>
               <div className="ml-auto text-right hidden sm:block">
-                <span className="text-xs text-earth-600 dark:text-earth-300">{scene.durationMinutes} min</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{scene.durationMinutes} min</span>
               </div>
             </div>
           </div>
@@ -245,7 +245,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 <MessageCircle className="w-4 h-4" />
                 Presenter Notes
               </summary>
-              <ul className="mt-2 space-y-1.5 text-sm text-earth-700 dark:text-earth-300">
+              <ul className="mt-2 space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {scene.talkingPoints.map((point, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <ArrowRight className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
@@ -260,24 +260,24 @@ export default function BoardDemoPage(): React.ReactElement {
         </main>
       </SceneTransition>
 
-      <div className="sticky bottom-0 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-lsc-border dark:border-earth-700">
+      <div className="sticky bottom-0 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <button
             onClick={goPrev}
             disabled={currentScene === 0}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             Previous
           </button>
 
-          <span className="text-xs text-earth-600 dark:text-earth-300 hidden sm:flex items-center gap-1">
-            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">←</kbd>
-            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">→</kbd>
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:flex items-center gap-1">
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">←</kbd>
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">→</kbd>
             navigate &middot;
-            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">F</kbd>
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">F</kbd>
             fullscreen &middot;
-            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">G</kbd>
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">G</kbd>
             overview
           </span>
 

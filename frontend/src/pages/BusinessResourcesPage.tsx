@@ -133,7 +133,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
 
       {/* CTA */}
       <div className="mt-10 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Have a specific question? A librarian can help you find what you need.
         </p>
         <Link

@@ -43,7 +43,7 @@ export default function HistoryTab({
         <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 border-b border-lsc-border dark:border-earth-700">
           <div className="grid md:grid-cols-4 gap-4 mb-4">
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Year</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Year</label>
               <input
                 type="number"
                 value={editingEvent.year}
@@ -52,7 +52,7 @@ export default function HistoryTab({
               />
             </div>
             <div className="md:col-span-3">
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
               <input
                 type="text"
                 value={editingEvent.title}
@@ -64,7 +64,7 @@ export default function HistoryTab({
           </div>
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Description</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
               <textarea
                 value={editingEvent.description || ""}
                 onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
@@ -73,7 +73,7 @@ export default function HistoryTab({
               />
             </div>
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Image URL</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Image URL</label>
               <input
                 type="text"
                 value={editingEvent.image_url || ""}
@@ -102,7 +102,7 @@ export default function HistoryTab({
 
       <div className="divide-y divide-lsc-border dark:divide-earth-700">
         {planForm.history_timeline.length === 0 ? (
-          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             No timeline events yet. Add your library's history.
           </div>
         ) : (
@@ -112,7 +112,7 @@ export default function HistoryTab({
               <div className="flex-1">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
                 {event.description && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{event.description}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{event.description}</p>
                 )}
                 {event.image_url && (
                   <span className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">

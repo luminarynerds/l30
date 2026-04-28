@@ -80,7 +80,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       <div className="space-y-6">
         <Link
           to="/book-clubs"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Book Clubs
@@ -101,7 +101,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to="/book-clubs"
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Book Clubs
@@ -115,17 +115,17 @@ export default function BookClubDetailPage(): React.ReactElement {
               {club.name}
             </h1>
             {club.description && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-2xl">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 max-w-2xl">
                 {club.description}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3 mt-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
                 <Users className="w-4 h-4" />
                 {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
               </span>
               {club.meeting_frequency && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
                   <Calendar className="w-4 h-4" />
                   {club.meeting_frequency} meetings
                 </span>
@@ -163,7 +163,7 @@ export default function BookClubDetailPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
               <Icon className="w-4 h-4" />

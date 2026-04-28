@@ -71,7 +71,7 @@ export default function BranchPage(): React.ReactElement {
           <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Which branch is closest to you?
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Set your home branch for pickup locations and local events.
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function BranchPage(): React.ReactElement {
                           </span>
                         )}
                         {branch.has_makerspace && (
-                          <span className="bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300 px-1.5 py-0.5 rounded">
+                          <span className="bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 px-1.5 py-0.5 rounded">
                             Makerspace
                           </span>
                         )}

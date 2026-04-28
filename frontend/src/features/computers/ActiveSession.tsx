@@ -37,13 +37,13 @@ export function ActiveSession() {
         <CardTitle>Active Session</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-amber-600 dark:text-amber-400' : 'text-earth-900 dark:text-earth-50'}`}>
+        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-amber-600 dark:text-amber-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
           {timeLeft}
         </div>
         {isLowTime && (
           <div className="text-sm text-amber-600 dark:text-amber-400 mb-3">Session ending soon!</div>
         )}
-        <div className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Extensions used: {currentSession.extensions_used}
         </div>
         <div className="flex gap-2">

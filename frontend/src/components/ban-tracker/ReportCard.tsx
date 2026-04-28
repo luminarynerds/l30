@@ -38,7 +38,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         </span>
 
         {/* State */}
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin className="w-3 h-3" aria-hidden="true" />
           {US_STATES_MAP[report.state] ?? report.state}
         </span>

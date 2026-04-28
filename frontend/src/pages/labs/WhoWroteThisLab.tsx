@@ -136,7 +136,7 @@ export default function WhoWroteThisLab() {
             <p className="text-5xl font-bold text-teal-600 dark:text-teal-400 mb-4">
               {score.correct} / {score.total}
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               {percentage >= 80 ? 'You can spot AI writing like a pro!' :
                percentage >= 50 ? 'AI is getting better, but you\'ve got good instincts.' :
                'Don\'t feel bad - AI writing is designed to fool us!'}
@@ -167,7 +167,7 @@ export default function WhoWroteThisLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-teal-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-teal-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -184,9 +184,9 @@ export default function WhoWroteThisLab() {
 
           <div className="p-6">
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">Topic:</p>
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{round.topic}</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 One of these was written by AI. Which one?
               </p>
             </div>
@@ -221,7 +221,7 @@ export default function WhoWroteThisLab() {
                         <p className={clsx('font-medium text-sm', sample.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300')}>
                           {sample.isAI ? 'AI wrote this!' : 'Human wrote this'}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{sample.tell}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{sample.tell}</p>
                       </div>
                     </div>
                   )}

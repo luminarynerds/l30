@@ -116,7 +116,7 @@ export default function GuidedWalkthrough({
               <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Need Extra Help?
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 Our tech support team is here to help you through this process.
               </p>
 
@@ -161,7 +161,7 @@ export default function GuidedWalkthrough({
             </button>
           </div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
           {language !== "en" && (
             <div className="mt-3 px-3 py-2 rounded-lg bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
               This guide is currently available in English only.

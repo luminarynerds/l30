@@ -252,7 +252,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Audit Logs Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No staff activity found matching your filters.
                 </p>
               </div>

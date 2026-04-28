@@ -117,7 +117,7 @@ export default function StaffStrategicPage() {
             <div className="py-8 px-4 text-center">
               <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 This page is available to library staff members.
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function StaffStrategicPage() {
             <div className="py-8 px-4 text-center">
               <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 No active strategic plan is currently in place.
               </p>
             </div>
@@ -172,7 +172,7 @@ export default function StaffStrategicPage() {
           My Goals
         </h1>
         {data.plan_title && (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {data.plan_title}
           </p>
         )}
@@ -187,7 +187,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Our Mission</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{data.mission}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{data.mission}</p>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalProgress}%</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overall Progress</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overall Progress</p>
             </div>
           </div>
         </div>
@@ -213,7 +213,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{completedGoals}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Completed</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Completed</p>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.goals.length}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Goals</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Goals</p>
             </div>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function StaffStrategicPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{myGoals.length}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">You Can Update</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">You Can Update</p>
             </div>
           </div>
         </div>
@@ -268,14 +268,14 @@ export default function StaffStrategicPage() {
                     </div>
 
                     {goal.description && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                         {goal.description}
                       </p>
                     )}
 
                     {/* Progress */}
                     <div className="mb-3">
-                      <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                      <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <span>Progress</span>
                         <span>{goal.progress}%</span>
                       </div>
@@ -303,7 +303,7 @@ export default function StaffStrategicPage() {
                             key={i}
                             className="px-3 py-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm"
                           >
-                            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{metric.name}:</span>{" "}
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{metric.name}:</span>{" "}
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {metric.current}/{metric.target} {metric.unit}
                             </span>
@@ -313,7 +313,7 @@ export default function StaffStrategicPage() {
                     )}
 
                     {goal.target_date && (
-                      <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <Clock className="h-4 w-4" />
                         Target: {new Date(goal.target_date).toLocaleDateString()}
                       </div>
@@ -354,7 +354,7 @@ export default function StaffStrategicPage() {
                         {statusLabels[goal.status]}
                       </span>
                       {goal.category && (
-                        <span className="px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <span className="px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70">
                           {goal.category}
                         </span>
                       )}
@@ -366,7 +366,7 @@ export default function StaffStrategicPage() {
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-12">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-12">
                         {goal.progress}%
                       </span>
                     </div>
@@ -416,7 +416,7 @@ export default function StaffStrategicPage() {
                   <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Update Progress
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {selectedGoal.title}
                   </p>
                 </div>
@@ -459,7 +459,7 @@ export default function StaffStrategicPage() {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowUpdateModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"
                 >
                   Cancel
                 </button>

@@ -68,7 +68,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">Record Linking Engine</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Record Linking Engine</h2>
         <button
           onClick={handleAnalyze}
           disabled={analyzing}
@@ -79,14 +79,14 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
         </button>
       </div>
 
-      <p className="text-sm text-earth-600 dark:text-earth-300">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         The record linking engine uses fuzzy matching to automatically suggest connections between people and documents based on name, date, and location similarity.
       </p>
 
       {links.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-          <Link2 className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noRecordLinksYetClick')}</p>
+          <Link2 className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noRecordLinksYetClick')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -102,13 +102,13 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
                     {Math.round(link.similarity_score * 100)}%
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {link.source_person_id ? `Person #${link.source_person_id}` : `Doc #${link.source_document_id}`}
                       {' '}<ArrowRight className="w-3 h-3 inline" />{' '}
                       {link.target_person_id ? `Person #${link.target_person_id}` : `Doc #${link.target_document_id}`}
                     </p>
                     {link.match_reasons && (
-                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                         Matched: {JSON.parse(link.match_reasons).join(', ')}
                       </p>
                     )}

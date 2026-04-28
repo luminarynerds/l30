@@ -117,7 +117,7 @@ export default function AddUserModal({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-cream-200"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-cream-200"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? (

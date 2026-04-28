@@ -174,7 +174,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Content Moderation
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Review and act on AI-flagged content
               </p>
             </div>
@@ -299,7 +299,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
               <div className="p-8 text-center">
                 <Flag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No flagged content found</h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   {statusFilter || reviewTypeFilter ? "Try adjusting your filters" : "No content has been flagged for review"}
                 </p>
               </div>

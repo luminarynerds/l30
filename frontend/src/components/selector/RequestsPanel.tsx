@@ -159,7 +159,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
                     <td className="px-4 py-3">
                       <div className="flex gap-1.5 flex-wrap">
                         {inCatalog && (
-                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300">
+                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">
                             In catalog
                           </span>
                         )}

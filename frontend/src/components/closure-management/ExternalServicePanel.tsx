@@ -161,16 +161,16 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     className={`p-2 rounded ${
                       isCompleted
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-600'
-                        : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                        : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   >
                     {service.icon}
                   </div>
                   <div className="text-left">
-                    <h3 className="font-medium text-earth-900 dark:text-earth-50">
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {service.label}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {service.description}
                     </p>
                   </div>
@@ -198,10 +198,10 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                   )}
 
                   <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 text-sm">
-                    <p className="font-medium text-earth-900 dark:text-earth-50 mb-2">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                       Suggested message:
                     </p>
-                    <p className="text-earth-700 dark:text-earth-200 italic">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                       "{new Date().toLocaleDateString()} - {new Date().toLocaleTimeString()}: {
                         'We are temporarily closed today due to an unexpected closure.'
                       }"
@@ -213,7 +213,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     disabled={isUpdating}
                     className={`w-full py-2 rounded font-medium transition ${
                       isCompleted
-                        ? 'bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-500'
+                        ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-300 dark:hover:bg-earth-500'
                         : 'bg-green-600 text-white hover:bg-green-700'
                     } disabled:opacity-50`}
                   >
@@ -228,7 +228,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
 
       {/* Summary */}
       <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-        <p className="text-sm text-earth-700 dark:text-earth-200">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <strong>Progress:</strong>{' '}
           {[website, phoneMessage, socialMedia, googleMaps, appleMaps].filter(Boolean)
             .length}/{services.length}{' '}

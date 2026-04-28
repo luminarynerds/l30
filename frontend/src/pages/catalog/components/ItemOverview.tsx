@@ -100,7 +100,7 @@ export function ItemOverview({
             {item.title}
           </h1>
           {item.author && (
-            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               by {item.author}
             </p>
           )}
@@ -118,7 +118,7 @@ export function ItemOverview({
         </div>
 
         {/* Quick info */}
-        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {item.publication_year && (
             <div className="flex items-center gap-1">
               <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -193,7 +193,7 @@ export function ItemOverview({
               <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Description
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {item.description}
             </p>
           </div>

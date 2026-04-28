@@ -363,7 +363,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
       <div className="text-center py-16">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Error Loading</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Could not load homepage content. Please try again.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Could not load homepage content. Please try again.</p>
       </div>
     )
   }

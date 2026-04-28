@@ -28,7 +28,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('focusTime.title', 'Focus Time')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('focusTime.subtitle', 'Schedule and manage focused work blocks')}
         </p>
       </div>
@@ -40,7 +40,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
             'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
             activeTab === 'schedule'
               ? 'text-lsc-orange border-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
           <Clock aria-hidden="true" className="w-4 h-4" />
@@ -53,7 +53,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
               'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
               activeTab === 'approvals'
                 ? 'text-lsc-orange border-lsc-orange'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
             )}
           >
             <CheckSquare aria-hidden="true" className="w-4 h-4" />
@@ -67,7 +67,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
               'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
               activeTab === 'analytics'
                 ? 'text-lsc-orange border-lsc-orange'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
             )}
           >
             <BarChart3 aria-hidden="true" className="w-4 h-4" />

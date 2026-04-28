@@ -112,7 +112,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         {lesson.title}
       </h3>
 
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={lesson.description}>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={lesson.description}>
         {lesson.description}
       </p>
 
@@ -185,7 +185,7 @@ export function MicroLessonList({
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No micro-lessons available
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Check back soon for quick learning opportunities!
           </p>
         </div>
@@ -218,7 +218,7 @@ export function MicroLessonList({
         )}
       </div>
 
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Quick lessons you can complete in 5 minutes or less. Perfect for a quick learning break!
       </p>
 

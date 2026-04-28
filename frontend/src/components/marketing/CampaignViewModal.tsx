@@ -24,7 +24,7 @@ export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps)
             onClick={onClose}
             className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
 

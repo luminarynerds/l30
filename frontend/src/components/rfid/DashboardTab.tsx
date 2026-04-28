@@ -19,7 +19,7 @@ export function DashboardTab({ dashboardStats }: Props) {
           </div>
           <div className="mt-2 flex gap-2 text-xs">
             <span className="text-green-600">{dashboardStats.readers_online} online</span>
-            <span className="text-earth-600 dark:text-earth-300">{dashboardStats.readers_offline} offline</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.readers_offline} offline</span>
             {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
           </div>
         </div>

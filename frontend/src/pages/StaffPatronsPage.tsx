@@ -239,7 +239,7 @@ export default function StaffPatronsPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div>
               
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
             <div className="flex items-center gap-2">
               {selectedPatron && (
@@ -333,7 +333,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                           {selectedPatron.first_name} {selectedPatron.last_name}
                         </h2>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{selectedPatron.email}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedPatron.email}</p>
                       </div>
                     </div>
 

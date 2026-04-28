@@ -32,7 +32,7 @@ export function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    both: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+    both: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
   }
   return (
     <span
@@ -92,14 +92,14 @@ export function SearchResultCard({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-earth-600 dark:text-earth-300" />
+              <BookOpen className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
           )}
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 leading-snug">
+            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
               {result.title}
             </h3>
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -120,7 +120,7 @@ export function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1.5 line-clamp-2 leading-relaxed" title={result.description}>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1.5 line-clamp-2 leading-relaxed" title={result.description}>
               {result.description}
             </p>
           )}
@@ -130,13 +130,13 @@ export function SearchResultCard({
               {result.subjects.slice(0, 3).map((subj, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded border border-lsc-border dark:border-earth-700"
+                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs rounded border border-lsc-border dark:border-earth-700"
                 >
                   {subj}
                 </span>
               ))}
               {result.subjects.length > 3 && (
-                <span className="text-xs text-earth-600 dark:text-earth-300">+{result.subjects.length - 3} more</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">+{result.subjects.length - 3} more</span>
               )}
             </div>
           )}
@@ -148,7 +148,7 @@ export function SearchResultCard({
             {result.is_available ? (
               <span className="text-xs text-green-600 dark:text-green-400 font-medium">Available</span>
             ) : (
-              <span className="text-xs text-earth-600 dark:text-earth-300 font-medium">Not Available</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Not Available</span>
             )}
           </div>
 
@@ -156,7 +156,7 @@ export function SearchResultCard({
             {onFindSimilar && (
               <button
                 onClick={() => onFindSimilar(result)}
-                className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 font-medium"
+                className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium"
               >
                 <Sparkles className="w-3 h-3" />
                 More like this
@@ -165,7 +165,7 @@ export function SearchResultCard({
             {showRelevanceExplanation && (
               <button
                 onClick={() => setShowExplanation(!showExplanation)}
-                className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
               >
                 <Info className="w-3 h-3" />
                 Why this result?
@@ -174,8 +174,8 @@ export function SearchResultCard({
           </div>
 
           {showExplanation && (
-            <div className="mt-2 p-2 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 rounded-lg">
-              <p className="text-xs text-indigo-700 dark:text-indigo-300 leading-relaxed">
+            <div className="mt-2 p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg">
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light leading-relaxed">
                 {relevanceReason}
               </p>
             </div>

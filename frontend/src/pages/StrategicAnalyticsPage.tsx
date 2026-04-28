@@ -80,7 +80,7 @@ interface ActivePlan {
 
 // Status colors mapping
 const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
-  not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-earth-700 dark:text-earth-300", ring: "ring-earth-300" },
+  not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-lsc-dark/70 dark:text-lsc-cream/70", ring: "ring-earth-300" },
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
   at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
   delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
@@ -192,7 +192,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
     "bg-pink-500",
     "bg-cyan-500",
     "bg-amber-500",
-    "bg-indigo-500",
+    "bg-lsc-orange",
   ];
 
   return (
@@ -638,7 +638,7 @@ export default function StrategicAnalyticsPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Strategic Analytics is only available to administrators.
             </p>
             <Link
@@ -684,7 +684,7 @@ export default function StrategicAnalyticsPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('strategicAnalytics.unableToLoadAnalytics')}</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {error || "No active strategic plan found. Please create a plan first."}
             </p>
             <div className="flex justify-center gap-4 mt-6">
@@ -716,7 +716,7 @@ export default function StrategicAnalyticsPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border dark:text-earth-600 mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">No Strategic Plan Configured</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-md mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 max-w-md mx-auto">
               Strategic analytics will appear here once a strategic plan has been created and goals have been added.
             </p>
             <div className="flex justify-center gap-4 mt-6">

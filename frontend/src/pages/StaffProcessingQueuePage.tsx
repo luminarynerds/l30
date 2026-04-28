@@ -140,7 +140,7 @@ export default function StaffProcessingQueuePage() {
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Processing Queue
               </h1>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
@@ -159,14 +159,14 @@ export default function StaffProcessingQueuePage() {
               )}
               <button
                 onClick={() => { setLoading(true); fetchQueue() }}
-                className="flex items-center gap-2 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"
+                className="flex items-center gap-2 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
               </button>
               <div className="flex items-center gap-2 px-3 py-2 bg-earth-100 dark:bg-earth-800 rounded-lg">
                 <BarChart3 className="w-4 h-4 text-earth-600" />
-                <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
+                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   {totalItems} item{totalItems !== 1 ? "s" : ""} in processing
                 </span>
               </div>
@@ -185,7 +185,7 @@ export default function StaffProcessingQueuePage() {
         {!loading && queue && totalItems === 0 && (
           <div className="text-center py-20">
             <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
-            <h2 className="font-serif text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               All caught up!
             </h2>
             <p className="text-earth-600 dark:text-earth-400">
@@ -252,7 +252,7 @@ export default function StaffProcessingQueuePage() {
                                 className="mt-1 rounded border-lsc-border text-lsc-orange dark:text-lsc-orange-light focus:ring-lsc-orange"
                               />
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={item.title}>
+                                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                                   {item.title}
                                 </p>
                                 {item.author && (

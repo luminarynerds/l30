@@ -21,7 +21,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         Unable to load dashboard data.
       </div>
     )
@@ -64,8 +64,8 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
                 className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-amber-100 dark:border-amber-900"
               >
                 <div>
-                  <h4 className="font-medium text-earth-900 dark:text-lsc-cream">{alert.name}</h4>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">
+                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{alert.name}</h4>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {alert.vendor_name && `${alert.vendor_name} • `}
                     Expires: {new Date(alert.subscription_end).toLocaleDateString()}
                   </p>
@@ -83,7 +83,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
                     size="sm"
                   />
                   {alert.annual_cost && (
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       ${parseFloat(alert.annual_cost).toLocaleString()}/year
                     </p>
                   )}

@@ -288,7 +288,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
         <div className="flex-1">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.account.overviewSection.discoverTrendsAndPatternsIn')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.account.overviewSection.discoverTrendsAndPatternsIn')}</p>
         </div>
         <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
       </a>
@@ -303,7 +303,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
         <div className="flex-1">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Certificates</h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View certificates earned from reading programs</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">View certificates earned from reading programs</p>
         </div>
         <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
       </a>
@@ -513,7 +513,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                 Ready to explore?
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Browse our catalog to find books, movies, music, and more. You can
                 search by title, author, or subject - or just browse by category.
                 If something catches your eye but isn't available, place a hold and

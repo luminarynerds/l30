@@ -73,7 +73,7 @@ export default function LabsPage() {
           <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             AI Learning Labs
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
             Quick, fun games that teach you how AI really works.
             No lectures, no quizzes-just play and learn.
           </p>
@@ -86,7 +86,7 @@ export default function LabsPage() {
               <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
               <p className="text-lsc-dark dark:text-lsc-cream">
                 <span className="font-medium">{t('labs.earnBadgesAsYouPlay')}</span>{' '}
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('labs.createAFreeAccountTo')}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('labs.createAFreeAccountTo')}</span>
               </p>
             </div>
             <Link
@@ -127,7 +127,7 @@ export default function LabsPage() {
                     <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" />
                   </div>
 
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                     {lab.description}
                   </p>
 
@@ -152,10 +152,10 @@ export default function LabsPage() {
 
         {/* Bottom Message */}
         <div className="mt-12 text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Each lab takes about 5 minutes. Play one, play all-no pressure.
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Earn the <span className="font-medium">Lab Rat</span> badge when you complete your first lab!
           </p>
         </div>

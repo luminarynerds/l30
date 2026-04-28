@@ -30,7 +30,7 @@ function SectionHeader({ title, icon: Icon }: { title: string; icon: React.Eleme
   return (
     <div className="flex items-center gap-2 mb-4">
       <Icon className="w-5 h-5 text-lsc-orange" />
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
     </div>
   )
 }
@@ -111,7 +111,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as typeof dateRange)}
-              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
@@ -121,7 +121,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             <button
               onClick={() => queryClient.invalidateQueries({ queryKey: ['analytics'] })}
               aria-label={t('aria.analyticsDashboard.refreshDashboard')}
-              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-5 h-5" />
             </button>
@@ -137,7 +137,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -227,11 +227,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                               {index + 1}
                             </span>
                             <div>
-                              <p className="text-sm font-medium text-earth-900 dark:text-earth-100 line-clamp-1" title={item.title}>{item.title}</p>
-                              <p className="text-xs text-earth-600 dark:text-earth-300">{item.author ?? 'Unknown'}</p>
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1" title={item.title}>{item.title}</p>
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.author ?? 'Unknown'}</p>
                             </div>
                           </div>
-                          <span className="text-sm text-earth-600 dark:text-earth-300">{item.checkout_count} checkouts</span>
+                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.checkout_count} checkouts</span>
                         </div>
                       ))}
                     </div>
@@ -249,8 +249,8 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                         }`}>
                           {index + 1}
                         </div>
-                        <p className="mt-2 font-medium text-earth-900 dark:text-earth-100 text-sm">{reader.user_name}</p>
-                        <p className="text-xs text-earth-600 dark:text-earth-300">{reader.total_minutes.toLocaleString()} min</p>
+                        <p className="mt-2 font-medium text-lsc-dark dark:text-lsc-cream text-sm">{reader.user_name}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{reader.total_minutes.toLocaleString()} min</p>
                       </div>
                     ))}
                   </div>
@@ -273,20 +273,20 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Circulation Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Checkouts Today</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.checkouts_today}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts Today</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{circulation.checkouts_today}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Unique Patrons</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.unique_patrons}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Unique Patrons</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{circulation.unique_patrons}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Avg Daily Checkouts</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{(circulation.avg_daily_checkouts ?? 0).toFixed(1)}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Avg Daily Checkouts</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{(circulation.avg_daily_checkouts ?? 0).toFixed(1)}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Turnover Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{(circulation.turnover_rate ?? 0).toFixed(1)}%</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Turnover Rate</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{(circulation.turnover_rate ?? 0).toFixed(1)}%</span>
                       </div>
                     </div>
                   </div>
@@ -297,10 +297,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {circulation.checkout_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Checkout Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checkout Trend</span>
                             <span className={`font-medium ${
                               circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
-                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {(circulation.checkout_trend?.change_percentage ?? 0).toFixed(1)}%
                             </span>
@@ -310,10 +310,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {circulation.overdue_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Overdue Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Trend</span>
                             <span className={`font-medium ${
                               circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
-                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {(circulation.overdue_trend?.change_percentage ?? 0).toFixed(1)}%
                             </span>
@@ -341,20 +341,20 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Collection Status" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Never Checked Out</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.never_checked_out}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Never Checked Out</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{collectionHealth.never_checked_out}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Missing Items</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.missing_items}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Missing Items</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{collectionHealth.missing_items}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Utilization Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{(collectionHealth.utilization_rate ?? 0).toFixed(1)}%</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Utilization Rate</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{(collectionHealth.utilization_rate ?? 0).toFixed(1)}%</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Avg Checkouts/Item</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{(collectionHealth.avg_checkouts_per_item ?? 0).toFixed(1)}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Avg Checkouts/Item</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{(collectionHealth.avg_checkouts_per_item ?? 0).toFixed(1)}</span>
                       </div>
                     </div>
                   </div>
@@ -363,16 +363,16 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Dormancy Breakdown" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Active (&lt;90 days)</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.active_count} ({(collectionHealth.dormancy?.active_percentage ?? 0).toFixed(1)}%)</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active (&lt;90 days)</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{collectionHealth.dormancy.active_count} ({(collectionHealth.dormancy?.active_percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Drifting (90-180 days)</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.drifting_count} ({(collectionHealth.dormancy?.drifting_percentage ?? 0).toFixed(1)}%)</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Drifting (90-180 days)</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{collectionHealth.dormancy.drifting_count} ({(collectionHealth.dormancy?.drifting_percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Dormant (180+ days)</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.dormant_count} ({collectionHealth.dormancy.dormant_percentage.toFixed(1)}%)</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Dormant (180+ days)</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{collectionHealth.dormancy.dormant_count} ({collectionHealth.dormancy.dormant_percentage.toFixed(1)}%)</span>
                       </div>
                     </div>
                   </div>
@@ -386,19 +386,19 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       <table className="w-full" aria-label={t('analyticsDashboard.driftingItemsToDaysSince')}>
                         <thead>
                           <tr className="border-b border-lsc-border dark:border-earth-700">
-                            <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
-                            <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Author</th>
-                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Days Since Checkout</th>
-                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Copies</th>
+                            <th scope="col" className="text-left py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
+                            <th scope="col" className="text-left py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
+                            <th className="text-right py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Days Since Checkout</th>
+                            <th className="text-right py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Copies</th>
                           </tr>
                         </thead>
                         <tbody>
                           {driftingItems.items.map((item) => (
                             <tr key={item.catalog_item_id} className="border-b border-earth-100 dark:border-earth-700/50">
-                              <td className="py-2 text-sm text-earth-900 dark:text-earth-100">{item.title}</td>
-                              <td className="py-2 text-sm text-earth-600 dark:text-earth-300">{item.author ?? '-'}</td>
-                              <td className="py-2 text-sm text-right text-earth-900 dark:text-earth-100">{item.days_since_checkout}</td>
-                              <td className="py-2 text-sm text-right text-earth-900 dark:text-earth-100">{item.copy_count}</td>
+                              <td className="py-2 text-sm text-lsc-dark dark:text-lsc-cream">{item.title}</td>
+                              <td className="py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.author ?? '-'}</td>
+                              <td className="py-2 text-sm text-right text-lsc-dark dark:text-lsc-cream">{item.days_since_checkout}</td>
+                              <td className="py-2 text-sm text-right text-lsc-dark dark:text-lsc-cream">{item.copy_count}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -424,16 +424,16 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Patron Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Total Patrons</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.total_patrons.toLocaleString()}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Patrons</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{patronEngagement.total_patrons.toLocaleString()}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Engagement Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.engagement_rate.toFixed(1)}%</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Engagement Rate</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{patronEngagement.engagement_rate.toFixed(1)}%</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Retention Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.retention_rate.toFixed(1)}%</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Retention Rate</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{patronEngagement.retention_rate.toFixed(1)}%</span>
                       </div>
                     </div>
                   </div>
@@ -444,10 +444,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {patronEngagement.engagement_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Engagement Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Engagement Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.engagement_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {patronEngagement.engagement_trend.direction === 'up' ? '↑' : patronEngagement.engagement_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.engagement_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -457,10 +457,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {patronEngagement.new_patrons_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">New Patrons Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">New Patrons Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.new_patrons_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {patronEngagement.new_patrons_trend.direction === 'up' ? '↑' : patronEngagement.new_patrons_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.new_patrons_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -488,17 +488,17 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Reading Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Total Pages Read</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.total_pages_read.toLocaleString()}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Pages Read</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{readingAnalytics.total_pages_read.toLocaleString()}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-earth-600 dark:text-earth-300">Avg Pages/Session</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.avg_pages_per_session.toFixed(1)}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Avg Pages/Session</span>
+                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{readingAnalytics.avg_pages_per_session.toFixed(1)}</span>
                       </div>
                       {readingAnalytics.avg_rating && (
                         <div className="flex items-center justify-between">
-                          <span className="text-earth-600 dark:text-earth-300">Avg Rating</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.avg_rating.toFixed(1)} / 5</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Avg Rating</span>
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{readingAnalytics.avg_rating.toFixed(1)} / 5</span>
                         </div>
                       )}
                     </div>
@@ -510,10 +510,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {readingAnalytics.minutes_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Minutes Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.minutes_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {readingAnalytics.minutes_trend.direction === 'up' ? '↑' : readingAnalytics.minutes_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.minutes_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -523,10 +523,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {readingAnalytics.books_trend && (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Books Completed Trend</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Books Completed Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.books_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {readingAnalytics.books_trend.direction === 'up' ? '↑' : readingAnalytics.books_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.books_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -555,7 +555,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <div className="flex items-center justify-center h-48">
                       <div className="text-center">
                         <div className="text-5xl font-bold text-lsc-orange">{(fineAnalytics.collection_rate * 100).toFixed(1)}%</div>
-                        <p className="mt-2 text-earth-600 dark:text-earth-300">of fines collected</p>
+                        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">of fines collected</p>
                       </div>
                     </div>
                   </div>
@@ -566,20 +566,20 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {fineAnalytics.outstanding_trend ? (
                         <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center justify-between">
-                            <span className="text-earth-600 dark:text-earth-300">Outstanding Fines</span>
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
                             <span className={`font-medium ${
                               fineAnalytics.outstanding_trend.direction === 'down' ? 'text-green-600' :
-                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
+                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%
                             </span>
                           </div>
-                          <div className="mt-2 text-sm text-earth-600 dark:text-earth-300">
+                          <div className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             Previous: ${fineAnalytics.outstanding_trend.previous_value.toFixed(2)} → Current: ${fineAnalytics.outstanding_trend.current_value.toFixed(2)}
                           </div>
                         </div>
                       ) : (
-                        <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('analyticsDashboard.noTrendDataAvailable')}</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('analyticsDashboard.noTrendDataAvailable')}</p>
                       )}
                     </div>
                   </div>

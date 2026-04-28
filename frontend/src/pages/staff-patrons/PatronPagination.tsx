@@ -89,7 +89,7 @@ export function PatronPagination({
           <button
             onClick={() => onPageChange(1)}
             disabled={currentPage === 1}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label={t('aria.patronPagination.firstPage')}
           >
             <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function PatronPagination({
           <button
             onClick={onPrevious}
             disabled={currentPage === 1}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label={t('aria.account.previousPage')}
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -125,7 +125,7 @@ export function PatronPagination({
                 className={`min-w-[2rem] px-2 py-1 text-sm rounded-lg font-medium transition-colors ${
                   page === currentPage
                     ? "bg-lsc-orange text-white cursor-default"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 {page}
@@ -137,7 +137,7 @@ export function PatronPagination({
           <button
             onClick={onNext}
             disabled={currentPage === totalPages}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label={t('aria.account.nextPage')}
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function PatronPagination({
           <button
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage === totalPages}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label={t('aria.patronPagination.lastPage')}
           >
             <ChevronsRight className="w-4 h-4" aria-hidden="true" />

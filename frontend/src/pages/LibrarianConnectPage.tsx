@@ -23,10 +23,10 @@ export default function LibrarianConnectPage() {
       {/* Hero */}
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             Your Patrons Want Indie eBooks
           </h1>
-          <p className="text-xl text-earth-600 dark:text-earth-300 mb-8 leading-relaxed">
+          <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 leading-relaxed">
             Patrons are requesting indie titles at your library. Connect to our shared
             lending platform and start fulfilling those requests today.
           </p>
@@ -46,10 +46,10 @@ export default function LibrarianConnectPage() {
         <section className="px-4 -mt-8 mb-8">
           <div className="max-w-3xl mx-auto bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center">
             <TrendingUp className="w-8 h-8 mx-auto mb-3 text-amber-600" />
-            <p className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-1">
+            <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
               {libStats.total_requests} patron {libStats.total_requests === 1 ? 'request' : 'requests'}
             </p>
-            <p className="text-earth-600 dark:text-earth-300">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               for {libStats.unique_titles_requested} {libStats.unique_titles_requested === 1 ? 'title' : 'titles'} at {libStats.library_name}
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function LibrarianConnectPage() {
       {/* How it works */}
       <section className="py-16 px-4 bg-lsc-white dark:bg-earth-900">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-12 text-center">
+          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-12 text-center">
             How It Works
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
@@ -68,7 +68,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <BookOpen className="w-7 h-7 text-amber-600" />
               </div>
-              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Browse & Buy Copies</h3>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Browse & Buy Copies</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Browse the indie catalog. Buy copies at $10 each — the full amount goes
                 directly to the author. One copy = one concurrent user.
@@ -79,7 +79,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <Users className="w-7 h-7 text-sage-600" />
               </div>
-              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Patrons Borrow</h3>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Patrons Borrow</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Patrons borrow through your library's website. They see your brand, never ours.
                 Ebook cards can be funded by your Friends group or Foundation.
@@ -90,7 +90,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <Shield className="w-7 h-7 text-earth-600" />
               </div>
-              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Own It Forever</h3>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Own It Forever</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Licenses are perpetual. No expirations, no re-purchasing. Your copies are yours
                 forever.
@@ -103,7 +103,7 @@ export default function LibrarianConnectPage() {
       {/* Pricing */}
       <section className="py-16 px-4">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-8 text-center">
             Simple, Transparent Pricing
           </h2>
           <div className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
@@ -111,7 +111,7 @@ export default function LibrarianConnectPage() {
               <div className="flex items-start gap-4">
                 <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-earth-900 dark:text-earth-50">$10 per copy</h3>
+                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">$10 per copy</h3>
                   <p className="text-earth-600 dark:text-earth-400 text-sm">
                     Flat rate. Goes directly to the author (minus payment processing).
                     Buy as many copies as you need for concurrent lending.
@@ -121,7 +121,7 @@ export default function LibrarianConnectPage() {
               <div className="flex items-start gap-4">
                 <Clock className="w-6 h-6 text-sage-600 mt-1 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-earth-900 dark:text-earth-50">Free to connect</h3>
+                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">Free to connect</h3>
                   <p className="text-earth-600 dark:text-earth-400 text-sm">
                     Open access titles (Project Gutenberg, Standard Ebooks) are free immediately.
                     No platform fees to get started — browse the full catalog at no cost.
@@ -136,7 +136,7 @@ export default function LibrarianConnectPage() {
       {/* Platform stats */}
       <section className="py-16 px-4 bg-lsc-white dark:bg-earth-900">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-8 text-center">
             By the Numbers
           </h2>
           <div className="grid grid-cols-3 gap-6 text-center">
@@ -149,7 +149,7 @@ export default function LibrarianConnectPage() {
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Libraries Connected</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-earth-700 dark:text-earth-300">$10</p>
+              <p className="text-3xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">$10</p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Per Copy, Always</p>
             </div>
           </div>

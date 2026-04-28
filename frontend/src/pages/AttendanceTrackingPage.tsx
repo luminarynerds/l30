@@ -25,8 +25,8 @@ export default function AttendanceTrackingPage() {
     return (
       <AdminShell title="Attendance Tracking">
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-serif font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark/70 dark:text-lsc-cream/70">Staff-Only Area</h1>
+        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
       </div>
       </AdminShell>
     )
@@ -45,7 +45,7 @@ export default function AttendanceTrackingPage() {
       subtitle="Digital sign-in for events and programs — no more paper sheets."
       icon={<ClipboardCheck size={28} />}
     >
-      <div className="flex gap-1 mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex gap-1 mb-6 border-b border-lsc-border dark:border-earth-700">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -53,7 +53,7 @@ export default function AttendanceTrackingPage() {
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.id
                 ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light dark:border-earth-400 dark:text-lsc-orange-light'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+                : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-dark/50'
             }`}
           >
             {tab.icon}

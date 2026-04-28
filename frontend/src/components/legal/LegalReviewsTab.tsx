@@ -29,7 +29,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{cycle.document_title || 'Untitled Document'}</p>
-                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {cycle.due_date && <span className="flex items-center gap-1"><Clock className="w-3 h-3" />Due: {formatDate(cycle.due_date)}</span>}
                       {cycle.assigned_to_name && <span>Assigned to: {cycle.assigned_to_name}</span>}
                       <span>{cycle.review_count} reviews</span>
@@ -45,7 +45,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
         ) : (
           <div className="text-center py-8">
             <Star className="w-10 h-10 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noReviewCyclesPending')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLegal.noReviewCyclesPending')}</p>
           </div>
         )}
       </div>
@@ -64,16 +64,16 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
               <div key={term.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{term.term}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1" title={term.definition_standard}>{term.definition_standard}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-1" title={term.definition_standard}>{term.definition_standard}</p>
                 </div>
-                <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                   {term.is_active ? 'Active' : 'Inactive'}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-4">No glossary terms.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">No glossary terms.</p>
         )}
       </div>
     </div>

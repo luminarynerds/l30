@@ -88,7 +88,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
+      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
         You&apos;re all set!
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -133,7 +133,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
           {QUICK_LINKS.map((link) => (
             <div
               key={link.label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-earth-50 dark:bg-earth-700 text-xs text-earth-700 dark:text-earth-300"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-earth-50 dark:bg-earth-700 text-xs text-lsc-dark/70 dark:text-lsc-cream/70"
             >
               <link.icon aria-hidden="true" className="w-3 h-3" />
               {link.label}
@@ -151,17 +151,17 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
       {/* Summary */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
-        <h3 className="font-bold text-earth-900 dark:text-lsc-cream mb-4">Summary</h3>
+        <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Summary</h3>
         <dl className="space-y-3">
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Library</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+            <dd className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {config.library_name}
             </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Admin</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+            <dd className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {config.admin_email}
             </dd>
           </div>
@@ -180,7 +180,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
           </div>
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Features</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+            <dd className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {enabledCount} of {ALL_FEATURE_KEYS.length} enabled
             </dd>
           </div>
@@ -198,7 +198,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Go back and edit
         </button>

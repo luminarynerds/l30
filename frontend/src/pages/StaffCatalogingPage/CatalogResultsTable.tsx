@@ -30,7 +30,7 @@ const getStatusBadge = (status: string) => {
     : group === "Circulation" ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
     : group === "Acquisitions" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
     : group === "Lost" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-    : group === "Collection" ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
+    : group === "Collection" ? "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light"
     : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
   return <span className={`px-2 py-0.5 text-xs font-medium rounded ${c}`}>{label}</span>
 }
@@ -67,12 +67,12 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                   className="rounded border-lsc-border dark:border-earth-700"
                 />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Author</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Type</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">ISBN/Barcode</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Author</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Type</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">ISBN/Barcode</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -103,9 +103,9 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80 truncate max-w-xs" title={item.author || "-"}>{item.author || "-"}</td>
+                <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs" title={item.author || "-"}>{item.author || "-"}</td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {getTypeIcon(item.item_type)}
                     <span className="text-sm">{ITEM_TYPES.find((t) => t.value === item.item_type)?.label || item.item_type}</span>
                   </div>

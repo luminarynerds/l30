@@ -26,7 +26,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
       </div>
     )
   }
@@ -79,7 +79,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Email Performance</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Open Rate</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Open Rate</span>
               <span className="text-xl font-bold text-green-600 dark:text-green-400">
                 {analytics.average_open_rate.toFixed(1)}%
               </span>
@@ -91,7 +91,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Click Rate</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Click Rate</span>
               <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
@@ -110,7 +110,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
           <div className="space-y-3">
             {Object.entries(analytics.subscribers_by_frequency).map(([freq, count]) => (
               <div key={freq} className="flex items-center justify-between">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{freq}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{freq}</span>
                 <div className="flex items-center gap-3">
                   <div className="w-24 bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
                     <div

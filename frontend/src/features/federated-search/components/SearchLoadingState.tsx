@@ -70,7 +70,7 @@ export function SearchLoadingState({
     <div className={clsx('space-y-4', className)}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           {status === 'searching' && (
             <>
               <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-safe:animate-spin" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function SearchLoadingState({
           )}
           {status === 'cancelled' && (
             <>
-              <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               <span>Search cancelled</span>
             </>
           )}
@@ -99,7 +99,7 @@ export function SearchLoadingState({
 
         {/* Time Elapsed */}
         {elapsedTimeMs > 0 && (
-          <span className="text-xs text-earth-600 dark:text-earth-300" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
             {formatTime(elapsedTimeMs)}
           </span>
         )}
@@ -123,7 +123,7 @@ export function SearchLoadingState({
       )}
 
       {/* Summary Stats */}
-      <div className="text-xs text-earth-600 dark:text-earth-300 space-y-1">
+      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
         <div className="flex justify-between">
           <span>Sources:</span>
           <span>
@@ -149,7 +149,7 @@ export function SearchLoadingState({
 
       {/* Additional Messages */}
       {status === 'searching' && (
-        <p className="text-xs text-earth-600 dark:text-earth-300 italic">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 italic">
           Searching across multiple sources. Results will appear as they arrive.
         </p>
       )}
@@ -193,7 +193,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
 
       {/* Source Name */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+        <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {formatSourceName(source.source)}
         </div>
         {source.status === 'error' && source.error && (
@@ -211,7 +211,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
           {source.status === 'cancelled' && 'Cancelled'}
         </div>
         {source.timeMs && (
-          <div className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
             {(source.timeMs / 1000).toFixed(1)}s
           </div>
         )}
@@ -261,9 +261,9 @@ function getStatusColor(status: SourceSearchStatus['status']): {
     case 'error':
       return { icon: 'text-red-600', text: 'text-red-600 dark:text-red-400' }
     case 'cancelled':
-      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-300' }
+      return { icon: 'text-earth-600', text: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
     default:
-      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-300' }
+      return { icon: 'text-earth-600', text: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
   }
 }
 

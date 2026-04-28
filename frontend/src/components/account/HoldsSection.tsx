@@ -52,7 +52,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -90,7 +90,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                           : hold.status === 'pending'
                           ? 'bg-amber/20 dark:bg-amber-900/30 text-amber dark:text-amber-300'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                          : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >
                       {hold.status}

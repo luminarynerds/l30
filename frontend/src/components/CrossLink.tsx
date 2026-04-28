@@ -29,7 +29,7 @@ interface CrossLinkProps {
 export default function CrossLink({ text, linkText, href }: CrossLinkProps): React.ReactElement {
   return (
     <div className="bg-earth-50 dark:bg-earth-800 border-l-2 border-lsc-orange p-4 rounded-r-lg mt-6">
-      <p className="text-sm text-earth-600 dark:text-earth-300">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         {text}{' '}
         <Link
           to={href}

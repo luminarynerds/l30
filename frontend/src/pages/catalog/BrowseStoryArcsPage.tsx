@@ -87,19 +87,19 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
           Explore Story Arcs
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg leading-relaxed max-w-3xl mx-auto">
           Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           How to use this page: search by arc name, then open matching issues in the main catalog.
         </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -150,7 +150,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
                       <h3 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                         {arc.name}
                       </h3>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={arc.description}>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={arc.description}>
                         {arc.description}
                       </p>
                     </div>
@@ -176,7 +176,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
           </div>
         </div>
       ) : (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No story arcs found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>

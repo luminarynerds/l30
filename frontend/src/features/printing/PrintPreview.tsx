@@ -18,7 +18,7 @@ export function PrintPreview({ jobName, pageCount, previewUrl }: PrintPreviewPro
             <img src={previewUrl} alt={`Preview of ${jobName}`} className="w-full" />
           </div>
         ) : (
-          <div className="bg-earth-100 dark:bg-earth-800 rounded-lg p-8 text-center text-earth-600 dark:text-earth-300">
+          <div className="bg-earth-100 dark:bg-earth-800 rounded-lg p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             <div className="text-lg mb-2">{jobName}</div>
             <div className="text-sm">{pageCount} page{pageCount !== 1 ? 's' : ''}</div>
           </div>

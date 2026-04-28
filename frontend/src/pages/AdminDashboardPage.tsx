@@ -292,7 +292,7 @@ export default function AdminDashboardPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                   Welcome, {user?.first_name || 'Admin'}
                 </h1>
                 <p className="text-earth-600 dark:text-lsc-cream/70 flex items-center gap-2">
@@ -350,9 +350,9 @@ export default function AdminDashboardPage() {
                   );
                 }
                 return (
-                  <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/20 border border-gray-200 dark:border-gray-800 rounded-lg px-3 py-2">
-                    <Clock className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">System Status: Checking...</span>
+                  <div className="flex items-center gap-2 bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-800 rounded-lg px-3 py-2">
+                    <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">System Status: Checking...</span>
                   </div>
                 );
               })()}
@@ -384,9 +384,9 @@ export default function AdminDashboardPage() {
                     <div className="flex items-start justify-between mb-3">
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
                     </div>
-                    <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-1">{card.title}</h3>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
                     <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{card.description}</p>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-earth-700 dark:text-earth-300">{card.stats}</p>
+                    <p className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">{card.stats}</p>
                   </div>
                 );
                 return card.link ? (

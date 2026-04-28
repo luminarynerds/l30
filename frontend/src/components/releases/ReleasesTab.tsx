@@ -64,7 +64,7 @@ function getAgeRatingBadge(rating: string) {
       )
     case 'teen':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
+        <span className="px-2 py-1 text-xs rounded-full bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light">
           Teen
         </span>
       )

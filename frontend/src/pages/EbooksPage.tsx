@@ -39,7 +39,7 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
       className={clsx(
         'flex-shrink-0 rounded-xl overflow-hidden group relative',
         'bg-gradient-to-b from-white/5 to-white/[0.02] dark:from-white/10 dark:to-white/[0.03]',
-        'border border-white/10 dark:border-white/5',
+        'border border-lsc-white/10 dark:border-white/5',
         'backdrop-blur-sm hover:border-white/20 dark:hover:border-white/15 transition-all duration-300',
         'hover:shadow-lg hover:shadow-black/20 hover:-translate-y-1',
         isLarge ? 'w-48 md:w-56' : 'w-36 md:w-44'
@@ -189,8 +189,8 @@ export default function EbooksPage(): React.ReactElement {
             placeholder={t('placeholder.ebooks.searchTitlesAuthors')}
             className={clsx(
               'w-full pl-12 pr-4 py-3.5 rounded-xl text-lg',
-              'bg-white/80 dark:bg-white/5 backdrop-blur-sm',
-              'border border-lsc-border dark:border-white/10',
+              'bg-lsc-white/80 dark:bg-lsc-white/5 backdrop-blur-sm',
+              'border border-lsc-border dark:border-lsc-white/10',
               'text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-white/30',
               'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
               'transition-all duration-200'
@@ -215,7 +215,7 @@ export default function EbooksPage(): React.ReactElement {
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
                   ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
-                  : 'bg-white/5 border border-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-white/10 hover:border-white/20'
+                  : 'bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-white/10 hover:border-white/20'
               )}
             >
               {opt.label}
@@ -227,7 +227,7 @@ export default function EbooksPage(): React.ReactElement {
           onChange={(e) => setSortBy(e.target.value)}
           className={clsx(
             'px-3 py-1.5 rounded-xl text-sm',
-            'bg-white/5 border border-white/10',
+            'bg-lsc-white/5 border border-lsc-white/10',
             'text-earth-600 dark:text-lsc-cream/60',
             'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
             'transition-all duration-200 cursor-pointer'
@@ -303,7 +303,7 @@ export default function EbooksPage(): React.ReactElement {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-4 h-4" />
               Prev
@@ -314,7 +314,7 @@ export default function EbooksPage(): React.ReactElement {
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               Next
               <ChevronRight className="w-4 h-4" />

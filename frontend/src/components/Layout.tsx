@@ -264,7 +264,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           className={clsx(
             'relative text-lsc-dark dark:text-lsc-cream',
             isSticky
-              ? 'bg-white/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg border-b border-lsc-border dark:border-earth-700'
+              ? 'bg-lsc-white/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg border-b border-lsc-border dark:border-earth-700'
               : 'bg-lsc-white dark:bg-earth-950 border-b border-lsc-border dark:border-earth-700'
           )}
         >
@@ -276,7 +276,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Library name — desktop only */}
               <Link
                 to="/"
-                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-normal"
+                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-normal"
               >
                 <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 {branding.library_short_name}
@@ -669,7 +669,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Mobile: Library name + Search/Notifications */}
               <Link
                 to="/"
-                className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-lsc-cream whitespace-normal"
+                className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('components.layout.l30Library')}</span>

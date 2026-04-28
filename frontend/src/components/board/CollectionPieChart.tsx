@@ -19,7 +19,7 @@ export function CollectionPieChart({ data }: { data: ReportStats }) {
 
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Library className="w-5 h-5 text-purple-600" />
         Collection Status
       </h3>
@@ -45,11 +45,11 @@ export function CollectionPieChart({ data }: { data: ReportStats }) {
         </PieChart>
       </ResponsiveContainer>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div className="text-earth-600 dark:text-earth-300">
-          Total Titles: <span className="font-medium text-earth-900 dark:text-lsc-cream">{data.collection.total_titles.toLocaleString()}</span>
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          Total Titles: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{data.collection.total_titles.toLocaleString()}</span>
         </div>
-        <div className="text-earth-600 dark:text-earth-300">
-          Availability: <span className="font-medium text-earth-900 dark:text-lsc-cream">{data.collection.availability_rate.toFixed(1)}%</span>
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          Availability: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{data.collection.availability_rate.toFixed(1)}%</span>
         </div>
       </div>
     </div>

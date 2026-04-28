@@ -324,7 +324,7 @@ export default function DemoLandingPage(): React.ReactElement {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
                 &ldquo;We evaluated three ILS platforms. L30 was the only one our staff could use without training.&rdquo;
               </p>
               <footer className="text-sm">
@@ -334,7 +334,7 @@ export default function DemoLandingPage(): React.ReactElement {
             </blockquote>
 
             <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
                 &ldquo;The accessibility features are not an afterthought. My patrons with disabilities noticed the difference on day one.&rdquo;
               </p>
               <footer className="text-sm">
@@ -344,7 +344,7 @@ export default function DemoLandingPage(): React.ReactElement {
             </blockquote>
 
             <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
                 &ldquo;We went from evaluation to live in two weeks. No vendor calls, no contracts, no surprises.&rdquo;
               </p>
               <footer className="text-sm">

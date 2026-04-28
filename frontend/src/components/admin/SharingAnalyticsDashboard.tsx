@@ -214,7 +214,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Social Sharing Analytics
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Track and analyze social media sharing metrics across the library
             </p>
           </div>
