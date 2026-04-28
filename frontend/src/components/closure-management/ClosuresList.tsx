@@ -91,7 +91,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
               <div>
-                <h3 className="text-lg font-bold text-red-900 dark:text-red-200">
+                <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200">
                   Active Closure Today
                 </h3>
                 <p className="text-red-700 dark:text-red-300 font-medium mt-1">
@@ -169,7 +169,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
       {/* Upcoming Closures */}
       {upcomingClosures.length > 0 && (
         <div>
-          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Upcoming Closures
           </h3>
           <div className="space-y-3">

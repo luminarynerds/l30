@@ -54,7 +54,7 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
 
         <div className="space-y-4">
           <div>
-            <h3 className="font-semibold text-lg">{courseTitle}</h3>
+            <h3 className="font-serif font-semibold text-lg">{courseTitle}</h3>
             {courseDescription && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{courseDescription}</p>
             )}

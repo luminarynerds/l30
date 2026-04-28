@@ -212,7 +212,7 @@ export default function AISaidWhatLab() {
           {/* Progress */}
           <div className="bg-gradient-to-r from-lsc-orange to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
-              <h1 className="text-xl font-bold">AI Said What?</h1>
+              <h1 className="font-serif text-xl font-bold">AI Said What?</h1>
               <span className="text-amber-100">
                 Round {currentRound + 1} of {ROUNDS.length}
               </span>

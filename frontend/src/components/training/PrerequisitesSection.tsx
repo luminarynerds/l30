@@ -34,7 +34,7 @@ export default function PrerequisitesSection({
       <div className="mb-6">
         <h2
           id="prerequisites-heading"
-          className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"
         >
           <Link2 className="w-5 h-5" aria-hidden="true" />
           Prerequisites

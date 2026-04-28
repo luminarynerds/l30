@@ -405,7 +405,7 @@ export default function InventoryManagementPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedAudit.name}</h2>
+                    <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedAudit.name}</h2>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{selectedAudit.location || 'All locations'}</p>
                   </div>
                   <div className="flex gap-2">
@@ -563,7 +563,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <div className="flex items-start gap-4">
                   <CheckCircle className="w-8 h-8 text-green-500 flex-shrink-0" />
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {lookupResult.catalog_item?.title ?? 'Unknown Item'}
                     </h3>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{lookupResult.catalog_item?.author ?? '-'}</p>

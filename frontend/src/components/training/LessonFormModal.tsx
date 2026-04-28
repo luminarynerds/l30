@@ -41,7 +41,7 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
         <div className="p-6">
           <h3
             id="lesson-form-title"
-            className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+            className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
           >
             {editingLesson.lessonIndex !== null ? 'Edit Lesson' : 'Add Lesson'}
           </h3>

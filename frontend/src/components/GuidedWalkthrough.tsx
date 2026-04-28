@@ -113,7 +113,7 @@ export default function GuidedWalkthrough({
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+              <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Need Extra Help?
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
@@ -220,7 +220,7 @@ export default function GuidedWalkthrough({
 
         {/* Main Content */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             {currentStep.title}
           </h2>
 

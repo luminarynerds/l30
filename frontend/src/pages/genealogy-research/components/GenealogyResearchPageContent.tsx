@@ -86,7 +86,7 @@ export default function GenealogyResearchPage() {
                 className="text-left p-6 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-amber-400 hover:shadow-lg transition-all"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
                     {project.name}
                   </h3>
                   {project.is_public && (
@@ -190,7 +190,7 @@ function CreateProjectModal({ onClose, onCreate }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6">
-        <h2 className="text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">
+        <h2 className="font-serif text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">
           New Research Project
         </h2>
         <div className="space-y-4">

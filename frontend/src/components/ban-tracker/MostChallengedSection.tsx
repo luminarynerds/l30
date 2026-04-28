@@ -28,7 +28,7 @@ export function MostChallengedSection({
           <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
           <h2
             id="most-challenged-heading"
-            className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Most Challenged Books
           </h2>

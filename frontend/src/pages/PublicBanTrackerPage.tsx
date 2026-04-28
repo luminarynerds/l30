@@ -265,7 +265,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="book-list-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Ban Reports
           </h2>
@@ -375,7 +375,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
               id="type-breakdown-heading"
-              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               By Action Type
             </h2>
@@ -422,7 +422,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             <FileQuestion className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
               id="report-ban-heading"
-              className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
               Report a Book Ban
             </h2>
@@ -484,7 +484,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
               id="about-data-heading"
-              className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
               About This Data
             </h2>
@@ -529,7 +529,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             <Globe className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <h2
               id="resources-heading"
-              className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
               Learn More
             </h2>
@@ -612,7 +612,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         <div className="flex items-start gap-4">
           <Megaphone className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Make Your Voice Heard
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm leading-relaxed mb-4 max-w-2xl">

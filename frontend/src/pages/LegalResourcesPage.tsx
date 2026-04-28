@@ -557,7 +557,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                     <div className="flex-1">
                       <div className="flex items-start gap-3 mb-2">
-                        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
+                        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                         {clinic.is_virtual && (
                           <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
                             Virtual
@@ -697,7 +697,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <Globe aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
                     Removing Your Information from Google Search
                   </h3>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

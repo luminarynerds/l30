@@ -121,7 +121,7 @@ export default function EscalationModal({
         {/* Header */}
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
-            <h2 id="escalation-modal-heading" className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 id="escalation-modal-heading" className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50">
               Get Support
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

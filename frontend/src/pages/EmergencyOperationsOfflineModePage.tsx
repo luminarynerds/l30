@@ -238,7 +238,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             {/* Sync Statistics */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <h3 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
                 <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Data Synchronization Progress
               </h3>
@@ -289,7 +289,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
             {/* Affected Services */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-              <h3 className="text-xl font-bold mb-4">Affected Services</h3>
+              <h3 className="font-serif text-xl font-bold mb-4">Affected Services</h3>
 
               <div className="space-y-2">
                 {offlineStatus?.affected_services?.map((service: string) => (
@@ -322,7 +322,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
         {/* Paper Backup Information */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6 mb-8">
-          <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
             <FileText className="w-5 h-5 text-orange-600" />
             Paper Backup Procedures
           </h3>

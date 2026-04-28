@@ -69,7 +69,7 @@ export default function AddRoleModal({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Create New Role
             </h2>
             <button

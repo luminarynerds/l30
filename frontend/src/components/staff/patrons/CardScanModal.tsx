@@ -75,7 +75,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Barcode className="w-6 h-6 text-lsc-orange" />
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Patron Card Scan
             </h2>
           </div>

@@ -363,7 +363,7 @@ export default function TechSupportPage(): React.ReactElement {
                     <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
+                          <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             cls.level === 'Beginner'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
@@ -421,7 +421,7 @@ export default function TechSupportPage(): React.ReactElement {
                     <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
                       <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
                     </div>
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
+                    <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{option.description}</p>
                     <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                       <p className="flex items-center justify-center gap-2">

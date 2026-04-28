@@ -48,7 +48,7 @@ export default function ModulesSection({
       <div className="flex items-center justify-between mb-6">
         <h2
           id="modules-heading"
-          className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
         >
           Modules & Lessons
         </h2>

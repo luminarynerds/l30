@@ -276,7 +276,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           <Users className="w-6 h-6 text-green-600" />
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{hub.hub_name}</h3>
+                          <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{hub.hub_name}</h3>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
                             <MapPin className="w-4 h-4" />
                             {hub.location_description}
@@ -397,7 +397,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         {/* Available Hubs for Activation */}
         {hubs.filter((h) => !h.is_active).length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-xl font-bold mb-4">Available Hubs (Inactive)</h2>
+            <h2 className="font-serif text-xl font-bold mb-4">Available Hubs (Inactive)</h2>
             <div className="space-y-3">
               {hubs
                 .filter((h) => !h.is_active)

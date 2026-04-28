@@ -59,7 +59,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">New Research Note</h2>
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">New Research Note</h2>
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>

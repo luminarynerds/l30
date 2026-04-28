@@ -580,7 +580,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Dna className="w-5 h-5 text-purple-500" />
           Add DNA Profile
         </h2>
@@ -709,7 +709,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
-        <h2 className="text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Record DNA Match</h2>
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Record DNA Match</h2>
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Matching Profile *</label>

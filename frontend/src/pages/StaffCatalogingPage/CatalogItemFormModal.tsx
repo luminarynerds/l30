@@ -112,7 +112,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
           <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
+              <h3 className="font-serif text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
                 Import from Library of Congress
               </h3>
             </div>

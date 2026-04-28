@@ -454,7 +454,7 @@ export default function BoardMeetingsPage() {
         /* Search results view */
         <section aria-label="Search results">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Search Results
               {!searchLoading && (
                 <span className="ml-2 text-base font-normal text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -493,7 +493,7 @@ export default function BoardMeetingsPage() {
         /* Default view: upcoming + past */
         <>
           <section className="mb-12" aria-label="Upcoming meetings">
-            <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
+            <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
             {upcomingMeetings.length === 0 ? (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
                 No upcoming meetings scheduled. Check back soon.
@@ -509,7 +509,7 @@ export default function BoardMeetingsPage() {
 
           {pastMeetings.length > 0 && (
             <section aria-label="Past meetings">
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
+              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
               <div className="grid gap-4">
                 {pastMeetings.map((meeting) => (
                   <MeetingCard key={meeting.id} meeting={meeting} />

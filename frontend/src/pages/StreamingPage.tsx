@@ -383,7 +383,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           >
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
-                <h2 id="streaming-item-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedItem.title}</h2>
+                <h2 id="streaming-item-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedItem.title}</h2>
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"

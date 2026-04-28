@@ -257,7 +257,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     </div>
                     {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                     <h2
-                      className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange"
+                      className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange"
                       onClick={() => setSelectedAnnouncement(announcement)}
                     >
                       {announcement.title}

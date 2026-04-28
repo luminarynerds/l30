@@ -271,7 +271,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       {showCreateForm && (
         <div className="mb-6 p-6 rounded-xl border-2 border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
               Create New List
             </h3>
             <button
@@ -381,7 +381,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
                       {list.name}
                     </h3>
                     {list.is_public ? (

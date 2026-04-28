@@ -218,7 +218,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
             <div className="px-4 sm:px-6 py-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-xl font-bold flex items-center gap-3">
+                  <h3 className="font-serif text-xl font-bold flex items-center gap-3">
                     <Activity className="w-6 h-6" aria-hidden="true" />
                     Dependency Health
                   </h3>
@@ -354,7 +354,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
               {data.checks.cache && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <HardDrive className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Cache Status
                   </h2>
@@ -376,7 +376,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
               {data.checks.scheduler.jobs && data.checks.scheduler.jobs.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Scheduled Jobs ({data.checks.scheduler.jobs.length})
                   </h2>
@@ -410,7 +410,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
               {data.checks.websockets.patron?.channel_subscriptions &&
                 Object.keys(data.checks.websockets.patron.channel_subscriptions).length > 0 && (
                   <div>
-                    <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                    <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                       <Wifi className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                       WebSocket Channel Subscriptions
                     </h2>

@@ -130,7 +130,7 @@ export default function OurStoryPage() {
 
         <div className="relative container mx-auto px-4 py-24 md:py-32">
           <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
               Our Story
             </h1>
             {data.story_intro && (
@@ -393,7 +393,7 @@ export default function OurStoryPage() {
                 <Sparkles className="h-5 w-5" />
                 <span className="font-medium">Our Vision</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              <h2 className="font-serif text-3xl md:text-4xl font-bold text-white mb-6">
                 Where We're Going
               </h2>
               <p className="text-xl md:text-2xl text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed font-serif italic">

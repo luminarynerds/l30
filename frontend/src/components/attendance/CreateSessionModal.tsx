@@ -44,7 +44,7 @@ export function CreateSessionModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 id="attendance-session-title" className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">New Attendance Session</h2>
+          <h2 id="attendance-session-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">New Attendance Session</h2>
           <button onClick={onClose} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>

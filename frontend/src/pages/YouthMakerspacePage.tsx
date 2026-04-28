@@ -316,7 +316,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       )}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cert.type}</h3>
+                      <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{cert.type}</h3>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-2">{cert.description}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration: {cert.duration}</p>
                       {cert.completedDate && (

@@ -158,7 +158,7 @@ export default function AdminCourseTemplatesPage() {
       {selectedTemplate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
             </h2>
 

@@ -331,7 +331,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
-        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
+        <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- Balance: {formatCurrency(fine.balance)}
         </p>
@@ -414,7 +414,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
-        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
+        <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- {formatCurrency(fine.balance)} balance
         </p>

@@ -28,7 +28,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
             <div className="flex items-start gap-4 mb-4">
               <AgentAvatar agent={agent} size="lg" />
               <div className="flex-1 min-w-0">
-                <h4 className="text-lg font-bold text-earth-700 dark:text-lsc-cream">
+                <h4 className="font-serif text-lg font-bold text-earth-700 dark:text-lsc-cream">
                   {agent.name}
                 </h4>
                 <p className={clsx('text-sm font-medium', zone.colors.text)}>

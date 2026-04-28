@@ -87,7 +87,7 @@ export default function MoodResultsPage() {
           </div>
         )}
         {quietMode && (
-          <h1 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             Browse results ({items.length})
           </h1>
         )}

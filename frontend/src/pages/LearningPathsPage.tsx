@@ -35,7 +35,7 @@ export default function LearningPathsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
+        <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
       </div>
 

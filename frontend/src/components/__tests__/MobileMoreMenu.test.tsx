@@ -78,7 +78,7 @@ const MobileMoreMenu = ({
             data-testid="menu-dialog"
           >
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">More</h2>
+              <h2 className="font-serif text-lg font-semibold">More</h2>
               <button
                 onClick={handleClose}
                 aria-label={t('aria.__tests__.closeMenu')}

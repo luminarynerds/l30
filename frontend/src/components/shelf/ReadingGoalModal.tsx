@@ -55,7 +55,7 @@ export default function ReadingGoalModal({
       >
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 w-full max-w-sm p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               {currentTarget ? 'Edit' : 'Set'} Reading Goal
             </h2>

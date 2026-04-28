@@ -109,7 +109,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{monthName}</h3>
+        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{monthName}</h3>
         <div className="flex gap-2">
           <button
             onClick={handlePrevMonth}
@@ -182,7 +182,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition border-l-4 border-earth-600 dark:border-earth-400">
-      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">{slot.title}</h3>
+      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">{slot.title}</h3>
 
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
 
@@ -320,7 +320,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
       {showConfirmation && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-            <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Cancel Booking?</h3>
+            <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Cancel Booking?</h3>
 
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               Are you sure you want to cancel this consultation with <strong>{registration.title}</strong> on{' '}
@@ -638,7 +638,7 @@ export default function LibrarianConsultationPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Librarian Consultations</h1>
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Librarian Consultations</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Schedule one-on-one consultations with our expert librarians to discuss reading programs, curriculum integration, and more.
           </p>
@@ -715,7 +715,7 @@ export default function LibrarianConsultationPage() {
 
                   {consultationTypes.length > 0 && (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h3>
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h3>
                       <div className="space-y-2">
                         <button
                           onClick={() => setFilterType('')}

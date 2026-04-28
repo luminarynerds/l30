@@ -217,7 +217,7 @@ export function IndieBorrowsTab() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Indie Books</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Indie Books</h2>
         <Link to="/indie/my-borrows" className="text-sm text-lsc-blue hover:underline">View all</Link>
       </div>
       <div className="space-y-3">

@@ -183,7 +183,7 @@ export default function ReadingAmbassadorPage() {
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
           <div>
-            <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Reading Ambassadors
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -314,7 +314,7 @@ export default function ReadingAmbassadorPage() {
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                       {cert.teacher_name}
                     </h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{cert.school_name}</p>

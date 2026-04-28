@@ -269,7 +269,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{service.service_name}</h3>
+                      <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{service.service_name}</h3>
                       {service.service_description && (
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{service.service_description}</p>
                       )}

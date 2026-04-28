@@ -250,7 +250,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
             <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-education-primary" />
                   Reading Programs
                 </h2>
@@ -295,7 +295,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <div className="space-y-6">
             {/* School Badges */}
             <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                 School Badges
               </h3>
@@ -327,7 +327,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
 
             {/* Reading Progress Summary */}
             <div className="bg-gradient-to-br from-education-primary/10 to-education-secondary/10 dark:from-education-primary/20 dark:to-education-secondary/20 rounded-lg border border-education-primary/20 dark:border-education-primary/30 p-6">
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
                 Class Progress
               </h3>
               <div className="space-y-3">
@@ -354,7 +354,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         {/* Reading Lists Section */}
         <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
           <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Shared Reading Lists
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

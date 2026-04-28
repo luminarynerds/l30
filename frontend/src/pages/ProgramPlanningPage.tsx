@@ -508,7 +508,7 @@ function TemplateDetailModal({
         onClick={e => e.stopPropagation()}
       >
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-          <h2 id="template-detail-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{template.name}</h2>
+          <h2 id="template-detail-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{template.name}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
           </button>
@@ -789,7 +789,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-          <h2 id="create-template-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">New Template</h2>
+          <h2 id="create-template-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">New Template</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
           </button>
@@ -1091,7 +1091,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-          <h2 id="copy-from-program-title" className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{t('programPlanning.copyFromPastProgram')}</h2>
+          <h2 id="copy-from-program-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{t('programPlanning.copyFromPastProgram')}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
           </button>

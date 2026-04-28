@@ -78,7 +78,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
       <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 id="generator-form-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="generator-form-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Generate Custom Report
             </h2>
             <button onClick={onClose} aria-label="Close" className="text-earth-600 hover:text-earth-900 dark:text-earth-200 dark:hover:text-earth-100">

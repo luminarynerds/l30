@@ -24,7 +24,7 @@ export default function ResourcesTab({
   return (
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           Staff with Medical Training
         </h3>
@@ -59,7 +59,7 @@ export default function ResourcesTab({
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Zap className="w-6 h-6 text-yellow-600" />
           AED (Automated External Defibrillator) Locations
         </h3>
@@ -98,7 +98,7 @@ export default function ResourcesTab({
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
-        <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Home className="w-6 h-6 text-green-600" />
           First Aid Kit Locations
         </h3>

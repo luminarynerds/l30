@@ -58,7 +58,7 @@ export default function YouthPage(): React.ReactElement {
       icon={Baby}
     >
       <section>
-        <h2 className="text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           Every program is free with a library card and led by staff who specialize in youth learning.
         </p>

@@ -125,7 +125,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
               <div>
                 {seriesDetail && (
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 mb-4">
-                    <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{seriesDetail.title}</h2>
+                    <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{seriesDetail.title}</h2>
                     <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{seriesDetail.publisher} {seriesDetail.publisher_imprint ? `/ ${seriesDetail.publisher_imprint}` : ''}</p>
                     {seriesDetail.description && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{seriesDetail.description}</p>}
                     <div className="flex flex-wrap gap-2 mt-3">

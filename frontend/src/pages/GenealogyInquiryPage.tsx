@@ -544,7 +544,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h3 className="font-semibold text-green-900 dark:text-green-100 text-lg mb-1">
+              <h3 className="font-serif font-semibold text-green-900 dark:text-green-100 text-lg mb-1">
                 Inquiry Submitted Successfully!
               </h3>
               <p className="text-green-800 dark:text-green-200 text-sm">

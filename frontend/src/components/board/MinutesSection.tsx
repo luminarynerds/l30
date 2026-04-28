@@ -376,7 +376,7 @@ export default function MinutesSection({
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       Meeting #{minutesItem.meeting_id} Minutes
                     </h3>
                     <span
@@ -484,7 +484,7 @@ export default function MinutesSection({
             })
             return Object.entries(grouped).map(([, { label: monthYear, items }]) => (
               <div key={monthYear}>
-                <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {monthYear}
                 </h3>
                 <div className="relative border-l-2 border-lsc-orange/30 ml-4 space-y-6">
@@ -607,7 +607,7 @@ export default function MinutesSection({
       {approveConfirm && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Approve Minutes?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

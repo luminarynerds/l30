@@ -81,7 +81,7 @@ export const EventMarketingDashboard: React.FC = () => {
       <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Event Marketing Automation
           </h1>
           <a

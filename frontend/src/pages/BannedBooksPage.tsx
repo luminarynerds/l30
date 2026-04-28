@@ -157,7 +157,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Challenge Statistics
           </h2>
           <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
@@ -220,7 +220,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Learn About Intellectual Freedom
           </h2>
         </div>
@@ -313,7 +313,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <AlertTriangle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Our Challenge Stories
           </h2>
         </div>
@@ -400,7 +400,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <FileText className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Request for Reconsideration
           </h2>
         </div>

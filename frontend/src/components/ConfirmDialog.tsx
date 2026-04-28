@@ -180,7 +180,7 @@ export default function ConfirmDialog({
               </div>
               <h2
                 id={dialogId}
-                className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2"
+                className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2"
               >
                 {title}
               </h2>

@@ -52,7 +52,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
     <div>
       {/* Booking Form */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
           Reserve Equipment Time
         </h3>
 
@@ -189,7 +189,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
 
       {/* My Bookings Section */}
       <div className="mt-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
           Your Upcoming Reservations
         </h3>
         {reservationsLoading ? (

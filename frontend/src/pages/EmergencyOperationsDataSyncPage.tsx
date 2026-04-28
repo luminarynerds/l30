@@ -219,7 +219,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
         {/* Overall Progress Bar */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6 mb-8">
-          <h3 className="font-bold text-lg mb-4">Overall Sync Progress</h3>
+          <h3 className="font-serif font-bold text-lg mb-4">Overall Sync Progress</h3>
 
           <div className="space-y-3">
             <div>
@@ -301,7 +301,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
         {/* Sync Items List */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="p-4 bg-earth-100 dark:bg-earth-700 border-b-2 border-lsc-border dark:border-earth-700">
-            <h3 className="font-bold text-lg">
+            <h3 className="font-serif font-bold text-lg">
               Sync Queue ({filteredItems.length} {filterStatus || filterEntityType ? "filtered" : "total"})
             </h3>
           </div>

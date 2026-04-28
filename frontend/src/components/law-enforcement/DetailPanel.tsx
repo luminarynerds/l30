@@ -95,7 +95,7 @@ export function DetailPanel({
       >
         <div className="sticky top-0 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex items-center justify-between">
           <div className="flex-1">
-            <h2 id="detail-panel-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="detail-panel-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               {request.tracking_number}
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

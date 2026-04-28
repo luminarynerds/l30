@@ -44,7 +44,7 @@ export default function GenerateReportModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Generate Annual Report</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Generate Annual Report</h2>
           <button
             onClick={onClose}
             disabled={isLoading}

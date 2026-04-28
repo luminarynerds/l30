@@ -66,7 +66,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
           <div className="flex items-start gap-3 flex-1">
             <AlertCircle className="w-6 h-6 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-lg">
+              <h3 className="font-serif font-bold text-lg">
                 {branchName} is Closed Today
               </h3>
               <p className="text-red-100 mt-1 font-medium">

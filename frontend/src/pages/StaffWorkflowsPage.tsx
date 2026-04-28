@@ -231,7 +231,7 @@ function WorkflowDetail({
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{workflow.name}</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{workflow.name}</h2>
           {workflow.description && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{workflow.description}</p>
           )}

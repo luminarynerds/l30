@@ -225,7 +225,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       <div className={`${styles.header} px-4 py-3 flex items-start gap-3`}>
         <IconComponent size={20} className="flex-shrink-0 mt-0.5" />
         <div className="flex-1">
-          <h3 className="font-bold text-lg">{problem.title}</h3>
+          <h3 className="font-serif font-bold text-lg">{problem.title}</h3>
         </div>
       </div>
 

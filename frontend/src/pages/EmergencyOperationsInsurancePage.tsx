@@ -135,7 +135,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
         {/* Documentation Guidelines */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
               <FileText className="w-5 h-5 text-lsc-orange" />
               Required Documentation
             </h3>
@@ -151,7 +151,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
-            <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+            <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
               <Clock className="w-5 h-5 text-orange-600" />
               Claims Timeline
             </h3>
@@ -190,7 +190,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{claim.incident_type}</h3>
+                  <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{claim.incident_type}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{claim.incident_description}</p>
                 </div>
 

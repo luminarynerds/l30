@@ -81,7 +81,7 @@ export default function QuickAnswers() {
               {selectedAnswer.category}
             </span>
           </div>
-          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             {selectedAnswer.title}
           </h3>
           {selectedAnswer.description && (

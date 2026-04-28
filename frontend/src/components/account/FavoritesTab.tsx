@@ -51,7 +51,7 @@ export function FavoritesTab({
             <div key={favorite.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
                   {favorite.catalog_item.author && (
                     <p className="text-lsc-dark/70 text-sm mt-1">{t('account.byAuthor')} {favorite.catalog_item.author}</p>
                   )}

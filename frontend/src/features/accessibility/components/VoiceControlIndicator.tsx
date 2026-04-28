@@ -145,7 +145,7 @@ export function VoiceControlIndicator() {
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2
                 id="voice-help-title"
-                className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+                className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
               >
                 Voice Commands
               </h2>

@@ -88,7 +88,7 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             {entry ? 'Edit Cost Entry' : 'Create Cost Entry'}
           </h2>
           <button onClick={onClose} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300">

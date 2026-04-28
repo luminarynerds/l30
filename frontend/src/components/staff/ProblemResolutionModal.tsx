@@ -201,7 +201,7 @@ export default function ProblemResolutionModal({
           <div className="flex items-start gap-4 flex-1">
             <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{problem.title}</h2>
+              <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{problem.title}</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{problem.description}</p>
             </div>
           </div>

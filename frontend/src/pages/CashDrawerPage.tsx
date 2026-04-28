@@ -492,7 +492,7 @@ export default function CashDrawerPage() {
             {noSession && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6 max-w-md mx-auto text-center">
                 <Banknote size={48} className="mx-auto text-earth-600 mb-4" />
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                   Open Cash Drawer
                 </h2>
                 <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -732,7 +732,7 @@ export default function CashDrawerPage() {
                 {showReconcile && (
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6 space-y-4 border-2 border-lsc-border dark:border-earth-600">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                         <Calculator size={20} /> Reconcile & Close
                       </h3>
                       <button

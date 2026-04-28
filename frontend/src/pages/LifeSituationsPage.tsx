@@ -239,7 +239,7 @@ export default function LifeSituationsPage(): React.ReactElement {
             <Users aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Community Resources
             </h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">

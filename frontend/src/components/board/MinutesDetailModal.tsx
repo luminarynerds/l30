@@ -105,7 +105,7 @@ Generated on: ${new Date().toLocaleDateString()}
 
           {/* Minutes Content */}
           <div>
-            <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+            <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
               Meeting Notes
             </h3>
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
@@ -118,7 +118,7 @@ Generated on: ${new Date().toLocaleDateString()}
           {/* Sections */}
           {minutes.sections && minutes.sections.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
                 Meeting Sections
               </h3>
               <div className="space-y-3">

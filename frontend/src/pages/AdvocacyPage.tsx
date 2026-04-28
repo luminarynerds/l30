@@ -265,7 +265,7 @@ function RepLevelSection({
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
         <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           {getLevelLabel(level)}
         </h3>
         <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">({reps.length})</span>
@@ -473,7 +473,7 @@ export default function AdvocacyPage(): React.ReactElement {
             <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
             <h2
               id="ban-stats-heading"
-              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               The Scale of the Problem
             </h2>
@@ -526,7 +526,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               <h2
                 id="most-targeted-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
               >
                 Most Targeted Books
               </h2>
@@ -577,7 +577,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <h2
                 id="state-bans-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
               >
                 Where to Focus Your Letters
               </h2>
@@ -624,7 +624,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="reps-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Find Your Representatives
           </h2>
@@ -753,7 +753,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="letter-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Write a Letter
           </h2>
@@ -892,7 +892,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="resources-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Advocacy Resources
           </h2>

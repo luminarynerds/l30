@@ -136,7 +136,7 @@ export default function RealOrFakeLab() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
-              <h1 className="text-xl font-bold">Real or Fake?</h1>
+              <h1 className="font-serif text-xl font-bold">Real or Fake?</h1>
               <span className="text-pink-100">{currentRound + 1} of {ROUNDS.length}</span>
             </div>
           </div>
