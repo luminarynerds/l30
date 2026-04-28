@@ -85,7 +85,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Bottom Navigation - Mobile Only */}
       {isMobile && (
-        <nav aria-label={t('aria.__tests__.bottomNavigation')} className="bottom-nav fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark shadow-top">
+        <nav aria-label={t('aria.__tests__.bottomNavigation')} className="bottom-nav fixed bottom-0 left-0 right-0 bg-lsc-white dark:bg-lsc-dark shadow-top">
           <ul className="flex justify-around items-center py-2">
             <li>
               <a

@@ -509,7 +509,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white rounded-t-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 bg-lsc-white/10 dark:bg-lsc-white/10 rounded-xl flex items-center justify-center flex-shrink-0">
               <Shield aria-hidden="true" className="w-6 h-6 text-lsc-cream dark:text-lsc-cream" />
             </div>
             {!collapsed && (
@@ -522,7 +522,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           {isMobile && onClose && (
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+              className="p-2 hover:bg-lsc-white/20 rounded-lg transition-colors"
               aria-label={t('aria.staff.closeSidebar')}
             >
               <X className="w-5 h-5" />

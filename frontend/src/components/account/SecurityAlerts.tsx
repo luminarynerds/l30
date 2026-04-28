@@ -79,7 +79,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-lsc-white rounded-full transition-transform ${
                 newLogin ? 'translate-x-5' : ''
               }`}
             />
@@ -109,7 +109,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-lsc-white rounded-full transition-transform ${
                 changes ? 'translate-x-5' : ''
               }`}
             />

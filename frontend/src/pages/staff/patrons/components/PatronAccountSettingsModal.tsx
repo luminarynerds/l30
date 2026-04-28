@@ -260,7 +260,7 @@ function ToggleRow({ label, description, checked, onChange }: ToggleRowProps) {
           }`}
         >
           <span
-            className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+            className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-lsc-white shadow-sm ring-0 transition-transform ${
               checked ? "translate-x-4" : "translate-x-0"
             }`}
           />

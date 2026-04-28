@@ -239,7 +239,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={refresh}
                     disabled={loading}
                     aria-label="Refresh health data now"
-                    className="p-2 rounded-lg bg-lsc-white/90 dark:bg-earth-800/40 hover:bg-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
+                    className="p-2 rounded-lg bg-lsc-white/90 dark:bg-earth-800/40 hover:bg-lsc-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
                   >
                     <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
                   </button>
@@ -248,7 +248,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={() => setAutoRefresh(!autoRefresh)}
                     aria-pressed={autoRefresh}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-white/20 hover:bg-white/30 text-white'
+                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
                     }`}
                   >
                     {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}

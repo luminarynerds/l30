@@ -143,7 +143,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
                     toast.dismiss(toastInstance.id)
                     await executeUndo(newAction, config)
                   }}
-                  className="px-3 py-1 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
+                  className="px-3 py-1 bg-lsc-white/20 hover:bg-lsc-white/30 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
                   aria-label={t('aria.common.undoActionButton')}
                 >
                   Undo

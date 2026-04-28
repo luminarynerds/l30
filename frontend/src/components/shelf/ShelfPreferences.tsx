@@ -29,7 +29,7 @@ export default function ShelfPreferences() {
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${
                 preferences.show_reading_activity ? 'translate-x-6' : 'translate-x-1'
               }`}
             />
@@ -52,7 +52,7 @@ export default function ShelfPreferences() {
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${
                 preferences.show_pace_stats ? 'translate-x-6' : 'translate-x-1'
               }`}
             />

@@ -215,7 +215,7 @@ export default function EbooksPage(): React.ReactElement {
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
                   ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
-                  : 'bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-white/10 hover:border-white/20'
+                  : 'bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-lsc-white/10 hover:border-white/20'
               )}
             >
               {opt.label}
@@ -303,7 +303,7 @@ export default function EbooksPage(): React.ReactElement {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-lsc-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-4 h-4" />
               Prev
@@ -314,7 +314,7 @@ export default function EbooksPage(): React.ReactElement {
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="flex items-center gap-1 px-4 py-2 rounded-xl bg-lsc-white/5 dark:bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/60 hover:bg-lsc-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               Next
               <ChevronRight className="w-4 h-4" />

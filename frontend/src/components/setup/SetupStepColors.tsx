@@ -96,7 +96,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
               }`}
             >
               {selected && (
-                <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-earth-900 dark:bg-white flex items-center justify-center z-10">
+                <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-earth-900 dark:bg-lsc-white flex items-center justify-center z-10">
                   <Check aria-hidden="true" className="w-4 h-4 text-white dark:text-earth-900" />
                 </div>
               )}

@@ -186,7 +186,7 @@ export default function AskLibrarianPage() {
                   <div>
                     <h2 className="font-serif text-xl font-bold">
                       {chatSession.agent.name}
-                      <span className="ml-2 text-xs font-medium bg-white/20 px-1.5 py-0.5 rounded">(AI)</span>
+                      <span className="ml-2 text-xs font-medium bg-lsc-white/20 px-1.5 py-0.5 rounded">(AI)</span>
                     </h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
