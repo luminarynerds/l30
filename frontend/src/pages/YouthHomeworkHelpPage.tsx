@@ -191,7 +191,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Info Banner */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
@@ -255,7 +255,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                   {subject.icon}
                 </div>
                 {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
                 ) : (
                   <span className={`text-sm font-semibold ${selectedSubject === subject.id ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
                     {getSubjectResourceCount(subject.id)}
@@ -291,7 +291,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
           </h2>
           {isLoading ? (
             <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm">Loading...</span>
             </div>
           ) : (

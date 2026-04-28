@@ -76,7 +76,7 @@ export default function CompletePage(): React.ReactElement {
           <div className="mx-auto w-16 h-16 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center">
             <PartyPopper className="w-8 h-8 text-sage-600 dark:text-sage-400" aria-hidden="true" />
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             You&apos;re all set{user?.first_name ? `, ${user.first_name}` : ''}!
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -111,7 +111,7 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Personalized recommendations based on genres */}
         {displayGenres.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Recommended for you
@@ -137,7 +137,7 @@ export default function CompletePage(): React.ReactElement {
         )}
 
         {/* Things to try checklist */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Things to try
           </h2>
@@ -162,7 +162,7 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Reading goal */}
         {status?.reading_goal && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-sage-600" aria-hidden="true" />
               Reading Goal

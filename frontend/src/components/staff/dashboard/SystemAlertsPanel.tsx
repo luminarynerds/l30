@@ -68,7 +68,7 @@ const SystemAlertsPanel: React.FC = () => {
     },
     info: {
       bg: 'bg-earth-50 dark:bg-earth-800/20',
-      border: 'border-earth-200 dark:border-earth-700',
+      border: 'border-lsc-border dark:border-earth-700',
       icon: <Info className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />,
       badge: 'bg-earth-100 dark:bg-earth-800/40 text-earth-800 dark:text-lsc-orange-light/80',
     },
@@ -90,7 +90,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <h4 className="font-semibold text-earth-900 dark:text-white">
+                <h4 className="font-semibold text-earth-900 dark:text-lsc-cream">
                   {alert.title}
                 </h4>
                 <span className={`${style.badge} text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap`}>

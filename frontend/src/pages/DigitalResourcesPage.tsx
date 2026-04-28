@@ -183,7 +183,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
             {/* Privacy & Transparency section */}
             {resource.privacyPolicyUrl && (
-              <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-earth-200 dark:border-earth-700">
+              <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex items-start gap-3">
                   <Shield className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
@@ -508,7 +508,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Transparency note - streamlined */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">

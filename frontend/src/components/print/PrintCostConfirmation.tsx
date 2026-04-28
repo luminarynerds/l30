@@ -40,8 +40,8 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
-        <h2 className="text-2xl font-bold mb-4 text-earth-900 dark:text-earth-50">Confirm Print Payment</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
+        <h2 className="text-2xl font-serif font-bold mb-4 text-earth-900 dark:text-earth-50">Confirm Print Payment</h2>
 
         {error && (
           <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
@@ -58,7 +58,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
             <p className="text-sm text-earth-600 dark:text-earth-300">Total Pages</p>
             <p className="font-semibold text-earth-900 dark:text-earth-50">{pendingJob.pages * pendingJob.copies}</p>
           </div>
-          <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
+          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
             <div className="flex justify-between items-center">
               <span className="font-semibold text-earth-900 dark:text-earth-50">Total Cost:</span>
               <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">${totalCost.toFixed(2)}</span>
@@ -107,7 +107,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
           </div>
         </div>
 
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3 mb-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-3 mb-6">
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
             <strong>Your Release Code:</strong> <span className="font-mono font-bold text-lg">{releaseCode}</span>
           </p>
@@ -119,7 +119,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
         <div className="flex gap-4">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
+            className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
             disabled={loading}
           >
             Cancel

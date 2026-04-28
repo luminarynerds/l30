@@ -36,8 +36,8 @@ export function PreferencesTab({
   const { t } = useTranslation();
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-        <h3 className="text-lg font-semibold mb-2">{t('homeDeliveryManagement.patronReadingPreferencesAmpContact')}</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
+        <h3 className="font-serif text-lg font-semibold mb-2">{t('homeDeliveryManagement.patronReadingPreferencesAmpContact')}</h3>
         <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
           Select an enrolled patron to view and manage their reading preferences and delivery contact information.
         </p>
@@ -61,7 +61,7 @@ export function PreferencesTab({
 
       {selectedEnrollment && (
         <div className="grid md:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between mb-4">
               <h4 className="font-semibold text-earth-900 dark:text-earth-50">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
               {!editingContactInfo ? (
@@ -130,7 +130,7 @@ export function PreferencesTab({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Reading Preferences</h4>
             {prefsLoading ? (
               <div className="flex items-center justify-center py-4">

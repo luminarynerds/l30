@@ -12,7 +12,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         className={cn(
           'w-full px-4 py-3 text-base border-2 rounded-lg',
-          'bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
+          'bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
           'focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
           'transition-all duration-200',
           'disabled:opacity-50 disabled:cursor-not-allowed',

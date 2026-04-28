@@ -58,19 +58,19 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">New Research Note</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">New Research Note</h2>
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder={t('genealogyResearchPageContent.briefTitleForThisNote')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Note Type</label>
             <select value={formData.note_type} onChange={e => setFormData(p => ({ ...p, note_type: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               {[
                 { value: 'observation', label: t('genealogyResearchPageContent.observationWhatYouFound') },
                 { value: 'hypothesis', label: t('genealogyResearchPageContent.hypothesisTheoryToTest') },
@@ -85,7 +85,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Content *</label>
             <textarea value={formData.content} onChange={e => setFormData(p => ({ ...p, content: e.target.value }))}
               rows={5} placeholder={t('genealogyResearchPageContent.detailedNoteContentObservationsOr')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">
@@ -99,7 +99,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Sources</label>
             <input type="text" value={formData.sources} onChange={e => setFormData(p => ({ ...p, sources: e.target.value }))}
               placeholder={t('genealogyResearchPageContent.documentIdsUrlsOrCitations')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
             <input type="checkbox" checked={formData.is_pinned} onChange={e => setFormData(p => ({ ...p, is_pinned: e.target.checked }))} className="rounded accent-amber-500" />
@@ -197,14 +197,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
   const unresolvedCount = notes.filter(n => !n.is_resolved).length
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Notes</h2>
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">Research Notes</h2>
           {unresolvedCount > 0 && (
             <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">
               {unresolvedCount} unresolved note{unresolvedCount !== 1 ? 's' : ''}
@@ -230,11 +230,11 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('placeholder.notesTab.filterNotes')}
             aria-label={t('aria.notesTab.filterNotes')}
-            className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
+            className="w-full pl-9 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream"
           />
         </div>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
-          className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white">
+          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm text-earth-900 dark:text-lsc-cream">
           <option value="">All Types</option>
           {['observation', 'hypothesis', 'brick_wall', 'breakthrough', 'question', 'todo'].map(t => (
             <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
@@ -247,7 +247,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
       </div>
 
       {filteredNotes.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <MessageSquare className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300 mb-4">
             {notes.length === 0
@@ -263,7 +263,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
       ) : (
         <div className="space-y-3">
           {filteredNotes.map((note) => (
-            <div key={note.id} className={`bg-white dark:bg-earth-800 rounded-lg border-l-4 border border-earth-200 dark:border-earth-700 p-4 ${
+            <div key={note.id} className={`bg-lsc-white dark:bg-earth-800 rounded-lg border-l-4 border border-lsc-border dark:border-earth-700 p-4 ${
               note.is_pinned ? 'border-l-amber-400 !border-amber-200 dark:border-amber-800 dark:!border-amber-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
@@ -272,7 +272,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-earth-900 dark:text-white'}`}>
+                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-earth-900 dark:text-lsc-cream'}`}>
                       {note.title}
                     </h4>
                     {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}

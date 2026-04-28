@@ -32,7 +32,7 @@ interface UpgradeRequest {
 
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
-  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-earth-900 dark:text-earth-50',
   GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-200',
   PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
@@ -186,7 +186,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition ${
               view === 'tiers'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Partnership Tiers
@@ -196,7 +196,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition ${
               view === 'schools'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Schools & Tiers
@@ -206,7 +206,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition relative ${
               view === 'requests'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Upgrade Requests
@@ -227,7 +227,7 @@ export default function PartnershipTierManagementPage() {
                   key={tier.name}
                   className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.name]}`}
                 >
-                  <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">{tier.name}</h3>
+                  <h3 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">{tier.name}</h3>
                   <p className="text-sm text-earth-700 dark:text-earth-200 mb-4">{tier.description}</p>
                   {tier.pricing && (
                     <p className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">{tier.pricing}</p>
@@ -251,13 +251,13 @@ export default function PartnershipTierManagementPage() {
 
         {/* Schools & Tiers View */}
         {view === 'schools' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {loading ? (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">Loading schools...</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         School Name
@@ -316,7 +316,7 @@ export default function PartnershipTierManagementPage() {
 
         {/* Upgrade Requests View */}
         {view === 'requests' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {upgradeRequests.length === 0 ? (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 No upgrade requests at this time
@@ -324,7 +324,7 @@ export default function PartnershipTierManagementPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         School
@@ -401,8 +401,8 @@ export default function PartnershipTierManagementPage() {
         {/* Upgrade Modal */}
         {showUpgradeModal && selectedSchool && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Upgrade Tier for {selectedSchool.schoolName}
               </h2>
 
@@ -417,7 +417,7 @@ export default function PartnershipTierManagementPage() {
                 <select
                   value={selectedNewTier}
                   onChange={(e) => setSelectedNewTier(e.target.value)}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                 >
                   <option value="">-- Choose a tier --</option>
                   {tiers.map((tier) => (

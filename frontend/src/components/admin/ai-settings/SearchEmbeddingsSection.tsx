@@ -251,7 +251,7 @@ function ManageTab() {
   if (healthLoading || statsLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -269,7 +269,7 @@ function ManageTab() {
         </Link>
         <button
           onClick={handleRefreshAll}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 rounded-xl hover:border-earth-300 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 rounded-xl hover:border-lsc-border transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -410,7 +410,7 @@ function ManageTab() {
                   className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${
                     selectedEntityTypes.includes(et.id)
                       ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-700'
-                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-border dark:hover:border-earth-600'
                   }`}
                 >
                   <input
@@ -443,7 +443,7 @@ function ManageTab() {
                 onChange={(e) => setBatchSize(parseInt(e.target.value) || 100)}
                 min={10}
                 max={500}
-                className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
             </div>
@@ -468,7 +468,7 @@ function ManageTab() {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
           >
             {generateMutation.isPending ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Starting...</>
+              <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Starting...</>
             ) : (
               <><Play className="w-4 h-4" /> Start Embedding Generation</>
             )}
@@ -532,7 +532,7 @@ function ManageTab() {
             </div>
           )}
 
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 space-y-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <Upload className="w-5 h-5 text-teal-500 flex-shrink-0" />
               <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Upload Document</h4>
@@ -569,7 +569,7 @@ function ManageTab() {
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
                   placeholder={t('placeholder.adminSemanticSearch.fall2024Newsletter')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 />
               </div>
               <div>
@@ -577,7 +577,7 @@ function ManageTab() {
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 >
                   {DOCUMENT_TYPES.map((dt) => (
                     <option key={dt.value} value={dt.value}>{dt.label}</option>
@@ -593,7 +593,7 @@ function ManageTab() {
                   type="date"
                   value={docPublishDate}
                   onChange={(e) => setDocPublishDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 />
               </div>
               <div>
@@ -603,7 +603,7 @@ function ManageTab() {
                   value={docTags}
                   onChange={(e) => setDocTags(e.target.value)}
                   placeholder={t('placeholder.adminSemanticSearch.summerReadingStaffPicks')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 />
               </div>
             </div>
@@ -615,7 +615,7 @@ function ManageTab() {
                 value={docDescription}
                 onChange={(e) => setDocDescription(e.target.value)}
                 placeholder={t('admin.adminSemanticSearch.quarterlyNewsletterWithStaffPicks')}
-                className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
               />
             </div>
 
@@ -637,7 +637,7 @@ function ManageTab() {
                   onChange={(e) => setDocTextContent(e.target.value)}
                   rows={6}
                   placeholder={t('admin.adminSemanticSearch.pasteTheNewsletterOrReport')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm font-mono"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm font-mono"
                 />
               </div>
             )}
@@ -648,7 +648,7 @@ function ManageTab() {
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
             >
               {(uploadPdfMutation.isPending || uploadTextMutation.isPending) ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
+                <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Processing...</>
               ) : (
                 <><Upload className="w-4 h-4" /> Upload &amp; Index</>
               )}
@@ -656,8 +656,8 @@ function ManageTab() {
           </div>
 
           {docList && docList.documents.length > 0 && (
-            <div className="border border-earth-200 dark:border-earth-700 rounded-xl overflow-hidden">
-              <div className="px-4 py-3 bg-earth-50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+            <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+              <div className="px-4 py-3 bg-earth-50 dark:bg-earth-700/50 border-b border-lsc-border dark:border-earth-700">
                 <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Uploaded Documents ({docList.total})</h4>
               </div>
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -703,7 +703,7 @@ function ManageTab() {
         onToggle={() => toggleSection('discovery')}
       >
         <div className="space-y-6">
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
             <div className="flex items-start gap-3 mb-3">
               <Gem className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
               <div>
@@ -722,7 +722,7 @@ function ManageTab() {
                 <select
                   value={gemSource}
                   onChange={(e) => setGemSource(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 >
                   <option value="">All Collections</option>
                   <option value="local">Library Catalog</option>
@@ -734,13 +734,13 @@ function ManageTab() {
                 disabled={gemMutation.isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
               >
-                {gemMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {gemMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Recalculate
               </button>
             </div>
           </div>
 
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
             <div className="flex items-start gap-3 mb-3">
               <Users className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" />
               <div>
@@ -759,7 +759,7 @@ function ManageTab() {
                   onChange={(e) => setAuthorBatchSize(parseInt(e.target.value) || 100)}
                   min={10}
                   max={500}
-                  className="w-32 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-32 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 />
               </div>
               <button
@@ -767,7 +767,7 @@ function ManageTab() {
                 disabled={authorMutation.isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
               >
-                {authorMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {authorMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Rebuild Authors
               </button>
             </div>
@@ -819,7 +819,7 @@ function ConfigTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -857,7 +857,7 @@ function ConfigTab() {
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm"
         >
           {saving ? (
-            <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</>
+            <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Saving...</>
           ) : (
             'Save Configuration'
           )}

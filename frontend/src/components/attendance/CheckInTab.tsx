@@ -109,7 +109,7 @@ export function CheckInTab({
 
   if (!selectedSessionId) {
     return (
-      <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="text-center py-12 bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <UserCheck size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
         <p className="text-earth-600 dark:text-earth-300">{t('attendanceTracking.selectASessionFromThe')}</p>
       </div>
@@ -119,7 +119,7 @@ export function CheckInTab({
   if (sessionLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+        <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
       </div>
     )
   }
@@ -132,10 +132,10 @@ export function CheckInTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+      <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{session.session_name}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-lsc-cream">{session.session_name}</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               {session.session_date} &middot; <StatusBadge status={session.status} />
             </p>
@@ -173,7 +173,7 @@ export function CheckInTab({
         </div>
 
         {isOpen && (
-          <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light text-sm">
               <QrCode size={16} />
               <span className="font-medium">Self-Service QR Token:</span>
@@ -189,7 +189,7 @@ export function CheckInTab({
       </div>
 
       {isOpen && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+        <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <div className="flex gap-2 mb-4">
             {[
               { id: 'card' as const, label: 'Library Card', icon: <CreditCard size={16} /> },
@@ -201,7 +201,7 @@ export function CheckInTab({
                 onClick={() => setCheckInMode(mode.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border ${
                   checkInMode === mode.id
-                    ? 'bg-earth-50 border-earth-300 text-lsc-orange dark:bg-earth-800/30 dark:border-earth-600 dark:text-lsc-orange-light'
+                    ? 'bg-earth-50 border-lsc-border text-lsc-orange dark:bg-earth-800/30 dark:border-earth-600 dark:text-lsc-orange-light'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400'
                 }`}
               >
@@ -228,7 +228,7 @@ export function CheckInTab({
                   onChange={(e) => setCardNumber(e.target.value)}
                   placeholder={t('attendanceTracking.scanOrTypeLibraryCard')}
                   autoFocus
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
                 />
               </div>
               <button
@@ -236,7 +236,7 @@ export function CheckInTab({
                 disabled={!cardNumber.trim() || cardMutation.isPending}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
-                {cardMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
+                {cardMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <CreditCard size={14} />}
                 Scan In
               </button>
             </form>
@@ -261,19 +261,19 @@ export function CheckInTab({
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
                   placeholder={t('placeholder.attendanceTracking.nameOptional')}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
                 />
                 <input
                   type="email"
                   value={walkInEmail}
                   onChange={(e) => setWalkInEmail(e.target.value)}
                   placeholder={t('attendanceTracking.emailForSurveyOptional')}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
                 />
                 <select
                   value={walkInAge}
                   onChange={(e) => setWalkInAge(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
                 >
                   {AGE_RANGES.map((ar) => (
                     <option key={ar.value} value={ar.value}>{ar.label}</option>
@@ -285,7 +285,7 @@ export function CheckInTab({
                 disabled={walkInMutation.isPending}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
-                {walkInMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
+                {walkInMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <UserPlus size={14} />}
                 Add Walk-In
               </button>
             </form>
@@ -306,7 +306,7 @@ export function CheckInTab({
                   value={headCount}
                   onChange={(e) => setHeadCount(parseInt(e.target.value) || 0)}
                   min={0}
-                  className="w-32 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  className="w-32 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-lsc-white dark:bg-gray-900 text-gray-900 dark:text-lsc-cream"
                 />
               </div>
               <button
@@ -314,7 +314,7 @@ export function CheckInTab({
                 disabled={headCountMutation.isPending}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
-                {headCountMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Hash size={14} />}
+                {headCountMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Hash size={14} />}
                 Update Count
               </button>
             </form>
@@ -322,13 +322,13 @@ export function CheckInTab({
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+      <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
           Check-Ins ({checkIns?.length || 0})
         </h3>
         {checkInsLoading ? (
           <div className="flex justify-center py-4">
-            <Loader2 className="animate-spin text-earth-600 dark:text-earth-600" size={20} />
+            <Loader2 className="motion-safe:animate-spin text-earth-600 dark:text-earth-600" size={20} />
           </div>
         ) : checkIns && checkIns.length > 0 ? (
           <div className="overflow-x-auto">
@@ -345,7 +345,7 @@ export function CheckInTab({
               <tbody>
                 {checkIns.map((ci) => (
                   <tr key={ci.id} className="border-b dark:border-gray-700 last:border-0">
-                    <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">
+                    <td className="py-2 pr-4 font-medium text-gray-900 dark:text-lsc-cream">
                       {ci.patron_name || ci.guest_name || ci.library_card_number || 'Anonymous'}
                     </td>
                     <td className="py-2 pr-4">

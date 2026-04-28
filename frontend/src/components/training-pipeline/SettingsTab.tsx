@@ -54,7 +54,7 @@ export function SettingsTab() {
     setTimeout(() => setActionMsg(''), 3000)
   }
 
-  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
 
   return (
     <div className="space-y-6">

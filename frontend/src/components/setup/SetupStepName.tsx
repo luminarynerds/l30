@@ -92,7 +92,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
   }, [validate, onNext])
 
   const inputClass =
-    'w-full px-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-white placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors'
+    'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors'
   const labelClass = 'block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1'
   const errorClass = 'text-sm text-red-600 dark:text-red-400 mt-1 flex items-center gap-1'
 
@@ -106,7 +106,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-2">
+      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
         Let&apos;s set up your library
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -114,12 +114,12 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
       </p>
 
       {/* Library info */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-earth-900 dark:text-white">Your Library</h2>
+          <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream">Your Library</h2>
         </div>
 
         <div className="space-y-4">
@@ -202,12 +202,12 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
       </div>
 
       {/* Admin account */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
             <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           </div>
-          <h2 className="text-xl font-bold text-earth-900 dark:text-white">Your Admin Account</h2>
+          <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream">Your Admin Account</h2>
         </div>
 
         <div className="space-y-4">

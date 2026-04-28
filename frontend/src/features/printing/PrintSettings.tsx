@@ -29,7 +29,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
               max="100"
               value={settings.copies}
               onChange={(e) => onChange({ ...settings, copies: parseInt(e.target.value) || 1 })}
-              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+              className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             />
           </div>
           <div>
@@ -37,7 +37,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
             <select
               value={settings.color_mode}
               onChange={(e) => onChange({ ...settings, color_mode: e.target.value })}
-              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+              className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             >
               <option value="blackwhite">Black & White</option>
               <option value="color">Color</option>
@@ -48,7 +48,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
             <select
               value={settings.paper_size}
               onChange={(e) => onChange({ ...settings, paper_size: e.target.value })}
-              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+              className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             >
               <option value="letter">Letter</option>
               <option value="legal">Legal</option>
@@ -73,7 +73,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
             placeholder={t('placeholder.common.eg1581012')}
             value={settings.page_range}
             onChange={(e) => onChange({ ...settings, page_range: e.target.value })}
-            className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+            className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
           />
         </div>
 

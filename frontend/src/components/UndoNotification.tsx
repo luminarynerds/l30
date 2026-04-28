@@ -91,7 +91,7 @@ export function UndoNotification({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
+    <div className="fixed bottom-4 right-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
       <div className="flex items-start gap-3">
         <AlertCircle aria-hidden="true" className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" size={20} />
 

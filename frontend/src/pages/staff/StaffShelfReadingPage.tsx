@@ -68,19 +68,19 @@ function ProgressStats({ progress }: { progress: ShelfReadingProgress }) {
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div className="bg-white dark:bg-earth-700 rounded-xl p-4 text-center">
+      <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{progress.total_items_scanned}</div>
         <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Scanned</div>
       </div>
-      <div className="bg-white dark:bg-earth-700 rounded-xl p-4 text-center">
+      <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-green-600 dark:text-green-400">{progress.items_in_order}</div>
         <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">In Order</div>
       </div>
-      <div className="bg-white dark:bg-earth-700 rounded-xl p-4 text-center">
+      <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{progress.items_out_of_order}</div>
         <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Out of Order</div>
       </div>
-      <div className="bg-white dark:bg-earth-700 rounded-xl p-4 text-center">
+      <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className={`text-2xl font-bold ${accuracyColor}`}>{accuracy.toFixed(1)}%</div>
         <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Accuracy</div>
       </div>
@@ -265,14 +265,14 @@ const StaffShelfReadingPage: React.FC = () => {
         actions={
           <button
             onClick={backToList}
-            className="px-4 py-2 text-sm rounded-xl border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           >
             Back to Sessions
           </button>
         }
       >
         {/* Session info bar */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 flex flex-wrap items-center gap-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 flex flex-wrap items-center gap-4 border border-lsc-border dark:border-earth-700">
           <StatusBadge status={activeSession.status} />
           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {activeSession.branch_name} &middot; {activeSession.location}
@@ -309,7 +309,7 @@ const StaffShelfReadingPage: React.FC = () => {
 
         {/* Barcode scan input */}
         {isActive && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <form onSubmit={handleScan} className="flex gap-3 items-end">
               <div className="flex-1">
                 <label htmlFor="barcode-input" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -324,7 +324,7 @@ const StaffShelfReadingPage: React.FC = () => {
                   placeholder="Scan barcode..."
                   autoFocus
                   autoComplete="off"
-                  className="w-full px-4 py-3 text-lg rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange min-h-[44px]"
+                  className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange min-h-[44px]"
                 />
               </div>
               <button
@@ -332,7 +332,7 @@ const StaffShelfReadingPage: React.FC = () => {
                 disabled={scanLoading || !barcode.trim()}
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors min-h-[44px]"
               >
-                {scanLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanLine className="w-4 h-4" />}
+                {scanLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ScanLine className="w-4 h-4" />}
                 Scan
               </button>
             </form>
@@ -351,8 +351,8 @@ const StaffShelfReadingPage: React.FC = () => {
         )}
 
         {/* Scan history */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
-          <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
               Scan History ({scans.length})
             </h3>
@@ -403,45 +403,45 @@ const StaffShelfReadingPage: React.FC = () => {
     >
       {/* New session form */}
       {showNewForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Start New Session</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Start New Session</h3>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="session-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Session Name *</label>
-                <input id="session-name" type="text" required value={newSession.name} onChange={(e) => setNewSession((s) => ({ ...s, name: e.target.value }))} placeholder="e.g. Fiction A-F Check" className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
+                <input id="session-name" type="text" required value={newSession.name} onChange={(e) => setNewSession((s) => ({ ...s, name: e.target.value }))} placeholder="e.g. Fiction A-F Check" className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
               </div>
               <div>
                 <label htmlFor="session-branch" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Branch *</label>
-                <select id="session-branch" required value={newSession.branch_id} onChange={(e) => setNewSession((s) => ({ ...s, branch_id: Number(e.target.value) }))} className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]">
+                <select id="session-branch" required value={newSession.branch_id} onChange={(e) => setNewSession((s) => ({ ...s, branch_id: Number(e.target.value) }))} className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]">
                   <option value={0}>Select branch...</option>
                   {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </div>
               <div>
                 <label htmlFor="session-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location / Area *</label>
-                <input id="session-location" type="text" required value={newSession.location} onChange={(e) => setNewSession((s) => ({ ...s, location: e.target.value }))} placeholder="e.g. Adult Fiction, Shelf 3" className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
+                <input id="session-location" type="text" required value={newSession.location} onChange={(e) => setNewSession((s) => ({ ...s, location: e.target.value }))} placeholder="e.g. Adult Fiction, Shelf 3" className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label htmlFor="cn-start" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Call # Start</label>
-                  <input id="cn-start" type="text" value={newSession.call_number_start} onChange={(e) => setNewSession((s) => ({ ...s, call_number_start: e.target.value }))} placeholder="000" className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
+                  <input id="cn-start" type="text" value={newSession.call_number_start} onChange={(e) => setNewSession((s) => ({ ...s, call_number_start: e.target.value }))} placeholder="000" className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
                 </div>
                 <div>
                   <label htmlFor="cn-end" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Call # End</label>
-                  <input id="cn-end" type="text" value={newSession.call_number_end} onChange={(e) => setNewSession((s) => ({ ...s, call_number_end: e.target.value }))} placeholder="099" className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
+                  <input id="cn-end" type="text" value={newSession.call_number_end} onChange={(e) => setNewSession((s) => ({ ...s, call_number_end: e.target.value }))} placeholder="099" className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream min-h-[44px]" />
                 </div>
               </div>
             </div>
             <div>
               <label htmlFor="session-desc" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
-              <textarea id="session-desc" rows={2} value={newSession.description} onChange={(e) => setNewSession((s) => ({ ...s, description: e.target.value }))} placeholder="Optional notes..." className="w-full px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+              <textarea id="session-desc" rows={2} value={newSession.description} onChange={(e) => setNewSession((s) => ({ ...s, description: e.target.value }))} placeholder="Optional notes..." className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
             </div>
             {createError && (
               <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 text-sm">{createError}</div>
             )}
             <div className="flex gap-3 justify-end">
-              <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-2 text-sm rounded-xl border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors min-h-[44px]">
+              <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors min-h-[44px]">
                 Cancel
               </button>
               <button type="submit" className="px-4 py-2 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors min-h-[44px]">
@@ -455,7 +455,7 @@ const StaffShelfReadingPage: React.FC = () => {
       {/* Filter */}
       <div className="flex items-center gap-3">
         <label htmlFor="status-filter" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Filter:</label>
-        <select id="status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as ShelfReadingStatus | "")} className="px-3 py-2 rounded-xl border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream min-h-[44px]">
+        <select id="status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as ShelfReadingStatus | "")} className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream min-h-[44px]">
           <option value="">All Sessions</option>
           <option value="in_progress">In Progress</option>
           <option value="paused">Paused</option>
@@ -466,14 +466,14 @@ const StaffShelfReadingPage: React.FC = () => {
 
       {/* Session list */}
       {sessions.length === 0 && !sessionsLoading ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-12 text-center border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 text-center border border-lsc-border dark:border-earth-700">
           <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
             {statusFilter ? "No sessions match this filter." : "No shelf reading sessions yet. Start one to begin verifying shelf order."}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="divide-y divide-earth-200 dark:divide-earth-700">
             {sessions.map((session) => (
               <button

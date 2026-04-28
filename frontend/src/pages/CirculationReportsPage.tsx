@@ -504,7 +504,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Trends Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Checkout Trends
               </h2>
@@ -601,7 +601,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             {/* Popular Items */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-lsc-orange" />
                   Most Popular Items
                 </h2>
@@ -638,7 +638,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             {/* Overdue Items */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-500" />
                   Overdue Items
                 </h2>
@@ -676,7 +676,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Inventory Summary */}
           {inventorySummary && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                 <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Inventory Summary
               </h2>
@@ -705,7 +705,7 @@ export default function CirculationReportsPage(): React.ReactElement {
 
           {/* Fine Statistics */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
               Fine Collection Summary
             </h2>

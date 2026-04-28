@@ -87,7 +87,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
       </div>
     );
   }
@@ -110,11 +110,11 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         >
           <ArrowLeft className="w-6 h-6 text-earth-600 dark:text-earth-300" />
         </button>
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">{article.title}</h1>
+        <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">{article.title}</h1>
       </div>
 
       {/* Metadata */}
-      <div className="bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-4 mb-6">
+      <div className="bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
             <p className="text-earth-600 dark:text-earth-300">Category</p>
@@ -138,7 +138,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Content */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-8 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-8 mb-6">
         {article.description && (
           <p className="text-earth-700 dark:text-earth-200 mb-6 text-lg">{article.description}</p>
         )}
@@ -152,7 +152,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Actions */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
         <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Found this helpful?</h3>
         <div className="flex flex-wrap gap-3">
           <button
@@ -174,7 +174,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
               isBookmarked
                 ? 'bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 border border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300'
-                : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200'
+                : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -205,7 +205,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               <select
                 value={flagReason}
                 onChange={e => setFlagReason(e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
               >
                 <option value="">Select a reason...</option>
                 <option value="outdated">Outdated Information</option>
@@ -224,7 +224,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
                 onChange={e => setFlagDescription(e.target.value)}
                 placeholder={t('components.knowledgeBase.articleViewer.pleaseDescribeTheIssue')}
                 rows={4}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
@@ -247,7 +247,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       )}
 
       {/* Version History */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <button
           onClick={() => setShowVersionHistory(!showVersionHistory)}
           className="flex items-center gap-2 font-semibold text-earth-900 dark:text-earth-50 hover:text-lsc-orange transition"
@@ -259,7 +259,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         {showVersionHistory && article.versions && (
           <div className="mt-4 space-y-3">
             {article.versions.map(version => (
-              <div key={version.id} className="border-l-4 border-earth-300 dark:border-earth-600 pl-4 py-2">
+              <div key={version.id} className="border-l-4 border-lsc-border dark:border-earth-600 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-medium text-earth-900 dark:text-earth-50">v{version.version_number}</span>
                   <span className="text-sm text-earth-600 dark:text-earth-300">

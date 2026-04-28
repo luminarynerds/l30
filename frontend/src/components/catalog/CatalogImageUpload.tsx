@@ -145,7 +145,7 @@ export default function CatalogImageUpload({
                   aria-label={t('aria.catalog.deleteImage')}
                 >
                   {deletingId === img.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Trash2 className="w-4 h-4" />
                   )}
@@ -182,7 +182,7 @@ export default function CatalogImageUpload({
         />
         {uploading ? (
           <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
             <span className="text-sm">Uploading...</span>
           </div>
         ) : (

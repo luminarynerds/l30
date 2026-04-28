@@ -24,7 +24,7 @@ export function ListsView({
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <List className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No Staff Picks Lists
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">

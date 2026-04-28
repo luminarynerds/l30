@@ -109,7 +109,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
 
         {/* Z39.50 Import Panel */}
         {showZ3950Search && !editingItem && (
-          <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-earth-200 dark:border-earth-700">
+          <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <h3 className="text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
@@ -133,7 +133,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                   }
                 }}
                 placeholder={t('placeholder.catalogItemFormModal.enterIsbnEg9780123456789')}
-                className="flex-1 px-4 py-2.5 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+                className="flex-1 px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
                 autoFocus
               />
               <button onClick={onZ3950Search} disabled={isSearchingZ3950 || (!formData.isbn && !formData.title)}
@@ -146,7 +146,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
             {z3950Results.length > 0 && (
               <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
                 {z3950Results.map((record, idx) => (
-                  <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-earth-200 dark:border-earth-700">
+                  <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-lsc-border dark:border-earth-700">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={record.title ?? undefined}>{record.title}</p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

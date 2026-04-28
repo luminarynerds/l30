@@ -98,7 +98,7 @@ function DeadlineCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
@@ -454,7 +454,7 @@ function FeeWaiverCalculator() {
           )}
 
           {result.partial_waiver_available && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3 mb-4">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-3 mb-4">
               <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
                 A partial fee waiver may be available even if you don't qualify for a full waiver.
               </p>

@@ -123,7 +123,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
         {/* Generate form */}
         <form
           onSubmit={handleGenerate}
-          className="rounded-xl border border-lsc-border bg-white p-5 dark:border-earth-700 dark:bg-earth-800"
+          className="rounded-xl border border-lsc-border bg-lsc-white p-5 dark:border-earth-700 dark:bg-earth-800"
         >
           <h2 className="mb-4 flex items-center gap-2 font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             <Sparkles className="h-5 w-5 text-lsc-orange" />
@@ -152,7 +152,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                 onChange={e => setLabel(e.target.value)}
                 maxLength={100}
                 placeholder="e.g. Oct batch, school partners"
-                className="w-full rounded-lg border border-lsc-border bg-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+                className="w-full rounded-lg border border-lsc-border bg-lsc-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -163,7 +163,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                 max={100}
                 value={maxUses}
                 onChange={e => setMaxUses(Math.max(1, Math.min(100, parseInt(e.target.value || '1', 10))))}
-                className="w-full rounded-lg border border-lsc-border bg-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+                className="w-full rounded-lg border border-lsc-border bg-lsc-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
               />
             </div>
             {mode === 'single' ? (
@@ -173,7 +173,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                   type="datetime-local"
                   value={expiresAt}
                   onChange={e => setExpiresAt(e.target.value)}
-                  className="w-full rounded-lg border border-lsc-border bg-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+                  className="w-full rounded-lg border border-lsc-border bg-lsc-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
                 />
               </div>
             ) : (
@@ -185,7 +185,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                   max={50}
                   value={batchCount}
                   onChange={e => setBatchCount(Math.max(1, Math.min(50, parseInt(e.target.value || '1', 10))))}
-                  className="w-full rounded-lg border border-lsc-border bg-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+                  className="w-full rounded-lg border border-lsc-border bg-lsc-white px-3 py-2 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
                 />
               </div>
             )}
@@ -210,7 +210,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value as InviteStatus | 'ALL')}
-              className="rounded-lg border border-lsc-border bg-white px-3 py-1.5 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+              className="rounded-lg border border-lsc-border bg-lsc-white px-3 py-1.5 text-sm text-lsc-dark dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
             >
               <option value="ALL">All</option>
               <option value="ACTIVE">Active</option>
@@ -223,13 +223,13 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             onClick={load}
             className="inline-flex items-center gap-2 rounded-lg border border-lsc-border px-3 py-1.5 text-sm text-lsc-dark/80 hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-earth-700"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'motion-safe:animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-lsc-border bg-white dark:border-earth-700 dark:bg-earth-800">
+        <div className="overflow-x-auto rounded-xl border border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-earth-800">
           <table className="min-w-full text-sm">
             <thead className="bg-lsc-cream/60 dark:bg-earth-900/50">
               <tr className="text-left text-xs uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60">

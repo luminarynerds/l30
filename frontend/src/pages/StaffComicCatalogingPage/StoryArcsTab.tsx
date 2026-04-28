@@ -66,7 +66,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Story Arcs</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Story Arcs</h2>
         <button onClick={() => setShowForm(!showForm)}
           className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -75,7 +75,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
       </div>
 
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
           <h3 className="font-semibold mb-4">Create Story Arc</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -162,7 +162,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
           </div>
           <button onClick={handleCreate} disabled={isSaving}
             className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Story Arc
           </button>
         </div>
@@ -181,19 +181,19 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
 
       {/* Arc List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series to view its story arcs.
         </div>
       ) : arcs.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No story arcs for this series yet.
         </div>
       ) : (
         <div className="space-y-3">
           {arcs.map(arc => (
-            <div key={arc.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
+            <div key={arc.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">

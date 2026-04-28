@@ -97,7 +97,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Creator Roles</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Creator Roles</h2>
         <button onClick={() => setShowForm(!showForm)} disabled={!selectedIssueId}
           className={`px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${showForm ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -120,7 +120,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
           <div>
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue</label>
             {isLoadingIssues ? (
-              <div className="px-3 py-2"><Loader2 className="w-4 h-4 animate-spin" /></div>
+              <div className="px-3 py-2"><Loader2 className="w-4 h-4 motion-safe:animate-spin" /></div>
             ) : (
               <select value={selectedIssueId}
                 onChange={e => setSelectedIssueId(e.target.value ? Number(e.target.value) : "")}
@@ -138,7 +138,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
       </div>
 
       {showForm && selectedIssueId && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
           <h3 className="font-semibold mb-4">Add Creator to Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -189,7 +189,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
           </div>
           <button onClick={handleAddCreator} disabled={isSaving}
             className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Users className="w-4 h-4" />}
             Add Creator
           </button>
         </div>
@@ -197,17 +197,17 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
 
       {/* Creators List */}
       {!selectedIssueId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series and issue above to manage creators.
         </div>
       ) : isLoadingCreators ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : creators.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No creators added to this issue yet.
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-earth-600 dark:text-earth-300">
               <tr>

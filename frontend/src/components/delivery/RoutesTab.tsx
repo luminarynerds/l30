@@ -22,7 +22,7 @@ export function RoutesTab({ routes, onCreateRoute, getStatusColor }: RoutesTabPr
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {routes.map((route) => (
-          <div key={route.id} className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div key={route.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50">{route.name}</h3>

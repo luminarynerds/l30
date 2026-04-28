@@ -231,7 +231,7 @@ export default function BoardCommitteeDetail() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 mb-6">
         <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
           <div>
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {committee.name}
             </h1>
             <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -321,7 +321,7 @@ export default function BoardCommitteeDetail() {
             {/* Charter */}
             {committee.charter_text && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Committee Charter
                 </h2>
                 <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -335,7 +335,7 @@ export default function BoardCommitteeDetail() {
             {/* Upcoming Meetings Preview */}
             {upcomingMeetings.length > 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Upcoming Meetings
                 </h2>
                 <div className="space-y-4">
@@ -359,7 +359,7 @@ export default function BoardCommitteeDetail() {
           <div className="space-y-6">
             {/* Committee Info */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Committee Info
               </h2>
               <dl className="space-y-3 text-sm">
@@ -392,7 +392,7 @@ export default function BoardCommitteeDetail() {
 
             {/* Quick Links */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Related Links
               </h2>
               <div className="space-y-2">
@@ -430,7 +430,7 @@ export default function BoardCommitteeDetail() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
             <Users className="h-5 w-5 text-lsc-orange" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Committee Members
             </h2>
           </div>
@@ -481,7 +481,7 @@ export default function BoardCommitteeDetail() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-6">
               <Calendar className="h-5 w-5 text-lsc-orange" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Upcoming Meetings
               </h2>
             </div>
@@ -502,7 +502,7 @@ export default function BoardCommitteeDetail() {
           {/* Past Meetings */}
           {pastMeetings.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
                 Past Meetings
               </h2>
               <div className="space-y-4">
@@ -519,7 +519,7 @@ export default function BoardCommitteeDetail() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
             <FileText className="h-5 w-5 text-lsc-orange" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Committee Documents
             </h2>
           </div>

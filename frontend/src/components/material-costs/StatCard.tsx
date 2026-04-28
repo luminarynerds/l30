@@ -15,14 +15,14 @@ export function StatCard({ title, value, icon: Icon, color }: StatCardProps): Re
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
         </div>
         <div>
           <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
+          <p className="text-2xl font-bold text-earth-900 dark:text-lsc-cream">{value}</p>
         </div>
       </div>
     </div>

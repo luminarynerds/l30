@@ -24,21 +24,21 @@ export function HoldsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myHolds')}</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myHolds')}</h2>
         <button
           onClick={onRefresh}
           disabled={holdsLoading}
           aria-label={t('account.refreshHolds')}
           className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
         >
-          <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'motion-safe:animate-spin' : ''}`} />
           {t('account.refresh')}
         </button>
       </div>
 
       {holdsLoading ? (
         <div className="flex justify-center py-12" role="status">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : holds.length === 0 ? (
         <div className="text-center py-12">
@@ -89,7 +89,7 @@ export function HoldsTab({
                     className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
                     {cancellingId === hold.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                     ) : (
                       t('account.cancel')
                     )}

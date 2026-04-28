@@ -177,7 +177,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Submissions</h3>
               <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -185,7 +185,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total}</div>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-yellow-900 dark:text-yellow-200">Pending Sync</h3>
               <AlertCircle className="w-5 h-5 text-yellow-600" />
@@ -193,7 +193,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <div className="text-3xl font-bold text-yellow-600">{stats.pending}</div>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-green-900 dark:text-green-200">Synced</h3>
               <CheckCircle2 className="w-5 h-5 text-green-600" />
@@ -203,13 +203,13 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         </div>
 
         {/* Filters and Actions */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-4 mb-6 flex gap-4 flex-wrap items-end">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-4 mb-6 flex gap-4 flex-wrap items-end">
           <div>
             <label className="block font-semibold mb-2 text-sm">Filter by Type</label>
             <select
               value={filterType || ""}
               onChange={(e) => setFilterType(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
             >
               <option value="">All Types</option>
               {formTypes.map((type) => (
@@ -229,7 +229,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                 else if (e.target.value === "synced") setFilterSynced(true)
                 else setFilterSynced(null)
               }}
-              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -260,8 +260,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         </div>
 
         {/* Submissions List */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 overflow-hidden">
-          <div className="p-4 bg-earth-100 dark:bg-earth-700 border-b-2 border-earth-200 dark:border-earth-700 flex items-center justify-between">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 overflow-hidden">
+          <div className="p-4 bg-earth-100 dark:bg-earth-700 border-b-2 border-lsc-border dark:border-earth-700 flex items-center justify-between">
             <h3 className="font-bold text-lg">Submissions ({filteredSubmissions.length})</h3>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -332,7 +332,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
                   {/* Expanded Details */}
                   {expandedSubmission === submission.id && (
-                    <div className="mt-4 pt-4 border-t-2 border-earth-200 dark:border-earth-700 space-y-3 ml-7">
+                    <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-3 ml-7">
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Form Type:</label>
@@ -421,7 +421,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         </div>
 
         {/* Instructions */}
-        <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-6">
+        <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Paper Submission Processing</h3>
           <ol className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light list-decimal list-inside">
             <li>{t('emergencyOperationsPaperBackup.staffSubmitsPaperFormsDuring')}</li>

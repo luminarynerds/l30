@@ -43,25 +43,25 @@ export function EditPersonModal({ projectId, person, onClose, onSaved }: EditPer
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Edit Person</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">Edit Person</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Given Names *</label>
               <input type="text" value={formData.given_names} onChange={e => setFormData(p => ({ ...p, given_names: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Surname</label>
               <input type="text" value={formData.surname} onChange={e => setFormData(p => ({ ...p, surname: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Gender</label>
             <select value={formData.gender} onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               <option value="">Unknown</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
@@ -76,12 +76,12 @@ export function EditPersonModal({ projectId, person, onClose, onSaved }: EditPer
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Date</label>
               <input type="text" value={formData.birth_date} onChange={e => setFormData(p => ({ ...p, birth_date: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Place</label>
               <input type="text" value={formData.birth_place} onChange={e => setFormData(p => ({ ...p, birth_place: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           {!formData.is_living && (
@@ -89,24 +89,24 @@ export function EditPersonModal({ projectId, person, onClose, onSaved }: EditPer
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Date</label>
                 <input type="text" value={formData.death_date} onChange={e => setFormData(p => ({ ...p, death_date: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Place</label>
                 <input type="text" value={formData.death_place} onChange={e => setFormData(p => ({ ...p, death_place: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
             </div>
           )}
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Occupation</label>
             <input type="text" value={formData.occupation} onChange={e => setFormData(p => ({ ...p, occupation: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</label>
             <textarea value={formData.biography} onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
-              rows={3} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              rows={3} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">

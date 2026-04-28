@@ -323,7 +323,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         </div>
 
         {/* Accessibility Notice */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
           <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-earth-900 dark:text-earth-200">
             <strong>Accessibility:</strong> Need extra time or prefer a different format? Email {branding.contact_email} directly and let us know how we can help.

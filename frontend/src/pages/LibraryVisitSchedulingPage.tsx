@@ -172,7 +172,7 @@ export default function LibraryVisitSchedulingPage() {
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
@@ -181,7 +181,7 @@ export default function LibraryVisitSchedulingPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -225,7 +225,7 @@ export default function LibraryVisitSchedulingPage() {
                 Loading visits...
               </div>
             ) : visits.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                 <p className="text-earth-600 dark:text-earth-300">
                   No scheduled visits yet. Request a visit to get started!
                 </p>
@@ -233,7 +233,7 @@ export default function LibraryVisitSchedulingPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {visits.map((visit) => (
-                  <div key={visit.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                  <div key={visit.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
@@ -315,7 +315,7 @@ export default function LibraryVisitSchedulingPage() {
 
         {/* Requests */}
         {view === 'requests' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {requests.length === 0 ? (
               <div className="p-12 text-center text-earth-600 dark:text-earth-300">
                 No visit requests submitted yet. Submit a request to schedule a visit!
@@ -323,7 +323,7 @@ export default function LibraryVisitSchedulingPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         Date Requested
@@ -394,8 +394,8 @@ export default function LibraryVisitSchedulingPage() {
         {/* Request Modal */}
         {showRequestModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8 my-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8 my-8">
+              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
                 Request Library Visit
               </h2>
 
@@ -408,7 +408,7 @@ export default function LibraryVisitSchedulingPage() {
                     type="date"
                     value={requestedDate}
                     onChange={(e) => setRequestedDate(e.target.value)}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                   />
                 </div>
 
@@ -421,7 +421,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder={t('placeholder.escalationModal.yourName')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -434,7 +434,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
                     placeholder={t('placeholder.libraryVisitScheduling.eg3rdGrade')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -448,7 +448,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={numberOfStudents}
                     onChange={(e) => setNumberOfStudents(e.target.value)}
                     placeholder={t('placeholder.libraryVisitScheduling.numberOfStudents')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -461,7 +461,7 @@ export default function LibraryVisitSchedulingPage() {
                     onChange={(e) => setPurpose(e.target.value)}
                     placeholder={t('libraryVisitScheduling.whatWouldYouLikeTo')}
                     rows={3}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

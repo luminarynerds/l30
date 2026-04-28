@@ -171,7 +171,7 @@ export default function MeetingDetailPage() {
 
       {/* Print-only packet header */}
       <div className="hidden print:block print:mb-6 print:border-b print:border-gray-300 print:pb-4">
-        <h1 className="text-2xl font-bold">Meeting Packet</h1>
+        <h1 className="text-2xl font-serif font-bold">Meeting Packet</h1>
         <p className="text-sm text-gray-600 mt-1">
           {meeting.title} &mdash; {formatDate(meeting.scheduled_date)}
           {meeting.start_time && " at " + formatTime(meeting.start_time)}
@@ -185,7 +185,7 @@ export default function MeetingDetailPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 print:shadow-none print:p-0 print:rounded-none">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream print:hidden">{meeting.title}</h1>
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream print:hidden">{meeting.title}</h1>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-earth-200 mt-2">
                   {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
                 </span>
@@ -255,7 +255,7 @@ export default function MeetingDetailPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 print:shadow-none print:p-0 print:rounded-none print:border-t print:border-gray-300 print:pt-4 print:mt-4 print:break-before-page">
               <div className="flex items-center gap-2 mb-4">
                 <Sparkles className="h-5 w-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
               </div>
 
               {!brief ? (

@@ -31,7 +31,7 @@ export function SessionsTab({
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
-            className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+            className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-gray-800 text-gray-900 dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
             <option value="open">Open</option>
@@ -49,11 +49,11 @@ export function SessionsTab({
 
       {isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+          <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
         </div>
       ) : data?.data && data.data.length > 0 ? (
         <>
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 border-b dark:border-gray-700">
@@ -71,7 +71,7 @@ export function SessionsTab({
                     key={session.id}
                     className="border-b dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-750"
                   >
-                    <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">
+                    <td className="py-3 px-4 font-medium text-gray-900 dark:text-lsc-cream">
                       {session.session_name}
                     </td>
                     <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{session.session_date}</td>
@@ -79,7 +79,7 @@ export function SessionsTab({
                     <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                       {session.head_count_mode ? 'Head Count' : 'Individual'}
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-gray-900 dark:text-white">
+                    <td className="py-3 px-4 text-right font-medium text-gray-900 dark:text-lsc-cream">
                       {session.effective_total}
                     </td>
                     <td className="py-3 px-4 text-right">
@@ -120,7 +120,7 @@ export function SessionsTab({
           )}
         </>
       ) : (
-        <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <CalendarCheck size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
           <p className="text-gray-500 dark:text-gray-400">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button

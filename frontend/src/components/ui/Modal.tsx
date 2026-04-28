@@ -94,13 +94,13 @@ export function Modal({
         role="presentation"
       >
         <div
-          className={`relative w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg max-h-[90vh] overflow-y-auto ${sizeClasses[size] || sizeClasses.md} ${className || ''}`}
+          className={`relative w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-h-[90vh] overflow-y-auto ${sizeClasses[size] || sizeClasses.md} ${className || ''}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'modal-title' : undefined}
         >
           {title && (
-            <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 px-6 py-4 sticky top-0 bg-white dark:bg-earth-800 rounded-t-2xl z-10">
+            <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 px-6 py-4 sticky top-0 bg-lsc-white dark:bg-earth-800 rounded-t-2xl z-10">
               <h2
                 id="modal-title"
                 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"

@@ -56,7 +56,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
       </p>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-lsc-white dark:bg-lsc-brown rounded-xl">
           <div>
             <p id="alert-new-login-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.newSignIn')}
@@ -86,7 +86,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-lsc-white dark:bg-lsc-brown rounded-xl">
           <div>
             <p id="alert-changes-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.securityChange')}

@@ -88,7 +88,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-2">
+      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
         You&apos;re all set!
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -96,7 +96,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
       </p>
 
       {/* Mock homepage preview */}
-      <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 mb-6 shadow-sm">
+      <div className="rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700 mb-6 shadow-sm">
         {/* Header */}
         <div
           className="h-12 flex items-center px-4"
@@ -129,7 +129,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
         </div>
 
         {/* Quick links */}
-        <div className="px-4 py-4 bg-white dark:bg-earth-800 flex flex-wrap gap-3 justify-center">
+        <div className="px-4 py-4 bg-lsc-white dark:bg-earth-800 flex flex-wrap gap-3 justify-center">
           {QUICK_LINKS.map((link) => (
             <div
               key={link.label}
@@ -143,25 +143,25 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
         {/* Footer tagline */}
         {config.tagline && (
-          <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900 text-center border-t border-earth-200 dark:border-earth-700">
+          <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900 text-center border-t border-lsc-border dark:border-earth-700">
             <p className="text-xs text-earth-500 italic">{config.tagline}</p>
           </div>
         )}
       </div>
 
       {/* Summary */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
-        <h3 className="font-bold text-earth-900 dark:text-white mb-4">Summary</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
+        <h3 className="font-bold text-earth-900 dark:text-lsc-cream mb-4">Summary</h3>
         <dl className="space-y-3">
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Library</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-white">
+            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
               {config.library_name}
             </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Admin</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-white">
+            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
               {config.admin_email}
             </dd>
           </div>
@@ -169,18 +169,18 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
             <dt className="text-sm text-earth-600 dark:text-earth-400">Style</dt>
             <dd className="flex items-center gap-2">
               <span
-                className="w-5 h-5 rounded-full border border-earth-200 dark:border-earth-600"
+                className="w-5 h-5 rounded-full border border-lsc-border dark:border-earth-600"
                 style={{ backgroundColor: config.primary_color }}
               />
               <span
-                className="w-5 h-5 rounded-full border border-earth-200 dark:border-earth-600"
+                className="w-5 h-5 rounded-full border border-lsc-border dark:border-earth-600"
                 style={{ backgroundColor: config.accent_color }}
               />
             </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Features</dt>
-            <dd className="text-sm font-medium text-earth-900 dark:text-white">
+            <dd className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
               {enabledCount} of {ALL_FEATURE_KEYS.length} enabled
             </dd>
           </div>
@@ -198,7 +198,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Go back and edit
         </button>

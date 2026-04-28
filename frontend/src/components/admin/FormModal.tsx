@@ -56,14 +56,14 @@ export function FormModal({
     >
       <div
         className={clsx(
-          'bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-h-[90vh] flex flex-col',
+          'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-h-[90vh] flex flex-col',
           SIZE_CLASSES[size],
         )}
       >
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between shrink-0">
           <h3
             id="form-modal-title"
-            className="font-semibold text-lsc-dark dark:text-lsc-cream"
+            className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
           >
             {title}
           </h3>

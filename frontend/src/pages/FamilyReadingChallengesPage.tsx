@@ -160,7 +160,7 @@ export default function FamilyReadingChallengesPage() {
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
@@ -169,7 +169,7 @@ export default function FamilyReadingChallengesPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -218,7 +218,7 @@ export default function FamilyReadingChallengesPage() {
                 Loading challenges...
               </div>
             ) : challenges.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                 <p className="text-earth-600 dark:text-earth-300">No challenges available.</p>
               </div>
             ) : (
@@ -228,7 +228,7 @@ export default function FamilyReadingChallengesPage() {
                   return (
                     <div
                       key={challenge.id}
-                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                     >
                       <div className="flex justify-between items-start mb-4">
                         <div>
@@ -301,16 +301,16 @@ export default function FamilyReadingChallengesPage() {
         {view === 'myProgress' && (
           <div className="space-y-6">
             {registrations.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                 <p className="text-earth-600 dark:text-earth-300">
                   No challenges joined yet. Join a challenge to track your progress!
                 </p>
               </div>
             ) : (
               registrations.map((reg) => (
-                <div key={reg.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                <div key={reg.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                   <div className="mb-6">
-                    <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">
+                    <h3 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">
                       {reg.challengeTitle}
                     </h3>
                     <p className="text-sm text-earth-600 dark:text-earth-300">
@@ -410,8 +410,8 @@ export default function FamilyReadingChallengesPage() {
             aria-modal="true"
             onKeyDown={(e) => { if (e.key === 'Escape') { setShowRegistrationModal(false); setSelectedChallenge(null) } }}
           >
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Join Challenge
               </h2>
 
@@ -429,7 +429,7 @@ export default function FamilyReadingChallengesPage() {
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
                     placeholder={t('placeholder.familyReadingChallenges.enterFamilyName')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -444,7 +444,7 @@ export default function FamilyReadingChallengesPage() {
                     value={studentAge}
                     onChange={(e) => setStudentAge(e.target.value)}
                     placeholder={t('placeholder.familyReadingChallenges.age')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

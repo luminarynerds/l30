@@ -115,7 +115,7 @@ export function SourceAttribution({
             <span aria-hidden="true">▼</span>
           </summary>
 
-          <div className="mt-2 space-y-2 pl-4 border-l-2 border-earth-300 dark:border-earth-500">
+          <div className="mt-2 space-y-2 pl-4 border-l-2 border-lsc-border dark:border-earth-700">
             {secondaryAttributions.map((attr, index) => (
               <div key={index} className="flex items-center justify-between gap-2">
                 <span className="text-earth-700 dark:text-earth-200">{formatSourceName(attr.source)}</span>

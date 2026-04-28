@@ -57,7 +57,7 @@ export default function BookClubsPage(): React.ReactElement {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Book Clubs
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -75,7 +75,7 @@ export default function BookClubsPage(): React.ReactElement {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('placeholder.bookClubs.searchBookClubs')}
             aria-label={t('aria.bookClubs.searchBookClubs')}
-            className="w-full pl-10 pr-4 py-3 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -84,7 +84,7 @@ export default function BookClubsPage(): React.ReactElement {
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
               !selectedGenre
                 ? 'bg-lsc-orange text-white'
-                : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -97,7 +97,7 @@ export default function BookClubsPage(): React.ReactElement {
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedGenre === genre
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
               }`}
             >
               {genre}
@@ -109,7 +109,7 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Loading State */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       )}
 
@@ -133,7 +133,7 @@ export default function BookClubsPage(): React.ReactElement {
             <Link
               key={club.id}
               to={`/book-clubs/${club.id}`}
-              className="group bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
+              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
             >
               <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 {club.name}
@@ -182,7 +182,7 @@ export default function BookClubsPage(): React.ReactElement {
       )}
 
       {/* How It Works */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
           How Book Clubs Work
         </h2>

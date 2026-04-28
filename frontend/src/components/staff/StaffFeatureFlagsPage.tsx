@@ -155,7 +155,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4">
-          <Loader className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           <p className="text-lsc-dark dark:text-lsc-cream">Loading feature flags...</p>
         </div>
       </div>
@@ -181,7 +181,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
             disabled={isRefreshing}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:bg-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
@@ -215,7 +215,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           {featureGroups.map((group) => (
             <div key={group.title} className="border border-lsc-border dark:border-earth-700 rounded-lg p-6">
               <div className="mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {group.title}
                 </h2>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{group.features.length} features</p>
@@ -254,7 +254,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                       >
                         {isUpdating ? (
                           <>
-                            <Loader className="w-4 h-4 animate-spin" />
+                            <Loader className="w-4 h-4 motion-safe:animate-spin" />
                             <span className="text-sm">Updating...</span>
                           </>
                         ) : isEnabled ? (
@@ -280,7 +280,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {/* Configuration Info Card */}
         <div className="border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6">
           <div className="mb-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Configuration Values
             </h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
@@ -315,7 +315,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
 
         {/* Help Info Card */}
         <div className="border border-lsc-border dark:border-earth-700 rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             About Feature Flags
           </h2>
           <div className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -192,7 +192,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Info Banner */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
@@ -261,7 +261,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                       <div className="flex-1">
                         <div className="flex items-start justify-between mb-2">
                           <div>
-                            <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">{submission.title}</h3>
+                            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{submission.title}</h3>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                               {submission.type.charAt(0).toUpperCase() + submission.type.slice(1)} • {submission.category}
                             </p>
@@ -462,7 +462,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
             {/* Genealogy Tips */}
             <div className="mt-12 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">{t('youthCommunityArchives.gettingStartedWithGenealogy')}</h3>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">{t('youthCommunityArchives.gettingStartedWithGenealogy')}</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">1.</span>

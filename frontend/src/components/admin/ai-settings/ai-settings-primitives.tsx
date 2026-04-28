@@ -10,7 +10,7 @@ export function SectionCard({ children, className = "" }: { children: React.Reac
 
 export function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+    <label htmlFor={htmlFor} className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
       {children}
     </label>
   );
@@ -23,7 +23,7 @@ export function InputField({ value, onChange, type = "text", placeholder, classN
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 ${className}`}
+      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent ${className}`}
       {...rest}
     />
   );
@@ -36,7 +36,7 @@ export function TextArea({ value, onChange, rows = 3, placeholder, className = "
       onChange={onChange}
       rows={rows}
       placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 ${className}`}
+      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent ${className}`}
     />
   );
 }
@@ -46,7 +46,7 @@ export function PrimaryButton({ children, onClick, disabled, className = "" }: {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
+      className={`px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
     >
       {children}
     </button>
@@ -58,7 +58,7 @@ export function SecondaryButton({ children, onClick, disabled, className = "" }:
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`px-4 py-2 bg-lsc-brown text-white rounded-xl hover:bg-lsc-brown/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
+      className={`px-4 py-2 bg-lsc-brown text-white rounded-lg hover:bg-lsc-brown/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
     >
       {children}
     </button>
@@ -79,7 +79,7 @@ export function DangerButton({ children, onClick, disabled }: { children: React.
 
 export function AIStatCard({ value, label, color }: { value: string | number; label: string; color: string }) {
   const colorClasses: Record<string, string> = {
-    default: "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream",
+    default: "bg-lsc-cream dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream",
     green: "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300",
     red: "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300",
     blue: "bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light",

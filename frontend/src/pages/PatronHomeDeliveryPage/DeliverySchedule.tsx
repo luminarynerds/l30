@@ -62,7 +62,7 @@ export function DeliveriesTab() {
 
   if (!hasAny) {
     return (
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-8 text-center">
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-8 text-center">
         <Truck className="w-12 h-12 text-sage/40 mx-auto mb-3" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t("patronHomeDelivery.noDeliveriesYetYourFirst")}</p>
       </div>
@@ -74,10 +74,10 @@ export function DeliveriesTab() {
       {/* Upcoming */}
       {upcomingList.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Upcoming Deliveries</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Upcoming Deliveries</h2>
           <div className="space-y-3">
             {upcomingList.map(d => (
-              <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-4">
+              <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <CalendarDays className="w-5 h-5 text-sage" />
@@ -106,10 +106,10 @@ export function DeliveriesTab() {
       {/* Past */}
       {pastDeliveries.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Past Deliveries</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Past Deliveries</h2>
           <div className="space-y-3">
             {pastDeliveries.map(d => (
-              <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800">
+              <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800">
                 <button
                   onClick={() => setExpandedId(expandedId === d.id ? null : d.id)}
                   className="w-full p-4 flex items-center justify-between text-left min-h-[44px]"

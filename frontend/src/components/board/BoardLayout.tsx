@@ -51,8 +51,8 @@ function StaffBoardLayout() {
       </div>
       <UnifiedStaffSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isMobile={true} />
       <div className="flex-1 min-w-0 overflow-auto">
-        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">Board</h2>
+        <div className="lg:hidden sticky top-0 z-20 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">Board</h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors"

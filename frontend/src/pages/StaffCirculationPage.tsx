@@ -338,7 +338,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 }}
                 className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === tab.id
-                    ? "bg-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                    ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-white/50 dark:hover:bg-earth-800/30"
                 }`}
               >
@@ -351,7 +351,7 @@ export default function StaffCirculationPage(): React.ReactElement {
           <div className={`grid gap-4 md:gap-6 ${activeTab === "all" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 max-w-2xl"}`}>
             {(activeTab === "all" || activeTab === "checkout" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
-                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
+                <h2 className="font-serif text-base md:font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
                 <form onSubmit={handlePatronSearch} className="flex gap-2">
                   <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
                   <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
@@ -377,7 +377,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               {selectedPatron && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                   <div className="flex items-start justify-between mb-3 md:mb-4">
-                    <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
+                    <h2 className="font-serif text-base md:font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
                     <button aria-label={t('staffCirculation.deselectPatron')} onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
                   <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
@@ -420,7 +420,7 @@ export default function StaffCirculationPage(): React.ReactElement {
 
             {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
-                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
+                <h2 className="font-serif text-base md:font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
                   <div className="relative flex-1">
                     <input ref={checkinInputRef} type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label={t('aria.staffCirculation.itemBarcode')} placeholder={t('staffCirculation.scanOrEnterItemBarcode2')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
@@ -447,7 +447,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               {selectedPatron && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-3 md:mb-4">
-                    <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Current Checkouts ({patronCheckouts.length})</h2>
+                    <h2 className="font-serif text-base md:font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Current Checkouts ({patronCheckouts.length})</h2>
                     {patronCheckouts.length > 0 && selectedPatron.is_active && (
                       <button
                         onClick={() => setShowRenewConfirm(true)}

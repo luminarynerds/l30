@@ -137,7 +137,7 @@ export default function StaffBookChallengesPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
             <AlertTriangle className="w-8 h-8 text-lsc-orange" />
             Book Challenge Tracking
           </h1>
@@ -210,7 +210,7 @@ export default function StaffBookChallengesPage() {
               setPage(1)
             }}
             aria-label={t('staffBookChallenges.filterByChallengeStatus')}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
             {STATUS_OPTIONS.map(status => (
@@ -383,7 +383,7 @@ function CreateChallengeModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Record New Challenge
           </h2>
         </div>
@@ -398,7 +398,7 @@ function CreateChallengeModal({
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -409,7 +409,7 @@ function CreateChallengeModal({
                 type="text"
                 value={formData.author || ''}
                 onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </div>
@@ -422,7 +422,7 @@ function CreateChallengeModal({
               required
               value={formData.primary_reason}
               onChange={(e) => setFormData({ ...formData, primary_reason: e.target.value as ChallengeReason })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             >
               {REASON_OPTIONS.map(reason => (
                 <option key={reason} value={reason}>{CHALLENGE_REASON_LABELS[reason]}</option>
@@ -438,7 +438,7 @@ function CreateChallengeModal({
               rows={3}
               value={formData.challenger_complaint || ''}
               onChange={(e) => setFormData({ ...formData, challenger_complaint: e.target.value })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('staffBookChallenges.summaryOfTheChallengerS')}
             />
           </div>
@@ -456,7 +456,7 @@ function CreateChallengeModal({
                   type="text"
                   value={formData.challenger_name || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_name: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -467,7 +467,7 @@ function CreateChallengeModal({
                   type="text"
                   value={formData.challenger_contact || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_contact: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.staffBookChallenges.emailOrPhone')}
                 />
               </div>
@@ -550,7 +550,7 @@ function ChallengeDetailModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {challenge.title}
             </h2>
             {challenge.author && (
@@ -576,7 +576,7 @@ function ChallengeDetailModal({
                 <select
                   value={editData.status || challenge.status}
                   onChange={(e) => setEditData({ ...editData, status: e.target.value as ChallengeStatus })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   {STATUS_OPTIONS.map(status => (
                     <option key={status} value={status}>{CHALLENGE_STATUS_LABELS[status]}</option>
@@ -596,7 +596,7 @@ function ChallengeDetailModal({
                 <select
                   value={editData.outcome || challenge.outcome}
                   onChange={(e) => setEditData({ ...editData, outcome: e.target.value as ChallengeOutcome })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   {OUTCOME_OPTIONS.map(outcome => (
                     <option key={outcome} value={outcome}>{CHALLENGE_OUTCOME_LABELS[outcome]}</option>
@@ -637,7 +637,7 @@ function ChallengeDetailModal({
                 rows={3}
                 value={editData.resolution_summary || ''}
                 onChange={(e) => setEditData({ ...editData, resolution_summary: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             ) : (
               <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
@@ -673,7 +673,7 @@ function ChallengeDetailModal({
                       type="text"
                       value={editData.public_title || ''}
                       onChange={(e) => setEditData({ ...editData, public_title: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -684,7 +684,7 @@ function ChallengeDetailModal({
                       rows={2}
                       value={editData.public_summary || ''}
                       onChange={(e) => setEditData({ ...editData, public_summary: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -695,7 +695,7 @@ function ChallengeDetailModal({
                       rows={2}
                       value={editData.lessons_learned || ''}
                       onChange={(e) => setEditData({ ...editData, lessons_learned: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
@@ -729,7 +729,7 @@ function ChallengeDetailModal({
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 placeholder={t('placeholder.staffBookChallenges.addANote')}
-                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
               <button
                 onClick={() => newNote && onAddNote(newNote)}

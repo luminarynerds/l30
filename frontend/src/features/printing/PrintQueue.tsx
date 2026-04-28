@@ -25,7 +25,7 @@ export function PrintQueue() {
         ) : (
           <div className="space-y-3">
             {pendingJobs.map((job) => (
-              <div key={job.id} className="flex justify-between items-center p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
+              <div key={job.id} className="flex justify-between items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">{job.job_name}</div>
                   <div className="text-sm text-earth-600 dark:text-earth-300">

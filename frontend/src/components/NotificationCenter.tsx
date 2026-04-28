@@ -90,7 +90,7 @@ function ToastItem({
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-earth-200 bg-white p-4 shadow-lg dark:border-earth-700 dark:bg-earth-800 animate-in slide-in-from-right"
+      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-lsc-border bg-lsc-white p-4 shadow-lg dark:border-earth-700 dark:bg-earth-800 animate-in slide-in-from-right"
       style={{ maxWidth: 380 }}
     >
       <div className={`mt-0.5 rounded-full p-1.5 ${info.bgClass}`}>
@@ -131,7 +131,7 @@ function NotificationItem({
     <div
       className={`flex items-start gap-3 border-b border-earth-100 px-4 py-3 dark:border-earth-700 ${
         notification.read
-          ? 'bg-white dark:bg-earth-800'
+          ? 'bg-lsc-white dark:bg-earth-800'
           : 'bg-earth-50/50 dark:bg-earth-800/10'
       }`}
     >
@@ -270,9 +270,9 @@ export default function NotificationCenter({
 
         {/* Dropdown panel */}
         {isOpen && (
-          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-earth-200 bg-white shadow-lg dark:border-earth-700 dark:bg-earth-800">
+          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-lsc-border bg-lsc-white shadow-lg dark:border-earth-700 dark:bg-earth-800">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-earth-200 px-4 py-3 dark:border-earth-700">
+            <div className="flex items-center justify-between border-b border-lsc-border px-4 py-3 dark:border-earth-700">
               <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
                 Notifications
               </h3>
@@ -341,7 +341,7 @@ export default function NotificationCenter({
             </div>
 
             {/* View all link */}
-            <div className="border-t border-earth-200 dark:border-earth-700 px-4 py-2">
+            <div className="border-t border-lsc-border dark:border-earth-700 px-4 py-2">
               <Link
                 to="/notifications"
                 className="block text-center text-sm font-medium text-lsc-orange hover:text-lsc-orange/80"

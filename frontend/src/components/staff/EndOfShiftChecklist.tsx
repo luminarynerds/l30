@@ -475,7 +475,7 @@ export function EndOfShiftChecklist() {
 
       {/* Permission to leave */}
       {session.is_completed && (
-        <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
+        <Alert className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700">
           <Heart className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" />
           <AlertDescription className="text-earth-900 dark:text-lsc-orange-light/80">
             <strong>{t('components.staff.endOfShiftChecklist.permissionToLeaveOnTime')}</strong> You've completed your end-of-shift

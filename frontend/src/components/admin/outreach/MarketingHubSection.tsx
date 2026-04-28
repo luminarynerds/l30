@@ -47,7 +47,7 @@ export function MarketingHubSection({ onBack }: MarketingHubSectionProps) {
       {(activeTab) => (
         <>
           {activeTab === 'create' && (
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <AIContentGenerator />
             </div>
           )}
@@ -111,7 +111,7 @@ function HistoryTab({ token }: { token: string }) {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="all">All Types</option>
             {CONTENT_TYPE_OPTIONS.map((opt) => (
@@ -125,7 +125,7 @@ function HistoryTab({ token }: { token: string }) {
             className={`flex items-center gap-2 px-4 py-2 rounded-xl border transition-colors ${
               favoritesOnly
                 ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-400'
-                : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80'
+                : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80'
             }`}
           >
             <Star className={`w-4 h-4 ${favoritesOnly ? 'fill-current' : ''}`} />
@@ -142,7 +142,7 @@ function HistoryTab({ token }: { token: string }) {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
           <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             {favoritesOnly ? 'No favorite content yet' : 'No saved content yet. Generate some content and save it!'}
@@ -153,7 +153,7 @@ function HistoryTab({ token }: { token: string }) {
           {items.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
             >
               <div className="flex items-center justify-between px-4 py-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 border-b border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">

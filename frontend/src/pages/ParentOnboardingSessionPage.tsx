@@ -142,7 +142,7 @@ export default function ParentOnboardingSessionPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -176,7 +176,7 @@ export default function ParentOnboardingSessionPage() {
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Onboarding Session')} #{session.id}
           </h1>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -189,7 +189,7 @@ export default function ParentOnboardingSessionPage() {
       {/* Session Details */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('Session Details')}
           </h2>
           {session.status !== 'completed' && session.status !== 'cancelled' && (
@@ -322,7 +322,7 @@ export default function ParentOnboardingSessionPage() {
               disabled={updateMutation.isPending}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
             >
-              {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {updateMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
               {t('Save')}
             </button>
           </div>
@@ -332,7 +332,7 @@ export default function ParentOnboardingSessionPage() {
       {/* Complete Session Form */}
       {showCompleteForm && (
         <div className="bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800/30 p-5">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {t('Complete Session')}
           </h3>
           <div className="space-y-4">
@@ -406,7 +406,7 @@ export default function ParentOnboardingSessionPage() {
                 disabled={completeMutation.isPending}
                 className="flex items-center gap-1.5 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
               >
-                {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                {completeMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                 {t('Mark Complete')}
               </button>
             </div>
@@ -417,7 +417,7 @@ export default function ParentOnboardingSessionPage() {
       {/* Completed Session Info */}
       {session.status === 'completed' && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 space-y-3">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('Session Outcomes')}
           </h3>
           {session.outcomes && (

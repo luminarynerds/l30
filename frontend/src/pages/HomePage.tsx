@@ -207,7 +207,7 @@ export default function HomePage(): React.ReactElement {
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-earth-900 dark:text-earth-50 no-underline ${
                   announcement.priority === 'urgent' || announcement.priority === 'important'
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
-                    : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
+                    : 'bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700'
                 }`}
               >
                 {announcement.priority === 'urgent' || announcement.priority === 'important' ? (
@@ -498,22 +498,22 @@ export default function HomePage(): React.ReactElement {
       <SectionDivider />
       {/* Quiet lifeline — crisis resources */}
       <section>
-        <div className="relative rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="relative rounded-xl bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-earth-300 dark:bg-earth-600" aria-hidden="true" />
           <div className="p-5 pl-6">
             <p className="text-sm font-medium text-lsc-dark/90 dark:text-lsc-cream/90 mb-3">
               {t('home.lifeline.text')}
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="tel:211" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <a href="tel:211" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 211
               </a>
-              <a href="tel:988" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <a href="tel:988" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 988 Crisis Line
               </a>
-              <Link to="/community" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <Link to="/community" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 {t('home.lifeline.moreHelp')}
               </Link>

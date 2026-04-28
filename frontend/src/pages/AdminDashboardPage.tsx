@@ -286,13 +286,13 @@ export default function AdminDashboardPage() {
 
   return (
     <AdminShell title="Admin Dashboard">
-      <div className="min-h-screen bg-white dark:bg-earth-900">
+      <div className="min-h-screen bg-lsc-white dark:bg-earth-900">
         {/* Header Section */}
-        <div className="bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+        <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-earth-900 dark:text-lsc-cream mb-2">
+                <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
                   Welcome, {user?.first_name || 'Admin'}
                 </h1>
                 <p className="text-earth-600 dark:text-lsc-cream/70 flex items-center gap-2">
@@ -376,7 +376,7 @@ export default function AdminDashboardPage() {
 
           {/* Configuration Overview Cards (3 columns, responsive) */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Configuration Overview</h2>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Configuration Overview</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {configCards.map((card) => {
                 const content = (
@@ -393,14 +393,14 @@ export default function AdminDashboardPage() {
                   <Link
                     key={card.id}
                     to={card.link}
-                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all"
+                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all"
                   >
                     {content}
                   </Link>
                 ) : (
                   <div
                     key={card.id}
-                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800"
+                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
                   >
                     {content}
                   </div>
@@ -411,8 +411,8 @@ export default function AdminDashboardPage() {
 
           {/* Recent Changes Log */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Recent Changes Log</h2>
-            <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Recent Changes Log</h2>
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" aria-label={t('aria.adminDashboard.recentChangesLog')}>
                   <thead>
@@ -490,13 +490,13 @@ export default function AdminDashboardPage() {
 
           {/* Quick Navigation Grid */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Quick Navigation</h2>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Quick Navigation</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {quickNavItems.map((item) => (
                 <Link
                   key={item.label}
                   to={item.link}
-                  className="group p-4 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
+                  className="group p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
                 >
                   <div className="flex items-center gap-3 mb-2">
                     <div className="text-lsc-orange group-hover:scale-110 transition-transform">{item.icon}</div>
@@ -511,7 +511,7 @@ export default function AdminDashboardPage() {
           {/* System Health Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
               <Link
                 to="/staff/admin/system-health"
                 className="text-sm font-medium text-lsc-orange hover:text-lsc-orange/70 transition-colors"
@@ -523,7 +523,7 @@ export default function AdminDashboardPage() {
               {systemHealth.map((health) => (
                 <div
                   key={health.name}
-                  className="p-4 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg"
+                  className="p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg"
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -549,7 +549,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Helpful Tips Banner */}
-          <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+          <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
             <div className="flex gap-4">
               <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <div>

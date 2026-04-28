@@ -144,7 +144,7 @@ export default function TechSupportPage(): React.ReactElement {
           <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
                   Self-Service Tech Guides
                 </h2>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
@@ -166,7 +166,7 @@ export default function TechSupportPage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
           </div>
@@ -322,7 +322,7 @@ export default function TechSupportPage(): React.ReactElement {
                     href={resource.href}
                     className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors"
                   >
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
                     <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <span>{resource.format}</span>
@@ -347,7 +347,7 @@ export default function TechSupportPage(): React.ReactElement {
 
         {activeTab === 'classes' && (
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
-            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
+            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>{t('techSupport.allClassesAreFree')}</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
@@ -468,7 +468,7 @@ export default function TechSupportPage(): React.ReactElement {
         )}
         {/* Related Services */}
         <section aria-labelledby="related-services-heading" className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
-          <h2 id="related-services-heading" className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+          <h2 id="related-services-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             Related Services
           </h2>
           <div className="grid md:grid-cols-3 gap-4">

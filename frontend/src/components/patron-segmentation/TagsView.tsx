@@ -15,7 +15,7 @@ export function TagsView({ tags, onCreateTag, onEditTag, onDeleteTag }: Props) {
       {tags.length === 0 ? (
         <div className="p-8 text-center">
           <Tags className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             No Tags Found
           </h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">

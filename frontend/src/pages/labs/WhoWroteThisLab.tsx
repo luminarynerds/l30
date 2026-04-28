@@ -130,7 +130,7 @@ export default function WhoWroteThisLab() {
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-teal-500 mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Sharp Eye!' : percentage >= 50 ? 'Not Bad!' : 'Tricky, Right?'}
             </h1>
             <p className="text-5xl font-bold text-teal-600 dark:text-teal-400 mb-4">
@@ -177,15 +177,15 @@ export default function WhoWroteThisLab() {
               <h1 className="text-xl font-bold">Who Wrote This?</h1>
               <span className="text-teal-100">Round {currentRound + 1} of {ROUNDS.length}</span>
             </div>
-            <div className="mt-2 h-1 bg-white dark:bg-earth-800/30 rounded-full">
-              <div className="h-full bg-white dark:bg-earth-800 rounded-full transition-all" style={{ width: `${((currentRound + 1) / ROUNDS.length) * 100}%` }} />
+            <div className="mt-2 h-1 bg-lsc-white dark:bg-earth-800/30 rounded-full">
+              <div className="h-full bg-lsc-white dark:bg-earth-800 rounded-full transition-all" style={{ width: `${((currentRound + 1) / ROUNDS.length) * 100}%` }} />
             </div>
           </div>
 
           <div className="p-6">
             <div className="text-center mb-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{round.topic}</h2>
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{round.topic}</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
                 One of these was written by AI. Which one?
               </p>

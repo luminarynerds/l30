@@ -143,11 +143,11 @@ export function KeyboardShortcutsOverlay({
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
-        className="bg-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
+        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
               <Keyboard className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function KeyboardShortcutsOverlay({
                       <div className="flex items-center gap-1 flex-shrink-0">
                         {shortcut.keys.map((key, keyIndex) => (
                           <span key={keyIndex} className="flex items-center gap-1">
-                            <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded text-xs font-mono text-earth-700 dark:text-earth-300 min-w-[24px] text-center">
+                            <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-xs font-mono text-earth-700 dark:text-earth-300 min-w-[24px] text-center">
                               {key}
                             </kbd>
                             {keyIndex < shortcut.keys.length - 1 && (
@@ -207,7 +207,7 @@ export function KeyboardShortcutsOverlay({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
+        <div className="p-4 bg-earth-50 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
           <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
             Press <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">Escape</kbd> or <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">?</kbd> to close
           </p>

@@ -158,7 +158,7 @@ export default function StreamingAvailability({
           return (
           <div
             key={option.id}
-            className="bg-white dark:bg-earth-800 rounded-lg p-4 flex items-center justify-between"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 flex items-center justify-between"
           >
             <div className="flex items-center gap-4">
               <div

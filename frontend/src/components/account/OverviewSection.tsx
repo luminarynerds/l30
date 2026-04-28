@@ -131,7 +131,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     <div className="space-y-8">
       {/* Welcome message */}
       <div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Account Overview
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -311,7 +311,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Items Due Soon */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Items Due Soon
           </h3>
           {activeCheckouts.length > 3 && onTabChange && (
@@ -352,7 +352,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                         ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
                         : daysUntil <= 3
                         ? 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10'
-                        : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800'
+                        : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                     }
                   `}
                 >
@@ -400,7 +400,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Active Holds */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Your Holds
           </h3>
           {activeHolds.length > 3 && onTabChange && (
@@ -435,7 +435,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   ${
                     hold.status === 'ready'
                       ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10'
-                      : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800'
+                      : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                   }
                 `}
               >
@@ -532,7 +532,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       )}
 
       {/* Library card info - reassurance about expiration */}
-      <div className="p-4 bg-earth-50/50 dark:bg-earth-800/10 border border-earth-200/50 dark:border-earth-700/50 rounded-xl">
+      <div className="p-4 bg-earth-50/50 dark:bg-earth-800/10 border border-lsc-border/50 dark:border-earth-700/50 rounded-xl">
         <div className="flex items-start gap-3">
           <IdCard className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>

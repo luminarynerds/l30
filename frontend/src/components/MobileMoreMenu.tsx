@@ -263,7 +263,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   <div className="w-12 h-1 bg-lsc-dark/20 dark:bg-lsc-cream/20 rounded-full" />
                 </div>
                 <div className="flex items-center justify-between px-4 py-2">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     {t('navigation.menu')}
                   </h2>
                   <button

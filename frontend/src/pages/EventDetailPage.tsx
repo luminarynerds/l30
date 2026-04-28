@@ -532,7 +532,7 @@ export default function EventDetailPage() {
                       <div className="fixed inset-0 z-10" onClick={() => setShowCalendarMenu(false)} aria-hidden="true" />
                       <div
                         ref={calendarMenuRef}
-                        className="absolute left-0 top-full mt-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 w-full"
+                        className="absolute left-0 top-full mt-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 w-full"
                         role="menu"
                         aria-label={t('events.agenda.calendarOptions')}
                         onKeyDown={handleCalendarMenuKeyDown}

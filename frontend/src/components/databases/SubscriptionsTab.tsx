@@ -57,7 +57,7 @@ export function SubscriptionsTab({
         <div className="flex items-center gap-3">
           <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
           <div>
-            <p className="font-medium text-earth-900 dark:text-white">{sub.name}</p>
+            <p className="font-medium text-earth-900 dark:text-lsc-cream">{sub.name}</p>
             <p className="text-sm text-earth-600 dark:text-earth-300">
               {sub.vendor?.name || 'No vendor'}
             </p>
@@ -92,7 +92,7 @@ export function SubscriptionsTab({
         <>
           <div className="flex items-center gap-2 text-sm">
             <Calendar className="h-4 w-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
-            <span className="text-earth-900 dark:text-white">
+            <span className="text-earth-900 dark:text-lsc-cream">
               {new Date(sub.subscription_end).toLocaleDateString()}
             </span>
           </div>
@@ -108,7 +108,7 @@ export function SubscriptionsTab({
       key: 'cost',
       header: 'Cost',
       render: (sub) => (
-        <span className="text-earth-900 dark:text-white">
+        <span className="text-earth-900 dark:text-lsc-cream">
           {sub.annual_cost ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr` : '-'}
         </span>
       ),
@@ -160,13 +160,13 @@ export function SubscriptionsTab({
             aria-label={t('aria.adminDatabases.searchSubscriptions')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as SubscriptionStatus | '')}
-          className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -177,7 +177,7 @@ export function SubscriptionsTab({
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as DatabaseCategory | '')}
-          className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
         >
           <option value="">All Categories</option>
           {CATEGORY_OPTIONS.map((opt) => (

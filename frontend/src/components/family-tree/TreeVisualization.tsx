@@ -78,7 +78,7 @@ export function TreeVisualization({
                         : 'bg-earth-50 dark:bg-earth-700/50 hover:bg-earth-100 dark:hover:bg-earth-700'
                     }`}
                   >
-                    <p className="font-semibold text-xs text-earth-900 dark:text-white leading-tight">
+                    <p className="font-semibold text-xs text-earth-900 dark:text-lsc-cream leading-tight">
                       {person.given_names} {person.surname || ''}
                     </p>
                     <p className="text-[10px] text-earth-600 dark:text-earth-300 mt-0.5">

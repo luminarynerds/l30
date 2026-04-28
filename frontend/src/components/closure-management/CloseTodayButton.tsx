@@ -67,7 +67,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
 
       {isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
             {/* Header */}
             <div className="bg-red-600 text-white p-6">
               <div className="flex items-center gap-2 mb-2">
@@ -91,7 +91,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder={t('placeholder.closure-management.egEmergencyEquipmentFailure')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
@@ -105,7 +105,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder={t('components.closureManagement.closeTodayButton.detailedExplanationOfTheClosure')}
                   rows={3}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
@@ -117,7 +117,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={sendNotifications}
                     onChange={(e) => setSendNotifications(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Send notifications to patrons and staff
@@ -130,7 +130,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={cancelEvents}
                     onChange={(e) => setCancelEvents(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Cancel today's events
@@ -143,7 +143,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={updateServices}
                     onChange={(e) => setUpdateServices(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Update external services (website, maps, etc.)
@@ -153,7 +153,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-6 flex justify-end gap-4">
+            <div className="bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end gap-4">
               <button
                 onClick={() => setIsOpen(false)}
                 disabled={isLoading}

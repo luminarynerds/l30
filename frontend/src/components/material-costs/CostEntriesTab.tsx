@@ -105,13 +105,13 @@ export function CostEntriesTab({
             aria-label={t('aria.adminMaterialCosts.searchCostEntries')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value ? parseInt(e.target.value) : '')}
-          className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
         >
           <option value="">All Categories</option>
           {categories?.map((cat) => (
@@ -125,7 +125,7 @@ export function CostEntriesTab({
             type="checkbox"
             checked={showInactive}
             onChange={(e) => setShowInactive(e.target.checked)}
-            className="rounded border-earth-300 dark:border-earth-500"
+            className="rounded border-lsc-border dark:border-earth-700"
           />
           Show Inactive
         </label>
@@ -143,7 +143,7 @@ export function CostEntriesTab({
           <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full">
             <thead className="bg-earth-50 dark:bg-earth-700">
               <tr>
@@ -176,7 +176,7 @@ export function CostEntriesTab({
                       <div className="flex items-center gap-3">
                         <DollarSign className="h-5 w-5 text-earth-600 dark:text-earth-300" />
                         <div>
-                          <p className="font-medium text-earth-900 dark:text-white">
+                          <p className="font-medium text-earth-900 dark:text-lsc-cream">
                             {cost.format_name}
                           </p>
                           <p className="text-sm text-earth-600 dark:text-earth-300">
@@ -188,7 +188,7 @@ export function CostEntriesTab({
                     <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
                       {cost.category_name}
                     </td>
-                    <td className="px-4 py-4 text-sm text-earth-900 dark:text-white">
+                    <td className="px-4 py-4 text-sm text-earth-900 dark:text-lsc-cream">
                       {formatCostRange(cost.acquisition_cost_low, cost.acquisition_cost_high)}
                     </td>
                     <td className="px-4 py-4 text-sm font-medium text-amber-600 dark:text-amber-400">

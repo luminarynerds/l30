@@ -196,7 +196,7 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center gap-3">
         <ShieldCheck className="w-6 h-6 text-lsc-green" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('verification.staffQueueTitle', 'Verification Review Queue')}
         </h1>
       </div>

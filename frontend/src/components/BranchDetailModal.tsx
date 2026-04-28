@@ -84,9 +84,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
         aria-labelledby={`${modalId}-title`}
       >
         <div className="flex items-start justify-center min-h-screen pt-4 px-4 sm:pt-0">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-2xl w-full my-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-2xl w-full my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-start justify-between">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-start justify-between">
               <div>
                 <h2 id={`${modalId}-title`} className="text-xl font-bold text-earth-900 dark:text-earth-50">
                   {branch.name}
@@ -288,7 +288,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-earth-200 dark:border-earth-700 flex gap-3 flex-wrap">
+            <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex gap-3 flex-wrap">
               <a
                 href={getDirectionsUrl()}
                 target="_blank"
@@ -300,7 +300,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               </a>
               <button
                 onClick={onClose}
-                className="flex items-center justify-center px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"
+                className="flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"
               >
                 Close
               </button>

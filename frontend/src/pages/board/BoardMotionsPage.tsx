@@ -340,7 +340,7 @@ export default function BoardMotionsPage() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Gavel className="h-8 w-8 text-lsc-orange" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">Board Motions</h1>
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">Board Motions</h1>
         </div>
       </div>
 
@@ -475,7 +475,7 @@ export default function BoardMotionsPage() {
           {filteredMotions.length === 0 ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
               <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 {searchQuery || statusFilter !== "all" || meetingFilter !== "all" || typeFilter !== "all"
                   ? "Try adjusting your filters to see more results."
@@ -517,7 +517,7 @@ export default function BoardMotionsPage() {
                             {motionTypeLabels[motion.motion_type] || motion.motion_type}
                           </span>
                         </div>
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2" title={motion.title}>
+                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2" title={motion.title}>
                           {motion.title}
                         </h3>
                         {motion.plain_language_summary && (
@@ -560,7 +560,7 @@ export default function BoardMotionsPage() {
       {/* Info Section */}
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <section aria-label="About board motions">
-        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
+        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
         <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Motion Process</h3>

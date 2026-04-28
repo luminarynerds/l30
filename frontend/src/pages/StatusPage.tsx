@@ -291,7 +291,7 @@ export default function StatusPage(): React.ReactElement {
           overallStatus === 'operational' ? 'border-green-200 dark:border-green-800' :
           overallStatus === 'degraded' ? 'border-yellow-200 dark:border-yellow-800' :
           overallStatus === 'outage' ? 'border-red-200 dark:border-red-800' :
-          'border-earth-200 dark:border-earth-700'
+          'border-lsc-border dark:border-earth-700'
         }`}
         role="status"
         aria-live="polite"
@@ -315,12 +315,12 @@ export default function StatusPage(): React.ReactElement {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors disabled:opacity-50"
             aria-label={t('aria.status.refreshStatus')}
           >
             <RefreshCw
               aria-hidden="true"
-              className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`}
+              className={`w-4 h-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
             />
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
           </button>
@@ -338,7 +338,7 @@ export default function StatusPage(): React.ReactElement {
           </div>
           <div className="space-y-4">
             {incidents.map((incident) => (
-              <div key={incident.id} className="bg-white dark:bg-earth-800 rounded-lg p-4">
+              <div key={incident.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {incident.title}
@@ -365,7 +365,7 @@ export default function StatusPage(): React.ReactElement {
 
       {/* Scheduled Maintenance - shown when maintenance incidents exist */}
       {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').length > 0 && (
-        <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
+        <section className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
             <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             <h2 className="font-serif font-bold text-xl text-earth-800 dark:text-lsc-orange-light/80">
@@ -374,7 +374,7 @@ export default function StatusPage(): React.ReactElement {
           </div>
           <div className="space-y-4">
             {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').map((maintenance) => (
-              <div key={maintenance.id} className="bg-white dark:bg-earth-800 rounded-lg p-4">
+              <div key={maintenance.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   {maintenance.title}
                 </h3>

@@ -40,7 +40,7 @@ export function BatchOperationTab({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           {activeTab === "checkout" ? <><ShoppingCart className="w-5 h-5" />Batch Checkout</> : <><RotateCcw className="w-5 h-5" />Batch Checkin</>}
         </h2>
         <button onClick={onClearAll} className="text-sm text-lsc-orange hover:underline">Clear All</button>

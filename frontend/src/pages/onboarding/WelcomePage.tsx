@@ -63,7 +63,7 @@ export default function WelcomePage(): React.ReactElement {
             {VALUE_PROPS.map((prop) => (
               <div
                 key={prop.label}
-                className="flex items-center gap-3 bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-left"
+                className="flex items-center gap-3 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-left"
               >
                 <div className="w-9 h-9 rounded-lg bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
                   <prop.icon className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />

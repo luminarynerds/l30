@@ -103,7 +103,7 @@ export default function OurStoryPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto py-16 px-4 text-center">
           <BookOpen className="h-20 w-20 text-lsc-border mx-auto mb-6" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Our Story
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
@@ -139,7 +139,7 @@ export default function OurStoryPage() {
               </p>
             )}
             {data.plan_period && (
-              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-dark dark:text-lsc-cream">
+              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-dark dark:text-lsc-cream">
                 <Calendar className="h-5 w-5" />
                 <span>Strategic Plan {data.plan_period}</span>
               </div>
@@ -169,7 +169,7 @@ export default function OurStoryPage() {
       {data.values && data.values.length > 0 && (
         <section className="py-16 bg-lsc-white dark:bg-earth-850">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-12">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-12">
               Our Core Values
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -183,7 +183,7 @@ export default function OurStoryPage() {
                     <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
                       <IconComponent className="h-6 w-6 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
                     </div>
-                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
                       {value}
                     </h3>
                   </div>
@@ -198,7 +198,7 @@ export default function OurStoryPage() {
       {data.history_timeline && data.history_timeline.length > 0 && (
         <section className="py-16 bg-lsc-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               Our Journey
             </h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
@@ -233,7 +233,7 @@ export default function OurStoryPage() {
                         <span className="md:hidden text-2xl font-bold text-lsc-orange dark:text-lsc-orange block mb-2">
                           {event.year}
                         </span>
-                        <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                           {event.title}
                         </h3>
                         {event.description && (
@@ -262,7 +262,7 @@ export default function OurStoryPage() {
       {data.goals && data.goals.length > 0 && (
         <section className="py-16 bg-lsc-white dark:bg-earth-850">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               What We're Working On
             </h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
@@ -282,7 +282,7 @@ export default function OurStoryPage() {
                         <Target className="h-6 w-6 text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                           {goal.title}
                         </h3>
                         {goal.description && (
@@ -324,7 +324,7 @@ export default function OurStoryPage() {
       {data.milestones && data.milestones.length > 0 && (
         <section className="py-16 bg-lsc-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               Celebrating Our Achievements
             </h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
@@ -352,7 +352,7 @@ export default function OurStoryPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                     {milestone.title}
                   </h3>
 
@@ -369,7 +369,7 @@ export default function OurStoryPage() {
                   )}
 
                   {milestone.achieved_date && (
-                    <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <Clock className="h-4 w-4" />
                       {new Date(milestone.achieved_date).toLocaleDateString("en-US", {
                         month: "long",
@@ -389,7 +389,7 @@ export default function OurStoryPage() {
         <section className="py-20 bg-gradient-to-br from-earth-800 to-lsc-dark">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-800/10 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full mb-6">
                 <Sparkles className="h-5 w-5" />
                 <span className="font-medium">Our Vision</span>
               </div>

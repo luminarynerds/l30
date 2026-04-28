@@ -11,8 +11,8 @@ export function FinancialSummary({ data }: { data: ReportStats }) {
   }));
 
   return (
-    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+    <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
         <DollarSign className="w-5 h-5 text-green-600" />
         Financial Summary
       </h3>
@@ -35,7 +35,7 @@ export function FinancialSummary({ data }: { data: ReportStats }) {
 
         <div className="bg-earth-50 dark:bg-earth-800 rounded-lg p-3">
           <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Outstanding Fines</p>
-          <p className="text-lg font-bold text-earth-900 dark:text-white">
+          <p className="text-lg font-bold text-earth-900 dark:text-lsc-cream">
             {data.financial.outstanding_fines_count.toLocaleString()} accounts
           </p>
         </div>
@@ -53,7 +53,7 @@ export function FinancialSummary({ data }: { data: ReportStats }) {
                     />
                     <span className="text-earth-700 dark:text-earth-300">{item.name}</span>
                   </div>
-                  <span className="font-medium text-earth-900 dark:text-white">
+                  <span className="font-medium text-earth-900 dark:text-lsc-cream">
                     ${item.value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
                 </div>

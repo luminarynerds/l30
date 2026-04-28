@@ -134,7 +134,7 @@ export function SelectionListPanel() {
   const runningTotal = selectedItems.reduce((sum, i) => sum + (getPrice(i) ?? 0), 0)
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
   }
 
   return (
@@ -145,7 +145,7 @@ export function SelectionListPanel() {
           <select
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
-            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All priorities</option>
             <option value="high">High</option>
@@ -193,16 +193,16 @@ export function SelectionListPanel() {
           <p className="text-sm mt-1">{t('selectorDashboard.addItemsFromPatronRequests')}</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+              <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
                 <th className="px-4 py-3 w-10">
                   <input
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleAll}
-                    className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
                   />
                 </th>
                 <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
@@ -229,7 +229,7 @@ export function SelectionListPanel() {
                         type="checkbox"
                         checked={selected.has(item.id)}
                         onChange={() => toggleOne(item.id)}
-                        className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                        className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
                       />
                     </td>
                     <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</td>
@@ -261,7 +261,7 @@ export function SelectionListPanel() {
 
       {/* ─── Running total sticky bar ────────────────────────── */}
       {selected.size > 0 && (
-        <div className="sticky bottom-4 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 px-4 py-3 flex items-center justify-between shadow-lg">
+        <div className="sticky bottom-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between shadow-lg">
           <span className="text-sm text-lsc-dark dark:text-lsc-cream">
             <strong>{selected.size}</strong> items selected
           </span>
@@ -299,7 +299,7 @@ export function SelectionListPanel() {
             <select
               value={convertVendor ?? ''}
               onChange={e => setConvertVendor(Number(e.target.value) || null)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">Select vendor...</option>
               {(vendorsData?.items ?? []).map(v => (
@@ -312,7 +312,7 @@ export function SelectionListPanel() {
             <select
               value={convertFund ?? ''}
               onChange={e => setConvertFund(Number(e.target.value) || null)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">Select fund...</option>
               {(fundsData?.items ?? []).map(f => (

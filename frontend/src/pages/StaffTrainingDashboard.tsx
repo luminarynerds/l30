@@ -536,13 +536,13 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
           {alerts.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Action Required
               </h2>
               <div className="space-y-2">
                 {alerts.map(alert => (
-                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-earth-200 dark:border-earth-800')}>
+                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-border dark:border-earth-800')}>
                     <div className="flex items-center gap-3">
                       {alert.type === 'overdue' ? <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" /> : <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
                       <div>
@@ -642,7 +642,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Completion Timeline
             </h2>
@@ -670,7 +670,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
           {/* Available Courses */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Available Courses
             </h2>

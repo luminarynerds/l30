@@ -59,7 +59,7 @@ export function WowScene() {
           {wowFeatures.map((f) => (
             <div
               key={f.title}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
             >
               <div className={`bg-gradient-to-r ${f.gradient} p-4 flex items-center gap-3`}>
                 <f.icon className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
@@ -77,7 +77,7 @@ export function WowScene() {
         <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 animate-pulse" />
         <div className="relative">
           <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3 animate-bounce" />
-          <h3 className="text-2xl font-bold mb-2">This Is L30</h3>
+          <h3 className="text-2xl font-serif font-bold mb-2">This Is L30</h3>
           <p className="text-earth-300 max-w-lg mx-auto">
             A modern, accessible, secure library system that respects patron privacy,
             empowers staff, and demonstrates measurable community value.

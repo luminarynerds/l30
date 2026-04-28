@@ -198,7 +198,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
         <section>
           <div className="flex items-center gap-2 mb-2">
             <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="text-2xl font-bold text-earth-700 dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-earth-700 dark:text-lsc-cream">
               Explore the Library
             </h2>
           </div>

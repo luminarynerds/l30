@@ -119,7 +119,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-library-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-library-600" />
       </div>
     )
   }
@@ -142,7 +142,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
           <BarChart3 className="w-8 h-8 text-library-600" />
           {t('patronReports.title', 'My Library Reports')}
         </h1>
@@ -168,7 +168,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
         {statCards.map((card) => {
           const Icon = card.icon
           return (
-            <div key={card.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+            <div key={card.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Icon className={`w-5 h-5 ${card.color}`} />
                 <span className="text-xs font-medium text-earth-600 dark:text-earth-400">{card.label}</span>
@@ -181,8 +181,8 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
 
       {/* Reading Summary */}
       {readingSummary && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 mb-8">
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
             {t('patronReports.readingSummary', 'Reading Summary')}
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -217,7 +217,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
       )}
 
       {/* Quick Links */}
-      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
+      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
         {t('patronReports.exploreMore', 'Explore Your Data')}
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -227,7 +227,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
             <Link
               key={link.path}
               to={link.path}
-              className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 hover:border-library-400 transition-colors group"
+              className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 hover:border-library-400 transition-colors group"
             >
               <div className="flex items-center gap-3">
                 <Icon className="w-5 h-5 text-library-600" />

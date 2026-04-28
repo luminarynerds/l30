@@ -51,11 +51,11 @@ export function ComputerReservationCard({
   };
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">
             {computer.name}
           </h3>
           <p className="text-sm text-earth-600 dark:text-earth-300">{computer.computer_number}</p>
@@ -124,7 +124,7 @@ export function ComputerReservationCard({
       )}
 
       {/* Status */}
-      <div className="mb-4 p-3 rounded-lg bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700">
+      <div className="mb-4 p-3 rounded-lg bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700">
         {isAvailable ? (
           <p className="text-sm text-green-700 dark:text-green-300 font-medium">✓ Available Now</p>
         ) : (
@@ -142,7 +142,7 @@ export function ComputerReservationCard({
             <select
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value={30}>30 minutes</option>
               <option value={60}>1 hour</option>
@@ -157,7 +157,7 @@ export function ComputerReservationCard({
             <input
               type="datetime-local"
               onChange={(e) => setSelectedTime(new Date(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 

@@ -14,7 +14,7 @@ export function StaffSecurityTab({ alerts, onRefresh, onResolve }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Shield className="w-5 h-5" />Security Alerts
         </h2>
         <button onClick={onRefresh} className="flex items-center gap-2 text-sm text-lsc-orange hover:underline">

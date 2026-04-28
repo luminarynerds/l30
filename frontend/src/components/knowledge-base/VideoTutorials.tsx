@@ -41,7 +41,7 @@ export default function VideoTutorials() {
 
   if (!videos || videos.length === 0) {
     return (
-      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
         <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.videoTutorials.noVideoTutorialsAvailableYet')}</p>
       </div>
     );
@@ -55,7 +55,7 @@ export default function VideoTutorials() {
           href={video.video_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden hover:shadow-lg transition"
+          className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden hover:shadow-lg transition"
         >
           <div className="relative bg-earth-900 aspect-video flex items-center justify-center group">
             {video.thumbnail_url ? (

@@ -120,7 +120,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
   return (
     <div className="space-y-6">
       {/* ─── External search ─────────────────────────────────── */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
         <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Search External Catalogs</h3>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -131,7 +131,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder={t('selectorDashboard.searchByTitleAuthorOr')}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <Button onClick={handleSearch} isLoading={isSearching} leftIcon={<Search className="w-4 h-4" />}>
@@ -143,7 +143,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
         {searchResults.length > 0 && (
           <div className="mt-4 space-y-2 max-h-80 overflow-y-auto">
             {searchResults.map((r, idx) => (
-              <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 border border-earth-200 dark:border-earth-600">
+              <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-600">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={r.title}>{r.title}</p>
                   <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -166,7 +166,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
 
       {/* ─── Intelligence cards ──────────────────────────────── */}
       {!report ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -185,7 +185,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
             if (!Array.isArray(items) || items.length === 0) return null
             const expanded = expandedCards.has(key)
             return (
-              <div key={key} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+              <div key={key} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
                 <button
                   onClick={() => toggleCard(key)}
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
@@ -209,7 +209,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
                   )}
                 </button>
                 {expanded && (
-                  <div className="border-t border-earth-200 dark:border-earth-700 divide-y divide-earth-100 dark:divide-earth-700/50">
+                  <div className="border-t border-lsc-border dark:border-earth-700 divide-y divide-earth-100 dark:divide-earth-700/50">
                     {items.map((item, i) => (
                       <div key={i} className="flex items-center justify-between px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/20">
                         <div className="min-w-0 flex-1 mr-3">

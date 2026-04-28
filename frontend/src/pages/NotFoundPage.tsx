@@ -48,7 +48,7 @@ export default function NotFoundPage(): React.ReactElement {
         </Link>
         <Link
           to="/catalog"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-700 transition-colors"
         >
           <Search aria-hidden="true" className="w-5 h-5" />
           Browse Catalog

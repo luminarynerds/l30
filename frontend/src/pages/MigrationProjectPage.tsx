@@ -61,7 +61,7 @@ function phaseStatusIcon(status: string) {
     case 'uploading':
     case 'validating':
     case 'executing':
-      return <RefreshCw className="w-5 h-5 text-lsc-orange animate-spin" />
+      return <RefreshCw className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
     case 'validated':
     case 'dry_run':
       return <CheckCircle className="w-5 h-5 text-yellow-500" />
@@ -256,7 +256,7 @@ export default function MigrationProjectPage() {
     return (
       <AdminShell title="Library Migration">
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-8 h-8 text-lsc-orange animate-spin" />
+          <RefreshCw className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
         </div>
         <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </AdminShell>
@@ -296,8 +296,8 @@ export default function MigrationProjectPage() {
 
             {/* Create form */}
             {showCreate && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Create Migration Project</h3>
+              <div className="bg-lsc-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-4">
+                <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream">Create Migration Project</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -308,7 +308,7 @@ export default function MigrationProjectPage() {
                       value={formName}
                       onChange={e => setFormName(e.target.value)}
                       placeholder={t('placeholder.migrationProject.egSpringfieldPublicLibrary')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -318,7 +318,7 @@ export default function MigrationProjectPage() {
                     <select
                       value={formSource}
                       onChange={e => setFormSource(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
                     >
                       {SOURCE_SYSTEMS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
                     </select>
@@ -330,7 +330,7 @@ export default function MigrationProjectPage() {
                     <select
                       value={formCutover}
                       onChange={e => setFormCutover(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
                     >
                       {CUTOVER_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                     </select>
@@ -344,7 +344,7 @@ export default function MigrationProjectPage() {
                       value={formCatalogSize}
                       onChange={e => setFormCatalogSize(e.target.value)}
                       placeholder={t('placeholder.migrationProject.eg50000')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -356,7 +356,7 @@ export default function MigrationProjectPage() {
                       value={formPatronCount}
                       onChange={e => setFormPatronCount(e.target.value)}
                       placeholder={t('placeholder.migrationProject.eg15000')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
                     />
                   </div>
                 </div>
@@ -373,9 +373,9 @@ export default function MigrationProjectPage() {
 
             {/* Project list */}
             {projects.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+              <div className="bg-lsc-white dark:bg-gray-800 rounded-lg shadow">
                 <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">Previous Projects</h3>
+                  <h3 className="font-semibold text-gray-900 dark:text-lsc-cream">Previous Projects</h3>
                 </div>
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
                   {projects.map(p => (
@@ -389,7 +389,7 @@ export default function MigrationProjectPage() {
                       className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
                     >
                       <div>
-                        <div className="font-medium text-gray-900 dark:text-white">{p.name}</div>
+                        <div className="font-medium text-gray-900 dark:text-lsc-cream">{p.name}</div>
                         <div className="text-sm text-gray-500 dark:text-gray-400">
                           {p.source_system_name || p.source_system_type || 'Unknown source'} &middot;{' '}
                           {p.phases.filter(ph => ph.status === 'completed').length}/{p.phases.length} phases complete
@@ -419,7 +419,7 @@ export default function MigrationProjectPage() {
                 >
                   &larr; All Projects
                 </button>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{project.name}</h2>
+                <h2 className="text-2xl font-serif font-bold text-gray-900 dark:text-lsc-cream">{project.name}</h2>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">
                   {project.source_system_type && `Source: ${project.source_system_type}`}
                   {project.cutover_strategy && ` · Strategy: ${project.cutover_strategy.replace('_', ' ')}`}
@@ -431,7 +431,7 @@ export default function MigrationProjectPage() {
             </div>
 
             {/* Phase Stepper */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="bg-lsc-white dark:bg-gray-800 rounded-lg shadow p-6">
               <div className="flex items-center justify-between">
                 {PHASES.map((phase, i) => {
                   const phaseData = project.phases.find(p => p.phase === phase.key)
@@ -479,10 +479,10 @@ export default function MigrationProjectPage() {
 
             {/* Active Phase Panel */}
             {currentPhase && phaseConfig && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
+              <div className="bg-lsc-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                    <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream">
                       {phaseConfig.label}
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">{phaseConfig.desc}</p>
@@ -520,7 +520,7 @@ export default function MigrationProjectPage() {
                       {file ? (
                         <div className="space-y-2">
                           <CheckCircle className="w-8 h-8 text-green-500 mx-auto" />
-                          <p className="font-medium text-gray-900 dark:text-white">{file.name}</p>
+                          <p className="font-medium text-gray-900 dark:text-lsc-cream">{file.name}</p>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
                             {(file.size / 1024 / 1024).toFixed(2)} MB
                           </p>
@@ -528,7 +528,7 @@ export default function MigrationProjectPage() {
                       ) : (
                         <div className="space-y-2">
                           <Upload className="w-8 h-8 text-gray-500 mx-auto" />
-                          <p className="font-medium text-gray-900 dark:text-white">
+                          <p className="font-medium text-gray-900 dark:text-lsc-cream">
                             Drop your file here or click to browse
                           </p>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -543,7 +543,7 @@ export default function MigrationProjectPage() {
                       disabled={!file || uploading}
                       className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
-                      {uploading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                      {uploading ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Upload className="w-4 h-4" />}
                       {uploading ? 'Uploading & Validating...' : 'Upload & Validate'}
                     </button>
                   </div>
@@ -554,7 +554,7 @@ export default function MigrationProjectPage() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-3 gap-4">
                       <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                        <div className="text-2xl font-bold text-gray-900 dark:text-lsc-cream">
                           {currentPhase.total_records.toLocaleString()}
                         </div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">Total Records</div>
@@ -585,7 +585,7 @@ export default function MigrationProjectPage() {
                         disabled={executing}
                         className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 flex items-center gap-2"
                       >
-                        {executing ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
+                        {executing ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : null}
                         Execute Import
                       </button>
                     </div>
@@ -598,7 +598,7 @@ export default function MigrationProjectPage() {
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-700 dark:text-gray-300">Importing records...</span>
-                        <span className="font-medium text-gray-900 dark:text-white">
+                        <span className="font-medium text-gray-900 dark:text-lsc-cream">
                           {currentPhase.progress_percent}%
                         </span>
                       </div>
@@ -644,7 +644,7 @@ export default function MigrationProjectPage() {
                     {/* Assessment report */}
                     {activePhase === 'assessment' && project.assessment_report && (
                       <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg space-y-3">
-                        <h4 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <h4 className="font-medium text-gray-900 dark:text-lsc-cream flex items-center gap-2">
                           <BarChart3 className="w-4 h-4" />
                           Assessment Report
                         </h4>
@@ -686,17 +686,17 @@ export default function MigrationProjectPage() {
                    
                   <div
                     key={p.phase}
-                    className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"
+                    className="bg-lsc-white dark:bg-gray-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"
                     onClick={() => setActivePhase(p.phase)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActivePhase(p.phase); } }}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">{config.label}</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-lsc-cream">{config.label}</span>
                       {phaseStatusIcon(p.status)}
                     </div>
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <div className="text-2xl font-bold text-gray-900 dark:text-lsc-cream">
                       {p.created_records.toLocaleString()}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">records created</div>

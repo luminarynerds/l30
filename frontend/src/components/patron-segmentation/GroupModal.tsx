@@ -46,7 +46,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               value={form.name}
               onChange={(e) => onChange({ ...form, name: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.egBookClubMembers')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <div>
@@ -58,7 +58,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               onChange={(e) => onChange({ ...form, description: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <div>
@@ -71,7 +71,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               onChange={(e) => onChange({ ...form, max_members: e.target.value ? parseInt(e.target.value) : null })}
               placeholder={t('staffPatronSegmentation.leaveEmptyForUnlimited')}
               min={1}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <div className="flex items-center gap-2">

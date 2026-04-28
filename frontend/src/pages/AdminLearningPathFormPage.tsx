@@ -88,7 +88,7 @@ export default function AdminLearningPathFormPage() {
             required
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
 
@@ -98,7 +98,7 @@ export default function AdminLearningPathFormPage() {
             rows={4}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
 
@@ -109,7 +109,7 @@ export default function AdminLearningPathFormPage() {
               id="learning-path-status"
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="draft">Draft</option>
               <option value="published">Published</option>
@@ -123,7 +123,7 @@ export default function AdminLearningPathFormPage() {
               id="learning-path-difficulty"
               value={formData.difficulty}
               onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -139,7 +139,7 @@ export default function AdminLearningPathFormPage() {
               type="number"
               value={formData.estimated_hours}
               onChange={(e) => setFormData({ ...formData, estimated_hours: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
@@ -173,7 +173,7 @@ export default function AdminLearningPathFormPage() {
             value={formData.tags}
             onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
             placeholder={t('placeholder.adminLearningPathForm.gettingstartedExplorethecatalogLearnatyourpace')}
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
 
@@ -189,7 +189,7 @@ export default function AdminLearningPathFormPage() {
           <button
             type="button"
             onClick={() => navigate("/staff/admin/learning-paths")}
-            className="px-6 py-3 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+            className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
           >
             Cancel
           </button>

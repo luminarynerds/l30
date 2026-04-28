@@ -153,7 +153,7 @@ export default function GetStartedPage(): React.ReactElement {
           <div className="flex items-start gap-3">
             <Check className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h3 className="text-lg font-semibold text-green-800 dark:text-green-300 mb-2">
+              <h3 className="font-serif text-lg font-semibold text-green-800 dark:text-green-300 mb-2">
                 You're all set. Welcome to L30.
               </h3>
               <p className="text-sm text-green-700 dark:text-green-400/90 leading-relaxed mb-4">

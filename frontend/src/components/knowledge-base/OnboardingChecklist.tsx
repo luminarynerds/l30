@@ -76,7 +76,7 @@ export default function OnboardingChecklist() {
 
   if (!checklists || checklists.length === 0) {
     return (
-      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
         <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.onboardingChecklist.noOnboardingChecklistsAssignedYet')}</p>
       </div>
     );
@@ -91,11 +91,11 @@ export default function OnboardingChecklist() {
         return (
           <div
             key={checklist.id}
-            className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6"
+            className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-1">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1">
                   {checklist.title}
                 </h3>
                 {checklist.description && (
@@ -145,7 +145,7 @@ export default function OnboardingChecklist() {
                         ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
                         : isOverdue
                           ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-                          : 'bg-earth-50 dark:bg-earth-900 border-earth-200 dark:border-earth-700'
+                          : 'bg-earth-50 dark:bg-earth-900 border-lsc-border dark:border-earth-700'
                     }`}
                   >
                     <button
@@ -155,7 +155,7 @@ export default function OnboardingChecklist() {
                           ? 'bg-green-600 border-green-600'
                           : isOverdue
                             ? 'border-red-400 hover:border-red-600'
-                            : 'border-earth-300 dark:border-earth-500 hover:border-lsc-orange/50'
+                            : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
                       }`}
                     >
                       {item.completed && (

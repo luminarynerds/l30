@@ -62,7 +62,7 @@ export default function EssentialsHomePage() {
   return (
     <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111]">
       {/* Search-first header area */}
-      <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-white dark:bg-[#1A1A18]">
+      <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-lsc-white dark:bg-[#1A1A18]">
         <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
           <h1 className="sr-only">L/30 Community Library</h1>
           {/* Status line */}
@@ -102,7 +102,7 @@ export default function EssentialsHomePage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('components.essentialsHome.titleAuthorSubjectIsbn')}
-                className="flex-1 px-4 py-3 text-base bg-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 rounded-l-xl text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#A86060] dark:focus:border-[#D49898] focus:ring-1 focus:ring-[#A86060] dark:focus:ring-[#D49898]"
+                className="flex-1 px-4 py-3 text-base bg-lsc-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 rounded-l-xl text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#A86060] dark:focus:border-[#D49898] focus:ring-1 focus:ring-[#A86060] dark:focus:ring-[#D49898]"
                 autoComplete="off"
               />
               <button

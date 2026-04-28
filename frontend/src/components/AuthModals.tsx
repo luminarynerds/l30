@@ -274,7 +274,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     }}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'email'
-                        ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                        ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
@@ -295,7 +295,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     }}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'card'
-                        ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                        ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
                     }`}
                   >
@@ -319,7 +319,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.email}
                         onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.youremailexamplecom')}
                         maxLength={254}
                       />
@@ -337,7 +337,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.password}
                           onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                           placeholder={t('placeholder.authModals.enterYourPassword')}
                         />
                         <button
@@ -367,7 +367,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.card}
                         onChange={(e) => setLoginData({ ...loginData, card: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                         placeholder={t('placeholder.authModals.lsc123456', { cardPrefix: cardConfig.PREFIX })}
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -386,7 +386,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.pin}
                           onChange={(e) => setLoginData({ ...loginData, pin: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                           placeholder={t('placeholder.authModals.enterYourPin')}
                         />
                         <button
@@ -417,7 +417,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin text-white" aria-hidden="true" />
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin text-white" aria-hidden="true" />
                       <span className="text-white">Signing you in...</span>
                     </>
                   ) : (
@@ -469,7 +469,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={registerData.first_name}
                         onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.jane')}
                         maxLength={100}
                       />
@@ -486,7 +486,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         required
                         value={registerData.last_name}
                         onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.addUserModal.doe')}
                         maxLength={100}
                       />
@@ -505,7 +505,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     required
                     value={registerData.email}
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder={t('placeholder.authModals.youremailexamplecom')}
                     maxLength={254}
                   />
@@ -526,7 +526,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       required
                       value={registerData.password}
                       onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('placeholder.addUserModal.atLeast8Characters')}
                       minLength={8}
                     />
@@ -561,7 +561,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="tel"
                         value={registerData.phone}
                         onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.1234567890')}
                       />
                     </div>
@@ -576,7 +576,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="street-address"
                         value={registerData.address}
                         onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.123MainSt')}
                       />
                     </div>
@@ -598,7 +598,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin text-white" aria-hidden="true" />
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin text-white" aria-hidden="true" />
                       <span className="text-white">Creating your account...</span>
                     </>
                   ) : (

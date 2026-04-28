@@ -160,7 +160,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
 
   if (campaigns.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+      <div className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-orange-light">
         <AlertCircle className="w-5 h-5 shrink-0" />
         No campaigns found. Create a new campaign to get started.
       </div>
@@ -178,7 +178,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 overflow-hidden shadow-soft-sm">
+    <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 overflow-hidden shadow-soft-sm">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -325,11 +325,11 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
   ];
 
   return (
-    <div className="mt-6 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-6 shadow-soft-sm">
+    <div className="mt-6 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6 shadow-soft-sm">
       <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {campaign.campaign_name}
           </h2>
           <button
@@ -422,7 +422,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
       {distributions.map((dist) => (
         <div
           key={dist.id}
-          className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm"
+          className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 shadow-soft-sm"
         >
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -505,7 +505,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
     <div className="flex flex-col gap-4">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_impressions}
           </div>
@@ -513,7 +513,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
             Total Impressions
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_clicks}
           </div>
@@ -521,7 +521,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
             Total Clicks
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_registrations}
           </div>
@@ -529,7 +529,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
             Total Registrations
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.successful_distributions}/{analytics.total_distributions}
           </div>
@@ -540,7 +540,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
       </div>
 
       {/* Sources Table */}
-      <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+      <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 shadow-soft-sm">
         <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
           Registration Sources
         </h3>
@@ -612,7 +612,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
     <div className="flex flex-col gap-4">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.total_responses}
           </div>
@@ -620,7 +620,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
             Total Responses
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.average_rating?.toFixed(1) || 'N/A'} / 5
           </div>
@@ -628,7 +628,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
             Average Rating
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.would_attend_again_pct || 0}%
           </div>
@@ -636,7 +636,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
             Would Attend Again
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.would_recommend_pct || 0}%
           </div>
@@ -648,7 +648,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
       {/* Top Sources */}
       {(summary.top_sources?.length ?? 0) > 0 && (
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 shadow-soft-sm">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             How They Heard About Event
           </h3>
@@ -667,7 +667,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
       {/* Recent Comments */}
       {(summary.recent_comments?.length ?? 0) > 0 && (
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 shadow-soft-sm">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Recent Feedback
           </h3>

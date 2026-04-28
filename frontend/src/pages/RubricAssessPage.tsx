@@ -84,11 +84,11 @@ export default function RubricAssessPage() {
   if (completed && existingAssessment) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/40 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
             Assessment Complete!
           </h2>
           <p className="text-earth-600 dark:text-earth-300 mb-6">
@@ -107,7 +107,7 @@ export default function RubricAssessPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to={`/rubrics/${rubric.id}`}
-              className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
+              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
             >
               View Rubric
             </Link>
@@ -153,7 +153,7 @@ export default function RubricAssessPage() {
 
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
+        <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
           {existingAssessment ? 'Edit Assessment' : 'New Assessment'}
         </h1>
         <p className="text-earth-600 dark:text-earth-300">
@@ -162,7 +162,7 @@ export default function RubricAssessPage() {
       </div>
 
       {/* Assessment Form */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <RubricAssessment
           rubric={rubric}
           existingAssessment={existingAssessment}

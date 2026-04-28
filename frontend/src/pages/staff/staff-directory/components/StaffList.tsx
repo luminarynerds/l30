@@ -14,7 +14,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }

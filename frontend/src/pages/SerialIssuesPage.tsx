@@ -157,7 +157,7 @@ export default function SerialIssuesPage(): React.ReactElement {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by title, designation, or barcode"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           />
         </div>
         <select
@@ -173,7 +173,7 @@ export default function SerialIssuesPage(): React.ReactElement {
             }
             setSearchParams(searchParams, { replace: true })
           }}
-          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="all">All statuses</option>
           {(Object.keys(STATUS_LABELS) as SerialIssueStatus[]).map((s) => (
@@ -217,7 +217,7 @@ export default function SerialIssuesPage(): React.ReactElement {
         </div>
       )}
 
-      <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-lsc-cream/30 dark:bg-earth-700/30">

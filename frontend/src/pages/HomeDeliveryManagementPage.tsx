@@ -332,7 +332,7 @@ export default function HomeDeliveryManagementPage() {
   return (
     <AdminShell title="Home Delivery Service" subtitle={t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}>
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-        <div className="bg-white dark:bg-earth-800 border-b">
+        <div className="bg-lsc-white dark:bg-earth-800 border-b">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="py-6">
               <div className="flex items-center gap-3">
@@ -374,9 +374,9 @@ export default function HomeDeliveryManagementPage() {
             />
           ) : (
             <div className="space-y-6">
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
                 <BarChart3 className="w-12 h-12 text-earth-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">Dashboard Unavailable</h3>
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">Dashboard Unavailable</h3>
                 <p className="text-earth-600 dark:text-earth-300 mb-4">Summary data could not be loaded. Other tabs are still available.</p>
                 <button onClick={loadData} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
                   Retry
@@ -455,8 +455,8 @@ export default function HomeDeliveryManagementPage() {
           )}
 
           {activeTab === 'reports' && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold mb-4">{t('homeDeliveryManagement.homeDeliveryServiceReports')}</h3>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+              <h3 className="font-serif text-lg font-semibold mb-4">{t('homeDeliveryManagement.homeDeliveryServiceReports')}</h3>
               <p className="text-earth-600 dark:text-earth-300 mb-4">
                 View detailed analytics, satisfaction metrics, and data exports on the dedicated reports page.
               </p>

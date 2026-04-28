@@ -72,7 +72,7 @@ export default function QuickAnswers() {
           Back to results
         </button>
 
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-center gap-2 mb-3">
             <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded">
               {selectedAnswer.content_type.replace('_', ' ')}
@@ -94,7 +94,7 @@ export default function QuickAnswers() {
               </p>
             ))}
           </div>
-          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
+          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
             <span className="flex items-center gap-1">
               <ThumbsUp className="w-4 h-4" /> {selectedAnswer.helpful_count} found helpful
             </span>
@@ -119,7 +119,7 @@ export default function QuickAnswers() {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder='Type your question... e.g. "How do I waive a fine?"'
             aria-label={t('components.knowledgeBase.quickAnswers.searchForQuickAnswers')}
-            className="w-full pl-10 pr-28 py-3 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-lg"
+            className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-lg"
           />
           <button
             type="submit"
@@ -142,7 +142,7 @@ export default function QuickAnswers() {
               <button
                 key={q.query}
                 onClick={() => handleQuickQuestion(q.query)}
-                className="text-left px-3 py-2 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-earth-700 dark:text-earth-200 hover:bg-amber-50 hover:border-amber-300 dark:hover:bg-amber-900/20 dark:hover:border-amber-700 transition flex items-center gap-2"
+                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-700 dark:text-earth-200 hover:bg-amber-50 hover:border-amber-300 dark:hover:bg-amber-900/20 dark:hover:border-amber-700 transition flex items-center gap-2"
               >
                 <ChevronRight className="w-3 h-3 text-amber-500 flex-shrink-0" />
                 {q.label}
@@ -175,7 +175,7 @@ export default function QuickAnswers() {
           )}
 
           {results && results.length === 0 && (
-            <div className="text-center py-8 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="text-center py-8 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
               <p className="text-earth-600 dark:text-earth-300">
                 No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.
               </p>
@@ -188,7 +188,7 @@ export default function QuickAnswers() {
                 <button
                   key={result.id}
                   onClick={() => setSelectedAnswer(result)}
-                  className="w-full text-left bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:shadow-md hover:border-amber-300 dark:hover:border-amber-700 transition"
+                  className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md hover:border-amber-300 dark:hover:border-amber-700 transition"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">

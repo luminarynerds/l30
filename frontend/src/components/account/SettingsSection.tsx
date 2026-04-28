@@ -200,7 +200,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Account Settings
       </h2>
       <div className="space-y-4">
@@ -259,7 +259,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   disabled={!isEditingProfile}
                   className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
-                      ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                       : 'bg-white/50 dark:bg-earth-700'
                   }`}
                 />
@@ -275,7 +275,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   disabled={!isEditingProfile}
                   className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
-                      ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                       : 'bg-white/50 dark:bg-earth-700'
                   }`}
                 />
@@ -307,7 +307,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 placeholder={isEditingProfile ? 'Enter phone number' : 'Not provided'}
                 className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                   isEditingProfile
-                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                     : 'bg-white/50 dark:bg-earth-700'
                 }`}
               />
@@ -393,7 +393,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               Delete My Account
             </button>
           ) : (
-            <div className="space-y-4 mt-4 p-4 bg-white dark:bg-lsc-brown rounded-xl border-2 border-red-200 dark:border-red-900">
+            <div className="space-y-4 mt-4 p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-2 border-red-200 dark:border-red-900">
               {eligibilityLoading ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -524,7 +524,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                           value={deletePassword}
                           onChange={(e) => setDeletePassword(e.target.value)}
                           placeholder={t('placeholder.authModals.enterYourPassword')}
-                          className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                          className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                           required
                         />
                         <button
@@ -550,7 +550,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
                         placeholder={t('placeholder.account.typeDelete')}
-                        className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                         required
                       />
                     </div>

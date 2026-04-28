@@ -44,8 +44,8 @@ export function SpeakersTab({
       </div>
 
       {showSpeakerForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Register New Speaker
           </h3>
           <form onSubmit={onRegisterSpeaker} className="space-y-4">
@@ -57,7 +57,7 @@ export function SpeakersTab({
                   value={speakerForm.commenter_name}
                   onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_name: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </div>
               <div>
@@ -65,7 +65,7 @@ export function SpeakersTab({
                 <select
                   value={speakerForm.type}
                   onChange={(e) => setSpeakerForm({ ...speakerForm, type: e.target.value as 'in_person' | 'virtual' })}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 >
                   <option value="in_person">In-Person</option>
                   <option value="virtual">Virtual</option>
@@ -77,7 +77,7 @@ export function SpeakersTab({
                   type="email"
                   value={speakerForm.commenter_email || ''}
                   onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </div>
               <div>
@@ -86,7 +86,7 @@ export function SpeakersTab({
                   type="text"
                   value={speakerForm.organization || ''}
                   onChange={(e) => setSpeakerForm({ ...speakerForm, organization: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </div>
             </div>
@@ -96,7 +96,7 @@ export function SpeakersTab({
                 type="text"
                 value={speakerForm.subject || ''}
                 onChange={(e) => setSpeakerForm({ ...speakerForm, subject: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
               />
             </div>
             <div className="flex gap-2">
@@ -110,7 +110,7 @@ export function SpeakersTab({
               <button
                 type="button"
                 onClick={() => setShowSpeakerForm(false)}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream"
               >
                 Cancel
               </button>
@@ -120,7 +120,7 @@ export function SpeakersTab({
       )}
 
       {speakerComments.length === 0 ? (
-        <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <Mic className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No speakers registered</p>
         </div>
@@ -130,10 +130,10 @@ export function SpeakersTab({
           .map((comment) => (
             <div
               key={comment.id}
-              className={`bg-white dark:bg-earth-800 rounded-lg border p-6 ${
+              className={`bg-lsc-white dark:bg-earth-800 rounded-lg border p-6 ${
                 activeSpeaker === comment.id
                   ? 'border-green-500 ring-2 ring-green-500/50'
-                  : 'border-earth-200 dark:border-earth-700'
+                  : 'border-lsc-border dark:border-earth-700'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

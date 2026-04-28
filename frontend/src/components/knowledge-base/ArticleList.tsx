@@ -105,7 +105,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Sidebar Filters */}
       <div className="lg:col-span-1">
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 sticky top-20">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 sticky top-20">
           <h2 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Filters</h2>
 
           {/* Category Filter */}
@@ -117,7 +117,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
               aria-label="Filter by category"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Categories</option>
               {categories.map(cat => (
@@ -135,7 +135,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
               value={selectedType}
               onChange={e => setSelectedType(e.target.value)}
               aria-label="Filter by type"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Types</option>
               {contentTypes.map(type => (
@@ -164,7 +164,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         )}
 
         {articles && articles.length === 0 && (
-          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
             <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.articleList.noArticlesFoundTryAdjusting')}</p>
           </div>
         )}
@@ -175,7 +175,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <div
               key={article.id}
               onClick={() => setSelectedArticle(article.id)}
-              className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition cursor-pointer"
+              className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition cursor-pointer"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -187,7 +187,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                       {article.category}
                     </span>
                   </div>
-                  <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate" title={article.title}>
+                  <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate" title={article.title}>
                     {article.title}
                   </h2>
                   {article.description && (

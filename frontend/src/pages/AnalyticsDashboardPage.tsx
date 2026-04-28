@@ -30,7 +30,7 @@ function SectionHeader({ title, icon: Icon }: { title: string; icon: React.Eleme
   return (
     <div className="flex items-center gap-2 mb-4">
       <Icon className="w-5 h-5 text-lsc-orange" />
-      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
+      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
     </div>
   )
 }
@@ -111,7 +111,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as typeof dateRange)}
-              className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
             >
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
@@ -121,7 +121,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             <button
               onClick={() => queryClient.invalidateQueries({ queryKey: ['analytics'] })}
               aria-label={t('aria.analyticsDashboard.refreshDashboard')}
-              className="p-2 rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+              className="p-2 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-5 h-5" />
             </button>
@@ -137,7 +137,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
+                  : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -186,7 +186,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 {/* Alerts & Popular Items */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Alerts */}
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Attention Required" icon={AlertTriangle} />
                     <div className="space-y-3">
                       {(circulation?.overdue_count ?? 0) > 0 && (
@@ -217,7 +217,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                   </div>
 
                   {/* Popular Items */}
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Popular Items" icon={TrendingUp} />
                     <div className="space-y-3">
                       {popularItems?.items?.slice(0, 5).map((item, index) => (
@@ -239,7 +239,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </div>
 
                 {/* Top Readers */}
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                   <SectionHeader title="Top Readers" icon={Award} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                     {topReaders?.readers?.slice(0, 5).map((reader, index) => (
@@ -269,7 +269,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Circulation Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -291,7 +291,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Trends" icon={TrendingUp} />
                     <div className="space-y-4">
                       {circulation.checkout_trend && (
@@ -337,7 +337,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Collection Status" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -359,7 +359,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Dormancy Breakdown" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -380,12 +380,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
 
                 {/* Drifting Items */}
                 {driftingItems && driftingItems.items.length > 0 && (
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title={t('analyticsDashboard.driftingItemsDaysSinceCheckout')} icon={AlertTriangle} />
                     <div className="overflow-x-auto">
                       <table className="w-full" aria-label={t('analyticsDashboard.driftingItemsToDaysSince')}>
                         <thead>
-                          <tr className="border-b border-earth-200 dark:border-earth-700">
+                          <tr className="border-b border-lsc-border dark:border-earth-700">
                             <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
                             <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Author</th>
                             <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Days Since Checkout</th>
@@ -420,7 +420,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Patron Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -438,7 +438,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Trends" icon={TrendingUp} />
                     <div className="space-y-4">
                       {patronEngagement.engagement_trend && (
@@ -484,7 +484,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Reading Metrics" icon={BarChart3} />
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -504,7 +504,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Trends" icon={TrendingUp} />
                     <div className="space-y-4">
                       {readingAnalytics.minutes_trend && (
@@ -550,7 +550,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Collection Rate" icon={TrendingUp} />
                     <div className="flex items-center justify-center h-48">
                       <div className="text-center">
@@ -560,7 +560,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
                     <SectionHeader title="Outstanding Trend" icon={TrendingUp} />
                     <div className="space-y-4">
                       {fineAnalytics.outstanding_trend ? (

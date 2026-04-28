@@ -53,7 +53,7 @@ export default function StaffMedicalEmergencyPage() {
     <AdminShell title={t('staffMedicalEmergency.medicalEmergencyResponseSystem')}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
             <p className="text-earth-600 dark:text-earth-300">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
@@ -81,7 +81,7 @@ export default function StaffMedicalEmergencyPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">Active Medical Emergencies</h2>
+                  <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-1">Active Medical Emergencies</h2>
                   {activeEmergencies && (
                     <p className="text-earth-600 dark:text-earth-300">
                       {activeEmergencies.total_active} active

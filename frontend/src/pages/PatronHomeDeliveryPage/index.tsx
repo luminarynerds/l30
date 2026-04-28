@@ -88,7 +88,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
       <div className="min-h-screen bg-cream dark:bg-earth-900 flex items-center justify-center px-4">
         <div className="text-center">
           <Truck className="w-12 h-12 text-sage mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t("patronHomeDelivery.pleaseSignInToAccess")}</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
             <Truck className="w-8 h-8 text-sage" />
-            <h1 className="text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Home Delivery Service
             </h1>
           </div>

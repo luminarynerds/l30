@@ -466,7 +466,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
 
         {/* Problem Selection */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-6">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-6">
             What's your WiFi problem?
           </h2>
 
@@ -496,7 +496,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
         </div>
 
         {/* Quick Tips */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-800/50 rounded-xl p-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-800/50 rounded-xl p-6">
           <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-3 flex items-center gap-2">
             <AlertCircle className="w-5 h-5" />
             Quick Fixes to Try First

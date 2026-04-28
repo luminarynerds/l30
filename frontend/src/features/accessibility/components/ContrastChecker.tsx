@@ -129,14 +129,14 @@ export function ContrastChecker({
               type="color"
               value={foreground}
               onChange={(e) => handleForegroundChange(e.target.value)}
-              className="w-12 h-12 rounded-lg cursor-pointer border-2 border-earth-200 dark:border-earth-700"
+              className="w-12 h-12 rounded-lg cursor-pointer border-2 border-lsc-border dark:border-earth-700"
               aria-label={t('aria.accessibility.selectTextColor')}
             />
             <input
               type="text"
               value={foreground}
               onChange={(e) => handleForegroundChange(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-sm font-mono"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-sm font-mono"
               placeholder={t('placeholder.accessibility.000000')}
               aria-label={t('aria.accessibility.textColorHexValue')}
             />
@@ -152,14 +152,14 @@ export function ContrastChecker({
               type="color"
               value={background}
               onChange={(e) => handleBackgroundChange(e.target.value)}
-              className="w-12 h-12 rounded-lg cursor-pointer border-2 border-earth-200 dark:border-earth-700"
+              className="w-12 h-12 rounded-lg cursor-pointer border-2 border-lsc-border dark:border-earth-700"
               aria-label={t('aria.accessibility.selectBackgroundColor')}
             />
             <input
               type="text"
               value={background}
               onChange={(e) => handleBackgroundChange(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-sm font-mono"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-sm font-mono"
               placeholder={t('placeholder.accessibility.ffffff')}
               aria-label={t('aria.accessibility.backgroundColorHexValue')}
             />
@@ -170,7 +170,7 @@ export function ContrastChecker({
       {/* Swap button */}
       <button
         onClick={handleSwapColors}
-        className="w-full py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
+        className="w-full py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
         aria-label={t('aria.accessibility.swapForegroundAndBackgroundColors')}
       >
         ↔ Swap Colors
@@ -178,7 +178,7 @@ export function ContrastChecker({
 
       {/* Preview */}
       <div
-        className="p-6 rounded-xl border-2 border-earth-200 dark:border-earth-700"
+        className="p-6 rounded-xl border-2 border-lsc-border dark:border-earth-700"
         style={{ backgroundColor: background, color: foreground }}
       >
         <p className="text-2xl font-bold mb-2">Preview Text</p>
@@ -288,7 +288,7 @@ export function ContrastChecker({
                     setBackground(pair.background);
                     onColorsChange?.(pair.foreground, pair.background);
                   }}
-                  className="w-full flex items-center justify-between p-3 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors text-left"
+                  className="w-full flex items-center justify-between p-3 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors text-left"
                 >
                   <div className="flex items-center gap-3">
                     <div

@@ -68,10 +68,10 @@ export default function ProblemResolutionModal({
 
   // Determine severity styling
   const severityColors = {
-    info: { bg: "bg-earth-50 dark:bg-earth-800/20", border: "border-earth-200 dark:border-earth-700", text: "text-lsc-orange dark:text-lsc-orange-light" },
+    info: { bg: "bg-earth-50 dark:bg-earth-800/20", border: "border-lsc-border dark:border-earth-700", text: "text-lsc-orange dark:text-lsc-orange-light" },
     warning: { bg: "bg-yellow-50 dark:bg-yellow-900/20", border: "border-yellow-200 dark:border-yellow-800", text: "text-yellow-700 dark:text-yellow-300" },
     error: { bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", text: "text-red-700 dark:text-red-300" },
-    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-500", text: "text-red-800 dark:text-red-300" },
+    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-700", text: "text-red-800 dark:text-red-300" },
   }
   const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
 
@@ -197,7 +197,7 @@ export default function ProblemResolutionModal({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-lg`}>
         {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
+        <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-lsc-white dark:bg-earth-800">
           <div className="flex items-start gap-4 flex-1">
             <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
             <div className="flex-1">
@@ -218,7 +218,7 @@ export default function ProblemResolutionModal({
         <div className="p-6 space-y-6">
           {/* Context Information */}
           {Object.keys(problem.context).length > 0 && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Details</h3>
               <dl className="grid grid-cols-1 gap-2 text-sm">
                 {Object.entries(problem.context).map(([key, value]) => {
@@ -236,7 +236,7 @@ export default function ProblemResolutionModal({
 
           {/* Suggested Solutions */}
           {problem.solutions.length > 0 && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
               <button
                 onClick={() => setExpandedSolutions(!expandedSolutions)}
                 className="flex items-center justify-between w-full"
@@ -269,7 +269,7 @@ export default function ProblemResolutionModal({
                       key={action.action_type}
                       onClick={() => handleActionClick(action)}
                       disabled={actionInProgress}
-                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-500 hover:border-lsc-orange/50 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-start gap-3">
                         <IconComponent className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
@@ -285,7 +285,7 @@ export default function ProblemResolutionModal({
             </div>
           ) : (
             // Action Input Form
-            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
               <button
                 onClick={() => setSelectedAction(null)}
                 className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-3"
@@ -306,7 +306,7 @@ export default function ProblemResolutionModal({
                         <select
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm"
                         >
                           <option value="">Choose an item...</option>
                           {problem.context.items_checked_out.map((item: { checkout_id: number; item_title: string; days_until_due: number }) => (
@@ -321,7 +321,7 @@ export default function ProblemResolutionModal({
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
                           placeholder={getInputPlaceholder()}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm"
                         />
                       )}
                     </div>
@@ -332,7 +332,7 @@ export default function ProblemResolutionModal({
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       placeholder={getInputPlaceholder()}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm"
                       autoFocus
                     />
                   )}

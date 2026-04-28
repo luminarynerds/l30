@@ -35,7 +35,7 @@ export function DisplaySettings() {
 
   return (
     <div className="space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         Display & Theme
       </h2>
 
@@ -46,7 +46,7 @@ export function DisplaySettings() {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setDraft({ ...draft, theme: e.target.value as any })
           }
-          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
@@ -75,7 +75,7 @@ export function DisplaySettings() {
         </div>
       </SettingsSection>
 
-      <div className="border-t border-earth-200 dark:border-earth-700 pt-6">
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
         <SettingsSection
           title="Accessibility"
           description="Visual and interaction preferences"

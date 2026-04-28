@@ -62,7 +62,7 @@ export default function BookmarkedArticles() {
 
   if (!articles || articles.length === 0) {
     return (
-      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
         <p className="text-earth-600 dark:text-earth-300 mb-4">{t('components.knowledgeBase.bookmarkedArticles.noBookmarkedArticlesYet')}</p>
         <p className="text-sm text-earth-600 dark:text-earth-300">
           Visit the Articles section and click the bookmark icon on any article to save it here.
@@ -73,14 +73,14 @@ export default function BookmarkedArticles() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+      <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
         Bookmarked Articles ({articles.length})
       </h2>
 
       {articles.map(article => (
         <div
           key={article.id}
-          className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
+          className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
         >
           <div className="flex items-start justify-between gap-4">
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
@@ -96,7 +96,7 @@ export default function BookmarkedArticles() {
                   {article.category}
                 </span>
               </div>
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate" title={article.title}>
+              <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate" title={article.title}>
                 {article.title}
               </h3>
               {article.description && (

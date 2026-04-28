@@ -99,7 +99,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
       </Card>
 
       {progress.next_lesson_id && !allCompleted && (
-        <Card className="border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
+        <Card className="border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
           <CardHeader>
             <CardTitle className="text-base">Next Lesson</CardTitle>
           </CardHeader>

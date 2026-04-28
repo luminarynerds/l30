@@ -21,7 +21,7 @@ export function StatCard({
   trend,
 }: StatCardProps): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>

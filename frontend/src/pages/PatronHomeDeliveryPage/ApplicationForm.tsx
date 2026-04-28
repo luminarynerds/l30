@@ -35,9 +35,9 @@ export function ApplyTab({
 
   if (isEnrolled) {
     return (
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 text-center">
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 text-center">
         <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">You are enrolled!</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">You are enrolled!</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Your home delivery service is active. Manage your enrollment and track deliveries from the tabs above.
         </p>
@@ -87,9 +87,9 @@ function ApplicationStatus({
   const { t } = useTranslation()
   const s = application.status as HomeDeliveryApplicationStatus
   return (
-    <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
+    <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Application Status</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Application Status</h2>
         <span className={statusBadge(s)}>{formatStatus(s)}</span>
       </div>
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -158,7 +158,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
-  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
+  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
   const labelCls = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   async function handleSubmit(e: React.FormEvent) {
@@ -191,8 +191,8 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
   }
 
   return (
-    <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t("patronHomeDelivery.applyForHomeDelivery")}</h2>
+    <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t("patronHomeDelivery.applyForHomeDelivery")}</h2>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
         Home delivery is available to patrons who are homebound or have difficulty visiting the library.
       </p>

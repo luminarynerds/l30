@@ -41,7 +41,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
         : null
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
       <div className="space-y-3">
         {/* Title */}
         <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">

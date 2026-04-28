@@ -58,7 +58,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
 
         {resourcesLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-lsc-orange mr-3" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mr-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading equipment...</p>
           </div>
         ) : availableResources.length === 0 ? (
@@ -176,7 +176,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
             >
               {createReservationMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   Creating Reservation...
                 </>
               ) : (

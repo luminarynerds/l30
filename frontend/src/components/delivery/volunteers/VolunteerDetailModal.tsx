@@ -23,7 +23,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{volunteer.user_email}</p>
               </div>
               <VolunteerStatusBadge status={volunteer.status} />

@@ -124,7 +124,7 @@ export default function AdminProgramForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic Info */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Details</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Details</h3>
 
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
@@ -141,7 +141,7 @@ export default function AdminProgramForm({
             onChange={handleChange}
             maxLength={200}
             required
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             placeholder={t('placeholder.adminProgramForm.egSummerReadingChallenge')}
           />
         </div>
@@ -159,7 +159,7 @@ export default function AdminProgramForm({
             value={formData.description || ''}
             onChange={handleChange}
             rows={3}
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             placeholder={t('placeholder.adminProgramForm.egJoinUsFor')}
           />
         </div>
@@ -174,7 +174,7 @@ export default function AdminProgramForm({
               name="program_type"
               value={formData.program_type || 'year_round'}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="summer">Summer Reading</option>
               <option value="winter">Winter Reading</option>
@@ -194,7 +194,7 @@ export default function AdminProgramForm({
               value={formData.age_group || ''}
               onChange={handleChange}
               maxLength={50}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('placeholder.adminProgramForm.egChildrenTeensAll')}
             />
           </div>
@@ -203,7 +203,7 @@ export default function AdminProgramForm({
 
       {/* Age Range */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Age Range (optional)</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Age Range (optional)</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -218,7 +218,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('placeholder.adminProgramForm.5')}
             />
           </div>
@@ -235,7 +235,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('placeholder.adminProgramForm.12')}
             />
           </div>
@@ -244,7 +244,7 @@ export default function AdminProgramForm({
 
       {/* Dates */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Dates *</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Dates *</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -261,7 +261,7 @@ export default function AdminProgramForm({
               min={!program ? new Date().toISOString().split('T')[0] : undefined}
               aria-required="true"
               aria-describedby="start-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             <p id="start-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramBegins')}</p>
           </div>
@@ -280,7 +280,7 @@ export default function AdminProgramForm({
               min={formData.start_date || new Date().toISOString().split('T')[0]}
               aria-required="true"
               aria-describedby="end-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             <p id="end-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramEnds')}</p>
           </div>
@@ -289,7 +289,7 @@ export default function AdminProgramForm({
 
       {/* Reading Goal */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reading Goal (optional)</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reading Goal (optional)</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -301,7 +301,7 @@ export default function AdminProgramForm({
               name="reading_goal_type"
               value={formData.reading_goal_type || ''}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">No goal</option>
               <option value="minutes">Minutes</option>
@@ -322,7 +322,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="1"
               disabled={!formData.reading_goal_type}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder={t('placeholder.adminProgramForm.100')}
             />
           </div>

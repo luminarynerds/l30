@@ -87,9 +87,9 @@ export default function EditRoleModal({
     <>
       <AccessibleModal isOpen={isOpen} onClose={onClose} title={`Edit ${role.name}`}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
+            <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
               <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Edit Role
               </h2>
@@ -125,10 +125,10 @@ export default function EditRoleModal({
                   aria-required="true"
                   aria-invalid={!!form.errors.name}
                   aria-describedby={form.errors.name ? 'edit-role-name-error' : undefined}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream ${
                     form.errors.name
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-earth-300 dark:border-earth-500'
+                      : 'border-lsc-border dark:border-earth-700'
                   }`}
                   disabled={form.loading || deleting}
                   maxLength={100}
@@ -151,10 +151,10 @@ export default function EditRoleModal({
                   rows={4}
                   aria-invalid={!!form.errors.description}
                   aria-describedby={form.errors.description ? 'edit-role-desc-error' : 'edit-role-desc-count'}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream resize-none ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream resize-none ${
                     form.errors.description
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-earth-300 dark:border-earth-500'
+                      : 'border-lsc-border dark:border-earth-700'
                   }`}
                   disabled={form.loading || deleting}
                   maxLength={500}
@@ -170,7 +170,7 @@ export default function EditRoleModal({
               </div>
 
               {/* Info Box */}
-              <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg flex gap-2">
+              <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg flex gap-2">
                 <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">
                   {role.permissions.length} permission{role.permissions.length !== 1 ? 's' : ''} assigned to this role
@@ -184,7 +184,7 @@ export default function EditRoleModal({
                     type="button"
                     onClick={onClose}
                     disabled={form.loading || deleting}
-                    className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                   >
                     Cancel
                   </button>
@@ -193,7 +193,7 @@ export default function EditRoleModal({
                     disabled={!isModified || form.loading || deleting}
                     className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
                   >
-                    {form.loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                     Save Changes
                   </button>
                 </div>

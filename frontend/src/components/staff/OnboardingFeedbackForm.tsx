@@ -135,7 +135,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, feedback_type: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
                 >
                   {availableTypes.length > 0 ? (
                     availableTypes.map((t) => (
@@ -220,7 +220,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                 className="gap-2"
               >
                 {submitMutation.isPending && (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 )}
                 Submit Feedback
               </Button>
@@ -234,7 +234,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
             feedback.map((item) => (
               <div
                 key={item.id}
-                className="p-4 border rounded-lg bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
+                className="p-4 border rounded-lg bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">

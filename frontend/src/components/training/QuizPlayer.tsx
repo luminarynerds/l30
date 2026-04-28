@@ -333,7 +333,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                     "w-full p-4 rounded-xl text-left transition-all border-2",
                     isSelected
                       ? "border-earth-500 bg-lsc-cream dark:bg-lsc-dark/20"
-                      : "border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown hover:border-lsc-border dark:hover:border-earth-600",
+                      : "border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown hover:border-lsc-border dark:hover:border-earth-600",
                     isTrueFalse && "text-center"
                   )}
                 >
@@ -343,11 +343,11 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                         "flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center",
                         isSelected
                           ? "border-earth-500 bg-lsc-orange"
-                          : "border-lsc-border dark:border-earth-500"
+                          : "border-lsc-border dark:border-earth-700"
                       )}
                     >
                       {isSelected && (
-                        <span className="w-2 h-2 bg-white dark:bg-earth-800 rounded-full" />
+                        <span className="w-2 h-2 bg-lsc-white dark:bg-earth-800 rounded-full" />
                       )}
                     </span>
                     <span
@@ -458,7 +458,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
             "rounded-xl p-8 text-center mb-8 border-2",
             result.passed
               ? "bg-lsc-cream dark:bg-lsc-brown/20 border-lsc-border dark:border-earth-700"
-              : "bg-lsc-cream dark:bg-lsc-dark/20 border-earth-200 dark:border-earth-700"
+              : "bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-border dark:border-earth-700"
           )}
         >
           <div

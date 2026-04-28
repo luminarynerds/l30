@@ -71,7 +71,7 @@ Skill Level: ${booking.skill_level}
 
         <div className="space-y-6 py-4">
           {/* Booking Details */}
-          <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
             <h3 className="font-semibold text-earth-900 dark:text-earth-200">Session Details</h3>
 
             <div className="space-y-2 text-sm">
@@ -113,7 +113,7 @@ Skill Level: ${booking.skill_level}
           {/* Confirmation Code */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold">Confirmation ID</Label>
-            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-earth-300 dark:border-earth-500">
+            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-700">
               <code className="flex-1 font-mono text-sm">{booking.id}</code>
               <Button
                 size="sm"
@@ -142,7 +142,7 @@ Skill Level: ${booking.skill_level}
           </div>
 
           {/* Next Steps */}
-          <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+          <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
             <h4 className="font-semibold text-sm text-earth-900 dark:text-earth-50">What's Next?</h4>
             <ol className="space-y-1 text-sm text-earth-700 dark:text-earth-200 list-decimal list-inside">
               <li>{t('components.techBooking.bookingConfirmation.checkYourEmailForConfirmation')}</li>
@@ -154,7 +154,7 @@ Skill Level: ${booking.skill_level}
 
           {/* Contact Info */}
           {booking.contact_email && (
-            <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 text-sm">
+            <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 text-sm">
               <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5 flex-shrink-0" />
               <div>
                 <div className="font-medium text-earth-900 dark:text-earth-50">Confirmation sent to:</div>

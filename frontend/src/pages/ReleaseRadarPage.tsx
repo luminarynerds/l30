@@ -437,13 +437,13 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <div className="inline-flex rounded-xl bg-lsc-cream dark:bg-lsc-brown p-1">
           <button
             onClick={() => setProfileFilter("parent")}
-            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "parent" ? "bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
+            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "parent" ? "bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
           >
             <User aria-hidden="true" className="w-4 h-4 inline mr-2" />My Books
           </button>
           <button
             onClick={() => setProfileFilter("child")}
-            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "child" ? "bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
+            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "child" ? "bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
           >
             <Baby aria-hidden="true" className="w-4 h-4 inline mr-2" />Kid's Books
           </button>
@@ -488,7 +488,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
           ) : releases.length === 0 ? (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
               <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('releaseRadar.followSomeAuthorsToSee')}</p>
               <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange-light font-medium">
                 Browse authors →

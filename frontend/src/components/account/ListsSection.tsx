@@ -144,7 +144,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         </div>
 
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {viewingList.name}
           </h2>
           {viewingList.description && (
@@ -244,7 +244,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           My Reading Lists
         </h2>
         <div className="flex items-center gap-2">
@@ -299,7 +299,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 maxLength={200}
                 required
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               />
             </div>
             <div>
@@ -316,7 +316,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 placeholder={'What is this list about?'}
                 rows={2}
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
               />
             </div>
             <div className="flex items-center gap-3">

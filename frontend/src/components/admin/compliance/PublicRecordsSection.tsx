@@ -318,7 +318,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                 setPage(1)
               }}
               aria-label={t("admin.adminPublicRecords.filterByRequestStatus")}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -337,7 +337,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
                 <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Requests Found
                 </h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -461,7 +461,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                       type="text"
                       value={newRequest.requester_name}
                       onChange={(e) => setNewRequest({ ...newRequest, requester_name: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -474,7 +474,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         type="email"
                         value={newRequest.requester_email}
                         onChange={(e) => setNewRequest({ ...newRequest, requester_email: e.target.value })}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
@@ -486,7 +486,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         type="text"
                         value={newRequest.requester_organization}
                         onChange={(e) => setNewRequest({ ...newRequest, requester_organization: e.target.value })}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -499,7 +499,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         id="pr-request-type"
                         value={newRequest.request_type}
                         onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       >
                         <option value="general">General Request</option>
                         <option value="financial">Financial Records</option>
@@ -517,7 +517,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         id="pr-response-format"
                         value={newRequest.response_format}
                         onChange={(e) => setNewRequest({ ...newRequest, response_format: e.target.value })}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       >
                         <option value="electronic">Electronic</option>
                         <option value="paper">Paper Copy</option>
@@ -535,7 +535,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                       onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                       rows={4}
                       placeholder={t("admin.adminPublicRecords.describeTheRecordsBeingRequested")}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>

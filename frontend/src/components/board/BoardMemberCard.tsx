@@ -74,7 +74,7 @@ export default function BoardMemberCard({
     bio && bio.length > 120 ? bio.slice(0, 117).trimEnd() + '...' : bio
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden flex flex-col h-full border border-earth-200 dark:border-earth-700 hover:shadow-lg transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden flex flex-col h-full border border-lsc-border dark:border-earth-700 hover:shadow-lg transition-shadow">
       {/* Photo / Avatar */}
       <div className="flex justify-center pt-6 pb-4 px-6">
         {showPhoto ? (
@@ -97,7 +97,7 @@ export default function BoardMemberCard({
       {/* Member info */}
       <div className="px-6 pb-6 flex flex-col flex-1">
         <div className="text-center mb-3">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
             {full_name}
           </h3>
           <span

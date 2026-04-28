@@ -317,7 +317,7 @@ export function PatronStatisticsDashboard({
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "inactive"
                           ? "border-earth-500 bg-earth-50 dark:bg-earth-900/20"
-                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-earth-300 dark:border-earth-500 dark:hover:border-earth-700"
+                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-lsc-border dark:border-earth-700 dark:hover:border-earth-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">

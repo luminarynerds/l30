@@ -94,7 +94,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
             felt like.
           </p>
 
-          <div className="p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-earth-200 dark:border-earth-700/50 space-y-2 text-sm text-earth-700 dark:text-earth-300">
+          <div className="p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700/50 space-y-2 text-sm text-earth-700 dark:text-earth-300">
             <p>
               <span className="font-semibold">Stipend:</span> Mentors receive a
               small monthly stipend for their time.
@@ -152,7 +152,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               required
               rows={4}
               placeholder={t('placeholder.parentMentorVolunteer.tellUsABit')}
-              className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>
 
@@ -197,7 +197,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               onChange={(e) => handleChange('experience', e.target.value)}
               rows={3}
               placeholder={t('placeholder.parentMentorVolunteer.previousMentoringVolunteeringParenting')}
-              className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>
 

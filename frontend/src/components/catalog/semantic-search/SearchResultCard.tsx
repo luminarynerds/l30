@@ -80,7 +80,7 @@ export function SearchResultCard({
   }, [result.matched_by])
 
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 hover:shadow-md transition-shadow bg-white dark:bg-earth-800 group">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:shadow-md transition-shadow bg-lsc-white dark:bg-earth-800 group">
       <div className="flex gap-4">
         <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded-lg overflow-hidden shadow-sm">
           {result.cover_url ? (
@@ -130,7 +130,7 @@ export function SearchResultCard({
               {result.subjects.slice(0, 3).map((subj, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded border border-earth-200 dark:border-earth-500"
+                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded border border-lsc-border dark:border-earth-700"
                 >
                   {subj}
                 </span>

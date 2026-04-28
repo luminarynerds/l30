@@ -66,9 +66,9 @@ export default function AddRoleModal({
   return (
     <AccessibleModal isOpen={isOpen} onClose={handleClose} title="Create New Role">
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
+          <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Create New Role
             </h2>
@@ -105,10 +105,10 @@ export default function AddRoleModal({
                 aria-required="true"
                 aria-invalid={!!form.errors.name}
                 aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
                   form.errors.name
                     ? 'border-red-500 dark:border-red-500'
-                    : 'border-earth-300 dark:border-earth-500'
+                    : 'border-lsc-border dark:border-earth-700'
                 }`}
                 disabled={form.loading}
                 maxLength={100}
@@ -132,10 +132,10 @@ export default function AddRoleModal({
                 rows={4}
                 aria-invalid={!!form.errors.description}
                 aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
                   form.errors.description
                     ? 'border-red-500 dark:border-red-500'
-                    : 'border-earth-300 dark:border-earth-500'
+                    : 'border-lsc-border dark:border-earth-700'
                 }`}
                 disabled={form.loading}
                 maxLength={500}
@@ -154,7 +154,7 @@ export default function AddRoleModal({
                 type="button"
                 onClick={handleClose}
                 disabled={form.loading}
-                className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 Cancel
               </button>
@@ -163,7 +163,7 @@ export default function AddRoleModal({
                 disabled={form.loading}
                 className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
               >
-                {form.loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
                 Create Role
               </button>
             </div>

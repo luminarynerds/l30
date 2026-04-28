@@ -70,10 +70,10 @@ export function SearchLoadingState({
     <div className={clsx('space-y-4', className)}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
           {status === 'searching' && (
             <>
-              <Loader2 className="w-4 h-4 animate-spin motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-safe:animate-spin" aria-hidden="true" />
               <span>Searching {sourceStatus.length} sources...</span>
             </>
           )}
@@ -193,7 +193,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
 
       {/* Source Name */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-earth-900 dark:text-white">
+        <div className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
           {formatSourceName(source.source)}
         </div>
         {source.status === 'error' && source.error && (

@@ -20,8 +20,8 @@ export function CirculationChart({ data }: { data: ReportStats }) {
   ];
 
   return (
-    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+    <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+      <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
         Circulation Metrics
       </h3>
@@ -46,7 +46,7 @@ export function CirculationChart({ data }: { data: ReportStats }) {
         </BarChart>
       </ResponsiveContainer>
       <div className="mt-3 text-sm text-earth-600 dark:text-earth-300">
-        Avg checkout duration: <span className="font-medium text-earth-900 dark:text-white">{data.circulation.avg_checkout_duration_days.toFixed(1)} days</span>
+        Avg checkout duration: <span className="font-medium text-earth-900 dark:text-lsc-cream">{data.circulation.avg_checkout_duration_days.toFixed(1)} days</span>
       </div>
     </div>
   );

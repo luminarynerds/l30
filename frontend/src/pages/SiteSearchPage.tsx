@@ -63,20 +63,20 @@ export default function SiteSearchPage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-lsc-brown dark:text-lsc-cream">Site Search</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-brown dark:text-lsc-cream">Site Search</h1>
         <p className="text-lsc-brown/70 dark:text-lsc-cream/70">
           Search catalog, events, and announcements from one place.
         </p>
       </header>
 
       {!query && (
-        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
           Enter a query in the header search and select <strong>Site Search</strong>.
         </div>
       )}
 
       {query && (
-        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-4">
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-4">
           <p className="text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
             Results for <span className="font-semibold text-lsc-brown dark:text-lsc-cream">&quot;{query}&quot;</span>
           </p>
@@ -84,7 +84,7 @@ export default function SiteSearchPage(): React.ReactElement {
       )}
 
       {loading && (
-        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
           Searching site content...
         </div>
       )}
@@ -108,7 +108,7 @@ export default function SiteSearchPage(): React.ReactElement {
           </p>
 
           {result.results.length === 0 ? (
-            <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70 space-y-2">
+            <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70 space-y-2">
               <p>No results found. Try:</p>
               <ul className="list-disc list-inside space-y-1">
                 <li>Check your spelling or use different keywords</li>
@@ -121,7 +121,7 @@ export default function SiteSearchPage(): React.ReactElement {
               <Link
                 to={item.url}
                 key={item.id}
-                className="block rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-4 hover:border-lsc-orange/60 hover:shadow-sm transition"
+                className="block rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-4 hover:border-lsc-orange/60 hover:shadow-sm transition"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-lsc-orange">

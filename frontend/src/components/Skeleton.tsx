@@ -100,7 +100,7 @@ export default function Skeleton({
  */
 export function SkeletonCard(): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 space-y-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-4">
       <Skeleton className="h-40 w-full" variant="image" />
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-full" />

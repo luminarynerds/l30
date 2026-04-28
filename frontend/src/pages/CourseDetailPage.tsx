@@ -236,7 +236,7 @@ export default function CourseDetailPage() {
           <div className="p-6 md:p-8">
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{course.description}</p>}
-            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
+            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
 
             {/* Prerequisites Section - Accessible and neurodivergent-friendly */}
             {prerequisites && prerequisites.prerequisites.length > 0 && (
@@ -276,7 +276,7 @@ export default function CourseDetailPage() {
                         className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
                           prereq.completed
                             ? 'bg-green-100 dark:bg-green-900/30 hover:bg-green-200 dark:hover:bg-green-900/50'
-                            : 'bg-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                            : 'bg-lsc-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                         }`}
                       >
                         {prereq.completed ? (
@@ -377,7 +377,7 @@ export default function CourseDetailPage() {
                     {module.lessons.map((lesson, idx) => (
                       <div key={lesson.id}>
                         {isEnrolled ? (
-                          <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
+                          <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
                             <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-orange dark:text-lsc-orange-light">{lesson.title}</span>

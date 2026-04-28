@@ -92,7 +92,7 @@ export function PopularItemsTab({
       <div className="grid md:grid-cols-2 gap-6">
         {/* Top Items List */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             Top 10 {viewMode === "checkouts" ? "Checkouts" : "Holds"}
           </h3>
@@ -120,7 +120,7 @@ export function PopularItemsTab({
 
         {/* Category Breakdown */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             By Category
           </h3>
@@ -161,7 +161,7 @@ export function PopularItemsTab({
 
       {/* Trending Items */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
           Trending (Biggest Growth)
         </h3>

@@ -85,7 +85,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
   return (
     <div className="space-y-6">
       {/* Summary */}
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <div className="flex items-start gap-3">
           <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
@@ -102,7 +102,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
       {/* Affected Patrons List */}
       <div>
         <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">Affected Patrons</h4>
-        <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
+        <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
           <div className="max-h-60 overflow-y-auto">
             <table className="w-full text-sm">
               <thead className="bg-earth-50 dark:bg-earth-900 sticky top-0">
@@ -175,8 +175,8 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
       {/* Message Preview */}
       <div>
         <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">Message Preview</h4>
-        <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-          <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded p-4 max-h-48 overflow-y-auto">
+        <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 max-h-48 overflow-y-auto">
             <p className="text-sm text-earth-800 dark:text-earth-100 whitespace-pre-wrap font-mono">
               {message}
             </p>

@@ -59,7 +59,7 @@ export function ComputerSessionTimer({
     ? "border-red-200 dark:border-red-800"
     : isWarning
       ? "border-yellow-200 dark:border-yellow-800"
-      : "border-earth-200 dark:border-earth-700";
+      : "border-lsc-border dark:border-earth-700";
   const textColor = isExpired
     ? "text-red-700 dark:text-red-300"
     : isWarning

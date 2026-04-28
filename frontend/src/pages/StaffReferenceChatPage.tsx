@@ -99,7 +99,7 @@ export default function StaffReferenceChatPage() {
         <div className="flex items-center gap-3">
           <MessageSquare className="h-8 w-8 text-lsc-orange" />
           <div>
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Reference Chat
             </h1>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -112,14 +112,14 @@ export default function StaffReferenceChatPage() {
           disabled={isLoadingSessions}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange-dark text-white rounded-lg transition disabled:opacity-50"
         >
-          <RefreshCw className={`h-4 w-4 ${isLoadingSessions ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 ${isLoadingSessions ? "motion-safe:animate-spin" : ""}`} />
           Refresh
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sessions List */}
-        <div className="lg:col-span-1 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="lg:col-span-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
               Chat Sessions ({sessions.length})
@@ -181,7 +181,7 @@ export default function StaffReferenceChatPage() {
         </div>
 
         {/* Chat Detail + Reply */}
-        <div className="lg:col-span-2 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden flex flex-col">
+        <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden flex flex-col">
           {selectedSession ? (
             <>
               {/* Chat Header */}
@@ -198,7 +198,7 @@ export default function StaffReferenceChatPage() {
               <div className="flex-1 max-h-[350px] overflow-y-auto p-4 space-y-4">
                 {isLoadingMessages ? (
                   <div className="flex justify-center py-8">
-                    <RefreshCw className="h-6 w-6 animate-spin text-lsc-orange" />
+                    <RefreshCw className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
                   </div>
                 ) : (
                   selectedSession.messages.map((msg) => (
@@ -254,7 +254,7 @@ export default function StaffReferenceChatPage() {
                   <select
                     value={questionType}
                     onChange={(e) => setQuestionType(e.target.value)}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   >
                     {QUESTION_TYPES.map((qt) => (
                       <option key={qt.value} value={qt.value}>
@@ -267,7 +267,7 @@ export default function StaffReferenceChatPage() {
                     value={subjectArea}
                     onChange={(e) => setSubjectArea(e.target.value)}
                     placeholder={t('placeholder.staffReferenceChat.subjectAreaOptional')}
-                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -282,7 +282,7 @@ export default function StaffReferenceChatPage() {
                     }}
                     placeholder={t('placeholder.staffReferenceChat.typeYourReplyTo')}
                     rows={2}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg resize-none bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"
+                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg resize-none bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"
                     disabled={isSending}
                   />
                   <button

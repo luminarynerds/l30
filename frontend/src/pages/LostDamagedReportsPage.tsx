@@ -300,7 +300,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             {/* Charges by Type - Pie Chart */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <DollarSign className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                   Charges by Type
                 </h2>
@@ -349,7 +349,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
 
             {/* Inventory Summary */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                 <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Inventory Summary
               </h2>
@@ -387,7 +387,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           {/* Lost by Category - Bar Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 Lost Items by Category
               </h2>
@@ -433,7 +433,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           {lostByLocation.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <MapPin className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                   Lost Items by Location
                 </h2>
@@ -465,7 +465,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           {/* Monthly Trend - Line Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 Monthly Trends
               </h2>
@@ -516,7 +516,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           {/* Patron Risk Report - Table */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 High-Risk Patrons
               </h2>

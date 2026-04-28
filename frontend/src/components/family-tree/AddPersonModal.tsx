@@ -52,15 +52,15 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
         value={formData[key] as string}
         onChange={e => setFormData(p => ({ ...p, [key]: e.target.value }))}
         placeholder={placeholder}
-        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm"
       />
     </div>
   );
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Person</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-lsc-cream">Add Person</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             {field('Given Names *', 'given_names', 'text', 'First and middle names')}
@@ -72,7 +72,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
             <select
               value={formData.gender}
               onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm"
             >
               <option value="">Unknown</option>
               <option value="male">Male</option>
@@ -102,7 +102,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
               onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
               rows={3}
               placeholder={t('familyTree.briefBiographyOrNotableFacts')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none"
             />
           </div>
           <div>

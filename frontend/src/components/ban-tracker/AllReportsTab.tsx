@@ -29,7 +29,7 @@ function FormInput({
         onChange={(e) => onChange(e.target.value)}
         required={required}
         placeholder={placeholder}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       />
     </div>
   )
@@ -54,7 +54,7 @@ function FormSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -122,7 +122,7 @@ export function AllReportsTab({
                 onSearchChange(e.target.value)
                 onPageChange(1)
               }}
-              className="pl-9 pr-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 w-56"
+              className="pl-9 pr-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 w-56"
             />
           </div>
           {/* State filter */}
@@ -132,7 +132,7 @@ export function AllReportsTab({
               onStateFilterChange(e.target.value)
               onPageChange(1)
             }}
-            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           >
             <option value="">All States</option>
             {US_STATES_LIST.map((s) => (
@@ -148,7 +148,7 @@ export function AllReportsTab({
               onTypeFilterChange(e.target.value)
               onPageChange(1)
             }}
-            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           >
             <option value="">All Types</option>
             {BAN_TYPES.map((t) => (
@@ -169,8 +169,8 @@ export function AllReportsTab({
 
       {/* Add Report Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Add Ban Report
           </h3>
           <form onSubmit={onSubmitReport} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -252,7 +252,7 @@ export function AllReportsTab({
                 value={form.notes}
                 onChange={(e) => onFormChange({ ...form, notes: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y"
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
@@ -284,18 +284,18 @@ export function AllReportsTab({
           <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : reports.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8 text-center">
           <ShieldAlert className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No reports match your filters
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50">
+                <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50">
                   <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Title
                   </th>
@@ -377,7 +377,7 @@ export function AllReportsTab({
           <button
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page <= 1}
-            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           >
             Previous
           </button>
@@ -387,7 +387,7 @@ export function AllReportsTab({
           <button
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page >= totalPages}
-            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           >
             Next
           </button>

@@ -29,7 +29,7 @@ export function SelectField<T extends string | number = string>({
     <div>
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
+        className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
       >
         {label}
       </label>
@@ -42,7 +42,7 @@ export function SelectField<T extends string | number = string>({
           const parsed = typeof options[0]?.value === 'number' ? (Number(raw) as T) : (raw as T)
           onChange(parsed)
         }}
-        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white disabled:opacity-50"
+        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
       >
         {options.map((opt) => (
           <option key={String(opt.value)} value={opt.value}>

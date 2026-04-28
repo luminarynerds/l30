@@ -24,7 +24,7 @@ export function WelcomeScene() {
             { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
             { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
           ].map((stat) => (
-            <div key={stat.label} className="text-center p-4 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div key={stat.label} className="text-center p-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
               <stat.icon className={`w-6 h-6 ${stat.color} mx-auto mb-2`} />
               <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                 <AnimatedCounter end={stat.value} />
@@ -35,7 +35,7 @@ export function WelcomeScene() {
         </StaggeredList>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-earth-200 dark:border-earth-700 max-w-2xl mx-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 max-w-2xl mx-auto">
         <div className="flex items-start gap-3">
           <Clock className="w-5 h-5 text-lsc-orange mt-0.5 shrink-0" />
           <div>

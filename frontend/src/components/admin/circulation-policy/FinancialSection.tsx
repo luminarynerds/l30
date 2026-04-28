@@ -193,7 +193,7 @@ export function FinancialSection({ onBack }: FinancialSectionProps) {
                 onChange={(e) => setReason(e.target.value)}
                 placeholder={t('admin.adminFinancialConfig.describeWhyYouReMaking')}
                 rows={3}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm"
               />
               {dirty && <ChangesSummaryBanner changes={summaryChanges} fieldLabels={fieldLabels} />}
             </SettingsCard>

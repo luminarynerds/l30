@@ -203,7 +203,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       case 0:
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Family Information
             </h3>
 
@@ -215,7 +215,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 type="text"
                 value={family.patronName}
                 onChange={(e) => setFamily({ ...family, patronName: e.target.value })}
-                className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.parent-onboarding.enterPatronName')}
               />
             </div>
@@ -235,7 +235,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                     babyAgeMonths: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.parent-onboarding.eg3')}
               />
             </div>
@@ -255,7 +255,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                     className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                       family.languages.includes(lang)
                         ? 'bg-lsc-orange text-white border-lsc-orange'
-                        : 'bg-white dark:bg-earth-700 text-earth-700 dark:text-earth-300 border-earth-300 dark:border-earth-600 hover:border-lsc-orange'
+                        : 'bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-earth-300 border-lsc-border dark:border-earth-600 hover:border-lsc-orange'
                     }`}
                   >
                     {lang}
@@ -269,7 +269,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       case 1:
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Needs Assessment
             </h3>
             <p className="text-sm text-earth-600 dark:text-earth-400">
@@ -282,7 +282,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                   className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors ${
                     needs.needs.includes(need)
                       ? 'bg-lsc-orange/10 border-lsc-orange'
-                      : 'bg-white dark:bg-earth-700 border-earth-200 dark:border-earth-600 hover:border-lsc-orange/50'
+                      : 'bg-lsc-white dark:bg-earth-700 border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50'
                   }`}
                 >
                   <input
@@ -301,7 +301,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       case 2:
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Resource Recommendations
             </h3>
             <p className="text-sm text-earth-600 dark:text-earth-400">
@@ -314,7 +314,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                   className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors ${
                     resources.services.includes(svc)
                       ? 'bg-lsc-orange/10 border-lsc-orange'
-                      : 'bg-white dark:bg-earth-700 border-earth-200 dark:border-earth-600 hover:border-lsc-orange/50'
+                      : 'bg-lsc-white dark:bg-earth-700 border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50'
                   }`}
                 >
                   <input
@@ -335,7 +335,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       case 3:
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Schedule Follow-up
             </h3>
 
@@ -347,7 +347,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 type="text"
                 value={followUp.coordinatorName}
                 onChange={(e) => setFollowUp({ ...followUp, coordinatorName: e.target.value })}
-                className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.parent-onboarding.assignACoordinator')}
               />
             </div>
@@ -361,7 +361,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 onChange={(e) =>
                   setFollowUp({ ...followUp, frequency: e.target.value as CheckInFrequency })
                 }
-                className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               >
                 <option value="weekly">Weekly</option>
                 <option value="biweekly">Biweekly</option>
@@ -386,7 +386,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                           : level === 'medium'
                             ? 'bg-amber-100 border-amber-400 text-amber-700'
                             : 'bg-green-100 border-green-400 text-green-700'
-                        : 'bg-white dark:bg-earth-700 border-earth-300 dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:border-earth-400'
+                        : 'bg-lsc-white dark:bg-earth-700 border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:border-earth-400'
                     }`}
                   >
                     {level}
@@ -400,7 +400,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       case 4:
         return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
               Summary
             </h3>
 
@@ -458,7 +458,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-6 max-w-3xl mx-auto">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6 max-w-3xl mx-auto">
       <h2 className="text-xl font-serif font-semibold text-earth-900 dark:text-earth-100 mb-2">
         Parent Intake Session
       </h2>
@@ -471,7 +471,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
       <div className="min-h-[320px]">{renderStep()}</div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between mt-8 pt-4 border-t border-earth-200 dark:border-earth-700">
+      <div className="flex items-center justify-between mt-8 pt-4 border-t border-lsc-border dark:border-earth-700">
         <button
           type="button"
           onClick={step === 0 ? onCancel : () => setStep(step - 1)}

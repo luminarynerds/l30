@@ -103,7 +103,7 @@ export function HybridWeightSlider({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-earth-200 dark:border-earth-500">
+    <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs font-medium text-earth-600 dark:text-earth-300 flex items-center gap-1">
           <Settings className="w-3 h-3" />
@@ -156,7 +156,7 @@ export function CollectionFilter({
               'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
               active
                 ? 'bg-indigo-600 text-white border-indigo-600'
-                : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-earth-200 dark:border-earth-500 hover:border-indigo-300'
+                : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-lsc-border dark:border-earth-700 hover:border-indigo-300'
             )}
             aria-pressed={active}
           >

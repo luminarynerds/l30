@@ -92,7 +92,7 @@ export default function ParentConnectionGroupsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -114,7 +114,7 @@ export default function ParentConnectionGroupsPage() {
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('Parent Connection Groups')}
         </h1>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
@@ -238,7 +238,7 @@ export default function ParentConnectionGroupsPage() {
                       className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
                     >
                       {joinMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
                         <UserPlus className="w-4 h-4" />
                       )}
@@ -255,7 +255,7 @@ export default function ParentConnectionGroupsPage() {
                     className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-800 transition-colors disabled:opacity-50"
                   >
                     {leaveMutation.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                     ) : (
                       <LogOut className="w-4 h-4" />
                     )}

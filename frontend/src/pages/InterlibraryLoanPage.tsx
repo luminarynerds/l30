@@ -137,9 +137,9 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
   const availablePartners = searchResults?.filter((r) => r.available) || []
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
           Request from Another Library
         </h3>
         <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300">
@@ -157,7 +157,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             placeholder={t('placeholder.interlibraryLoan.bookTitle')}
           />
         </div>
@@ -168,7 +168,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
               type="text"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               placeholder={t('placeholder.interlibraryLoan.authorName')}
             />
           </div>
@@ -178,7 +178,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
               type="text"
               value={isbn}
               onChange={(e) => setIsbn(e.target.value)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               placeholder={t('placeholder.interlibraryLoan.isbnOptional')}
             />
           </div>
@@ -189,7 +189,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             type="date"
             value={neededBy}
             onChange={(e) => setNeededBy(e.target.value)}
-            className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
         <div>
@@ -197,7 +197,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
           <select
             value={pickupBranchId}
             onChange={(e) => setPickupBranchId(e.target.value ? Number(e.target.value) : '')}
-            className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <option value="">Select a branch (optional)</option>
             {branches.map((b) => (
@@ -211,20 +211,20 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             placeholder={t('placeholder.interlibraryLoan.anyAdditionalDetails')}
           />
         </div>
 
         {/* Live partner search results */}
         {title.length >= 3 && (
-          <div className="border border-earth-200 dark:border-earth-500 rounded-lg p-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <Search className="w-4 h-4 text-brand-500" />
               <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
                 Partner Library Availability
               </span>
-              {isSearching && <Loader2 className="w-4 h-4 animate-spin text-brand-500" />}
+              {isSearching && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-brand-500" />}
             </div>
             {availablePartners.length > 0 ? (
               <ul className="space-y-2">
@@ -256,7 +256,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
           className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium transition-colors"
         >
           {createMutation.isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
           ) : (
             <Send className="w-4 h-4" />
           )}
@@ -291,7 +291,7 @@ function PatronRequestCard({
   const canCancel = ['pending', 'searching', 'located', 'submitted'].includes(request.status)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate">
@@ -345,7 +345,7 @@ function PatronRequestCard({
           disabled={cancelMutation.isPending}
           className="mt-3 text-xs text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
         >
-          {cancelMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />}
+          {cancelMutation.isPending ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> : <XCircle className="w-3 h-3" />}
           Cancel request
         </button>
       )}
@@ -357,7 +357,7 @@ function PatronRequestCard({
 
 function FillRateCard({ report }: { report: ILLFillRateReport }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <BarChart3 className="w-5 h-5 text-brand-500" />
         <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Fill Rate</h3>
@@ -382,7 +382,7 @@ function FillRateCard({ report }: { report: ILLFillRateReport }) {
 
 function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <ArrowLeftRight className="w-5 h-5 text-brand-500" />
         <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Reciprocal Lending</h3>
@@ -429,7 +429,7 @@ function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard 
 
 function DueRemindersCard({ reminders }: { reminders: DueRemindersResponse }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Clock className="w-5 h-5 text-amber-500" />
         <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Due Date Alerts</h3>
@@ -526,7 +526,7 @@ function StaffRequestRow({
               className="p-1 rounded text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30"
               title="Auto-search partners"
             >
-              {autoSearchMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+              {autoSearchMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             </button>
           )}
           {request.status === 'approved' && (
@@ -674,7 +674,7 @@ export default function InterlibraryLoanPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <BookOpen className="w-12 h-12 text-brand-500 mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-2">
+        <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100 mb-2">
           Interlibrary Loan
         </h1>
         <p className="text-earth-600 dark:text-earth-300">
@@ -701,7 +701,7 @@ export default function InterlibraryLoanPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">
             Interlibrary Loan
           </h1>
           <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
@@ -721,7 +721,7 @@ export default function InterlibraryLoanPage() {
       {showNewForm && <NewRequestForm token={token} onClose={() => setShowNewForm(false)} initialTitle={prefillTitle} initialAuthor={prefillAuthor} initialIsbn={prefillIsbn} />}
 
       {/* Tabs */}
-      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
+      <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
         <nav aria-label={t('aria.interlibraryLoan.interlibraryLoanSections')} className="flex gap-6 -mb-px">
           {tabs.map((tab) => (
             <button
@@ -745,7 +745,7 @@ export default function InterlibraryLoanPage() {
         <div>
           {loadingMyRequests ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-brand-500" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-500" />
             </div>
           ) : myRequests && myRequests.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -777,7 +777,7 @@ export default function InterlibraryLoanPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="">Active requests</option>
               <option value="pending">Pending</option>
@@ -797,10 +797,10 @@ export default function InterlibraryLoanPage() {
 
           {loadingStaff ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-brand-500" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-500" />
             </div>
           ) : staffRequests && staffRequests.length > 0 ? (
-            <div className="overflow-x-auto rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
               <table className="w-full text-left">
                 <thead className="bg-earth-50 dark:bg-earth-750">
                   <tr>
@@ -834,7 +834,7 @@ export default function InterlibraryLoanPage() {
               {partners.map((p) => (
                 <div
                   key={p.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>

@@ -25,7 +25,7 @@ export default function AttendanceTrackingPage() {
     return (
       <AdminShell title="Attendance Tracking">
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>
+        <h1 className="text-2xl font-serif font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
       </div>
       </AdminShell>

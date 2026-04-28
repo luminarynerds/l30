@@ -10,7 +10,7 @@ export function SimilarAuthorCard({
   onSearch?: (name: string) => void
 }) {
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-white dark:bg-earth-800 hover:shadow-md transition-shadow">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-lsc-white dark:bg-earth-800 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">

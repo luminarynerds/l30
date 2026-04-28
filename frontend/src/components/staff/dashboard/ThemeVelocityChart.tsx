@@ -117,7 +117,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
             key={metric.theme}
             className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded"
           >
-            <p className="font-semibold text-earth-900 dark:text-white mb-1">
+            <p className="font-semibold text-earth-900 dark:text-lsc-cream mb-1">
               {metric.theme.substring(0, 20)}
             </p>
             <div className="space-y-0.5 text-earth-600 dark:text-earth-300">

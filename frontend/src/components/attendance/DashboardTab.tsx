@@ -15,7 +15,7 @@ export function DashboardTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={32} />
+        <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={32} />
       </div>
     )
   }
@@ -39,19 +39,19 @@ export function DashboardTab() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
+            className="bg-lsc-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
           >
             <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-xs mb-1">
               {stat.icon}
               {stat.label}
             </div>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-lsc-cream">{stat.value}</p>
           </div>
         ))}
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+        <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Check-In Methods (30 days)</h3>
           {Object.entries(dashboard.method_distribution).length > 0 ? (
             <div className="space-y-2">
@@ -68,7 +68,7 @@ export function DashboardTab() {
                         <span className="text-gray-600 dark:text-gray-400">
                           {METHOD_LABELS[method] || method}
                         </span>
-                        <span className="font-medium text-gray-900 dark:text-white">
+                        <span className="font-medium text-gray-900 dark:text-lsc-cream">
                           {count as number} ({pct}%)
                         </span>
                       </div>
@@ -87,7 +87,7 @@ export function DashboardTab() {
           )}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+        <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Age Distribution (30 days)</h3>
           {Object.entries(dashboard.age_distribution).length > 0 ? (
             <div className="space-y-2">
@@ -102,7 +102,7 @@ export function DashboardTab() {
                     <div key={value}>
                       <div className="flex justify-between text-sm mb-1">
                         <span className="text-gray-600 dark:text-gray-400">{label}</span>
-                        <span className="font-medium text-gray-900 dark:text-white">
+                        <span className="font-medium text-gray-900 dark:text-lsc-cream">
                           {count} ({pct}%)
                         </span>
                       </div>
@@ -122,7 +122,7 @@ export function DashboardTab() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+      <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Recent Sessions</h3>
         {dashboard.recent_sessions.length > 0 ? (
           <div className="overflow-x-auto">
@@ -139,14 +139,14 @@ export function DashboardTab() {
               <tbody>
                 {dashboard.recent_sessions.map((s) => (
                   <tr key={s.id as number} className="border-b dark:border-gray-700 last:border-0">
-                    <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">
+                    <td className="py-2 pr-4 font-medium text-gray-900 dark:text-lsc-cream">
                       {s.session_name as string}
                     </td>
                     <td className="py-2 pr-4 text-gray-600 dark:text-gray-400">{s.session_date as string}</td>
                     <td className="py-2 pr-4">
                       <StatusBadge status={s.status as string} />
                     </td>
-                    <td className="py-2 pr-4 text-right font-medium text-gray-900 dark:text-white">
+                    <td className="py-2 pr-4 text-right font-medium text-gray-900 dark:text-lsc-cream">
                       {s.effective_total as number}
                     </td>
                     <td className="py-2 text-right text-gray-600 dark:text-gray-400">

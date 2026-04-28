@@ -152,7 +152,7 @@ export const PTOManagementPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-3">
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 flex items-center gap-3">
             <Calendar className="w-8 h-8 text-indigo-600" />
             PTO & Time Off
           </h1>
@@ -185,7 +185,7 @@ export const PTOManagementPage: React.FC = () => {
 
       {/* Quick Request Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg p-6 shadow-lg border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-6 shadow-lg border border-lsc-border dark:border-earth-700">
           <PTORequestForm
             onSubmit={handleFormSubmit}
             isLoading={loading}
@@ -207,7 +207,7 @@ export const PTOManagementPage: React.FC = () => {
           </div>
 
           {/* Team at a Glance */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 shadow border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow border border-lsc-border dark:border-earth-700">
             <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
               <Clock className="w-5 h-5 text-amber-600" />
               Team Calendar Peek
@@ -232,7 +232,7 @@ export const PTOManagementPage: React.FC = () => {
         {/* Right Column: Calendar and Requests */}
         <div className="lg:col-span-2 space-y-6">
           {/* Calendar View */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 shadow border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow border border-lsc-border dark:border-earth-700">
             <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
               {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </h2>
@@ -243,13 +243,13 @@ export const PTOManagementPage: React.FC = () => {
           <div className="space-y-3">
             {/* Pending Requests */}
             {pendingRequests.length > 0 && (
-              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
                 <h3 className="font-bold text-earth-900 dark:text-earth-200 mb-3">
                   Pending Approval ({pendingRequests.length})
                 </h3>
                 <div className="space-y-2">
                   {pendingRequests.map((req) => (
-                    <div key={req.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded">
+                    <div key={req.id} className="flex items-center justify-between p-2 bg-lsc-white dark:bg-earth-800 rounded">
                       <div className="flex-1">
                         <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                           {req.start_date} to {req.end_date}
@@ -276,7 +276,7 @@ export const PTOManagementPage: React.FC = () => {
                 </h3>
                 <div className="space-y-2">
                   {approvedRequests.map((req) => (
-                    <div key={req.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded">
+                    <div key={req.id} className="flex items-center justify-between p-2 bg-lsc-white dark:bg-earth-800 rounded">
                       <div className="flex-1">
                         <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                           {req.start_date} to {req.end_date}
@@ -298,7 +298,7 @@ export const PTOManagementPage: React.FC = () => {
                 </h3>
                 <div className="space-y-2">
                   {deniedRequests.map((req) => (
-                    <div key={req.id} className="p-2 bg-white dark:bg-earth-800 rounded">
+                    <div key={req.id} className="p-2 bg-lsc-white dark:bg-earth-800 rounded">
                       <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                         {req.start_date} to {req.end_date}
                       </p>
@@ -311,7 +311,7 @@ export const PTOManagementPage: React.FC = () => {
 
             {/* Empty State */}
             {requests.length === 0 && (
-              <div className="p-6 bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg text-center">
+              <div className="p-6 bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-center">
                 <p className="text-earth-600 dark:text-earth-300">
                   No PTO requests yet. Ready to request time off?
                 </p>

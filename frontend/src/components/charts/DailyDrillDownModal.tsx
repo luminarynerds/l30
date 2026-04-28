@@ -164,7 +164,7 @@ export default function DailyDrillDownModal({
 
               {/* Checkouts List */}
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-lsc-orange" />
                   Items Checked Out
                 </h3>
@@ -201,7 +201,7 @@ export default function DailyDrillDownModal({
 
               {/* Returns List */}
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                   <RotateCcw className="w-5 h-5 text-lsc-orange" />
                   Items Returned
                 </h3>

@@ -409,7 +409,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
               aria-label={t("admin.adminLawEnforcement.filterByRequestStatus")}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>
               <option value="received">Received</option>
@@ -424,7 +424,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
               value={typeFilter}
               onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
               aria-label={t("admin.adminLawEnforcement.filterByRequestType")}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Types</option>
               <option value="subpoena">Subpoena</option>
@@ -438,7 +438,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
               value={yearFilter}
               onChange={(e) => { setYearFilter(e.target.value); setPage(1) }}
               aria-label={t("aria.adminLawEnforcement.filterByYear")}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               {Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - 2 + i).map((year) => (
                 <option key={year} value={year.toString()}>{year}</option>
@@ -454,7 +454,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
                 <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Requests Found</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Requests Found</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No law enforcement requests match your criteria.</p>
               </div>
             ) : (

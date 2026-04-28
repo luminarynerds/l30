@@ -104,13 +104,13 @@ export default function DemoLandingPage(): React.ReactElement {
           {/* Signup Card */}
           <div className="max-w-lg mx-auto motion-safe:animate-hero-fade-up-2">
             {state === 'success' && result ? (
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-left">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-8 text-left">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                     <CheckCircle className="w-6 h-6 text-green-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {result.library_name} is ready!
                     </h2>
                     <p className="text-sm text-earth-600">Your 7-day demo has started</p>
@@ -143,7 +143,7 @@ export default function DemoLandingPage(): React.ReactElement {
                   </button>
                   <button
                     onClick={() => navigate('/catalog')}
-                    className="w-full flex items-center justify-center gap-2 bg-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-earth-200 dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 bg-lsc-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-lsc-border dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
                   >
                     Explore the Library
                     <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -154,9 +154,9 @@ export default function DemoLandingPage(): React.ReactElement {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-left"
+                className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-8 text-left"
               >
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
                   Launch your demo
                 </h2>
 
@@ -179,8 +179,8 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.library_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.library_name}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
-                        fieldErrors.library_name ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                        fieldErrors.library_name ? 'border-red-400 dark:border-red-600' : 'border-lsc-border dark:border-earth-700'
                       }`}
                     />
                     {fieldErrors.library_name && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.library_name}</p>}
@@ -198,8 +198,8 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.admin_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_name}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
-                        fieldErrors.admin_name ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                        fieldErrors.admin_name ? 'border-red-400 dark:border-red-600' : 'border-lsc-border dark:border-earth-700'
                       }`}
                     />
                     {fieldErrors.admin_name && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.admin_name}</p>}
@@ -217,8 +217,8 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.admin_email}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_email}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
-                        fieldErrors.admin_email ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                        fieldErrors.admin_email ? 'border-red-400 dark:border-red-600' : 'border-lsc-border dark:border-earth-700'
                       }`}
                     />
                     {fieldErrors.admin_email && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.admin_email}</p>}
@@ -233,7 +233,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       name="library_size"
                       value={form.library_size}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream border-earth-200 dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-3 text-base border-2 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     >
                       <option value="small">Small — under 50k items</option>
                       <option value="medium">Medium — 50k to 200k items</option>
@@ -273,11 +273,11 @@ export default function DemoLandingPage(): React.ReactElement {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <div className="w-12 h-12 rounded-lg bg-[#8B5E5E]/10 flex items-center justify-center mb-4">
                 <ToggleLeft className="w-6 h-6 text-[#8B5E5E]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Toggle On, Toggle Off
               </h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
@@ -286,11 +286,11 @@ export default function DemoLandingPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <div className="w-12 h-12 rounded-lg bg-[#7BA098]/10 flex items-center justify-center mb-4">
                 <Server className="w-6 h-6 text-[#7BA098]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Your Server, Your Data
               </h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
@@ -299,11 +299,11 @@ export default function DemoLandingPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <div className="w-12 h-12 rounded-lg bg-[#8B5E5E]/10 flex items-center justify-center mb-4">
                 <Accessibility className="w-6 h-6 text-[#8B5E5E]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Accessibility First
               </h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
@@ -316,14 +316,14 @@ export default function DemoLandingPage(): React.ReactElement {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 bg-white dark:bg-earth-800/50">
+      <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
             Trusted by library teams
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
                 &ldquo;We evaluated three ILS platforms. L30 was the only one our staff could use without training.&rdquo;
               </p>
@@ -333,7 +333,7 @@ export default function DemoLandingPage(): React.ReactElement {
               </footer>
             </blockquote>
 
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
                 &ldquo;The accessibility features are not an afterthought. My patrons with disabilities noticed the difference on day one.&rdquo;
               </p>
@@ -343,7 +343,7 @@ export default function DemoLandingPage(): React.ReactElement {
               </footer>
             </blockquote>
 
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
                 &ldquo;We went from evaluation to live in two weeks. No vendor calls, no contracts, no surprises.&rdquo;
               </p>
@@ -357,7 +357,7 @@ export default function DemoLandingPage(): React.ReactElement {
       </section>
 
       {/* Stats */}
-      <section className="py-16 bg-white dark:bg-earth-800/50">
+      <section className="py-16 bg-lsc-white dark:bg-earth-800/50">
         <div className="max-w-5xl mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>

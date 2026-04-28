@@ -171,7 +171,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-900 dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-900 dark:text-earth-50"
                 />
               </div>
             </div>
@@ -189,7 +189,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                 disabled={assignMutation.isPending}
                 className="gap-2"
               >
-                {assignMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {assignMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 Assign Module
               </Button>
             </div>

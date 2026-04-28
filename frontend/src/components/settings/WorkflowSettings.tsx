@@ -60,7 +60,7 @@ export function WorkflowSettings() {
 
   return (
     <div className="space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         Workflow Preferences
       </h2>
 
@@ -74,8 +74,8 @@ export function WorkflowSettings() {
               }
               className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all border-2 ${
                 draft.default_list_view === view
-                  ? 'border-lsc-orange bg-earth-50 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light/80'
-                  : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-earth-300 dark:hover:border-earth-500'
+                  ? 'border-lsc-orange bg-lsc-white dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light/80'
+                  : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-lsc-border dark:hover:border-earth-500'
               }`}
             >
               {view === 'grid' && '⊞'} {view === 'list' && '≡'}{' '}
@@ -110,7 +110,7 @@ export function WorkflowSettings() {
               focus_mode: e.target.value as any,
             })
           }
-          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
         >
           <option value="balanced">
             Balanced - Show all features (recommended)
@@ -146,11 +146,11 @@ export function WorkflowSettings() {
                 onClick={() => toggleTemplate(template.id)}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   enabled
-                    ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/30'
-                    : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30'
+                    ? 'border-earth-400 bg-lsc-white dark:bg-earth-800/30'
+                    : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-700/30'
                 }`}
               >
-                <p className="font-medium text-earth-900 dark:text-white">{template.label}</p>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{template.label}</p>
                 <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   {enabled ? 'Enabled' : 'Disabled'}
                 </p>
@@ -160,8 +160,8 @@ export function WorkflowSettings() {
         </div>
       </SettingsSection>
 
-      <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-500">
-        <h4 className="font-medium text-earth-900 dark:text-white">
+      <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-lsc-border dark:border-earth-700">
+        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
           Workflow Management
         </h4>
         <p className="text-sm text-earth-600 dark:text-earth-300">

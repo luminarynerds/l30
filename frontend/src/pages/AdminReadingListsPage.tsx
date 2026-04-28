@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ListChecks, Search, Trash2, Eye, EyeOff, Pencil, X, Check, User } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
-import { StaffLayout } from '@/components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import toast from 'react-hot-toast'
 
 interface ReadingListAdmin {
@@ -81,7 +81,7 @@ export default function AdminReadingListsPage() {
   const publicCount = lists.filter(l => l.is_public).length
 
   return (
-    <StaffLayout title="Reading Lists">
+    <AdminShell title="Reading Lists">
       <div className="max-w-6xl mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -104,7 +104,7 @@ export default function AdminReadingListsPage() {
               placeholder="Search lists..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
@@ -112,7 +112,7 @@ export default function AdminReadingListsPage() {
               type="checkbox"
               checked={publicOnly}
               onChange={(e) => setPublicOnly(e.target.checked)}
-              className="rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+              className="rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
             />
             Public only
           </label>
@@ -124,7 +124,7 @@ export default function AdminReadingListsPage() {
         ) : lists.length === 0 ? (
           <div className="text-center py-12 text-earth-500">No reading lists found</div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-earth-200 dark:border-earth-700">
+          <div className="overflow-x-auto rounded-xl border border-lsc-border dark:border-earth-700">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-earth-50 dark:bg-earth-800 text-left text-earth-600 dark:text-earth-400">
@@ -138,21 +138,21 @@ export default function AdminReadingListsPage() {
               </thead>
               <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
                 {lists.map((list) => (
-                  <tr key={list.id} className="bg-white dark:bg-earth-900 hover:bg-earth-50 dark:hover:bg-earth-800/50">
+                  <tr key={list.id} className="bg-lsc-white dark:bg-earth-900 hover:bg-earth-50 dark:hover:bg-earth-800/50">
                     <td className="px-4 py-3">
                       {editingId === list.id ? (
                         <div className="space-y-1">
                           <input
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full px-2 py-1 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
                             autoFocus
                           />
                           <input
                             value={editDesc}
                             onChange={(e) => setEditDesc(e.target.value)}
                             placeholder="Description"
-                            className="w-full px-2 py-1 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-sm text-earth-600 dark:text-earth-400"
+                            className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-earth-600 dark:text-earth-400"
                           />
                         </div>
                       ) : (
@@ -234,6 +234,6 @@ export default function AdminReadingListsPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

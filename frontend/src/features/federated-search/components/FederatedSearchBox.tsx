@@ -286,8 +286,8 @@ export function FederatedSearchBox({
               autoFocus={autoFocus}
               className={clsx(
                 'w-full pl-10 pr-10 py-3 rounded-lg border-2 transition-all',
-                'bg-white dark:bg-earth-800 text-earth-900 dark:text-white',
-                'border-earth-300 dark:border-earth-500',
+                'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream',
+                'border-lsc-border dark:border-earth-700',
                 'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
                 'placeholder:text-earth-600 dark:text-earth-300 dark:placeholder:text-earth-400'
               )}
@@ -324,7 +324,7 @@ export function FederatedSearchBox({
           <div
             ref={suggestionsRef}
             id="search-suggestions"
-            className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded-lg shadow-lg z-10 overflow-hidden"
+            className="absolute top-full left-0 right-0 mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-10 overflow-hidden"
             role="listbox"
           >
             {/* Skeleton loading state */}
@@ -338,7 +338,7 @@ export function FederatedSearchBox({
                 {/* Recent Searches */}
                 {recentSearches.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                       <span>
                         <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                         Recent Searches
@@ -357,7 +357,7 @@ export function FederatedSearchBox({
                           'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group',
                           'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                           index === selectedSuggestionIndex
-                            ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
+                            ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-lsc-cream'
                             : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                         )}
                         role="option"
@@ -386,7 +386,7 @@ export function FederatedSearchBox({
                 {/* Popular/Trending Searches */}
                 {popularSearches.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700">
+                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-lsc-border dark:border-earth-700">
                       <TrendingUp className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                       Trending
                     </div>
@@ -402,7 +402,7 @@ export function FederatedSearchBox({
                             'w-full text-left px-4 py-2 text-sm transition-colors',
                             'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                             index === selectedSuggestionIndex
-                              ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
+                              ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-lsc-cream'
                               : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                           )}
                           role="option"
@@ -441,7 +441,7 @@ export function FederatedSearchBox({
                   'w-full text-left px-4 py-2 text-sm transition-colors',
                   'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                   index === selectedSuggestionIndex
-                    ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
+                    ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-lsc-cream'
                     : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                 )}
                 role="option"
@@ -476,7 +476,7 @@ export function FederatedSearchBox({
         </summary>
 
         {/* Note: Source selector should be implemented separately and integrated here */}
-        <div className="mt-2 p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-earth-200 dark:border-earth-700 text-xs text-earth-600 dark:text-earth-300">
+        <div className="mt-2 p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700 text-xs text-earth-600 dark:text-earth-300">
           <p>Source selection component should be integrated here</p>
         </div>
       </details>

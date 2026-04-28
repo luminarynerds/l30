@@ -107,7 +107,7 @@ export function FollowUpQuickBook({
       <CardContent className="space-y-4">
         {/* Recommendation Details */}
         <div className="space-y-3">
-          <div className="p-3 bg-white dark:bg-earth-800 rounded border border-purple-200 dark:border-purple-700">
+          <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border border-purple-200 dark:border-purple-700">
             <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2">
               Why a Follow-up?
             </h4>
@@ -135,7 +135,7 @@ export function FollowUpQuickBook({
 
           {/* Staff Recommendation */}
           {impact.staff_recommendation && (
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
               <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-1">
                 Recommendation
               </h4>
@@ -155,7 +155,7 @@ export function FollowUpQuickBook({
             Book Follow-up Session
           </Button>
         ) : (
-          <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border border-purple-300 dark:border-purple-700">
+          <div className="space-y-3 p-3 bg-lsc-white dark:bg-earth-800 rounded border border-purple-300 dark:border-purple-700">
             <Label htmlFor="timing" className="text-sm font-semibold">
               When should the follow-up be?
             </Label>

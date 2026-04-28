@@ -38,7 +38,7 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
   return (
     <div className={`border-l-4 ${genderColor} p-4 bg-earth-50 dark:bg-earth-700/50 rounded-r-lg`}>
       <div className="flex items-center gap-2 mb-1">
-        <p className="font-semibold text-sm text-earth-900 dark:text-white">
+        <p className="font-semibold text-sm text-earth-900 dark:text-lsc-cream">
           {person.given_names} {person.surname || ''}
         </p>
         {person.is_living && (
@@ -96,25 +96,25 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-4 text-earth-900 dark:text-white">Add Person</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-4 text-earth-900 dark:text-lsc-cream">Add Person</h2>
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Given Names *</label>
               <input type="text" value={formData.given_names} onChange={e => setFormData(p => ({ ...p, given_names: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Surname</label>
               <input type="text" value={formData.surname} onChange={e => setFormData(p => ({ ...p, surname: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Gender</label>
             <select value={formData.gender} onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               <option value="">Unknown</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
@@ -125,12 +125,12 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Date</label>
               <input type="text" value={formData.birth_date} onChange={e => setFormData(p => ({ ...p, birth_date: e.target.value }))}
-                placeholder={t('placeholder.familyTree.eg15Mar1845')} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                placeholder={t('placeholder.familyTree.eg15Mar1845')} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Place</label>
               <input type="text" value={formData.birth_place} onChange={e => setFormData(p => ({ ...p, birth_place: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -142,19 +142,19 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Date</label>
                 <input type="text" value={formData.death_date} onChange={e => setFormData(p => ({ ...p, death_date: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Place</label>
                 <input type="text" value={formData.death_place} onChange={e => setFormData(p => ({ ...p, death_place: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
             </div>
           )}
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Occupation</label>
             <input type="text" value={formData.occupation} onChange={e => setFormData(p => ({ ...p, occupation: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
@@ -197,13 +197,13 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-white">
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">
           Family Tree ({persons.length} people)
         </h2>
         <button
@@ -216,7 +216,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
       </div>
 
       {persons.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <GitBranch className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300 mb-4">{t('genealogyResearchPageContent.yourFamilyTreeIsEmpty')}</p>
           <button
@@ -227,7 +227,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
           </button>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           {/* Tree Visualization */}
           <div className="p-6 min-h-[500px]">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -244,7 +244,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
           </div>
 
           {/* Legend */}
-          <div className="border-t border-earth-200 dark:border-earth-700 px-6 py-3 bg-earth-50 dark:bg-earth-900/50">
+          <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-3 bg-earth-50 dark:bg-earth-900/50">
             <div className="flex gap-6 text-xs text-earth-600 dark:text-earth-300">
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded-full bg-earth-400" /> Male

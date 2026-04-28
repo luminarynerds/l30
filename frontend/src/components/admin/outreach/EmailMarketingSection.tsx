@@ -162,7 +162,7 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
             </SettingsGrid>
           </SettingsCard>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700">
             <button
               type="button"
               onClick={() => void save()}

@@ -119,13 +119,13 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white p-6 flex justify-between items-start">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-6 h-6" />
-              <h2 className="text-2xl font-bold">Closure Management</h2>
+              <h2 className="text-2xl font-serif font-bold">Closure Management</h2>
             </div>
             <p className="text-red-100">{closure.reason}</p>
           </div>
@@ -138,7 +138,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-earth-200 dark:border-earth-700 sticky top-16 bg-earth-50 dark:bg-earth-900">
+        <div className="border-b border-lsc-border dark:border-earth-700 sticky top-16 bg-earth-50 dark:bg-earth-900">
           <div className="flex gap-1 p-0">
             {['overview', 'notifications', 'external', 'events', 'reopening'].map(
               (tab) => (
@@ -195,13 +195,13 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   <label className="text-sm font-medium text-earth-600 dark:text-earth-300 block mb-2">
                     Documentation
                   </label>
-                  <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded border border-earth-200 dark:border-earth-700">
+                  <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded border border-lsc-border dark:border-earth-700">
                     {closure.closure_documentation}
                   </div>
                 </div>
               )}
 
-              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-4">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4">
                 <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
                   <strong>Created:</strong>{' '}
                   {new Date(closure.created_at).toLocaleString()}
@@ -215,7 +215,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {statusItems.slice(0, 3).map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+                  className="flex items-start gap-4 p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 >
                   <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
@@ -237,7 +237,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {statusItems.slice(3).map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+                  className="flex items-start gap-4 p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 >
                   <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
@@ -259,7 +259,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {eventItems.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+                  className="flex items-start gap-4 p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 >
                   <Clock className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
@@ -299,7 +299,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-6 flex justify-end gap-4">
+        <div className="bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end gap-4">
           <button
             onClick={onClose}
             className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition"

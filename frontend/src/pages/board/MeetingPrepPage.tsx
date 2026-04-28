@@ -66,7 +66,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
@@ -155,7 +155,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             Back to Board Management
           </Link>
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/80">Loading prep packet...</span>
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function MeetingPrepPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Meeting Prep Packet
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">

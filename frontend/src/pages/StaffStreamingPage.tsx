@@ -86,7 +86,7 @@ export default function StaffStreamingPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -94,7 +94,7 @@ export default function StaffStreamingPage() {
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div></div>
@@ -103,7 +103,7 @@ export default function StaffStreamingPage() {
               disabled={refreshing}
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`} />
               Refresh
             </button>
           </div>
@@ -177,8 +177,8 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
       </div>
 
       {/* Budget Utilization */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Budget Utilization</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Budget Utilization</h3>
         <div className="flex items-center gap-4">
           <div className="flex-1">
             <div className="flex justify-between text-sm text-earth-600 dark:text-earth-300 mb-2">
@@ -208,8 +208,8 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Service Breakdown */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Service</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Service</h3>
           <div className="space-y-4">
             {stats.service_stats.map((service) => (
               <div key={service.service} className="flex items-center justify-between">
@@ -244,8 +244,8 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
         </div>
 
         {/* Content Type Breakdown */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Content Type</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Content Type</h3>
           <div className="space-y-3">
             {Object.entries(stats.checkouts_by_content_type)
               .sort(([, a], [, b]) => b - a)
@@ -280,8 +280,8 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
       </div>
 
       {/* Top Titles */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Top Titles</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Top Titles</h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -311,8 +311,8 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
       </div>
 
       {/* Daily Trend */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Daily Checkouts Trend</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Daily Checkouts Trend</h3>
         <div className="h-64 flex items-end gap-1">
           {stats.checkouts_trend.slice(-30).map((day) => {
             const maxCheckouts = Math.max(...stats.checkouts_trend.map((d) => d.checkouts), 1)
@@ -379,10 +379,10 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
+            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
           </div>
           <button
@@ -401,7 +401,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                 <select
                   value={createForm.service_config_id}
                   onChange={(e) => setCreateForm({ ...createForm, service_config_id: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 >
                   <option value="">Select service...</option>
                   {configs.map((c) => (
@@ -419,7 +419,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   value={createForm.monthly_amount}
                   onChange={(e) => setCreateForm({ ...createForm, monthly_amount: e.target.value })}
                   placeholder="0.00"
-                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 />
               </div>
               <div>
@@ -428,7 +428,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   type="text"
                   value={createForm.fiscal_year}
                   onChange={(e) => setCreateForm({ ...createForm, fiscal_year: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 />
               </div>
             </div>
@@ -620,9 +620,9 @@ function SettingsTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Service Configurations</h3>
+          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Service Configurations</h3>
           <p className="text-earth-600 dark:text-earth-300 mt-1">
             Manage streaming service API connections and settings
           </p>
@@ -665,7 +665,7 @@ function SettingsTab({
                         type="checkbox"
                         checked={editForm.is_active}
                         onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
-                        className="w-4 h-4 rounded border-earth-300 text-blue-600 focus:ring-blue-500"
+                        className="w-4 h-4 rounded border-lsc-border text-blue-600 focus:ring-blue-500"
                       />
                       <span className="text-sm text-earth-700 dark:text-earth-200">Active</span>
                     </label>
@@ -676,7 +676,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.api_base_url}
                           onChange={(e) => setEditForm({ ...editForm, api_base_url: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
                         />
                       </div>
                       <div>
@@ -685,7 +685,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.library_id}
                           onChange={(e) => setEditForm({ ...editForm, library_id: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                       </div>
                       <div>
@@ -695,7 +695,7 @@ function SettingsTab({
                           step="0.01"
                           value={editForm.cost_per_checkout}
                           onChange={(e) => setEditForm({ ...editForm, cost_per_checkout: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                       </div>
                       <div>
@@ -704,7 +704,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.web_deep_link_template}
                           onChange={(e) => setEditForm({ ...editForm, web_deep_link_template: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
                         />
                       </div>
                     </div>
@@ -803,7 +803,7 @@ function StatCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="w-6 h-6" />

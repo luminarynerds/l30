@@ -229,7 +229,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                             value={testNumber}
                             onChange={(e) => setTestNumber(e.target.value)}
                             placeholder={t('placeholder.adminSMSSettings.1234567890')}
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                           <button
                             type="button"
@@ -285,7 +285,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           type="time"
                           value={config.quiet_hours_start || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
                         />
                       </div>
                       <div>
@@ -296,7 +296,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           type="time"
                           value={config.quiet_hours_end || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
                         />
                       </div>
                     </div>

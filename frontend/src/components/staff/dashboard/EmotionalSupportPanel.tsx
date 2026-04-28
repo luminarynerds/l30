@@ -167,9 +167,9 @@ const EmotionalSupportPanel: React.FC = () => {
   };
 
   return (
-    <section className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-      <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-        <h2 className="text-xl font-bold text-earth-900 dark:text-white flex items-center gap-2">
+    <section className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+      <div className="border-b border-lsc-border dark:border-earth-700 px-6 py-4">
+        <h2 className="text-xl font-bold text-earth-900 dark:text-lsc-cream flex items-center gap-2">
           <HeartHandshake className="h-5 w-5 text-rose-500" />
           Emotional Support & Recovery
         </h2>
@@ -180,8 +180,8 @@ const EmotionalSupportPanel: React.FC = () => {
 
       <div className="p-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
         <div className="space-y-4">
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <ShieldAlert className="h-4 w-4 text-amber-500" /> Post-Interaction Support
             </div>
             <label className="flex items-start gap-3 text-sm text-earth-700 dark:text-earth-300">
@@ -216,7 +216,7 @@ const EmotionalSupportPanel: React.FC = () => {
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                         stressTags.includes(tag)
                           ? 'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700'
-                          : 'bg-earth-100 text-earth-700 border-earth-200 dark:bg-earth-700 dark:text-earth-200 dark:border-earth-500'
+                          : 'bg-earth-100 text-earth-700 border-lsc-border dark:bg-earth-700 dark:text-earth-200 dark:border-earth-700'
                       }`}
                     >
                       <Tag className="inline h-3 w-3 mr-1" />
@@ -241,8 +241,8 @@ const EmotionalSupportPanel: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <BellRing className="h-4 w-4 text-sky-500" /> Peer Support
             </div>
             <label className="flex items-start gap-3 text-sm text-earth-700 dark:text-earth-300">
@@ -270,7 +270,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <input
                 value={mentorFocus}
                 onChange={(event) => setMentorFocus(event.target.value)}
-                className="mt-2 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                className="mt-2 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 placeholder={t('components.staff.emotionalSupportPanel.exampleDeEscalationConfidenceAt')}
               />
             </label>
@@ -286,7 +286,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <input
                 value={peerMessage}
                 onChange={(event) => setPeerMessage(event.target.value)}
-                className="mt-2 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                className="mt-2 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
               />
             </label>
             <p className="text-xs text-earth-600 dark:text-earth-300">
@@ -305,14 +305,14 @@ const EmotionalSupportPanel: React.FC = () => {
               </p>
             )}
 
-            <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-3 space-y-2 bg-earth-50 dark:bg-earth-900">
+            <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2 bg-earth-50 dark:bg-earth-900">
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200 flex items-center gap-1.5">
                 <Trophy className="h-4 w-4 text-emerald-500" /> Celebration sharing
               </p>
               <input
                 value={celebrationNote}
                 onChange={(event) => setCelebrationNote(event.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-950"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-950"
                 placeholder={t('components.staff.emotionalSupportPanel.shareAWinHelpedA')}
               />
               <button
@@ -329,7 +329,7 @@ const EmotionalSupportPanel: React.FC = () => {
               )}
             </div>
 
-            <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-3 space-y-2">
+            <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2">
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200 flex items-center gap-1.5">
                 <CircleHelp className="h-4 w-4 text-violet-500" /> Peer learning spaces
               </p>
@@ -349,8 +349,8 @@ const EmotionalSupportPanel: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
             </div>
             <p className="text-xs text-earth-600 dark:text-earth-300">
@@ -363,7 +363,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <input
                   value={giverName}
                   onChange={(event) => setGiverName(event.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </label>
               <label className="text-sm text-earth-700 dark:text-earth-300">
@@ -371,7 +371,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <input
                   value={recipientName}
                   onChange={(event) => setRecipientName(event.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </label>
             </div>
@@ -382,7 +382,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={recognitionChannel}
                   onChange={(event) => setRecognitionChannel(event.target.value as RecognitionChannel)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 >
                   <option value="peer kudos">Peer-to-peer kudos</option>
                   <option value="manager appreciation">Manager appreciation</option>
@@ -398,7 +398,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={praiseVisibility}
                   onChange={(event) => setPraiseVisibility(event.target.value as PraiseVisibility)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 >
                   <option value="public">Public praise</option>
                   <option value="private">Private praise</option>
@@ -410,7 +410,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={rewardOption}
                   onChange={(event) => setRewardOption(event.target.value as RewardOption)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 >
                   <option value="coffee card">Coffee card</option>
                   <option value="extra break pass">Extra break pass</option>
@@ -427,7 +427,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 value={recognitionMessage}
                 onChange={(event) => setRecognitionMessage(event.target.value)}
                 placeholder={t('components.staff.emotionalSupportPanel.callOutWhatWasDone')}
-                className="mt-1 w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+                className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
               />
             </label>
 
@@ -461,7 +461,7 @@ const EmotionalSupportPanel: React.FC = () => {
                   {recognitionLog.slice(0, 4).map((entry) => (
                     <li
                       key={entry.id}
-                      className="text-xs rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-3 py-2 text-earth-700 dark:text-earth-300"
+                      className="text-xs rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-3 py-2 text-earth-700 dark:text-earth-300"
                     >
                       <span className="font-medium">{entry.from}</span> recognized{' '}
                       <span className="font-medium">{entry.to}</span> via {entry.channel} ({entry.visibility}) · reward:{' '}
@@ -473,8 +473,8 @@ const EmotionalSupportPanel: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <BookHeart className="h-4 w-4 text-emerald-500" /> De-escalation Script Library
             </div>
             <ul className="space-y-2">
@@ -489,8 +489,8 @@ const EmotionalSupportPanel: React.FC = () => {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <NotebookPen className="h-4 w-4 text-violet-500" /> Post-Interaction Reflection
             </div>
             <ul className="list-disc list-inside text-sm text-earth-700 dark:text-earth-300 space-y-1">
@@ -502,7 +502,7 @@ const EmotionalSupportPanel: React.FC = () => {
               rows={3}
               value={reflection}
               onChange={(event) => setReflection(event.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
               placeholder={t('components.staff.emotionalSupportPanel.captureAShortReflectionFor')}
             />
             <button
@@ -514,15 +514,15 @@ const EmotionalSupportPanel: React.FC = () => {
             </button>
           </div>
 
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-earth-900 dark:text-lsc-cream font-semibold">
               <MessageSquareHeart className="h-4 w-4 text-pink-500" /> Anonymous Venting Channel
             </div>
             <textarea
               rows={3}
               value={ventEntry}
               onChange={(event) => setVentEntry(event.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
               placeholder={t('components.staff.emotionalSupportPanel.shareWhatHappenedThisEntry')}
             />
             <button
@@ -534,8 +534,8 @@ const EmotionalSupportPanel: React.FC = () => {
             </button>
           </div>
 
-          <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-4">
-            <p className="text-sm font-semibold text-earth-900 dark:text-white mb-2">
+          <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+            <p className="text-sm font-semibold text-earth-900 dark:text-lsc-cream mb-2">
               EAP Quick Links
             </p>
             <div className="space-y-2 mb-4">
@@ -551,7 +551,7 @@ const EmotionalSupportPanel: React.FC = () => {
               ))}
             </div>
 
-            <div className="rounded-lg bg-earth-50 dark:bg-earth-900 p-3 border border-earth-200 dark:border-earth-700">
+            <div className="rounded-lg bg-earth-50 dark:bg-earth-900 p-3 border border-lsc-border dark:border-earth-700">
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200">
                 Cumulative emotional labor score: {emotionalLaborScore}
               </p>

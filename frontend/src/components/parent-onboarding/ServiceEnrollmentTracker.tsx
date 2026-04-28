@@ -61,7 +61,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
   const terminalInfo = isTerminal ? TERMINAL_STATUSES[enrollment.status] : null
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm p-5">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm p-5">
       {/* Header */}
       <div className="mb-4">
         <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">

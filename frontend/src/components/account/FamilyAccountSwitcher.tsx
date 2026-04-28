@@ -97,10 +97,10 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-50">
           {loading ? (
             <div className="p-4 flex items-center justify-center gap-2 text-earth-600 dark:text-earth-300">
-              <Loader className="w-4 h-4 animate-spin" />
+              <Loader className="w-4 h-4 motion-safe:animate-spin" />
               <span className="text-sm">Loading accounts...</span>
             </div>
           ) : error ? (

@@ -45,7 +45,7 @@ export default function ToggleSwitch({
       }`}
     >
       <span
-        className={`absolute ${classes.knob} bg-white dark:bg-dark-bg rounded-full shadow-sm transition-transform ${
+        className={`absolute ${classes.knob} bg-lsc-white dark:bg-dark-bg rounded-full shadow-sm transition-transform ${
           checked ? classes.translate : 'translate-x-0'
         }`}
         aria-hidden="true"

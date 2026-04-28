@@ -64,7 +64,7 @@ export function FeedbackForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 border border-sage/20 dark:border-earth-600 rounded-lg p-4 bg-white dark:bg-earth-900/50">
+    <form onSubmit={handleSubmit} className="space-y-3 border border-sage/20 dark:border-earth-600 rounded-lg p-4 bg-lsc-white dark:bg-earth-900/50">
       <div>
         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Overall Rating *</label>
         <StarRating value={rating} onChange={setRating} />
@@ -75,7 +75,7 @@ export function FeedbackForm({
           id={`fb-comments-${deliveryId}`}
           value={comments}
           onChange={e => setComments(e.target.value)}
-          className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream min-h-[60px]"
+          className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream min-h-[60px]"
           placeholder={t("patronHomeDelivery.tellUsAboutYourExperience")}
         />
       </div>

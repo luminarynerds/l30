@@ -169,7 +169,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   return (
     <>
       <div className="space-y-4">
-        <div className="flex justify-between items-center"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Purchase Orders</h2><button onClick={handleCreateNewPO} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Order</button></div>
+        <div className="flex justify-between items-center"><h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Purchase Orders</h2><button onClick={handleCreateNewPO} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Order</button></div>
         {user?.role === "admin" || user?.role === "super_admin" ? (
           <div className="flex gap-2 mb-4">
             <button onClick={() => setStatusFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "all" ? "bg-lsc-orange text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>All</button>

@@ -53,7 +53,7 @@ export default function OAuthCallbackPage(): React.ReactElement {
           <p className="text-gray-600 dark:text-gray-300">Signing you in...</p>
         ) : (
           <>
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-3" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-500 mx-auto mb-3" />
             <p className="text-gray-600 dark:text-gray-300">Signing you in...</p>
           </>
         )}

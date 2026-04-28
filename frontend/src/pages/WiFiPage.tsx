@@ -38,8 +38,8 @@ export default function WiFiPage() {
       {/* Connection Info */}
       <div className="grid gap-6 mb-8">
         {/* Network Name */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Network Name</h2>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Network Name</h2>
           <div className="flex items-center justify-between gap-4 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <code className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">{networkName}</code>
             <button
@@ -56,8 +56,8 @@ export default function WiFiPage() {
         </div>
 
         {/* Password */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Password</h2>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Password</h2>
           <div className="flex items-center justify-between gap-4 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <code className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">
               {showPassword ? password : '•'.repeat(password.length)}
@@ -90,7 +90,7 @@ export default function WiFiPage() {
 
       {/* Connection Guide */}
       <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 mb-8 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6">How to Connect</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">How to Connect</h2>
 
         <div className="space-y-6">
           {/* iPhone/iPad */}
@@ -138,10 +138,10 @@ export default function WiFiPage() {
       </div>
 
       {/* Troubleshooting */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2 mb-6">
           <AlertCircle className="w-6 h-6 text-lsc-orange" />
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Troubleshooting</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Troubleshooting</h2>
         </div>
 
         <div className="space-y-4">

@@ -53,7 +53,7 @@ function SharedResourcesTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
         <Share2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -69,7 +69,7 @@ function SharedResourcesTab({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Shared Resources & Settings
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -89,7 +89,7 @@ function SharedResourcesTab({
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Catalog Sharing */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
               <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -155,7 +155,7 @@ function SharedResourcesTab({
         </div>
 
         {/* Reciprocal Borrowing */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
               <Share2 className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -207,7 +207,7 @@ function SharedResourcesTab({
                       reciprocal_checkout_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
                   min={0}
                 />
               ) : (
@@ -228,7 +228,7 @@ function SharedResourcesTab({
                       reciprocal_hold_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
                   min={0}
                 />
               ) : (
@@ -241,7 +241,7 @@ function SharedResourcesTab({
         </div>
 
         {/* ILL Settings */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
               <RefreshCw className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -283,7 +283,7 @@ function SharedResourcesTab({
                       ill_request_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
                   min={0}
                 />
               ) : (
@@ -306,7 +306,7 @@ function SharedResourcesTab({
                       ill_loan_period_days: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
                   min={1}
                 />
               ) : (
@@ -319,7 +319,7 @@ function SharedResourcesTab({
         </div>
 
         {/* Transit Settings */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
               <Settings className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -371,7 +371,7 @@ function SharedResourcesTab({
                       default_transit_time_days: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
                   min={1}
                 />
               ) : (

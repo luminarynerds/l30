@@ -160,7 +160,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
     <>
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
           <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
         </div>
         <AcquisitionErrorBoundary fallbackMessage="Failed to load template suggestions">

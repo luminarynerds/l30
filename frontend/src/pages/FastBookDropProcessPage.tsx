@@ -377,7 +377,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <Zap className="w-8 h-8 text-amber-600" />
-              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">{t('fastBookDropProcess.fastBookDropProcessing2')}</h1>
+              <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">{t('fastBookDropProcess.fastBookDropProcessing2')}</h1>
             </div>
             <button
               onClick={() => navigate("/staff/book-drop")}
@@ -390,9 +390,9 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
           {!isSessionActive ? (
             // No active session
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <AlertCircle className="w-16 h-16 text-earth-600 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
+              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
               <p className="text-earth-600 dark:text-earth-300 mb-6">{t('fastBookDropProcess.startANewFastProcessing')}</p>
               <button
                 onClick={handleStartSession}
@@ -406,7 +406,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             <>
               {/* Session Header with Statistics */}
               <div className="grid grid-cols-5 gap-4 mb-8">
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                   <div className="text-sm font-semibold text-earth-600 dark:text-earth-300">Total Scanned</div>
                   <div className="text-4xl font-bold text-earth-900 dark:text-earth-50">{activeSession?.total_items || 0}</div>
                 </div>
@@ -429,7 +429,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               </div>
 
               {/* Main scanning interface */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
                 <div className="p-8">
                   {/* Timer and controls */}
                   <div className="flex items-center justify-between mb-8">
@@ -475,7 +475,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                         }
                       }}
                       placeholder={t('placeholder.fastBookDropProcess.readyToScan')}
-                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange focus:outline-none"
+                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange focus:outline-none"
                       autoFocus
                       disabled={isProcessing}
                     />
@@ -514,7 +514,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               {/* Damage check prompt */}
               {damageCheckPending && lastResult && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 max-w-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 max-w-sm">
                     <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Damage Check Required</h3>
                     <p className="text-earth-600 dark:text-earth-300 mb-6">{lastResult.exception_message}</p>
                     <div className="flex gap-4">

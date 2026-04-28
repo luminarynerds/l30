@@ -14,7 +14,7 @@ export function PrintPreview({ jobName, pageCount, previewUrl }: PrintPreviewPro
       </CardHeader>
       <CardContent>
         {previewUrl ? (
-          <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
             <img src={previewUrl} alt={`Preview of ${jobName}`} className="w-full" />
           </div>
         ) : (

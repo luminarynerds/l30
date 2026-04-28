@@ -72,7 +72,7 @@ export default function AdminComputersPage(): React.ReactElement {
 
   const statusColor = (s: string) => ({ available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400', in_use: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400', maintenance: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400', out_of_order: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' }[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300')
   const typeLabel = (t: string) => ({ adult: 'Adult', teen: 'Teen', kids: "Children's", accessible: 'Accessible' }[t] || t)
-  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
@@ -142,7 +142,7 @@ export default function AdminComputersPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
                 <button onClick={() => { setShowModal(false); setEditing(null) }}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">

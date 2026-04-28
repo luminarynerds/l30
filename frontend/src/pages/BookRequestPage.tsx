@@ -85,7 +85,7 @@ export default function BookRequestPage() {
   if (submitted && response) {
     return (
       <div className="min-h-screen bg-cream-50 dark:bg-earth-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8 text-center">
+        <div className="max-w-md w-full bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8 text-center">
           <CheckCircle className="w-16 h-16 mx-auto mb-4 text-sage-600" />
           <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-3">
             {response.is_connected ? 'Available Now!' : 'Request Sent!'}
@@ -100,7 +100,7 @@ export default function BookRequestPage() {
 
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-earth-950 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
+      <div className="max-w-md w-full bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
         <div className="text-center mb-8">
           <BookOpen className="w-12 h-12 mx-auto mb-3 text-amber-600" />
           <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">
@@ -125,15 +125,15 @@ export default function BookRequestPage() {
                 setSelected(null);
               }}
               placeholder={t('placeholder.bookRequest.searchByLibraryName')}
-              className="w-full pl-10 pr-4 py-2.5 border border-earth-200 dark:border-earth-700 rounded-lg
-                bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg
+                bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                 focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
             />
           </div>
 
           {results.length > 0 && !selected && (
-            <ul className="mt-1 border border-earth-200 dark:border-earth-700 rounded-lg
-              bg-white dark:bg-earth-800 max-h-48 overflow-y-auto">
+            <ul className="mt-1 border border-lsc-border dark:border-earth-700 rounded-lg
+              bg-lsc-white dark:bg-earth-800 max-h-48 overflow-y-auto">
               {results.map((lib) => (
                 <li key={lib.id}>
                   <button
@@ -178,8 +178,8 @@ export default function BookRequestPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('placeholder.bookRequest.getNotifiedWhenAvailable')}
-            className="w-full px-4 py-2.5 border border-earth-200 dark:border-earth-700 rounded-lg
-              bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+            className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg
+              bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
               focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
           />
         </div>
@@ -204,7 +204,7 @@ export default function BookRequestPage() {
             Don't see your library? Add it here.
           </button>
         ) : (
-          <div className="mt-4 p-4 border border-earth-200 dark:border-earth-700 rounded-lg bg-cream-50 dark:bg-earth-800">
+          <div className="mt-4 p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-cream-50 dark:bg-earth-800">
             <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
               Add Your Library
             </p>
@@ -214,8 +214,8 @@ export default function BookRequestPage() {
                 value={newLibName}
                 onChange={(e) => setNewLibName(e.target.value)}
                 placeholder={t('placeholder.bookRequest.libraryName')}
-                className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
-                  bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
+                  bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                   focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
               />
               <div className="flex gap-2">
@@ -224,8 +224,8 @@ export default function BookRequestPage() {
                   value={newLibCity}
                   onChange={(e) => setNewLibCity(e.target.value)}
                   placeholder={t('placeholder.bookRequest.city')}
-                  className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
-                    bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                  className="w-1/2 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
+                    bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                     focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
                 />
                 <input
@@ -233,8 +233,8 @@ export default function BookRequestPage() {
                   value={newLibState}
                   onChange={(e) => setNewLibState(e.target.value)}
                   placeholder={t('placeholder.bookRequest.state')}
-                  className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
-                    bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                  className="w-1/2 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
+                    bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                     focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
                 />
               </div>

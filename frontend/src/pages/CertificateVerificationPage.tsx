@@ -79,12 +79,12 @@ export default function CertificateVerificationPage(): React.ReactElement {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-orange/20 mb-4">
             <Shield className="w-8 h-8 text-lsc-orange" />
           </div>
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Certificate Verification</h1>
+          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">Certificate Verification</h1>
           <p className="text-earth-600 dark:text-earth-300 mt-2">{t('certificateVerification.verifyTheAuthenticityOfLearning')}</p>
         </div>
 
         {/* Verification Form */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 mb-8">
           <form onSubmit={handleVerify} className="flex gap-3">
             <div className="relative flex-1">
               <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
@@ -93,7 +93,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 value={certificateNumber}
                 onChange={(e) => setCertificateNumber(e.target.value)}
                 placeholder={t('certificateVerification.enterCertificateNumberEG')}
-                className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                className="w-full pl-10 pr-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
               />
             </div>
             <button
@@ -111,7 +111,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         {searchedCode && (
           <div className="mb-8">
             {verifying ? (
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-8 text-center">
                 <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
                 <p className="text-earth-600 dark:text-earth-300">Verifying certificate...</p>
               </div>
@@ -125,7 +125,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                     <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">Certificate Verified</h3>
                     <p className="text-green-700 dark:text-green-300 mb-4">{verificationResult.message}</p>
 
-                    <div className="bg-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <User className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                         <div>
@@ -180,9 +180,9 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
         {/* My Certificates */}
         {user && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
-            <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-              <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+              <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
                 <Award className="w-5 h-5 text-lsc-orange" />
                 My Certificates
               </h2>
@@ -228,7 +228,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         )}
 
         {/* Info Box */}
-        <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+        <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
           <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2">About Certificate Verification</h4>
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
             Each certificate issued by L/30 Community Library has a unique certificate number.

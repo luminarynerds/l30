@@ -73,7 +73,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-2">
+      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
         Pick your style
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -92,7 +92,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
               className={`relative rounded-xl border-2 overflow-hidden transition-all ${
                 selected
                   ? 'border-earth-900 dark:border-white ring-2 ring-earth-900/20 dark:ring-white/20'
-                  : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
               }`}
             >
               {selected && (
@@ -107,7 +107,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
               >
                 <span className="text-xs font-medium text-white truncate">Your Library</span>
               </div>
-              <div className="p-3 bg-white dark:bg-earth-800">
+              <div className="p-3 bg-lsc-white dark:bg-earth-800">
                 <div
                   className="w-16 h-6 rounded-lg text-xs text-white flex items-center justify-center font-medium"
                   style={{ backgroundColor: preset.accent }}
@@ -115,8 +115,8 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                   Button
                 </div>
               </div>
-              <div className="px-3 pb-3 bg-white dark:bg-earth-800">
-                <p className="text-sm font-medium text-earth-900 dark:text-white">{preset.name}</p>
+              <div className="px-3 pb-3 bg-lsc-white dark:bg-earth-800">
+                <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">{preset.name}</p>
                 <p className="text-xs text-earth-500">
                   {preset.primary} / {preset.accent}
                 </p>
@@ -127,13 +127,13 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
       </div>
 
       {/* Custom colors accordion */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm mb-6">
         <button
           type="button"
           onClick={() => setCustomOpen(!customOpen)}
           className="w-full flex items-center justify-between px-6 py-4 text-left"
         >
-          <span className="font-medium text-earth-900 dark:text-white">Custom Colors</span>
+          <span className="font-medium text-earth-900 dark:text-lsc-cream">Custom Colors</span>
           <span className="text-sm text-earth-500">{customOpen ? 'Close' : 'Open'}</span>
         </button>
 
@@ -148,7 +148,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                 type="color"
                 value={config.primary_color}
                 onChange={(e) => onChange({ ...config, primary_color: e.target.value })}
-                className="w-10 h-10 rounded-lg border border-earth-200 dark:border-earth-700 cursor-pointer"
+                className="w-10 h-10 rounded-lg border border-lsc-border dark:border-earth-700 cursor-pointer"
               />
               <input
                 type="text"
@@ -157,7 +157,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                   const v = e.target.value
                   if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, primary_color: v })
                 }}
-                className="w-28 px-3 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm font-mono"
+                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm font-mono"
               />
             </div>
             <div className="flex items-center gap-4">
@@ -169,7 +169,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                 type="color"
                 value={config.accent_color}
                 onChange={(e) => onChange({ ...config, accent_color: e.target.value })}
-                className="w-10 h-10 rounded-lg border border-earth-200 dark:border-earth-700 cursor-pointer"
+                className="w-10 h-10 rounded-lg border border-lsc-border dark:border-earth-700 cursor-pointer"
               />
               <input
                 type="text"
@@ -178,7 +178,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                   const v = e.target.value
                   if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, accent_color: v })
                 }}
-                className="w-28 px-3 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm font-mono"
+                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm font-mono"
               />
             </div>
           </div>
@@ -186,7 +186,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
       </div>
 
       {/* Live preview */}
-      <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 mb-8">
+      <div className="rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700 mb-8">
         <div
           className="h-12 flex items-center px-4"
           style={{ backgroundColor: config.primary_color }}
@@ -195,7 +195,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
             {config.library_name || 'Your Library'}
           </span>
         </div>
-        <div className="p-6 bg-white dark:bg-earth-800 flex items-center gap-4">
+        <div className="p-6 bg-lsc-white dark:bg-earth-800 flex items-center gap-4">
           <span className="text-sm text-earth-600 dark:text-earth-400">Preview</span>
           <span
             className="px-4 py-2 rounded-xl text-sm font-medium text-white"
@@ -216,7 +216,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Back
         </button>

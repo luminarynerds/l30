@@ -69,8 +69,8 @@ export function ResultCard({
   return (
     <article
       className={clsx(
-        'p-5 rounded-xl border border-earth-200 dark:border-earth-700 transition-all',
-        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:border-earth-500 dark:hover:border-earth-600',
+        'p-5 rounded-xl border border-lsc-border dark:border-earth-700 transition-all',
+        'bg-lsc-white dark:bg-earth-800 hover:shadow-md hover:border-lsc-border dark:border-earth-700 dark:hover:border-earth-600',
         'focus-within:ring-2 focus-within:ring-lsc-orange',
         onClick && 'cursor-pointer',
         className
@@ -88,14 +88,14 @@ export function ResultCard({
             <img
               src={result.coverUrl}
               alt={`Cover of ${result.title}`}
-              className="w-16 h-24 object-cover rounded border border-earth-200 dark:border-earth-700"
+              className="w-16 h-24 object-cover rounded border border-lsc-border dark:border-earth-700"
             />
           </div>
         )}
 
         {/* Title and Basic Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-white line-clamp-2" title={result.title}>
+          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream line-clamp-2" title={result.title}>
             {result.title}
           </h3>
 
@@ -242,14 +242,14 @@ export function ResultCard({
 
       {/* Deduplication Indicator */}
       {showDeduplication && result.deduplication.merged && (
-        <div className="mb-3 py-2 border-t border-earth-200 dark:border-earth-700">
+        <div className="mb-3 py-2 border-t border-lsc-border dark:border-earth-700">
           <DeduplicationIndicator dedup={result.deduplication} showDetails={false} />
         </div>
       )}
 
       {/* Source Attribution */}
       {showAttribution && (
-        <div className="pt-3 border-t border-earth-200 dark:border-earth-700">
+        <div className="pt-3 border-t border-lsc-border dark:border-earth-700">
           <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 mb-2">Source</p>
           <SourceAttribution attributions={result.attribution} showMetadata={false} />
         </div>

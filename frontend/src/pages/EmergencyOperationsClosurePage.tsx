@@ -196,13 +196,13 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         {/* Active Closures */}
         {closures.filter((c) => c.is_active).length > 0 ? (
           <div className="space-y-6 mb-8">
-            <h2 className="text-2xl font-bold">Active Closures</h2>
+            <h2 className="text-2xl font-serif font-bold">Active Closures</h2>
             {closures
               .filter((c) => c.is_active)
               .map((closure) => (
                 <div
                   key={closure.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border-2 border-red-300 dark:border-red-700 p-6 hover:shadow-lg transition-shadow"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-red-300 dark:border-red-700 p-6 hover:shadow-lg transition-shadow"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Closure Details */}
@@ -346,7 +346,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
               ))}
           </div>
         ) : (
-          <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center mb-8">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-8 text-center mb-8">
             <Building2 className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
             <p className="text-earth-700 dark:text-earth-200">{t('emergencyOperationsClosure.noActiveBuildingClosures')}</p>
           </div>
@@ -354,14 +354,14 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
         {/* Past Closures */}
         {closures.filter((c) => !c.is_active).length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h2 className="text-xl font-bold mb-4">Past Closures</h2>
             <div className="space-y-3">
               {closures
                 .filter((c) => !c.is_active)
                 .slice(0, 5)
                 .map((closure) => (
-                  <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-earth-300 dark:border-earth-500">
+                  <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="font-semibold text-earth-900 dark:text-earth-50">{closure.closure_reason}</h4>
@@ -383,9 +383,9 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       {/* Create Closure Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
+              <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
                 <Building2 className="w-6 h-6 text-red-600" />
                 Create Building Closure
               </h2>
@@ -400,7 +400,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.closure_reason}
                   onChange={(e) => setForm({ ...form, closure_reason: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="">Select a reason...</option>
                   {closureReasons.map((reason) => (
@@ -417,7 +417,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   value={form.reason_details}
                   onChange={(e) => setForm({ ...form, reason_details: e.target.value })}
                   placeholder={t('emergencyOperationsClosure.provideDetailsAboutTheClosure')}
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -429,7 +429,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.closure_start}
                     onChange={(e) => setForm({ ...form, closure_start: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.estimated_reopening}
                     onChange={(e) => setForm({ ...form, estimated_reopening: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
               </div>
@@ -449,7 +449,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.severity_level}
                   onChange={(e) => setForm({ ...form, severity_level: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="minimal">Minimal</option>
                   <option value="moderate">Moderate</option>
@@ -490,7 +490,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

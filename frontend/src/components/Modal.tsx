@@ -46,9 +46,9 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
         if (e.target === overlayRef.current) onClose()
       }}
     >
-      <div className={`bg-white dark:bg-earth-800 rounded-lg shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-y-auto`}>
-        <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
+      <div className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-y-auto`}>
+        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
           {showCloseButton && (
             <button
               onClick={onClose}

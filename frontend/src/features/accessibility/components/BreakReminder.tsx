@@ -235,7 +235,7 @@ export function BreakReminder({
               <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             </div>
             <div className="flex-1 pt-1">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                 Time for a break?
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

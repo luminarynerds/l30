@@ -177,7 +177,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder={t('placeholder.staffAudiobookReview.optionalApprovalNotes')}
-                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('approve')}
@@ -198,7 +198,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
                   placeholder={t('staffAudiobookReview.whatNeedsToBeRevised')}
-                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('revision')}
@@ -220,7 +220,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t('staffAudiobookReview.whyIsThisAudiobookBeing')}
-                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('reject')}
@@ -303,7 +303,7 @@ export default function StaffAudiobookReviewPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -327,7 +327,7 @@ export default function StaffAudiobookReviewPage() {
     <AdminShell title="Audiobook Review Queue">    <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Audiobook Review Queue
         </h1>
         <p className="text-lsc-dark/60 dark:text-lsc-cream/70">

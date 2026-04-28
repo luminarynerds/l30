@@ -94,7 +94,7 @@ export function PrintUpload() {
           className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
             file ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/20' :
             dragOver ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20 cursor-pointer' :
-            'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
+            'border-lsc-border dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
           }`}
         >
           {file ? (

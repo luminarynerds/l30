@@ -97,7 +97,7 @@ const LibraryStatsOverview: React.FC = () => {
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ const LibraryStatsOverview: React.FC = () => {
       {/* Header with refresh */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Library Status at a Glance
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -120,7 +120,7 @@ const LibraryStatsOverview: React.FC = () => {
           className="flex items-center gap-2 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`}
           />
         </button>
       </div>

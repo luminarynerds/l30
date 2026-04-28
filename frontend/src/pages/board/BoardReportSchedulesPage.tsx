@@ -131,7 +131,7 @@ export default function BoardReportSchedulesPage() {
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Report Schedules
             </h1>
             <p className="text-earth-600 dark:text-earth-200 mt-2">
@@ -167,11 +167,11 @@ export default function BoardReportSchedulesPage() {
             {schedules.map((schedule) => (
               <div
                 key={schedule.id}
-                className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+                className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {schedule.name}
                     </h3>
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
@@ -192,7 +192,7 @@ export default function BoardReportSchedulesPage() {
                 <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                   <div>
                     <p className="text-earth-600 dark:text-earth-300">Format</p>
-                    <p className="font-medium text-earth-900 dark:text-white">
+                    <p className="font-medium text-earth-900 dark:text-lsc-cream">
                       {schedule.report_format === "both"
                         ? "PowerPoint & PDF"
                         : schedule.report_format === "powerpoint"
@@ -202,7 +202,7 @@ export default function BoardReportSchedulesPage() {
                   </div>
                   <div>
                     <p className="text-earth-600 dark:text-earth-300">Recipients</p>
-                    <p className="font-medium text-earth-900 dark:text-white">
+                    <p className="font-medium text-earth-900 dark:text-lsc-cream">
                       {(schedule.recipient_emails?.length || 0) +
                         (schedule.recipient_user_ids?.length || 0)}{" "}
                       member{(schedule.recipient_emails?.length || 0) + (schedule.recipient_user_ids?.length || 0) !== 1 ? "s" : ""}
@@ -384,7 +384,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
                 required
                 aria-required="true"
               />
@@ -398,7 +398,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 id="schedule-frequency"
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
               >
                 <option value="monthly">Monthly</option>
                 <option value="quarterly">Quarterly</option>
@@ -420,7 +420,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   onChange={(e) =>
                     setFormData({ ...formData, day_of_month: parseInt(e.target.value) })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
                 />
               </div>
             )}
@@ -434,7 +434,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="time"
                 value={formData.time_of_day}
                 onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
               />
             </div>
 
@@ -446,7 +446,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 id="schedule-format"
                 value={formData.report_format}
                 onChange={(e) => setFormData({ ...formData, report_format: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -465,7 +465,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEmail())}
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
                   placeholder={t('placeholder.boardReportSchedules.enterEmailAddress')}
                 />
                 <button

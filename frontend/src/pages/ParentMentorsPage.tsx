@@ -108,7 +108,7 @@ export default function ParentMentorsPage(): React.ReactElement {
             {steps.map((step, i) => (
               <div
                 key={step.title}
-                className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30"
+                className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30"
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
@@ -169,7 +169,7 @@ export default function ParentMentorsPage(): React.ReactElement {
             {faqs.map((faq, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-earth-200 dark:border-earth-700/50 overflow-hidden"
+                className="rounded-xl border border-lsc-border dark:border-earth-700/50 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}

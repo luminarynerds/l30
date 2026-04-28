@@ -47,10 +47,10 @@ export function PersonDetailPanel({
   };
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
-      <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700 flex items-start justify-between">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+      <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-start justify-between">
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-earth-900 dark:text-white">
+          <h3 className="font-semibold text-earth-900 dark:text-lsc-cream">
             {person.given_names} {person.surname || ''}
           </h3>
           {person.maiden_name && (
@@ -113,7 +113,7 @@ export function PersonDetailPanel({
         </div>
       </div>
 
-      <div className="border-t border-earth-200 dark:border-earth-700">
+      <div className="border-t border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setShowTimeline(!showTimeline)}
           className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
@@ -128,7 +128,7 @@ export function PersonDetailPanel({
         {showTimeline && (
           <div className="px-4 pb-4">
             {timelineLoading ? (
-              <Loader className="w-4 h-4 animate-spin text-earth-600 dark:text-earth-300 mx-auto my-4" />
+              <Loader className="w-4 h-4 motion-safe:animate-spin text-earth-600 dark:text-earth-300 mx-auto my-4" />
             ) : timeline.length === 0 ? (
               <p className="text-xs text-earth-600 dark:text-earth-300 italic text-center py-2">No events yet</p>
             ) : (

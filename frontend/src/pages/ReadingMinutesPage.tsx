@@ -83,7 +83,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Clock className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Reading Minutes
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -274,7 +274,7 @@ function StatusView({
         <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full mb-6">
           <Sparkles className="w-10 h-10 text-green-600 dark:text-green-400" aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           You're All Caught Up!
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
@@ -305,7 +305,7 @@ function StatusView({
       <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-cream dark:from-lsc-brown/30 dark:to-earth-700 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">
           <Timer className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h2>
         </div>
 
         {/* Stats grid */}
@@ -397,7 +397,7 @@ function LogReadingView({
     return (
       <div className="text-center py-12">
         <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" aria-hidden="true" />
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Nothing to Log
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -410,7 +410,7 @@ function LogReadingView({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Log Your Reading Time
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -552,7 +552,7 @@ function LeaderboardView({
     return (
       <div className="text-center py-12">
         <Trophy className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" aria-hidden="true" />
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No Readers Yet
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -578,7 +578,7 @@ function LeaderboardView({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
           Top Readers
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

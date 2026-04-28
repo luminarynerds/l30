@@ -23,7 +23,7 @@ export function MostChallengedSection({
 
   return (
     <section aria-labelledby="most-challenged-heading">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center gap-2 mb-5">
           <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
           <h2

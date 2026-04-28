@@ -124,7 +124,7 @@ export function OverviewView({
                 </div>
                 <button
                   onClick={() => onViewHistory(link.url)}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
                 >
                   <History className="w-4 h-4" />
                 </button>

@@ -405,7 +405,7 @@ export default function StrategicAdminPage() {
       <AdminShell title="Strategic Administration">
         <div className="text-center py-12">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h2>
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
         </div>
       </AdminShell>

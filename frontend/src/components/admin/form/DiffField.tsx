@@ -53,12 +53,12 @@ export function DiffField({
         'border rounded-lg p-4 transition-colors',
         isChanged
           ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20'
-          : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800',
+          : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800',
       )}
     >
       <label
         htmlFor={inputId}
-        className="block text-sm font-semibold text-earth-900 dark:text-white mb-1"
+        className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1"
       >
         {label}
         {isChanged && (
@@ -112,7 +112,7 @@ export function DiffField({
               setRawValue(String(value))
             }
           }}
-          className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+          className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
         />
         {unit && <span className="text-xs text-earth-600 dark:text-earth-300">{unit}</span>}
       </div>

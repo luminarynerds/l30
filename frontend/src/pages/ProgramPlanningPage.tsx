@@ -114,7 +114,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('programPlanning.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <ClipboardCheck className="w-8 h-8 text-earth-600 dark:text-earth-300" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Program Planning Tools
             </h1>
           </div>
@@ -141,7 +141,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
         <QuickStats />
 
         {/* Tab Navigation */}
-        <div className="flex gap-2 mb-6 border-b border-earth-200 dark:border-earth-700" role="tablist" onKeyDown={handleTabKeyDown}>
+        <div className="flex gap-2 mb-6 border-b border-lsc-border dark:border-earth-700" role="tablist" onKeyDown={handleTabKeyDown}>
           {TAB_DEFINITIONS.map((tab, index) => (
             <button
               key={tab.key}
@@ -222,7 +222,7 @@ function QuickStats() {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
       {stats.map(stat => (
-        <div key={stat.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-earth-200 dark:border-earth-700">
+        <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-1">
             <stat.icon className={`w-4 h-4 ${stat.color}`} />
             <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">
@@ -290,13 +290,13 @@ function TemplateLibraryTab({
             placeholder={t('placeholder.programPlanning.searchTemplates')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           {TEMPLATE_CATEGORIES.map(c => (
             <option key={c.value} value={c.value}>{c.label}</option>
@@ -325,7 +325,7 @@ function TemplateLibraryTab({
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : filteredTemplates.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noTemplatesFoundCreateOne')}</p>
         </div>
@@ -393,7 +393,7 @@ function TemplateCard({
   const categoryLabel = TEMPLATE_CATEGORIES.find(c => c.value === template.category)?.label || template.category
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start mb-3">
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300">
           {categoryLabel}
@@ -407,7 +407,7 @@ function TemplateCard({
         </button>
       </div>
 
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
         {template.name}
       </h3>
 
@@ -504,10 +504,10 @@ function TemplateDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="template-detail-title"
-        className="bg-white dark:bg-earth-800 rounded-xl w-full max-w-3xl max-h-[85vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-3xl max-h-[85vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-white dark:bg-earth-800 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex justify-between items-center">
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="template-detail-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{template.name}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
@@ -616,7 +616,7 @@ function TemplateDetailModal({
           </div>
 
           {/* Use This Template */}
-          <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
+          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
             {!showUseForm ? (
               <button
                 type="button"
@@ -640,7 +640,7 @@ function TemplateDetailModal({
                     value={programId}
                     onChange={e => setProgramId(e.target.value)}
                     placeholder="Program ID"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -653,14 +653,14 @@ function TemplateDetailModal({
                     value={planningNotes}
                     onChange={e => setPlanningNotes(e.target.value)}
                     placeholder="Optional notes for this plan..."
-                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => { setShowUseForm(false); setProgramId(''); setPlanningNotes('') }}
-                    className="px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
+                    className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -702,7 +702,7 @@ function InfoCard({ icon: Icon, label, value }: { icon: React.ElementType; label
 function FormSection({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-lg">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-lg">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -785,10 +785,10 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-template-title"
-        className="bg-white dark:bg-earth-800 rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-white dark:bg-earth-800 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex justify-between items-center">
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="create-template-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">New Template</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
@@ -806,7 +806,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 required
                 value={formData.name}
                 onChange={e => setFormData(d => ({ ...d, name: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
 
@@ -817,7 +817,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 rows={3}
                 value={formData.description}
                 onChange={e => setFormData(d => ({ ...d, description: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
 
@@ -827,7 +827,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 id="template-category"
                 value={formData.category}
                 onChange={e => setFormData(d => ({ ...d, category: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               >
                 {TEMPLATE_CATEGORIES.filter(c => c.value).map(c => (
                   <option key={c.value} value={c.value}>{c.label}</option>
@@ -845,7 +845,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                   id="template-audience"
                   value={formData.target_audience}
                   onChange={e => setFormData(d => ({ ...d, target_audience: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
                   {AUDIENCES.map(a => (
                     <option key={a} value={a}>{a.replace('_', ' ')}</option>
@@ -858,7 +858,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                   id="template-program-type"
                   value={formData.program_type}
                   onChange={e => setFormData(d => ({ ...d, program_type: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
                   {PROGRAM_TYPES.map(t => (
                     <option key={t} value={t}>{t.replace('_', ' ')}</option>
@@ -875,7 +875,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 max={480}
                 value={formData.default_duration_minutes}
                 onChange={e => setFormData(d => ({ ...d, default_duration_minutes: parseInt(e.target.value) || 60 }))}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </FormSection>
@@ -892,7 +892,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                   value={formData.recommended_capacity}
                   onChange={e => setFormData(d => ({ ...d, recommended_capacity: e.target.value }))}
                   placeholder={t('placeholder.programPlanning.unlimited')}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -904,7 +904,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                   value={formData.estimated_budget}
                   onChange={e => setFormData(d => ({ ...d, estimated_budget: e.target.value }))}
                   placeholder={t('placeholder.staff.000')}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -915,7 +915,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                   min={0}
                   value={formData.volunteers_needed}
                   onChange={e => setFormData(d => ({ ...d, volunteers_needed: parseInt(e.target.value) || 0 }))}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             </div>
@@ -926,7 +926,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 type="checkbox"
                 checked={formData.registration_required}
                 onChange={e => setFormData(d => ({ ...d, registration_required: e.target.checked }))}
-                className="rounded border-earth-300 text-earth-600 dark:text-earth-200"
+                className="rounded border-lsc-border text-earth-600 dark:text-earth-200"
               />
               <label htmlFor="template-registration-required" className="text-sm text-lsc-dark dark:text-lsc-cream">Registration required</label>
             </div>
@@ -939,16 +939,16 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 min={0}
                 value={formData.marketing_lead_days}
                 onChange={e => setFormData(d => ({ ...d, marketing_lead_days: parseInt(e.target.value) || 14 }))}
-                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </FormSection>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
+              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
             >
               Cancel
             </button>
@@ -1087,10 +1087,10 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="copy-from-program-title"
-        className="bg-white dark:bg-earth-800 rounded-xl w-full max-w-md"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-md"
         onClick={e => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex justify-between items-center">
+        <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="copy-from-program-title" className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{t('programPlanning.copyFromPastProgram')}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
@@ -1103,7 +1103,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
           <div ref={dropdownRef} className="relative">
             <label htmlFor="copy-program-search" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Program *</label>
             {selectedProgram ? (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 <div className="flex-1 min-w-0">
                   <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate block">{selectedProgram.title}</span>
                   <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -1133,7 +1133,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                     onFocus={() => { if (searchResults.length) setShowDropdown(true) }}
                     placeholder="Search past programs..."
                     autoComplete="off"
-                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                   {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-dark/40 dark:text-lsc-cream/40" />}
                 </div>
@@ -1141,7 +1141,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                   <ul
                     role="listbox"
                     aria-live="polite"
-                    className="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 shadow-lg z-10"
+                    className="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg z-10"
                   >
                     {searchResults.length === 0 ? (
                       <li className="px-3 py-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No programs found</li>
@@ -1176,11 +1176,11 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               value={templateName}
               onChange={e => setTemplateName(e.target.value)}
               placeholder={t('placeholder.programPlanning.egSummerReading2026')}
-              className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div className="flex justify-end gap-3">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream">
               Cancel
             </button>
             <button
@@ -1266,7 +1266,7 @@ function ProgramPlansTab() {
             value={programIdInput}
             onChange={e => setProgramIdInput(e.target.value)}
             placeholder="Enter program ID"
-            className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           />
         </div>
         <button
@@ -1289,7 +1289,7 @@ function ProgramPlansTab() {
 
       {/* Error */}
       {isError && (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
             {(error as Error)?.message?.includes('404') || (error as Error)?.message?.includes('not found')
@@ -1301,7 +1301,7 @@ function ProgramPlansTab() {
 
       {/* No lookup yet */}
       {!lookupId && !isLoading && (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Enter a program ID to view its plan details.</p>
         </div>
@@ -1333,7 +1333,7 @@ function ProgramPlansTab() {
 
           {/* Planning Notes */}
           {plan.planning_notes && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-1">Planning Notes</h3>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.planning_notes}</p>
             </div>
@@ -1347,7 +1347,7 @@ function ProgramPlansTab() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-earth-200 dark:border-earth-700">
+                    <tr className="border-b border-lsc-border dark:border-earth-700">
                       <th className="text-left p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Description</th>
                       <th className="text-left p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Category</th>
                       <th className="text-right p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Estimated</th>
@@ -1670,13 +1670,13 @@ function MarketingRemindersTab() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Upcoming Marketing Milestones
         </h2>
         <select
           value={daysAhead}
           onChange={e => setDaysAhead(parseInt(e.target.value))}
-          className="px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value={7}>Next 7 days</option>
           <option value={14}>Next 14 days</option>
@@ -1690,7 +1690,7 @@ function MarketingRemindersTab() {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !reminders?.length ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <Bell className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noUpcomingMarketingMilestonesAll')}</p>
         </div>
@@ -1700,7 +1700,7 @@ function MarketingRemindersTab() {
             const isOverdue = new Date(reminder.due_date) <= new Date()
             const notesOpen = expandedNotes.has(reminder.id)
             return (
-              <div key={reminder.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+              <div key={reminder.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className={`flex items-center gap-3 p-4 ${reminder.completed ? 'opacity-60' : ''}`}>
                   <button
                     type="button"
@@ -1708,7 +1708,7 @@ function MarketingRemindersTab() {
                     className={`flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center transition-colors ${
                       reminder.completed
                         ? 'bg-green-600 border-green-600 text-white'
-                        : 'border-earth-300 dark:border-earth-600 hover:border-green-500'
+                        : 'border-lsc-border dark:border-earth-600 hover:border-green-500'
                     }`}
                     aria-label={reminder.completed ? 'Mark incomplete' : 'Mark complete'}
                   >
@@ -1756,7 +1756,7 @@ function MarketingRemindersTab() {
                         if (e.key === 'Enter') saveNotes.mutate({ id: reminder.id, notes: notesDraft[reminder.id] ?? '' })
                       }}
                       placeholder="Add a note..."
-                      className="flex-1 px-3 py-1.5 text-sm rounded border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/30 dark:placeholder:text-lsc-cream/40"
+                      className="flex-1 px-3 py-1.5 text-sm rounded border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/30 dark:placeholder:text-lsc-cream/40"
                     />
                     <button
                       type="button"
@@ -1837,7 +1837,7 @@ function SuccessMetricsTab() {
     const eligible = metricsData.programs.filter(p => p.attendance_rate != null && p.cost_per_attendee != null)
     if (eligible.length < 2) {
       return (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <LayoutGrid className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Need at least 2 programs with attendance rate and cost data for the matrix view.</p>
         </div>
@@ -1918,7 +1918,7 @@ function SuccessMetricsTab() {
 
     <AdminShell title="Program Planning">    <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Success Metrics Comparison
         </h2>
         <div className="flex items-center gap-2">
@@ -1934,7 +1934,7 @@ function SuccessMetricsTab() {
           <select
             value={programType}
             onChange={e => setProgramType(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Types</option>
             {PROGRAM_TYPES.map(t => (
@@ -1947,19 +1947,19 @@ function SuccessMetricsTab() {
       {/* Summary */}
       {metricsData?.summary && (
         <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Total Programs</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).total_programs ?? 0}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Avg Attendance</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).average_attendance ?? '---'}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Recommended Repeat</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).programs_recommended_repeat ?? 0}
@@ -2002,17 +2002,17 @@ function SuccessMetricsTab() {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !metricsData?.programs.length ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noCompletedProgramsWithMetrics')}</p>
         </div>
       ) : view === 'matrix' ? (
         renderMatrix()
       ) : (
-        <div className="overflow-x-auto bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="overflow-x-auto bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 dark:border-earth-700">
+              <tr className="border-b border-lsc-border dark:border-earth-700">
                 <th className="text-left p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Program</th>
                 <th className="text-left p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Date</th>
                 <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Attendance</th>

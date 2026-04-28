@@ -254,7 +254,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <select
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -266,7 +266,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <select
                     value={reviewTypeFilter}
                     onChange={(e) => { setReviewTypeFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     {REVIEW_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -326,7 +326,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           <tr
                             key={flag.id}
                             className={`border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
-                              idx % 2 === 0 ? "bg-white dark:bg-earth-800" : "bg-lsc-cream/20 dark:bg-earth-700/30"
+                              idx % 2 === 0 ? "bg-lsc-white dark:bg-earth-800" : "bg-lsc-cream/20 dark:bg-earth-700/30"
                             }`}
                           >
                             <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">#{flag.id}</td>

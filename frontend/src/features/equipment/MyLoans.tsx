@@ -30,7 +30,7 @@ export function MyLoans() {
               const isDueSoon = !isOverdue && daysLeft <= 2
 
               return (
-                <div key={loan.id} className="p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
+                <div key={loan.id} className="p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="font-medium text-earth-900 dark:text-earth-50">{loan.equipment_name}</div>
@@ -51,7 +51,7 @@ export function MyLoans() {
                         {loan.status}
                       </span>
                       {loan.status === 'active' && (
-                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light text-xs rounded hover:bg-earth-50 dark:hover:bg-earth-800/20">
+                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light text-xs rounded hover:bg-earth-50 dark:hover:bg-earth-800/20">
                           Return
                         </button>
                       )}

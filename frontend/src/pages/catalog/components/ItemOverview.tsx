@@ -189,7 +189,7 @@ export function ItemOverview({
         {/* Description */}
         {item.description && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
               <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Description
             </h2>
@@ -202,7 +202,7 @@ export function ItemOverview({
         {/* Subjects/Genres */}
         {subjects.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Subjects
             </h2>
             <div className="flex flex-wrap gap-2">

@@ -469,7 +469,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         <div className="p-8">
           <div className="mb-8 flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
                 Smart Hold Shelf
               </h1>
               <p className="mt-2 text-earth-600 dark:text-earth-300">
@@ -493,7 +493,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           </div>
 
           {/* View Mode Tabs */}
-          <div className="mb-6 flex gap-2 border-b border-earth-200 dark:border-earth-700">
+          <div className="mb-6 flex gap-2 border-b border-lsc-border dark:border-earth-700">
             <button
               onClick={() => handleViewModeChange("pull-list")}
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
@@ -545,15 +545,15 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Stats Bar */}
           {viewMode === "pull-list" && pullList && (
             <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300">Total Items</div>
                 <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
               </div>
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300">Locations</div>
                 <div className="text-2xl font-bold mt-1">{pullList.locations.length}</div>
               </div>
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300">Expiring Today</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
@@ -563,7 +563,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   )}
                 </div>
               </div>
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300">Critical (&le;1 day)</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
@@ -576,13 +576,13 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   )}
                 </div>
               </div>
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                   <Navigation className="h-3 w-3" /> On Way
                 </div>
                 <div className="text-2xl font-bold mt-1 text-lsc-orange dark:text-lsc-orange-light">{onWayCount}</div>
               </div>
-              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+              <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                   <UserX className="h-3 w-3" /> No-Shows
                 </div>
@@ -603,7 +603,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedLocation === null
                     ? "bg-lsc-orange text-white"
-                    : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                    : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                 }`}
               >
                 All Locations
@@ -619,7 +619,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedLocation === loc.location
                       ? "bg-lsc-orange text-white"
-                      : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                      : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                   }`}
                 >
                   {loc.location} ({loc.item_count})
@@ -635,8 +635,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             </div>
           ) : viewMode === "expiring" && expiringHolds ? (
             /* Expiring Holds View */
-            <div className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800">
-              <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-earth-200 dark:border-earth-700">
+            <div className="rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden bg-lsc-white dark:bg-earth-800">
+              <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-red-900 dark:text-red-200">
                   Holds Expiring in 48 Hours ({expiringHolds.total_expiring})
                 </h3>
@@ -655,7 +655,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+                      <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                         <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
                           Slot
                         </th>
@@ -680,7 +680,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                       {expiringHolds.holds.map((hold) => (
                         <tr
                           key={hold.hold_id}
-                          className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                          className="border-b border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                         >
                           <td className="px-6 py-4">
                             {hold.shelf_slot ? (
@@ -778,10 +778,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               {pullList.locations.map((locationGroup) => (
                 <div
                   key={locationGroup.location}
-                  className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800"
+                  className="rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden bg-lsc-white dark:bg-earth-800"
                 >
                   {/* Location Header */}
-                  <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                  <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                     <div>
                       <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                         {locationGroup.location}
@@ -803,7 +803,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+                        <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                           <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
                             Slot
                           </th>
@@ -831,7 +831,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                         {locationGroup.items.map((item) => (
                           <tr
                             key={item.hold_id}
-                            className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                            className="border-b border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                           >
                             <td className="px-4 py-4">
                               {item.shelf_slot ? (
@@ -941,7 +941,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-12 text-center">
+            <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
               <p className="text-earth-600 dark:text-earth-300 font-medium">
                 No ready holds at this time

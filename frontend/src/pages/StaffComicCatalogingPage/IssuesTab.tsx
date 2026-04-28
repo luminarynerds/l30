@@ -131,7 +131,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Issues</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Issues</h2>
         <div className="flex gap-2">
           <button onClick={() => { setShowQuickAdd(!showQuickAdd); setShowForm(false) }}
             className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showQuickAdd ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-green-600 text-white hover:bg-green-700"}`}>
@@ -147,7 +147,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Quick Add Form */}
       {showQuickAdd && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
           <h3 className="font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -197,7 +197,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
           </div>
           <button onClick={handleQuickAdd} disabled={isSaving}
             className="mt-4 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Quick Add Issue
           </button>
         </div>
@@ -205,7 +205,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Full Issue Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
           <h3 className="font-semibold mb-4">Create Issue (Full Entry)</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -332,7 +332,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
           </div>
           <button onClick={handleCreateIssue} disabled={isSaving}
             className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Issue
           </button>
         </div>
@@ -354,19 +354,19 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Issues List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series above to view its issues.
         </div>
       ) : issues.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No issues for this series yet.
         </div>
       ) : (
         <div className="space-y-2">
           {issues.map(issue => (
-            <div key={issue.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
+            <div key={issue.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
               <div className="p-4 flex justify-between items-start">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

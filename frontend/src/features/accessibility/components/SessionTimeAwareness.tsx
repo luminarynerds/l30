@@ -189,7 +189,7 @@ export function SessionTimeAwareness({
       {/* Session info toggle button */}
       <button
         onClick={() => setShowSessionInfo(!showSessionInfo)}
-        className="fixed bottom-4 left-4 z-[9990] p-2 bg-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
+        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
         aria-label={`Session time: ${formatTime(session.totalActiveTime)}. Click for details.`}
         aria-expanded={showSessionInfo}
       >
@@ -202,7 +202,7 @@ export function SessionTimeAwareness({
       {/* Session info panel */}
       {showSessionInfo && (
         <div
-          className="fixed bottom-16 left-4 z-[9990] bg-white dark:bg-earth-800 rounded-lg shadow-lg p-4 w-64"
+          className="fixed bottom-16 left-4 z-[9990] bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-4 w-64"
           role="status"
           aria-live="polite"
         >
@@ -280,7 +280,7 @@ export function SessionTimeAwareness({
             </button>
             <button
               onClick={dismissReminder}
-              className="px-3 py-1 bg-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
+              className="px-3 py-1 bg-lsc-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
               aria-label={t('aria.accessibility.remindMeLater')}
             >
               Later

@@ -21,7 +21,7 @@ export default function SeriesEventGroup({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
       {/* Series Header */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-500">
+      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Repeat className="w-5 h-5 text-lsc-orange" aria-hidden="true" />

@@ -87,7 +87,7 @@ export default function StreamingReportsPage() {
     <AdminShell title="Collection Development Report">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div></div>
@@ -174,8 +174,8 @@ export default function StreamingReportsPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Most Watched Titles */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <Film className="w-5 h-5 text-blue-600" />
                   Most Watched Titles
                 </h3>
@@ -202,8 +202,8 @@ export default function StreamingReportsPage() {
               </div>
 
               {/* Cost by Service */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <PieChart className="w-5 h-5 text-green-600" />
                   Cost Analysis by Service
                 </h3>
@@ -242,8 +242,8 @@ export default function StreamingReportsPage() {
               </div>
 
               {/* Most Watched Genres */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <Headphones className="w-5 h-5 text-purple-600" />
                   Popular Genres
                 </h3>
@@ -271,8 +271,8 @@ export default function StreamingReportsPage() {
               </div>
 
               {/* Content Type Breakdown */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-orange-600" />
                   Content Type Distribution
                 </h3>
@@ -312,8 +312,8 @@ export default function StreamingReportsPage() {
             </div>
 
             {/* Patron Engagement */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+              <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-600" />
                 Patron Engagement by Service
               </h3>
@@ -404,7 +404,7 @@ export default function StreamingReportsPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
             <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.noDataAvailableForThe')}</p>
           </div>
@@ -434,7 +434,7 @@ function SummaryCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="w-6 h-6" />

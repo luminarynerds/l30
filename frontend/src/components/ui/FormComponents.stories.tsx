@@ -400,7 +400,7 @@ export const CompleteFormExample: StoryObj = {
 
     return (
       <form className="space-y-6 max-w-md" onSubmit={(e) => e.preventDefault()}>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Create Account
         </h2>
 

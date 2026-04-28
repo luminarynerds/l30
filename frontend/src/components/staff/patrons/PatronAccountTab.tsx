@@ -185,7 +185,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -270,7 +270,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
               setTxFilter(e.target.value as TransactionType | "")
               setTxPage(1)
             }}
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Types</option>
             <option value="deposit">Deposits</option>
@@ -287,7 +287,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                 key={tx.id}
                 className="flex items-center gap-3 p-3 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg border border-lsc-border/50 dark:border-earth-600/50"
               >
-                <div className="p-2 bg-white dark:bg-earth-700 rounded-lg">
+                <div className="p-2 bg-lsc-white dark:bg-earth-700 rounded-lg">
                   {getTransactionIcon(tx.transaction_type)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -370,7 +370,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-              <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Plus className="w-5 h-5 text-green-600" />
                 Add Funds
               </h2>
@@ -395,7 +395,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     onChange={(e) => setDepositAmount(e.target.value)}
                     required
                     placeholder={t('placeholder.staff.000')}
-                    className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div className="flex gap-2 mt-2">
@@ -444,7 +444,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   onChange={(e) => setDepositNotes(e.target.value)}
                   rows={2}
                   placeholder={t('placeholder.staff.optionalNotes')}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
@@ -461,7 +461,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   disabled={isDepositing}
                   className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
                 >
-                  {isDepositing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isDepositing && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Deposit
                 </button>
               </div>
@@ -475,7 +475,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-              <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Undo2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Issue Refund
               </h2>
@@ -500,7 +500,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     onChange={(e) => setRefundAmount(e.target.value)}
                     required
                     placeholder={t('placeholder.staff.000')}
-                    className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -515,7 +515,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   onChange={(e) => setRefundReason(e.target.value)}
                   required
                   placeholder={t('placeholder.staff.egFailedPrintJob')}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
@@ -528,7 +528,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   onChange={(e) => setRefundNotes(e.target.value)}
                   rows={2}
                   placeholder={t('placeholder.staff.optionalNotes')}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
@@ -545,7 +545,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   disabled={isRefunding}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
                 >
-                  {isRefunding && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isRefunding && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Refund
                 </button>
               </div>

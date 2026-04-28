@@ -7,7 +7,7 @@ function CPRGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+    <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
         className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-orange dark:text-lsc-orange-light"

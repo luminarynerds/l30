@@ -51,7 +51,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
   if (isLoading) {
     return (
       <div className="p-6 text-center text-earth-600 dark:text-earth-300">
-        <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
+        <Clock className="w-8 h-8 mx-auto mb-2 motion-safe:animate-spin" />
         Loading closures...
       </div>
     )
@@ -176,7 +176,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
             {upcomingClosures.map((closure) => (
               <div
                 key={closure.id}
-                className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:shadow-md transition"
+                className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md transition"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">

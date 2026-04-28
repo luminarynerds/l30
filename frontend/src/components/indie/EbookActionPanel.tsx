@@ -100,7 +100,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   if (isLoading) {
     return (
       <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }

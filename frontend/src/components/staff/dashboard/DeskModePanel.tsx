@@ -38,7 +38,7 @@ export default function DeskModePanel({ stats }: { stats?: StaffDashboardStats |
           key={action.to}
           to={action.to}
           className="relative flex flex-col items-center justify-center gap-2 p-4 min-h-[100px]
-            bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700
+            bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700
             hover:border-lsc-orange dark:hover:border-lsc-orange
             active:scale-95 transition-all rounded-xl shadow-sm"
         >

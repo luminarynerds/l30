@@ -562,7 +562,7 @@ export default function StaffDashboardPage(): React.ReactElement {
           {/* Actionable Alerts Section */}
           {getActionableAlerts().length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Bell aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Action Required
               </h2>
@@ -575,7 +575,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                         ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
                         : alert.type === 'warning'
                         ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                        : 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700'
+                        : 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -618,7 +618,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                       </Link>
                       <button
                         onClick={() => dismissAlert(alert.id)}
-                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-white dark:bg-earth-800/50 dark:hover:bg-black/20"
+                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-lsc-white dark:bg-earth-800/50 dark:hover:bg-black/20"
                         aria-label={t('aria.staff.dismissAlert')}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />
@@ -678,7 +678,7 @@ export default function StaffDashboardPage(): React.ReactElement {
               {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
                 <div className="space-y-3">{activity.map((item) => (
                   <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-                    <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
+                    <div className="w-8 h-8 bg-lsc-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
                     <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
                   </div>

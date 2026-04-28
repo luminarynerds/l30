@@ -16,7 +16,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
           <select
             value={severityFilter}
             onChange={(e) => onSeverityFilter(e.target.value as AlertSeverity | "")}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Severities</option>
             {ALERT_SEVERITIES.map((severity) => (

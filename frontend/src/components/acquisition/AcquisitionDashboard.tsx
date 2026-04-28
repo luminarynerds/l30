@@ -148,7 +148,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       default:
         return {
           dot: "bg-green-500",
-          bg: "bg-white dark:bg-earth-800",
+          bg: "bg-lsc-white dark:bg-earth-800",
           border: "border-lsc-border dark:border-earth-700",
           text: "text-green-700 dark:text-green-300",
         }
@@ -273,7 +273,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
           <button
             key={card.label}
             onClick={card.onClick}
-            className="text-left border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors group"
+            className="text-left border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors group"
           >
             <div className="flex items-center gap-2 mb-2">
               <span className={card.color}>{card.icon}</span>
@@ -331,11 +331,11 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                       </span>
                     </div>
                   </div>
-                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-white dark:bg-earth-800">
+                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-lsc-white dark:bg-earth-800">
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Total Spent</span>
                     <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">{formatMoney(fs.total_spent)}</p>
                   </div>
-                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-white dark:bg-earth-800">
+                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-lsc-white dark:bg-earth-800">
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Funds with Warnings</span>
                     <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">{fs.funds_with_warnings}</p>
                   </div>
@@ -446,7 +446,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Recent Activity
           </h4>
-          <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-white dark:bg-earth-800">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-lsc-white dark:bg-earth-800">
             {data.recent_activity.map((item, index) => (
               <div key={item.entity_id ?? index} className="flex items-start gap-3 p-3">
                 <span className="mt-0.5 text-lsc-orange">{getActivityIcon(item.entity_type)}</span>

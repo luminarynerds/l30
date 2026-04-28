@@ -58,7 +58,7 @@ function FoundItemRow({ item }: { item: FoundItem }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl overflow-hidden">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full text-left px-4 py-3 flex items-center gap-4 hover:bg-earth-50 dark:hover:bg-earth-800/50 transition-colors min-h-[44px]"
@@ -181,13 +181,13 @@ const StaffFoundItemsPage: React.FC = () => {
             placeholder="Search items..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 min-h-[44px] rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="px-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           aria-label="Filter by status"
         >
           {STATUS_OPTIONS.map((opt) => (

@@ -49,7 +49,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           My Checkouts
         </h2>
         <button
@@ -82,7 +82,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
               className={`p-4 rounded-xl border-2 ${
                 isOverdue(checkout.due_date)
                   ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
-                  : 'border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800'
+                  : 'border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800'
               }`}
             >
               <div className="flex items-start justify-between">

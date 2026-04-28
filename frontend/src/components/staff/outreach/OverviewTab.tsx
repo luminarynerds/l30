@@ -31,7 +31,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
           </div>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {overdueSummary.checkouts.slice(0, 5).map((checkout) => (
-              <div key={checkout.checkout_id} className="flex items-center justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+              <div key={checkout.checkout_id} className="flex items-center justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.checkout_name}</p>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -118,7 +118,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               </h4>
               <div className="space-y-2">
                 {depositSummary.expired_deposits.slice(0, 3).map((dep) => (
-                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
                     <span className="text-red-600 dark:text-red-400">{formatCurrency(dep.remaining)}</span>
                   </div>
@@ -134,7 +134,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               </h4>
               <div className="space-y-2">
                 {depositSummary.expiring_within_30_days.slice(0, 3).map((dep) => (
-                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
                     <span className="text-yellow-600 dark:text-yellow-400">{dep.days_until_expiry} days</span>
                   </div>

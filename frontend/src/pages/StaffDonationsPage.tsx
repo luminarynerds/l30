@@ -267,7 +267,7 @@ export default function StaffDonationsPage(): React.ReactElement {
     <AdminShell title="Donations">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-gray-900 dark:text-lsc-cream flex items-center gap-3">
           <Gift className="w-7 h-7 text-brand-600" />
           Donation Intake
         </h1>
@@ -280,14 +280,14 @@ export default function StaffDonationsPage(): React.ReactElement {
       {stats && (
         <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
           {[
-            { label: 'Total', value: stats.total, color: 'text-gray-900 dark:text-white' },
+            { label: 'Total', value: stats.total, color: 'text-gray-900 dark:text-lsc-cream' },
             { label: 'Pending', value: stats.by_status.pending || 0, color: 'text-yellow-600 dark:text-yellow-400' },
             { label: 'Under Review', value: stats.by_status.under_review || 0, color: 'text-orange-600 dark:text-orange-400' },
             { label: 'Accepted', value: stats.by_status.accepted || 0, color: 'text-green-600 dark:text-green-400' },
             { label: 'Declined', value: stats.by_status.declined || 0, color: 'text-red-600 dark:text-red-400' },
             { label: 'Processed', value: stats.by_status.processed || 0, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map(s => (
-            <div key={s.label} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 text-center">
+            <div key={s.label} className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 text-center">
               <p className="text-xs text-gray-500 dark:text-gray-400">{s.label}</p>
               <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
             </div>
@@ -321,8 +321,8 @@ export default function StaffDonationsPage(): React.ReactElement {
       {activeTab === 'intake' && (
         <form onSubmit={handleIntakeSubmit} className="space-y-6">
           {/* Donor Info */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <div className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
+            <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
               Donor Information
               <button
                 type="button"
@@ -343,7 +343,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     value={intakeForm.donor_name || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_name: e.target.value }))}
                     placeholder={t('placeholder.staffDonations.donorFullName')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                   />
                 </div>
                 <div>
@@ -354,7 +354,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     value={intakeForm.donor_email || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_email: e.target.value }))}
                     placeholder={t('placeholder.staffDonations.donorexamplecom')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                   />
                 </div>
                 <div>
@@ -365,7 +365,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     value={intakeForm.donor_phone || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_phone: e.target.value }))}
                     placeholder={t('placeholder.guestPassForm.5551234567')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                   />
                 </div>
                 <div>
@@ -375,7 +375,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     value={intakeForm.donor_address || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_address: e.target.value }))}
                     placeholder={t('placeholder.staffDonations.streetCityStateZip')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                   />
                 </div>
               </div>
@@ -394,8 +394,8 @@ export default function StaffDonationsPage(): React.ReactElement {
           </div>
 
           {/* Item Info */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Item Details</h3>
+          <div className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
+            <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream mb-4">Item Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
@@ -405,7 +405,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={intakeForm.title || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, title: e.target.value }))}
                   placeholder={t('placeholder.staffDonations.bookmaterialTitle')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
@@ -416,7 +416,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={intakeForm.author || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, author: e.target.value }))}
                   placeholder={t('placeholder.interlibraryLoan.authorName')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
@@ -427,7 +427,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={intakeForm.isbn || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, isbn: e.target.value }))}
                   placeholder={t('placeholder.issuesTab.978')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
@@ -435,7 +435,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                 <select
                   value={intakeForm.material_type || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, material_type: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 >
                   {MATERIAL_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
@@ -447,7 +447,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   min={1}
                   value={intakeForm.quantity || 1}
                   onChange={e => setIntakeForm(f => ({ ...f, quantity: parseInt(e.target.value) || 1 }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
@@ -466,7 +466,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     })
                   }}
                   placeholder={t('placeholder.staff.000')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -476,7 +476,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={intakeForm.condition_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, condition_notes: e.target.value }))}
                   placeholder={t('placeholder.staffDonations.describePhysicalConditionOf')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -486,7 +486,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={intakeForm.staff_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, staff_notes: e.target.value }))}
                   placeholder={t('placeholder.staffDonations.internalNotesAboutThis')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
             </div>
@@ -498,7 +498,7 @@ export default function StaffDonationsPage(): React.ReactElement {
               disabled={isSubmitting}
               className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50 transition-colors"
             >
-              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gift className="w-4 h-4" />}
+              {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Gift className="w-4 h-4" />}
               Log Donation
             </button>
           </div>
@@ -513,7 +513,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             <select
               value={queueFilter}
               onChange={e => { setQueueFilter(e.target.value as DonationStatus | ''); setQueuePage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream"
             >
               <option value="">Actionable (Pending/Accepted)</option>
               {STATUS_OPTIONS.filter(o => o.value !== '').map(o => (
@@ -527,7 +527,7 @@ export default function StaffDonationsPage(): React.ReactElement {
 
           {queueLoading ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 mx-auto animate-spin text-earth-600 dark:text-earth-300" />
+              <Loader2 className="w-8 h-8 mx-auto motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
             </div>
           ) : queueDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
@@ -539,12 +539,12 @@ export default function StaffDonationsPage(): React.ReactElement {
               {queueDonations.map(don => (
                 <div
                   key={don.id}
-                  className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
+                  className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                        <h3 className="font-semibold text-gray-900 dark:text-lsc-cream">
                           {don.title || 'Untitled Donation'}
                         </h3>
                         <StatusBadge status={don.status} />
@@ -653,7 +653,7 @@ export default function StaffDonationsPage(): React.ReactElement {
         <>
           {historyLoading ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 mx-auto animate-spin text-earth-600 dark:text-earth-300" />
+              <Loader2 className="w-8 h-8 mx-auto motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
             </div>
           ) : historyDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
@@ -673,10 +673,10 @@ export default function StaffDonationsPage(): React.ReactElement {
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Reviewed By</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="bg-lsc-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                   {historyDonations.map(don => (
                     <tr key={don.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                      <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                      <td className="px-4 py-3 text-sm text-gray-900 dark:text-lsc-cream">
                         {don.title || 'Untitled'}
                         {don.catalog_item_id && (
                           <span className="ml-2 text-xs text-emerald-600 dark:text-emerald-400">
@@ -734,8 +734,8 @@ export default function StaffDonationsPage(): React.ReactElement {
       {/* ========== Decline Modal ========== */}
       {declineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Decline Donation</h3>
+          <div className="bg-lsc-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
+            <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream mb-2">Decline Donation</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               "{declineModal.title || 'Untitled Donation'}"
             </p>
@@ -745,7 +745,7 @@ export default function StaffDonationsPage(): React.ReactElement {
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               placeholder={t('placeholder.staffDonations.reasonForDecliningThis')}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
               <button
@@ -769,8 +769,8 @@ export default function StaffDonationsPage(): React.ReactElement {
       {/* ========== Process Modal ========== */}
       {processModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Process Donation into Catalog</h3>
+          <div className="bg-lsc-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
+            <h3 className="font-serif text-lg font-semibold text-gray-900 dark:text-lsc-cream mb-2">Process Donation into Catalog</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               "{processModal.title || 'Untitled Donation'}"
             </p>
@@ -806,7 +806,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     value={processForm.catalog_item_id}
                     onChange={e => setProcessForm(f => ({ ...f, catalog_item_id: e.target.value }))}
                     placeholder={t('placeholder.staffDonations.catalogItemId')}
-                    className="mt-2 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    className="mt-2 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                   />
                 )}
               </div>
@@ -819,7 +819,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   value={processForm.location}
                   onChange={e => setProcessForm(f => ({ ...f, location: e.target.value }))}
                   placeholder={t('placeholder.staffDonations.egAdultFictionA3')}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-700 text-gray-900 dark:text-lsc-cream text-sm"
                 />
               </div>
             </div>

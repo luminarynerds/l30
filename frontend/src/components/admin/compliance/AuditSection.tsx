@@ -324,7 +324,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
               {/* Regulation Breakdown */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <Shield className="w-5 h-5 text-lsc-orange" />
                     Compliance by Regulation
                   </h2>
@@ -366,7 +366,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
                 {/* Upcoming Deadlines */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <CalendarDays className="w-5 h-5 text-lsc-orange" />
                     Upcoming Deadlines
                   </h2>
@@ -474,7 +474,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'violations' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-red-500" />
                 Compliance Violations
               </h2>
@@ -489,7 +489,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'incidents' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 Incident Reporting
               </h2>
@@ -509,7 +509,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'audit-trail' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <ClipboardCheck className="w-5 h-5 text-indigo-500" />
                 Immutable Audit Trail
               </h2>
@@ -530,7 +530,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'reports' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <FileBarChart className="w-5 h-5 text-teal-500" />
                 Compliance Reports
               </h2>

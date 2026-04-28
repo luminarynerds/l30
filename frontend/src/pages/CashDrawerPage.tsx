@@ -106,7 +106,7 @@ function DenominationGrid({
               onChange={(e) =>
                 onChange({ ...values, [d.key]: parseInt(e.target.value) || 0 })
               }
-              className="w-full px-2 py-1.5 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+              className="w-full px-2 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
               placeholder={t('placeholder.readingLogEntryForm.0')}
             />
           </div>
@@ -152,7 +152,7 @@ function TransactionForm({
   })
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 space-y-3">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 space-y-3">
       <h3 className="font-semibold text-earth-900 dark:text-earth-50 flex items-center gap-2">
         <Plus size={18} /> Record Transaction
       </h3>
@@ -191,7 +191,7 @@ function TransactionForm({
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as TransactionCategory)}
-            className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+            className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
           >
             {Object.entries(CATEGORY_LABELS).map(([val, label]) => (
               <option key={val} value={val}>
@@ -210,7 +210,7 @@ function TransactionForm({
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+            className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
             placeholder={t('placeholder.staff.000')}
           />
         </div>
@@ -224,7 +224,7 @@ function TransactionForm({
             step="0.01"
             value={amountTendered}
             onChange={(e) => setAmountTendered(e.target.value)}
-            className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+            className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
             placeholder={t('placeholder.cashDrawer.optional')}
           />
         </div>
@@ -237,7 +237,7 @@ function TransactionForm({
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+          className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
           placeholder={t('placeholder.cashDrawer.optionalNote')}
           maxLength={1000}
         />
@@ -420,7 +420,7 @@ export default function CashDrawerPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
               <Banknote className="text-earth-600 dark:text-earth-400" />
               Cash Drawer
             </h1>
@@ -434,7 +434,7 @@ export default function CashDrawerPage() {
               <select
                 value={selectedDrawerId || ""}
                 onChange={(e) => setSelectedDrawerId(Number(e.target.value))}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm"
+                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm"
               >
                 {drawersQuery.data.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -444,13 +444,13 @@ export default function CashDrawerPage() {
               </select>
             )}
             {/* Tab Switcher */}
-            <div className="flex rounded-lg overflow-hidden border border-earth-300 dark:border-earth-600">
+            <div className="flex rounded-lg overflow-hidden border border-lsc-border dark:border-earth-600">
               <button
                 onClick={() => setTab("session")}
                 className={`px-4 py-2 text-sm font-medium transition ${
                   tab === "session"
                     ? "bg-earth-700 dark:bg-earth-600 text-white"
-                    : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-300"
+                    : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-300"
                 }`}
               >
                 <DollarSign size={14} className="inline mr-1" /> Session
@@ -460,7 +460,7 @@ export default function CashDrawerPage() {
                 className={`px-4 py-2 text-sm font-medium transition ${
                   tab === "history"
                     ? "bg-earth-700 dark:bg-earth-600 text-white"
-                    : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-300"
+                    : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-300"
                 }`}
               >
                 <History size={14} className="inline mr-1" /> History
@@ -474,7 +474,7 @@ export default function CashDrawerPage() {
           <div className="text-center py-12 text-earth-600">Loading drawers...</div>
         )}
         {drawersQuery.data?.length === 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Banknote size={48} className="mx-auto text-earth-600 mb-4" />
             <p className="text-earth-600 dark:text-earth-300 mb-2">
               No cash drawers configured.
@@ -490,7 +490,7 @@ export default function CashDrawerPage() {
           <>
             {/* No Active Session - Open Drawer */}
             {noSession && (
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 max-w-md mx-auto text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6 max-w-md mx-auto text-center">
                 <Banknote size={48} className="mx-auto text-earth-600 mb-4" />
                 <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-2">
                   Open Cash Drawer
@@ -509,7 +509,7 @@ export default function CashDrawerPage() {
                     value={openFloat}
                     onChange={(e) => setOpenFloat(e.target.value)}
                     placeholder={String(num(selectedDrawer?.default_float) || 100)}
-                    className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-center text-lg"
+                    className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-center text-lg"
                   />
                 </div>
                 <button
@@ -566,7 +566,7 @@ export default function CashDrawerPage() {
               <div className="space-y-4">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                     <div className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider">
                       Opening Float
                     </div>
@@ -574,7 +574,7 @@ export default function CashDrawerPage() {
                       ${num(session.opening_float).toFixed(2)}
                     </div>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                     <div className="text-xs font-medium text-green-600 dark:text-green-400 uppercase tracking-wider flex items-center gap-1">
                       <ArrowUpCircle size={12} /> Inflows
                     </div>
@@ -582,7 +582,7 @@ export default function CashDrawerPage() {
                       ${num(summary?.total_inflows).toFixed(2)}
                     </div>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                     <div className="text-xs font-medium text-red-600 dark:text-red-400 uppercase tracking-wider flex items-center gap-1">
                       <ArrowDownCircle size={12} /> Outflows
                     </div>
@@ -590,7 +590,7 @@ export default function CashDrawerPage() {
                       ${num(summary?.total_outflows).toFixed(2)}
                     </div>
                   </div>
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                     <div className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider">
                       Current Balance
                     </div>
@@ -601,7 +601,7 @@ export default function CashDrawerPage() {
                 </div>
 
                 {/* Quick-Add Buttons */}
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                   <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-300 mb-2">
                     Quick Add
                   </h3>
@@ -647,8 +647,8 @@ export default function CashDrawerPage() {
                 <TransactionForm sessionId={session.id} onSuccess={refreshAll} />
 
                 {/* Transaction List */}
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
-                  <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
+                  <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                       Transactions ({summary?.transaction_count || 0})
                     </h3>
@@ -730,7 +730,7 @@ export default function CashDrawerPage() {
 
                 {/* Reconciliation Form */}
                 {showReconcile && (
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 space-y-4 border-2 border-earth-300 dark:border-earth-600">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6 space-y-4 border-2 border-lsc-border dark:border-earth-600">
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
                         <Calculator size={20} /> Reconcile & Close
@@ -770,7 +770,7 @@ export default function CashDrawerPage() {
                           step="0.01"
                           value={countedTotal}
                           onChange={(e) => setCountedTotal(e.target.value)}
-                          className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-lg"
+                          className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-lg"
                           placeholder={t('placeholder.staff.000')}
                         />
                       )}
@@ -798,7 +798,7 @@ export default function CashDrawerPage() {
                       <textarea
                         value={closingNotes}
                         onChange={(e) => setClosingNotes(e.target.value)}
-                        className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
+                        className="w-full px-3 py-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
                         rows={2}
                         maxLength={2000}
                       />
@@ -824,8 +824,8 @@ export default function CashDrawerPage() {
 
         {/* History Tab */}
         {tab === "history" && selectedDrawerId && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
-            <div className="p-4 border-b border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                 Session History
               </h3>
@@ -895,11 +895,11 @@ export default function CashDrawerPage() {
               </table>
             </div>
             {historyQuery.data && historyQuery.data.total > 20 && (
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-center gap-2">
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-center gap-2">
                 <button
                   onClick={() => setHistoryPage(Math.max(1, historyPage - 1))}
                   disabled={historyPage === 1}
-                  className="px-3 py-1 rounded border border-earth-300 dark:border-earth-600 text-sm disabled:opacity-50"
+                  className="px-3 py-1 rounded border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -909,7 +909,7 @@ export default function CashDrawerPage() {
                 <button
                   onClick={() => setHistoryPage(historyPage + 1)}
                   disabled={historyPage * 20 >= historyQuery.data.total}
-                  className="px-3 py-1 rounded border border-earth-300 dark:border-earth-600 text-sm disabled:opacity-50"
+                  className="px-3 py-1 rounded border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
                 >
                   Next
                 </button>

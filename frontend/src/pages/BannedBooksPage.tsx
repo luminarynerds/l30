@@ -124,7 +124,7 @@ export default function BannedBooksPage() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <Shield className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Intellectual Freedom & Banned Books
           </h1>
         </div>
@@ -140,7 +140,7 @@ export default function BannedBooksPage() {
         <div className="flex items-start gap-4">
           <Scale className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Our Commitment
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
@@ -441,7 +441,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.egTheCatcherIn')}
                   />
                 </div>
@@ -454,7 +454,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.author || ''}
                     onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.egJdSalinger')}
                   />
                 </div>
@@ -470,7 +470,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.isbn || ''}
                     onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.eg9780316769480')}
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.primary_reason}
                     onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   >
                     {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
                       ([value, label]) => (
@@ -504,7 +504,7 @@ export default function BannedBooksPage() {
                   rows={4}
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   placeholder={t('bannedBooks.pleaseDescribeYourSpecificConcerns')}
                 />
               </div>
@@ -520,7 +520,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.challenger_name}
                     onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.yourFullName')}
                   />
                 </div>
@@ -533,7 +533,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('bannedBooks.howCanWeReachYou')}
                   />
                 </div>
@@ -559,7 +559,7 @@ export default function BannedBooksPage() {
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
@@ -583,7 +583,7 @@ export default function BannedBooksPage() {
         <div className="bg-gradient-to-r from-lsc-orange/20 to-lsc-brown/20 dark:from-lsc-orange/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-orange/20">
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Banned Books Week
             </h2>
           </div>
@@ -608,7 +608,7 @@ export default function BannedBooksPage() {
 
       {/* Related Pages */}
       <section>
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Explore More
         </h2>
         <div className="grid md:grid-cols-2 gap-4">

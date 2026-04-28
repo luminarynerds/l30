@@ -148,7 +148,7 @@ export default function AdminSIP2SettingsPage() {
             />
           </SettingsGrid>
           {config.sip2_use_tls && (
-            <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+            <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
               <SettingsGrid cols={2}>
                 <TextField
                   label="TLS Certificate Path"

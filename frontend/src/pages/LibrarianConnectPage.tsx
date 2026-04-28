@@ -57,7 +57,7 @@ export default function LibrarianConnectPage() {
       )}
 
       {/* How it works */}
-      <section className="py-16 px-4 bg-white dark:bg-earth-900">
+      <section className="py-16 px-4 bg-lsc-white dark:bg-earth-900">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-12 text-center">
             How It Works
@@ -106,7 +106,7 @@ export default function LibrarianConnectPage() {
           <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
             Simple, Transparent Pricing
           </h2>
-          <div className="bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
+          <div className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
             <div className="space-y-6">
               <div className="flex items-start gap-4">
                 <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />
@@ -134,7 +134,7 @@ export default function LibrarianConnectPage() {
       </section>
 
       {/* Platform stats */}
-      <section className="py-16 px-4 bg-white dark:bg-earth-900">
+      <section className="py-16 px-4 bg-lsc-white dark:bg-earth-900">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
             By the Numbers

@@ -94,7 +94,7 @@ export function StateMap({
   const hoveredCount = hoveredState ? (stateCountMap.get(hoveredState) ?? 0) : 0
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-2 mb-4">
         <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">

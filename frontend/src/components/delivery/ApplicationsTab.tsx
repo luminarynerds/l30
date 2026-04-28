@@ -52,7 +52,7 @@ export function ApplicationsTab({
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
         <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
           <thead className="bg-earth-50 dark:bg-earth-900">
             <tr>

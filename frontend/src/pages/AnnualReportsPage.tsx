@@ -116,7 +116,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Total Reports</p>
@@ -125,7 +125,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Validated</p>
@@ -136,7 +136,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Needs Review</p>
@@ -150,7 +150,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 mb-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 mb-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
@@ -161,7 +161,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 onChange={(e) => {
                   setFilterFiscalYear(e.target.value ? parseInt(e.target.value) : undefined)
                 }}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">All Years</option>
                 {FISCAL_YEARS.map((year) => (
@@ -176,7 +176,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               <select
                 value={filterStateCode || ''}
                 onChange={(e) => setFilterStateCode(e.target.value || undefined)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">All States</option>
                 {STATES.map((state) => (
@@ -200,14 +200,14 @@ export default function AnnualReportsPage(): React.ReactElement {
 
         {/* Reports List */}
         {isLoading ? (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Loader2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-earth-600 dark:text-earth-300">Loading reports...</p>
           </div>
         ) : reports.length > 0 ? (
           <ReportsList reports={reports} onRefresh={loadReports} />
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
             <p className="text-earth-600 dark:text-earth-300 mb-4">{t('annualReports.noAnnualReportsFound')}</p>
             <button

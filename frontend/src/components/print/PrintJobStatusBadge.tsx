@@ -68,7 +68,7 @@ export default function PrintJobStatusBadge({
       label: 'Released',
       color: 'text-lsc-orange dark:text-lsc-orange-light',
       bgColor: 'bg-earth-50 dark:bg-earth-800/20',
-      borderColor: 'border-earth-200 dark:border-earth-700',
+      borderColor: 'border-lsc-border dark:border-earth-700',
       icon: '→',
       description: 'Released for pickup',
     },

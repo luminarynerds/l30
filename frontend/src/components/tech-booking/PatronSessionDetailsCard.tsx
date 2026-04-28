@@ -160,7 +160,7 @@ export function PatronSessionDetailsCard({
               {booking.resources.map((resource) => (
                 <div
                   key={resource.id}
-                  className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 flex items-start justify-between gap-3"
+                  className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-3"
                 >
                   <div>
                     <div className="font-medium text-sm text-earth-900 dark:text-earth-50">

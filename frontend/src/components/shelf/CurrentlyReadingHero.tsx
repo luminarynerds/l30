@@ -35,7 +35,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
   if (currentlyReading.length === 0) {
     return (
       <section aria-label={t('aria.shelf.currentlyReading')} className="mb-8">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
           Currently Reading
         </h2>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-8 text-center">
@@ -72,7 +72,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
 
   return (
     <section aria-label={t('aria.shelf.currentlyReading')} className="mb-8">
-      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
         Currently Reading
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

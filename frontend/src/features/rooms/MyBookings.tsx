@@ -24,7 +24,7 @@ export function MyBookings() {
         ) : (
           <div className="space-y-3">
             {bookings.map((booking) => (
-              <div key={booking.id} className="p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
+              <div key={booking.id} className="p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
                 <div className="flex justify-between items-start">
                   <div>
                     <div className="font-medium text-earth-900 dark:text-earth-50">Room #{booking.room_id}</div>
@@ -37,7 +37,7 @@ export function MyBookings() {
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[booking.status] || 'bg-earth-100 dark:bg-earth-700'}`}>{booking.status}</span>
                     {['pending', 'confirmed'].includes(booking.status) && (
-                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border border-earth-200 dark:border-earth-700 text-red-600 dark:text-red-400 text-xs rounded">Cancel</button>
+                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-red-600 dark:text-red-400 text-xs rounded">Cancel</button>
                     )}
                   </div>
                 </div>

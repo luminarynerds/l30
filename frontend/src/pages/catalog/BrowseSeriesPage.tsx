@@ -124,7 +124,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
       {/* Results */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" aria-label={t('common.loading')} />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label={t('common.loading')} />
         </div>
       ) : seriesList.length > 0 ? (
         <div className="max-w-6xl mx-auto">
@@ -158,7 +158,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
 
                 {/* Content */}
                 <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
                     <Link
                       to={`/catalog?q=${encodeURIComponent(series.series)}`}
                       className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"

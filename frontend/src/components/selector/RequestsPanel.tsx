@@ -115,7 +115,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
   })
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
   }
 
   const items = queue?.items ?? []
@@ -129,10 +129,10 @@ export function RequestsPanel({ token }: { token: string | null }) {
           <p className="text-sm mt-1">{t('selectorDashboard.allPatronPurchaseRequestsHave')}</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+              <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
                 <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Patron</th>
                 <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
                 <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
@@ -241,7 +241,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
                     className={`rounded-full px-3 py-1 text-xs border transition-colors ${
                       declineReason === t.message
                         ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
-                        : 'border-earth-300 dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+                        : 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
                     }`}
                   >
                     {t.label}
@@ -256,7 +256,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('selectorDashboard.enterTheReasonForDeclining')}
             />
           </div>

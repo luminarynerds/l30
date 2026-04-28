@@ -135,7 +135,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8 gap-2 text-earth-600 dark:text-earth-300">
-        <Loader className="w-4 h-4 animate-spin" />
+        <Loader className="w-4 h-4 motion-safe:animate-spin" />
         <span>Loading pending requests...</span>
       </div>
     );
@@ -159,7 +159,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
       )}
 
       {pendingLinks.map((link) => (
-        <div key={link.id} className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
+        <div key={link.id} className="border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <h4 className="font-medium text-earth-900 dark:text-earth-50">{link.requester_name}</h4>
@@ -175,7 +175,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
           </div>
 
           {showDeclineForm === link.id ? (
-            <div className="mt-4 space-y-3 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+            <div className="mt-4 space-y-3 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">
                 Reason for declining:
               </label>
@@ -187,7 +187,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 placeholder={t('components.account.pendingLinksList.brieflyExplainWhyYouRe')}
                 maxLength={500}
                 rows={3}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
               />
               <div className="flex gap-2">
                 <button
@@ -195,7 +195,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                     setShowDeclineForm(null);
                     setDeclineReason({ ...declineReason, [link.id]: '' });
                   }}
-                  className="px-3 py-1.5 text-sm text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
+                  className="px-3 py-1.5 text-sm text-earth-700 dark:text-earth-200 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
                 >
                   Cancel
                 </button>
@@ -204,7 +204,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                   disabled={processingId === link.id}
                   className="px-3 py-1.5 text-sm text-white bg-red-600 rounded hover:bg-red-700 disabled:bg-red-400 flex items-center gap-1"
                 >
-                  {processingId === link.id && <Loader className="w-3 h-3 animate-spin" />}
+                  {processingId === link.id && <Loader className="w-3 h-3 motion-safe:animate-spin" />}
                   Confirm Decline
                 </button>
               </div>
@@ -216,7 +216,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 disabled={processingId === link.id}
                 className="flex-1 px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-green-400 flex items-center justify-center gap-2 text-sm"
               >
-                {processingId === link.id && <Loader className="w-4 h-4 animate-spin" />}
+                {processingId === link.id && <Loader className="w-4 h-4 motion-safe:animate-spin" />}
                 <CheckCircle className="w-4 h-4" />
                 Approve
               </button>

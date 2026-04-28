@@ -182,7 +182,7 @@ export default function AdminZ3950SettingsPage() {
     return (
       <AdminShell title="Z39.50 Sources">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       </AdminShell>
     );
@@ -194,14 +194,14 @@ export default function AdminZ3950SettingsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Database className="w-8 h-8 text-yellow-600" />
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            <Database className="w-8 h-8 text-lsc-orange" />
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Z39.50 Sources
             </h1>
           </div>
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Source
@@ -219,18 +219,18 @@ export default function AdminZ3950SettingsPage() {
 
         {/* Empty state */}
         {sources.length === 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-12 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-12 text-center">
             <Server className="w-12 h-12 text-earth-600 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No Z39.50 Sources Configured
             </h2>
-            <p className="text-earth-600 dark:text-earth-400 mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               Get started by seeding the default Library of Congress and OCLC WorldCat sources.
             </p>
             <button
               onClick={handleSeed}
               disabled={seeding}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
             >
               {seeding ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
               Seed Default Sources
@@ -243,12 +243,12 @@ export default function AdminZ3950SettingsPage() {
           {sources.map((source) => (
             <div
               key={source.id}
-              className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
-                    <h3 className="text-lg font-semibold text-earth-900 dark:text-white">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {source.name}
                     </h3>
                     {source.is_enabled ? (
@@ -267,11 +267,11 @@ export default function AdminZ3950SettingsPage() {
                       <X className="w-4 h-4 text-red-500" />
                     )}
                   </div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 font-mono">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                     {source.host}:{source.port}/{source.database_name}
                   </p>
                   {source.sru_url && (
-                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 truncate max-w-lg">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 truncate max-w-lg">
                       SRU: {source.sru_url}
                     </p>
                   )}
@@ -300,7 +300,7 @@ export default function AdminZ3950SettingsPage() {
                   <button
                     onClick={() => handleTest(source.id)}
                     disabled={testingId === source.id}
-                    className="p-2 text-earth-600 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+                    className="p-2 text-earth-600 hover:text-lsc-orange hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
                     title="Test Connection"
                   >
                     {testingId === source.id ? (
@@ -312,7 +312,7 @@ export default function AdminZ3950SettingsPage() {
                   {/* Edit */}
                   <button
                     onClick={() => openEditModal(source)}
-                    className="p-2 text-earth-600 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                    className="p-2 text-earth-600 hover:text-lsc-orange hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                     title="Edit"
                   >
                     <Pencil className="w-4 h-4" />
@@ -347,16 +347,16 @@ export default function AdminZ3950SettingsPage() {
       {/* Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') setModalOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="z3950-modal-title" className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-earth-200 dark:border-earth-700">
-              <h2 id="z3950-modal-title" className="text-xl font-semibold text-earth-900 dark:text-white">
+          <div role="dialog" aria-modal="true" aria-labelledby="z3950-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+              <h2 id="z3950-modal-title" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Source' : 'Add Z39.50 Source'}
               </h2>
             </div>
             <div className="p-6 space-y-4">
               {/* Name */}
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Name *
                 </label>
                 <input
@@ -364,13 +364,13 @@ export default function AdminZ3950SettingsPage() {
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
                   placeholder={t('placeholder.adminZ3950Settings.egLibraryOfCongress')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               {/* Host + Port */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Host *
                   </label>
                   <input
@@ -378,24 +378,24 @@ export default function AdminZ3950SettingsPage() {
                     value={form.host}
                     onChange={(e) => updateField('host', e.target.value)}
                     placeholder={t('placeholder.adminZ3950Settings.lx2locgov')}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Port
                   </label>
                   <input
                     type="number"
                     value={form.port}
                     onChange={(e) => updateField('port', parseInt(e.target.value) || 210)}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
               {/* Database */}
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Database Name *
                 </label>
                 <input
@@ -403,19 +403,19 @@ export default function AdminZ3950SettingsPage() {
                   value={form.database_name}
                   onChange={(e) => updateField('database_name', e.target.value)}
                   placeholder={t('placeholder.adminZ3950Settings.lcdb')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               {/* Syntax + Encoding */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Record Syntax
                   </label>
                   <select
                     value={form.syntax}
                     onChange={(e) => updateField('syntax', e.target.value)}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="USMARC">USMARC</option>
                     <option value="MARC21">MARC21</option>
@@ -424,13 +424,13 @@ export default function AdminZ3950SettingsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Encoding
                   </label>
                   <select
                     value={form.encoding}
                     onChange={(e) => updateField('encoding', e.target.value)}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="UTF-8">UTF-8</option>
                     <option value="MARC-8">MARC-8</option>
@@ -440,7 +440,7 @@ export default function AdminZ3950SettingsPage() {
               </div>
               {/* SRU URL */}
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   SRU URL
                 </label>
                 <input
@@ -448,7 +448,7 @@ export default function AdminZ3950SettingsPage() {
                   value={form.sru_url || ''}
                   onChange={(e) => updateField('sru_url', e.target.value || null)}
                   placeholder={t('placeholder.adminZ3950Settings.httpslx2locgovsrulcdb')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               {/* Auth */}
@@ -457,63 +457,63 @@ export default function AdminZ3950SettingsPage() {
                   type="checkbox"
                   checked={form.requires_auth}
                   onChange={(e) => updateField('requires_auth', e.target.checked)}
-                  className="w-4 h-4 text-yellow-600 rounded border-earth-300 focus:ring-yellow-500"
+                  className="w-4 h-4 text-lsc-orange rounded border-lsc-border focus:ring-lsc-orange"
                 />
-                <label className="text-sm font-medium text-earth-700 dark:text-earth-300">
+                <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Requires Authentication
                 </label>
               </div>
               {form.requires_auth && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Username
                     </label>
                     <input
                       type="text"
                       value={form.username || ''}
                       onChange={(e) => updateField('username', e.target.value)}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Password {editingId && '(leave blank to keep existing)'}
                     </label>
                     <input
                       type="password"
                       value={form.password || ''}
                       onChange={(e) => updateField('password', e.target.value)}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>
                 </div>
               )}
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Notes
                 </label>
                 <textarea
                   value={form.notes || ''}
                   onChange={(e) => updateField('notes', e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
             </div>
             {/* Footer */}
-            <div className="p-6 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-6 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
               >
                 {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {editingId ? 'Save Changes' : 'Add Source'}

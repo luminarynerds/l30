@@ -75,7 +75,7 @@ export default function StreamingPage() {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Play className="w-16 h-16 mx-auto mb-4 text-earth-600 dark:text-earth-300" />
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-2">{t('streaming.signInToAccessStreaming')}</h2>
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">{t('streaming.signInToAccessStreaming')}</h2>
           <p className="text-earth-600 dark:text-earth-300">
             Log in to your library account to browse and check out streaming content.
           </p>
@@ -112,7 +112,7 @@ export default function StreamingPage() {
       )}
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-earth-800 border-b sticky top-0 z-10">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex gap-6">
             {[
@@ -217,7 +217,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
   return (
     <div className="space-y-6">
       {/* Search Form */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -307,7 +307,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
             {results.length} result{results.length !== 1 ? 's' : ''} found
           </p>
           {results.length === 0 ? (
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <Search className="w-12 h-12 mx-auto mb-4 text-earth-300" />
               <p className="text-earth-600 dark:text-earth-300">{t('streaming.noResultsFoundTryA')}</p>
             </div>
@@ -318,7 +318,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
                   aria-label={`View details for ${item.title}`}
                 >
                   <div className="aspect-[2/3] bg-earth-100 dark:bg-earth-700 relative">
@@ -376,7 +376,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       {selectedItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div
-            className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="streaming-item-title"
@@ -512,9 +512,9 @@ function CheckoutsTab({
     <div className="space-y-6">
       {/* Active Checkouts */}
       <div>
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Active Checkouts</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Active Checkouts</h2>
         {checkouts.length === 0 ? (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
             <p className="text-earth-600 dark:text-earth-300">{t('streaming.youHaveNoActiveCheckouts')}</p>
             <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
@@ -524,7 +524,7 @@ function CheckoutsTab({
         ) : (
           <div className="space-y-4">
             {checkouts.map((checkout) => (
-              <div key={checkout.id} className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
+              <div key={checkout.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
                 <div className="flex gap-4">
                   <div className="w-20 h-28 bg-earth-100 dark:bg-earth-700 rounded flex-shrink-0 overflow-hidden">
                     {checkout.cover_url ? (
@@ -605,8 +605,8 @@ function CheckoutsTab({
       {/* Recent Activity */}
       {recentCheckouts.filter((c) => c.status !== 'active').length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Checkout History</h2>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow divide-y">
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Checkout History</h2>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow divide-y">
             {recentCheckouts
               .filter((c) => c.status !== 'active')
               .slice(0, 10)
@@ -645,9 +645,9 @@ function CheckoutsTab({
 function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b">
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Monthly Checkout Limits</h2>
+          <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Monthly Checkout Limits</h2>
           <p className="text-earth-600 dark:text-earth-300 mt-1">
             Your streaming checkout limits reset on the 1st of each month
           </p>

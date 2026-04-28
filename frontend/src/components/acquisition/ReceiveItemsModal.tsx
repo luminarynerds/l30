@@ -136,7 +136,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
             </div>
           ) : (
             <>
-              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 <div>
                   <p className="font-medium text-earth-900 dark:text-earth-200">{remainingItems.length} items awaiting delivery</p>
@@ -232,7 +232,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           >
             {isSubmitting ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full motion-safe:animate-spin" />
                 Processing...
               </>
             ) : (
