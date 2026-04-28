@@ -185,7 +185,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
               <Server className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Monitored Endpoints</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Monitored Endpoints</h2>
               {endpointsSummary && (
                 <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 ml-auto">{endpointsSummary.total_endpoints} total</span>
               )}

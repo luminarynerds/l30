@@ -67,7 +67,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Helpful Tips
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -107,7 +107,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <Sparkles className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Feature Highlights
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -135,7 +135,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <HelpCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Welcome Tour
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -180,7 +180,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <CheckCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Getting Started Checklist
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -227,7 +227,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <PlayCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               Redo Setup
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -251,7 +251,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-red-800 dark:text-red-200 mb-1">
+            <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-1">
               Reset All Onboarding
             </h3>
             <p className="text-sm text-red-700 dark:text-red-300 mb-4">

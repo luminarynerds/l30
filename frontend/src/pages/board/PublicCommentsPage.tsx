@@ -147,7 +147,7 @@ function PublicCommentsLanding() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{meeting.title}</h2>
+                    <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{meeting.title}</h2>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <span className="flex items-center gap-1.5">
                         <Calendar className="h-4 w-4" />
@@ -183,7 +183,7 @@ function PublicCommentsLanding() {
       <div className="mt-8 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <div className="flex items-center gap-2 mb-2">
           <Info className="h-5 w-5 text-lsc-orange" />
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
         </div>
         <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-7">
           <li>Comments are reviewed by staff before being shared with the board</li>
@@ -460,7 +460,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
 
             {/* Meeting Info */}
             <div className="bg-lsc-cream/50 dark:bg-earth-900/50 rounded-xl p-4 mb-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 {meeting.title}
               </h2>
               <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -486,7 +486,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-lsc-orange" />
-                <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
+                <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
               </div>
               <div className="space-y-4">
                 {commentPeriods.map((period) => {
@@ -538,7 +538,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
               <Info className="h-5 w-5 text-lsc-orange" />
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
             </div>
             <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <li className="flex items-start gap-2">
@@ -562,7 +562,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
 
           {/* Links */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link
                 to={`/board/meetings/${meetingId}`}

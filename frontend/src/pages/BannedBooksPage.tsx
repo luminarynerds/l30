@@ -249,7 +249,7 @@ export default function BannedBooksPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                       {resource.title}
                     </h3>
                     {resource.description && (
@@ -340,7 +340,7 @@ export default function BannedBooksPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
                       {getOutcomeIcon(challenge.outcome)}
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {challenge.public_title || challenge.title}
                       </h3>
                     </div>
@@ -620,7 +620,7 @@ export default function BannedBooksPage() {
               <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 National Ban Tracker
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -637,7 +637,7 @@ export default function BannedBooksPage() {
               <Megaphone className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 Take Action
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">

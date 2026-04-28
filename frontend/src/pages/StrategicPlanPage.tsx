@@ -256,13 +256,13 @@ export default function StrategicPlanPage() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {plan.mission && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Mission</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Mission</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{plan.mission}</p>
             </div>
           )}
           {plan.vision && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Vision</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Vision</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{plan.vision}</p>
             </div>
           )}
@@ -271,7 +271,7 @@ export default function StrategicPlanPage() {
 
       {/* Progress Overview */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 mb-8">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BarChart3 className="h-5 w-5" />
           Overall Progress
         </h2>
@@ -318,7 +318,7 @@ export default function StrategicPlanPage() {
       {/* Goals List */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
           {isStaff && (
             <button
               onClick={() => setShowNewGoal(true)}
@@ -476,7 +476,7 @@ export default function StrategicPlanPage() {
       {/* Values */}
       {plan.values && plan.values.length > 0 && (
         <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Our Core Values</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Our Core Values</h2>
           <div className="flex flex-wrap gap-3">
             {plan.values.map((value, i) => (
               <span

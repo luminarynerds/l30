@@ -76,7 +76,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 key={category.category}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
               >
-                <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">{category.title}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">{category.title}</h3>
                 <ul className="space-y-2">
                   {category.links.map((link) => (
                     <li key={link.name}>

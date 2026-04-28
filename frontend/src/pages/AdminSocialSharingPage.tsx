@@ -194,7 +194,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             ) : config ? (
               <div className="space-y-6">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">General Settings</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">General Settings</h3>
                   <ToggleRow
                     label="Social Sharing Enabled"
                     description="Enable or disable all social sharing features"
@@ -216,7 +216,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 </div>
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Platform Settings</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Platform Settings</h3>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       Bluesky Handle
@@ -268,7 +268,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 </div>
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">UTM Tracking</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">UTM Tracking</h3>
                   <ToggleRow
                     label="Enable UTM Tracking"
                     description="Add UTM parameters to shared links"
@@ -333,7 +333,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
               </StatGrid>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Shares by Platform
                 </h3>
                 <div className="space-y-3">
@@ -352,7 +352,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Most Shared Items
                 </h3>
                 {stats.most_shared_items.length === 0 ? (

@@ -238,7 +238,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold">
+                    <h3 className="font-serif font-semibold">
                       {availableTypes.find((ft: FeedbackType) => ft.key === item.feedback_type)
                         ?.label || item.feedback_type}
                     </h3>
@@ -282,7 +282,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
         {/* Feedback Stats */}
         {feedback && feedback.length > 0 && (
           <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-900 rounded-lg">
-            <h3 className="font-semibold mb-3">Feedback Summary</h3>
+            <h3 className="font-serif font-semibold mb-3">Feedback Summary</h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Responses</p>

@@ -37,7 +37,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
       {selectedUrl && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               History for: <span className="text-lsc-orange break-all">{selectedUrl}</span>
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

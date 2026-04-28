@@ -51,7 +51,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
             <Activity className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Session: {session.session_code}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

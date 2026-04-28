@@ -188,7 +188,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
               ) : config ? (
                 <div className="space-y-6">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Provider Status
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -245,7 +245,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Settings</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Settings</h3>
                     <ToggleRow
                       label="SMS Enabled"
                       description="Enable or disable SMS notifications"
@@ -335,7 +335,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
           {activeTab === 'templates' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">SMS Templates</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">SMS Templates</h3>
               </div>
               {templates.length === 0 ? (
                 <div className="p-8 text-center">

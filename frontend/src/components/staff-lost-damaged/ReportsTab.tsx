@@ -60,7 +60,7 @@ export function ReportsTab({
     <div className="space-y-6">
       {/* Financial Summary */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <DollarSign className="w-5 h-5" /> Financial Summary
         </h3>
         {financialLoading ? (
@@ -101,7 +101,7 @@ export function ReportsTab({
 
       {/* Inventory Summary */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Package className="w-5 h-5" /> Inventory Summary
         </h3>
         {inventoryLoading ? (
@@ -135,7 +135,7 @@ export function ReportsTab({
       {/* Charges by Type */}
       {chargesByType && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5" /> Charges by Type
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -162,7 +162,7 @@ export function ReportsTab({
       {/* Patron Risk Report */}
       {patronRiskData && patronRiskData.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" /> High-Risk Patrons
           </h3>
           <div className="overflow-x-auto">

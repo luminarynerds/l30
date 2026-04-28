@@ -80,7 +80,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             <CalendarDays className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {MONTH_NAMES[currentMonth]} {currentYear}
             </h3>
           </div>

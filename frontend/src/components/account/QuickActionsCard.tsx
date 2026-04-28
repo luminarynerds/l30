@@ -108,7 +108,7 @@ function QuickAction({
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
             {title}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">

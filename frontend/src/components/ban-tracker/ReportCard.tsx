@@ -12,7 +12,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
+          <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
             {report.title}
           </h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">

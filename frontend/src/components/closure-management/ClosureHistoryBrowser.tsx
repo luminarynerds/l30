@@ -219,7 +219,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                         {closure.reason}
                       </h4>
                       <span

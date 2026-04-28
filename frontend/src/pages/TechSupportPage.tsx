@@ -267,7 +267,7 @@ export default function TechSupportPage(): React.ReactElement {
 
             {/* Computer Lab Info */}
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
                 Free computer and internet access available during library hours. Sessions are limited to 2 hours when others are waiting.
               </p>
@@ -291,7 +291,7 @@ export default function TechSupportPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <div className="flex items-center gap-2 mb-4">
                 <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 mb-4">
                 <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">

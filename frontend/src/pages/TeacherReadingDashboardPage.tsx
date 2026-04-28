@@ -409,7 +409,7 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
   return (
     <div className="p-4 hover:bg-lsc-dark/5 dark:hover:bg-lsc-cream/5 transition-colors">
       <div className="flex items-start justify-between mb-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{program.name}</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{program.name}</h3>
         <span
           className={`px-2 py-1 text-xs rounded-full font-medium ${
             isActive

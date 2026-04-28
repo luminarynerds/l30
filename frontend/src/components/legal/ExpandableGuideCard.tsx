@@ -78,7 +78,7 @@ export default function ExpandableGuideCard({
             aria-expanded={isExpanded}
             aria-controls={`guide-panel-${guide.id}`}
           >
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
               {guide.title}
             </h3>
           </button>

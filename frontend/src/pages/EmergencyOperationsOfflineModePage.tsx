@@ -302,7 +302,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
               {offlineStatus?.affected_branches && offlineStatus.affected_branches.length > 0 && (
                 <div className="mt-6">
-                  <h4 className="font-semibold mb-3">Affected Branches</h4>
+                  <h4 className="font-serif font-semibold mb-3">Affected Branches</h4>
                   <div className="space-y-2">
                     {offlineStatus.affected_branches.map((branch: number) => (
                       <div
@@ -329,7 +329,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
               <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
@@ -351,7 +351,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4">
-              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Quick Links</h4>
+              <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Quick Links</h4>
               <div className="space-y-2">
                 <button
                   onClick={() => navigate("/emergency-operations/paper-backup")}
@@ -372,7 +372,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
         {/* Offline Instructions */}
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-300 dark:border-yellow-700 rounded-lg p-6">
-          <h3 className="font-bold text-yellow-900 dark:text-yellow-200 mb-3 flex items-center gap-2">
+          <h3 className="font-serif font-bold text-yellow-900 dark:text-yellow-200 mb-3 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" />
             Staff Instructions During Offline Mode
           </h3>

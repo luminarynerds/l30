@@ -63,7 +63,7 @@ export function WowScene() {
             >
               <div className={`bg-gradient-to-r ${f.gradient} p-4 flex items-center gap-3`}>
                 <f.icon className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-                <h4 className="font-semibold text-white">{f.title}</h4>
+                <h4 className="font-serif font-semibold text-white">{f.title}</h4>
               </div>
               <div className="p-4">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{f.detail}</p>

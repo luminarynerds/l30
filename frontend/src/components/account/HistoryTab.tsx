@@ -45,7 +45,7 @@ export function HistoryTab({
         <div className="space-y-3">
           {history.map(item => (
             <div key={item.id} className="p-4 rounded-xl bg-cream dark:bg-earth-800">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
               {item.item_author && (
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">{t('account.byAuthor')} {item.item_author}</p>
               )}

@@ -176,7 +176,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
                 <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{totalItems}</div>
@@ -184,7 +184,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-green-900 dark:text-green-200">Salvaged</h3>
+                <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Salvaged</h3>
                 <CheckCircle2 className="w-5 h-5 text-green-600" />
               </div>
               <div className="text-3xl font-bold text-green-600">{totalSalvaged}</div>
@@ -192,7 +192,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-red-200 dark:border-red-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-red-900 dark:text-red-200">Lost/Unsalvageable</h3>
+                <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">Lost/Unsalvageable</h3>
                 <AlertCircle className="w-5 h-5 text-red-600" />
               </div>
               <div className="text-3xl font-bold text-red-600">{totalLost}</div>
@@ -200,7 +200,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-purple-200 dark:border-purple-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-purple-900 dark:text-purple-200">Salvage Rate</h3>
+                <h3 className="font-serif font-semibold text-purple-900 dark:text-purple-200">Salvage Rate</h3>
                 <TrendingUp className="w-5 h-5 text-purple-600" />
               </div>
               <div className="text-3xl font-bold text-purple-600">{salvageRate}%</div>
@@ -322,7 +322,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-4">
                     {project.affected_areas.length > 0 && (
                       <div>
-                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Affected Areas:</h4>
+                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Affected Areas:</h4>
                         <div className="flex flex-wrap gap-2">
                           {project.affected_areas.map((area) => (
                             <span

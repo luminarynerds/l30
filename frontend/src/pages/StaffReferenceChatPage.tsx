@@ -121,7 +121,7 @@ export default function StaffReferenceChatPage() {
         {/* Sessions List */}
         <div className="lg:col-span-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Chat Sessions ({sessions.length})
             </h2>
           </div>
@@ -186,7 +186,7 @@ export default function StaffReferenceChatPage() {
             <>
               {/* Chat Header */}
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-orange/5 dark:bg-lsc-orange/10">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {selectedSession.agent_name} - Session
                 </h3>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-mono">

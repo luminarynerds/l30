@@ -71,7 +71,7 @@ export default function AdminMigrationWizardPage() {
         {/* Migration History */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Migration History</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Migration History</h3>
             <button
               onClick={loadHistory}
               disabled={loading}
@@ -163,7 +163,7 @@ export default function AdminMigrationWizardPage() {
 
         {/* Info Section */}
         <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-lg p-6">
-          <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-3">About Data Migrations</h3>
+          <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-3">About Data Migrations</h3>
           <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
             <li>✓ Supported sources: Sirsi/Symphony, Koha, and generic CSV files</li>
             <li>✓ All migrations are validated before execution with a dry-run preview</li>

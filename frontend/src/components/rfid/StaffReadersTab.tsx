@@ -27,7 +27,7 @@ export function StaffReadersTab({ readers, onAddReader }: Props) {
                 <div className="flex items-start gap-3">
                   {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70")}>{reader.status}</span>

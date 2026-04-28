@@ -68,7 +68,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <BookOpen className="w-7 h-7 text-amber-600" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Browse & Buy Copies</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Browse & Buy Copies</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Browse the indie catalog. Buy copies at $10 each — the full amount goes
                 directly to the author. One copy = one concurrent user.
@@ -79,7 +79,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <Users className="w-7 h-7 text-sage-600" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Patrons Borrow</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Patrons Borrow</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Patrons borrow through your library's website. They see your brand, never ours.
                 Ebook cards can be funded by your Friends group or Foundation.
@@ -90,7 +90,7 @@ export default function LibrarianConnectPage() {
                 flex items-center justify-center">
                 <Shield className="w-7 h-7 text-earth-600" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Own It Forever</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Own It Forever</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Licenses are perpetual. No expirations, no re-purchasing. Your copies are yours
                 forever.
@@ -111,7 +111,7 @@ export default function LibrarianConnectPage() {
               <div className="flex items-start gap-4">
                 <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">$10 per copy</h3>
+                  <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">$10 per copy</h3>
                   <p className="text-earth-600 dark:text-earth-400 text-sm">
                     Flat rate. Goes directly to the author (minus payment processing).
                     Buy as many copies as you need for concurrent lending.
@@ -121,7 +121,7 @@ export default function LibrarianConnectPage() {
               <div className="flex items-start gap-4">
                 <Clock className="w-6 h-6 text-sage-600 mt-1 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">Free to connect</h3>
+                  <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Free to connect</h3>
                   <p className="text-earth-600 dark:text-earth-400 text-sm">
                     Open access titles (Project Gutenberg, Standard Ebooks) are free immediately.
                     No platform fees to get started — browse the full catalog at no cost.

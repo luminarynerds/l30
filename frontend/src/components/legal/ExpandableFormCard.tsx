@@ -57,7 +57,7 @@ export default function ExpandableFormCard({
               aria-expanded={isExpanded}
               aria-controls={`form-panel-${form.id}`}
             >
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
                 {form.plain_language_title || form.title}
               </h3>
             </button>

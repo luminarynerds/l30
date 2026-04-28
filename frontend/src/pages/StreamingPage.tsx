@@ -540,7 +540,7 @@ function CheckoutsTab({
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {checkout.service_name ? formatServiceName(checkout.service_name as StreamingService) : ''} •{' '}
                       {checkout.item_content_type
@@ -669,7 +669,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                     />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{service.service_name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{service.service_name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Resets {new Date(service.limit_reset_date).toLocaleDateString()}
                     </p>
@@ -716,7 +716,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
       </div>
 
       <div className="bg-earth-50 dark:bg-earth-800/50 rounded-lg p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How Streaming Works</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How Streaming Works</h3>
         <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-3">
           <li className="flex items-start gap-2">
             <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />

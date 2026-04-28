@@ -93,7 +93,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
 
       {showForm && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
-          <h3 className="font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
+          <h3 className="font-serif font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
@@ -212,7 +212,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             <div key={s.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 flex justify-between items-start">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{s.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{s.title}</h3>
                   {s.is_ongoing && (
                     <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Ongoing</span>
                   )}

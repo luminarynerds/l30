@@ -87,7 +87,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
       <div className="space-y-4">
         {/* Email Notifications Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Email Notifications
           </h3>
           <div className="space-y-4">
@@ -228,7 +228,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 
         {/* Reminder Timing Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Reminder Timing
           </h3>
           <div className="space-y-4">
@@ -274,7 +274,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 
         {/* SMS Notifications Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Smartphone className="w-5 h-5" />
             SMS Notifications
           </h3>

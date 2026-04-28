@@ -39,7 +39,7 @@ export function StatusTab({
       <SectionCard>
         <div className="flex items-center gap-3 mb-4">
           <Cpu className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Ollama Server Status</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Ollama Server Status</h3>
           {ollamaStatus?.connected ? (
             <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
           ) : (
@@ -96,7 +96,7 @@ export function StatusTab({
 
       {stats && (
         <SectionCard>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-earth-600" /> Usage Statistics
           </h3>
           <div className="grid md:grid-cols-4 gap-4">
@@ -127,7 +127,7 @@ export function StatusTab({
       )}
 
       <SectionCard>
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Settings className="h-5 w-5" /> Server Configuration
         </h3>
         <div className="grid md:grid-cols-3 gap-4 mb-4">

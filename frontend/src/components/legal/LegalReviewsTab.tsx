@@ -14,7 +14,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
 
   return (
     <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Reviews & Moderation</h2>
+      <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Reviews & Moderation</h2>
 
       <div>
         <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Document Review Cycles</h3>

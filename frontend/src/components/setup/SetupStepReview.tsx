@@ -151,7 +151,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
       {/* Summary */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
-        <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Summary</h3>
+        <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Summary</h3>
         <dl className="space-y-3">
           <div className="flex justify-between">
             <dt className="text-sm text-earth-600 dark:text-earth-400">Library</dt>

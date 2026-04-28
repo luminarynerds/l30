@@ -83,7 +83,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
           <div className="lg:col-span-1">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm">
               <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Roles</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Roles</h3>
                 <button
                   onClick={() => setShowAddRoleModal(true)}
                   className="p-1.5 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange"
@@ -200,7 +200,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                 {/* Permissions Grid */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm">
                   <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                       <Key className="w-5 h-5" />
                       Permissions
                     </h3>

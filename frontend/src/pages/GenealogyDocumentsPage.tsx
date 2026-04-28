@@ -240,7 +240,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
           ) : documents.length === 0 ? (
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <FileText className="w-14 h-14 mx-auto text-earth-300 mb-4" />
-              <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Documents Yet</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Documents Yet</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-5 max-w-sm mx-auto">
                 Upload birth certificates, census records, photographs, letters, and other genealogy documents to build your research archive.
               </p>
@@ -590,7 +590,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
       ) : links.length === 0 ? (
         <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Link2 className="w-14 h-14 mx-auto text-earth-300 mb-4" />
-          <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Pending Matches</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Pending Matches</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-5 max-w-sm mx-auto">
             All suggested links have been reviewed, or none have been found yet. Click "Find Matches" to run the analysis.
           </p>

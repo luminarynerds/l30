@@ -288,7 +288,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</h3>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
@@ -328,7 +328,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <Heart className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Holds</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Holds</h3>
           </div>
           <div className="space-y-2">
             {data.holds.ready_for_pickup_count > 0 && (
@@ -364,7 +364,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-            <h3 className="font-semibold text-red-900 dark:text-red-100">Outstanding Fines</h3>
+            <h3 className="font-serif font-semibold text-red-900 dark:text-red-100">Outstanding Fines</h3>
           </div>
           <p className="text-lg font-bold text-red-700 dark:text-red-300">
             ${Number(data.fines.total_owed).toFixed(2)}
@@ -380,7 +380,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Reading Preferences</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Reading Preferences</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {data.reading_preferences.map((pref) => (
@@ -399,7 +399,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
           <Trophy className="w-5 h-5 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Loyalty Status</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Loyalty Status</h3>
         </div>
         <div className="flex items-center justify-between">
           <div>
@@ -438,7 +438,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {/* Staff Notes */}
       {data.staff_notes.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-lsc-orange" />
             Staff Notes
           </h3>
@@ -466,7 +466,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {/* Contact Info */}
       {(data.phone || data.language_preference || data.accessibility_needs) && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Info</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Info</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-2">
               <Mail className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />

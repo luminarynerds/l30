@@ -406,7 +406,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Average Uptime</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Average Uptime</h3>
               <div className="flex items-center gap-4">
                 <div className="relative w-20 h-20">
                   <svg className="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
@@ -448,7 +448,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Links by Source</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Links by Source</h3>
               <div className="space-y-2">
                 {Object.entries(stats.by_source).map(([source, count]) => (
                   <div key={source} className="flex items-center justify-between">

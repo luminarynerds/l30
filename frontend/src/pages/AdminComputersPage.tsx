@@ -115,7 +115,7 @@ export default function AdminComputersPage(): React.ReactElement {
               <div key={comp.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex justify-between items-start mb-3">
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
                     <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{comp.location}</p>
                   </div>
                   <div className="flex items-center gap-1">

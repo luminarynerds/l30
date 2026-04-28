@@ -69,7 +69,7 @@ export function ReadingOrderTab() {
 
       {showForm && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
-          <h3 className="font-semibold mb-4">Create Reading Order Event</h3>
+          <h3 className="font-serif font-semibold mb-4">Create Reading Order Event</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Reading order events group crossover storylines that span multiple series,
             providing patrons with a recommended reading sequence.
@@ -148,7 +148,7 @@ export function ReadingOrderTab() {
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{event.event_name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{event.event_name}</h3>
                     {event.event_type && (
                       <span className="text-xs px-2 py-0.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full capitalize">
                         {event.event_type.replace(/_/g, " ")}

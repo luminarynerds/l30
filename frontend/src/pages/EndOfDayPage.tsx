@@ -590,7 +590,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   </div>
 
                   <div className="flex-grow text-left">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{task.display_name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{task.display_name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{task.task_type}</p>
                   </div>
 
@@ -652,7 +652,7 @@ export default function EndOfDayPage(): React.ReactElement {
           <div className="space-y-4 md:space-y-4">
             {/* Session Summary */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 md:p-6">
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Session Summary</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Session Summary</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Session Code:</span>
@@ -678,7 +678,7 @@ export default function EndOfDayPage(): React.ReactElement {
             {/* Statistics */}
             {session.statistics_summary && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <BarChart3 size={20} />
                   Today's Stats
                 </h3>

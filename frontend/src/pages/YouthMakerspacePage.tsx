@@ -193,7 +193,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Youth Makerspace Hours</h3>
+              <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">Youth Makerspace Hours</h3>
               <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
                 Open Monday-Friday: 3 PM - 7 PM | Saturday: 10 AM - 4 PM | Closed Sundays. Most equipment requires certification. Sessions are free for library members!
               </p>

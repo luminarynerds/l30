@@ -72,7 +72,7 @@ export function RosterTab({
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{volunteer.user_email}</p>
                 </div>
                 <VolunteerStatusBadge status={volunteer.status} />

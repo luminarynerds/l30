@@ -112,7 +112,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     >
       <div className="flex items-center gap-3">
         {icon}
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         {statusBadge[status]}
       </div>
       {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />}

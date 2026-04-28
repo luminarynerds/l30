@@ -33,7 +33,7 @@ export function GuardrailsTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Content Guardrails</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Content Guardrails</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setBoundariesForWhatAi')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingGuardrail({ name: "", rule_type: "blocked_topic", rule_config: { keywords: [], message: "I'm not able to discuss that topic." }, applies_to_tools: [], priority: 0, enabled: true })}>
@@ -43,7 +43,7 @@ export function GuardrailsTab({
 
       {editingGuardrail && (
         <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingGuardrail.id ? "Edit Guardrail" : "New Guardrail"}
           </h4>
           <div className="space-y-4">
@@ -187,7 +187,7 @@ export function GuardrailsTab({
             <div className="flex items-center gap-3">
               <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/60"}`} />
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                   {ruleTypeLabels[g.rule_type] || g.rule_type}
                 </span>

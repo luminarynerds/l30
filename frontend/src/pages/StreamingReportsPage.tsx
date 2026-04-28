@@ -348,7 +348,7 @@ export default function StreamingReportsPage() {
 
             {/* Insights */}
             <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-              <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
+              <h3 className="font-serif font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-300">
                 <div className="flex items-start gap-2">
                   <TrendingUp className="w-5 h-5 mt-0.5 flex-shrink-0" />

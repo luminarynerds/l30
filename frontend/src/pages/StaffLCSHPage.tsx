@@ -159,7 +159,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             {/* Search Results */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Search Results
                 </h3>
               </div>
@@ -200,7 +200,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             {/* Subject Details */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Subject Details
                 </h3>
               </div>

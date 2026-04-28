@@ -219,7 +219,7 @@ export default function MigrationWizardPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
             {analysis.detected_columns.map((col) => (
               <div key={col} className="flex gap-4 items-center">
                 <div className="flex-1">
@@ -254,7 +254,7 @@ export default function MigrationWizardPage() {
       {analysis && (
         <>
           <div className="bg-earth-50 dark:bg-earth-800 p-4 rounded-lg">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">File summary:</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">File summary:</h3>
             <ul className="text-sm text-lsc-dark/70 dark:text-earth-300 space-y-1">
               <li>
                 <strong>Source system:</strong> {analysis.source_system_detected}

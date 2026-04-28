@@ -187,7 +187,7 @@ export default function CareersPage(): React.ReactElement {
             <div className="flex items-start gap-4">
               <Globe className="w-6 h-6 text-lsc-orange flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Want to explore library science further? Here are some resources to get started:
                 </p>
@@ -233,7 +233,7 @@ export default function CareersPage(): React.ReactElement {
                 <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mx-auto mb-4">
                   <value.icon className="w-6 h-6 text-sage-600 dark:text-sage-400" />
                 </div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">{value.title}</h3>
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{value.title}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{value.description}</p>
               </div>
             ))}

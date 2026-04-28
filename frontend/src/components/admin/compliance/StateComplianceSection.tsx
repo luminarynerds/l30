@@ -292,7 +292,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Configured States
                   </h3>
                 </div>
@@ -338,7 +338,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
               {/* State Details */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {selectedState ? `${selectedState} Details` : 'Select a State'}
                   </h3>
                 </div>
@@ -398,7 +398,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
           {viewMode === 'deadlines' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Upcoming Report Deadlines
                 </h3>
               </div>
@@ -444,7 +444,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
           {viewMode === 'alerts' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Unresolved Compliance Alerts
                 </h3>
               </div>

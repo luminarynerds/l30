@@ -367,7 +367,7 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
           <CardContent className="pt-4">
             <div className="flex justify-between items-start">
               <div>
-                <h4 className="font-semibold">{shift.title}</h4>
+                <h4 className="font-serif font-semibold">{shift.title}</h4>
                 <p className="text-sm text-muted-foreground">{shift.description}</p>
                 <div className="flex gap-4 mt-2 text-sm">
                   <span>📅 {new Date(shift.shift_date).toLocaleDateString()}</span>

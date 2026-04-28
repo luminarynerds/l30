@@ -219,7 +219,7 @@ export default function ProblemResolutionModal({
           {/* Context Information */}
           {Object.keys(problem.context).length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Details</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Details</h3>
               <dl className="grid grid-cols-1 gap-2 text-sm">
                 {Object.entries(problem.context).map(([key, value]) => {
                   if (Array.isArray(value)) return null // Skip arrays for now
@@ -241,7 +241,7 @@ export default function ProblemResolutionModal({
                 onClick={() => setExpandedSolutions(!expandedSolutions)}
                 className="flex items-center justify-between w-full"
               >
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggested Solutions</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Suggested Solutions</h3>
                 <MoreVertical className={`h-4 w-4 transition-transform ${expandedSolutions ? "rotate-180" : ""}`} />
               </button>
               {expandedSolutions && (
@@ -260,7 +260,7 @@ export default function ProblemResolutionModal({
           {/* Resolution Actions */}
           {!selectedAction ? (
             <div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Available Actions</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Available Actions</h3>
               <div className="grid grid-cols-1 gap-2">
                 {problem.actions.map((action) => {
                   const IconComponent = ActionIcons[action.icon] || CheckCircle
@@ -293,7 +293,7 @@ export default function ProblemResolutionModal({
                 ← Back to actions
               </button>
 
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{selectedAction.label}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{selectedAction.label}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{selectedAction.description}</p>
 
               {selectedAction.required_input && (

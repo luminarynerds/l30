@@ -72,7 +72,7 @@ Skill Level: ${booking.skill_level}
         <div className="space-y-6 py-4">
           {/* Booking Details */}
           <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-earth-900 dark:text-earth-200">Session Details</h3>
+            <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200">Session Details</h3>
 
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">

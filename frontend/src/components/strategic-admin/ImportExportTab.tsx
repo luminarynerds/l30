@@ -12,7 +12,7 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
   return (
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Download className="h-5 w-5" />
           Export Plan
         </h2>
@@ -29,7 +29,7 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Upload className="h-5 w-5" />
           Import Plan
         </h2>

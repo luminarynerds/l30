@@ -75,7 +75,7 @@ export function BatchOperationTab({
       </div>
 
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Zap className="w-4 h-4" />Scan Tags
         </h3>
         <div className="flex gap-2 mb-4">
@@ -116,7 +116,7 @@ export function BatchOperationTab({
 
       {results.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
           {results.map((result, idx) => (
             <div key={idx} className={"flex items-center justify-between p-3 rounded-lg " + (result.success ? "bg-green-50 dark:bg-green-900/20" : "bg-red-50 dark:bg-red-900/20")}>
               <div className="flex items-center gap-3">

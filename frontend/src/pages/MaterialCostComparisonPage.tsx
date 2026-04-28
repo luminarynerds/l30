@@ -348,7 +348,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
           <div className="flex items-start gap-3">
             <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" />
             <div>
-              <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light mb-1">
+              <h3 className="font-serif font-semibold text-earth-800 dark:text-lsc-orange-light mb-1">
                 About This Data
               </h3>
               <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{data.methodology_note}</p>
@@ -436,7 +436,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
         {/* Footer note */}
         <footer className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
           <div className="bg-sage-50 dark:bg-sage-900/20 rounded-xl p-5">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Why Transparency Matters
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

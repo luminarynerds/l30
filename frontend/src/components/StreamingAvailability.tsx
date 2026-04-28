@@ -149,7 +149,7 @@ export default function StreamingAvailability({
     <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-100 dark:border-purple-800 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Play className="w-5 h-5 text-purple-600" />
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Available</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Available</h3>
       </div>
 
       <div className="space-y-3">

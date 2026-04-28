@@ -153,7 +153,7 @@ function TransactionForm({
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 space-y-3">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
         <Plus size={18} /> Record Transaction
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -534,7 +534,7 @@ export default function CashDrawerPage() {
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="text-amber-600 flex-shrink-0 mt-1" size={24} />
                   <div className="flex-1">
-                    <h3 className="font-bold text-amber-800 dark:text-amber-300">
+                    <h3 className="font-serif font-bold text-amber-800 dark:text-amber-300">
                       Manager Approval Required
                     </h3>
                     <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
@@ -649,7 +649,7 @@ export default function CashDrawerPage() {
                 {/* Transaction List */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
                   <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       Transactions ({summary?.transaction_count || 0})
                     </h3>
                     <button
@@ -826,7 +826,7 @@ export default function CashDrawerPage() {
         {tab === "history" && selectedDrawerId && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Session History
               </h3>
             </div>

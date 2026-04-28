@@ -220,7 +220,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
                   Recommended
                 </span>
               )}
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-1">{p.title}</h3>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">{p.title}</h3>
               <p className="text-sm text-earth-600 dark:text-earth-400">{p.desc}</p>
             </button>
           )

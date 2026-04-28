@@ -132,7 +132,7 @@ function WhiteLabelTab({
             <div className="grid gap-6 md:grid-cols-2">
               {/* Branding Colors */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Branding Colors
                 </h3>
                 <div className="space-y-4">
@@ -171,7 +171,7 @@ function WhiteLabelTab({
 
               {/* Domain & URLs */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Domain Settings
                 </h3>
                 <div className="space-y-4">
@@ -220,7 +220,7 @@ function WhiteLabelTab({
 
               {/* Logos & Images */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Logos & Images
                 </h3>
                 <div className="space-y-4">
@@ -283,7 +283,7 @@ function WhiteLabelTab({
 
               {/* Display Options */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Display Options
                 </h3>
                 <div className="space-y-3">

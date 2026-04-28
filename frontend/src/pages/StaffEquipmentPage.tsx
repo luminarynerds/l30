@@ -639,7 +639,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "checkouts" && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Active Checkouts</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Active Checkouts</h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               View and manage equipment checkouts. Use the Circulation page to process returns.
             </p>
@@ -652,7 +652,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "reservations" && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Equipment Reservations</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Equipment Reservations</h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               View and manage equipment reservations from patrons.
             </p>
@@ -666,7 +666,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         {activeTab === "maintenance" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Maintenance Schedule</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Maintenance Schedule</h3>
               <button
                 onClick={() => {
                   setMaintenanceForm({
@@ -734,7 +734,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         {activeTab === "alerts" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Alerts</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Alerts</h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => processOverdueMutation.mutate()}
@@ -834,7 +834,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "reports" && (
           <div className="space-y-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Reports</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Reports</h3>
 
             {summaryData && (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

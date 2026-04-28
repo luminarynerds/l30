@@ -441,7 +441,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === "Escape") setShowCreateModal(false); }}>
               <div role="dialog" aria-modal="true" aria-labelledby="pr-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                  <h3 id="pr-modal-title" className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 id="pr-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Log New Public Records Request
                   </h3>
                   <button

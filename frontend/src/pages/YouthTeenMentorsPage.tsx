@@ -106,7 +106,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthTeenMentors.getMatchedWithAMentor')}</h3>
+              <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthTeenMentors.getMatchedWithAMentor')}</h3>
               <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Our Teen Tech Mentors program pairs you with experienced youth mentors in tech and STEM fields. Get personalized guidance, build projects together, and grow your skills!
               </p>

@@ -544,7 +544,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                           {don.title || 'Untitled Donation'}
                         </h3>
                         <StatusBadge status={don.status} />

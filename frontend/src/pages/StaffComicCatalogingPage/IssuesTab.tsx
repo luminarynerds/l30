@@ -148,7 +148,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
       {/* Quick Add Form */}
       {showQuickAdd && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
-          <h3 className="font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
+          <h3 className="font-serif font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
@@ -206,7 +206,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
       {/* Full Issue Form */}
       {showForm && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
-          <h3 className="font-semibold mb-4">Create Issue (Full Entry)</h3>
+          <h3 className="font-serif font-semibold mb-4">Create Issue (Full Entry)</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>

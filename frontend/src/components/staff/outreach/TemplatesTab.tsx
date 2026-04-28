@@ -25,7 +25,7 @@ export function TemplatesTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Notification Templates</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Notification Templates</h3>
         <button
           onClick={onNew}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"

@@ -38,7 +38,7 @@ export function AvailabilityTab({ volunteers, availableOnDate, onAvailableDateCh
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryVolunteers.volunteerAvailabilityByDay')}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryVolunteers.volunteerAvailabilityByDay')}</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryVolunteers.basedOnEachVolunteerS')}</p>
         </div>
         <div className="overflow-x-auto">

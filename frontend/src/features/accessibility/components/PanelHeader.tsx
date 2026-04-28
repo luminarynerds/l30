@@ -24,7 +24,7 @@ export default function PanelHeader({
             className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
             aria-hidden="true"
           />
-          <h3 className="font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
+          <h3 className="font-serif font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
             {title}
           </h3>
         </div>

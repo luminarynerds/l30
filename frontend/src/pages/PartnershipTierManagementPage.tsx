@@ -233,7 +233,7 @@ export default function PartnershipTierManagementPage() {
                     <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{tier.pricing}</p>
                   )}
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Benefits:</h4>
+                    <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Benefits:</h4>
                     <ul className="space-y-1">
                       {tier.benefits.map((benefit, idx) => (
                         <li key={idx} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start">

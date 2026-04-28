@@ -34,7 +34,7 @@ export function CommunityValueScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <FileText className="w-4 h-4 text-rose-700" />
             Value Breakdown by Service
           </h4>

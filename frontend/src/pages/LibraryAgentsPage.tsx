@@ -283,7 +283,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                   <span className="font-bold text-lsc-orange text-lg">{item.step}</span>
                 </div>
                 <div>
-                  <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
+                  <h3 className="font-serif font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
                   <p className="text-sm text-earth-600 dark:text-earth-400 leading-relaxed">{item.desc}</p>
                 </div>
               </div>

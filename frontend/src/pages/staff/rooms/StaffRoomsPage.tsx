@@ -522,7 +522,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     >
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                             {item.equipment_code}
                           </p>
@@ -613,7 +613,7 @@ export default function StaffRoomsPage(): React.ReactElement {
           {activeTab === 'settings' && (
             <div className="space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <Settings className="w-5 h-5 text-lsc-orange" />
                   Room Booking Defaults
                 </h3>
@@ -727,7 +727,7 @@ export default function StaffRoomsPage(): React.ReactElement {
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Operating Hours
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">

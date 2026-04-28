@@ -69,7 +69,7 @@ export function MatchesTab({
               className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
             >
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
                   {match.title}
                 </h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

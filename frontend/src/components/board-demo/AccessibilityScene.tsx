@@ -47,7 +47,7 @@ export function AccessibilityScene() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-green-500" />
           Automated Accessibility Testing
         </h4>

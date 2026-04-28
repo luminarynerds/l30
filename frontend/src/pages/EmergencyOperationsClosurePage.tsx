@@ -270,7 +270,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                     {/* Notification Status */}
                     <div>
-                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-4">Notification Status</h4>
+                      <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Notification Status</h4>
 
                       <div className="space-y-3 mb-6">
                         <div
@@ -364,7 +364,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h4>
+                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{closure.closure_reason}</h4>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {new Date(closure.closure_start).toLocaleDateString()} to{" "}
                           {closure.actual_reopening

@@ -474,7 +474,7 @@ export default function BoardMotionDetailPage() {
         <div className="space-y-6">
           {/* Participants */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Participants</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Participants</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-lsc-orange/20 flex items-center justify-center">
@@ -505,7 +505,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Timeline */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <History className="h-5 w-5" />
               Timeline
             </h2>
@@ -550,7 +550,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Quick Links */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Related</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Related</h2>
             <div className="space-y-2">
               {meeting && (
                 <Link

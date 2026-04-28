@@ -614,7 +614,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
             {/* Emergency Help */}
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-              <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">{t('legalResources.needImmediateLegalHelp')}</h3>
+              <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">{t('legalResources.needImmediateLegalHelp')}</h3>
               <p className="text-red-700 dark:text-red-300 text-sm mb-4">
                 If you're facing an emergency legal situation, contact these resources:
               </p>
@@ -854,7 +854,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <div className="flex items-start gap-4">
                 <AlertCircle aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
+                  <h3 className="font-serif font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
                   <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-2">
                     <li>
                       <strong>{t('legalResources.removalIsNotGuaranteed')}</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
@@ -878,7 +878,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <div className="flex items-start gap-4">
                 <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     {t('legalResources.needHelpNavigatingRemoval', 'Need help navigating the legal resource removal process? Contact us and we\'ll do our best to guide you through it.')}
                   </p>

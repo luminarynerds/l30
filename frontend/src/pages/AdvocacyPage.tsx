@@ -188,7 +188,7 @@ function RepCard({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
               {rep.name}
             </h3>
             {rep.party && (

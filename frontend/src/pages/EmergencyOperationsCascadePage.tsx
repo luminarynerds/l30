@@ -374,7 +374,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                             {contact.level}
                           </span>
                           <div>
-                            <h4 className="font-bold text-lsc-dark dark:text-lsc-cream">{contact.contact_name}</h4>
+                            <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{contact.contact_name}</h4>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{contact.contact_role}</p>
                           </div>
                         </div>

@@ -57,7 +57,7 @@ export function DashboardTab({ dashboardStats }: Props) {
 
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
           {dashboardStats.recent_sessions.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No recent sessions</p>
           ) : (
@@ -78,7 +78,7 @@ export function DashboardTab({ dashboardStats }: Props) {
           )}
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
           {dashboardStats.recent_alerts.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>
           ) : (

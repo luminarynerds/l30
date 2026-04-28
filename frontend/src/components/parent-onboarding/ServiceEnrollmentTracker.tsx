@@ -64,7 +64,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm p-5">
       {/* Header */}
       <div className="mb-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-base">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-base">
           {enrollment.service_name}
         </h3>
         {enrollment.service_provider && (

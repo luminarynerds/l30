@@ -347,7 +347,7 @@ function DatabaseCard({
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             {database.name}
             <ExternalLink className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </h3>
@@ -395,7 +395,7 @@ function DatabaseListItem({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {database.name}
             </h3>
             {database.is_featured && (

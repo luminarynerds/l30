@@ -527,7 +527,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             <div className="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-amber-900 dark:text-amber-200">
+                <h3 className="font-serif font-semibold text-amber-900 dark:text-amber-200">
                   Hold Shelf Capacity Warning
                 </h3>
                 <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
@@ -637,7 +637,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             /* Expiring Holds View */
             <div className="rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden bg-lsc-white dark:bg-earth-800">
               <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-red-900 dark:text-red-200">
+                <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">
                   Holds Expiring in 48 Hours ({expiringHolds.total_expiring})
                 </h3>
                 <p className="text-sm text-red-800 dark:text-red-300 mt-1">
@@ -783,7 +783,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   {/* Location Header */}
                   <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                     <div>
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {locationGroup.location}
                       </h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

@@ -466,7 +466,7 @@ function PaymentPlansTab({ token }: { token: string }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center gap-3 mb-4">
           <Calendar className="h-5 w-5 text-lsc-green" />
-          <h3 className="font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
+          <h3 className="font-serif font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
         </div>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           Search for a patron to view or create payment plans. Payment plans allow patrons to pay off large fines in installments.
@@ -765,7 +765,7 @@ function AnalyticsTab({ token }: { token: string }) {
       {/* Breakdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Type</h4>
+          <h4 className="font-serif font-semibold text-earth-800 dark:text-earth-100 mb-3">By Type</h4>
           <div className="space-y-2">
             {Object.entries(analytics.fines_by_type).map(([type, count]) => (
               <div key={type} className="flex items-center justify-between">
@@ -780,7 +780,7 @@ function AnalyticsTab({ token }: { token: string }) {
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Status</h4>
+          <h4 className="font-serif font-semibold text-earth-800 dark:text-earth-100 mb-3">By Status</h4>
           <div className="space-y-2">
             {Object.entries(analytics.fines_by_status).map(([status, count]) => (
               <div key={status} className="flex items-center justify-between">

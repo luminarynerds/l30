@@ -98,7 +98,7 @@ const LibraryDashboardPage: React.FC = () => {
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 flex items-start gap-4">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-red-900 dark:text-red-100">
+              <h3 className="font-serif font-semibold text-red-900 dark:text-red-100">
                 Failed to load dashboard
               </h3>
               <p className="text-red-800 dark:text-red-200 mt-1">

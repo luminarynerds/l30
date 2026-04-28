@@ -225,7 +225,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div className="flex items-start gap-3">
           <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-green-800 dark:text-green-200 mb-1">
+            <h3 className="font-serif font-semibold text-green-800 dark:text-green-200 mb-1">
               We found resources for your situation
             </h3>
             <p className="text-sm text-green-700 dark:text-green-300">
@@ -241,7 +241,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div>
           <div className="flex items-center gap-2 mb-4">
             <FileText className="w-5 h-5 text-lsc-orange" />
-            <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Recommended Forms ({results.recommended_forms.length})
             </h2>
           </div>
@@ -293,7 +293,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div>
           <div className="flex items-center gap-2 mb-4">
             <FileText className="w-5 h-5 text-purple-600" />
-            <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Form Packets ({results.recommended_packets.length})
             </h2>
           </div>
@@ -332,7 +332,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div>
           <div className="flex items-center gap-2 mb-4">
             <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-            <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Recommended Guides ({results.recommended_guides.length})
             </h2>
           </div>
@@ -366,7 +366,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {/* Printable Checklist */}
       {results.printable_checklist && results.printable_checklist.length > 0 && (
         <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">Your Checklist</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">Your Checklist</h3>
           <div className="space-y-2">
             {(results.printable_checklist as Array<{ item: string; form_number?: string; completed: boolean }>).map((item, idx) => (
               <div key={idx} className="flex items-center gap-3 text-sm text-lsc-dark dark:text-earth-50">
@@ -388,7 +388,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
 
       {/* Next Steps */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">Need More Help?</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">Need More Help?</h3>
         <div className="grid sm:grid-cols-2 gap-3">
           <a
             href="/legal"

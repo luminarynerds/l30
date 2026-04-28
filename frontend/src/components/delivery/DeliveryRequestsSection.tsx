@@ -140,7 +140,7 @@ export const DeliveryRequestsSection: React.FC<
               <div className="flex items-start gap-3">
                 <div>{STATUS_ICONS[request.status]}</div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {request.item_title || 'Unknown Item'}
                   </h3>
                   {request.item_author && (

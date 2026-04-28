@@ -179,7 +179,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {profiles.length === 0 ? (
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <Dna className="w-14 h-14 mx-auto text-earth-300 mb-4" />
-              <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('genealogyDNA.noDnaProfilesYet')}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('genealogyDNA.noDnaProfilesYet')}</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-5 max-w-sm mx-auto">
                 Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
               </p>
@@ -277,7 +277,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Matches for {getPersonName(selectedProfile.person_id)}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -300,7 +300,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
               ) : profileMatches.length === 0 ? (
                 <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                   <Users className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                  <h3 className="font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Matches Recorded</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No Matches Recorded</h3>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4 max-w-sm mx-auto">
                     Record DNA matches from your testing platform's results. Enter shared centimorgans (cM) and segment data for relationship analysis.
                   </p>
@@ -432,7 +432,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
     <div className="space-y-6">
       {/* cM Reference Chart */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-purple-500" />
           Shared DNA Reference Chart
         </h3>
@@ -458,7 +458,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
 
       {/* Test Type Guide */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Dna className="w-4 h-4 text-purple-500" />
           DNA Test Type Guide
         </h3>
@@ -474,7 +474,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
 
       {/* External Databases */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Database className="w-4 h-4 text-earth-600" />
           Recommended DNA Databases
         </h3>

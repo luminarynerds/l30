@@ -53,7 +53,7 @@ export function ListsView({
               <div className="flex items-center gap-3 mb-2">
                 {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                 <h3
-                  className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                   onClick={() => onLoadDetail(list.id)}
                 >
                   {list.title}

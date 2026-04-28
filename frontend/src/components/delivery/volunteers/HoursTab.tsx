@@ -58,7 +58,7 @@ export function HoursTab({
   return (
     <div className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Log Volunteer Hours</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Log Volunteer Hours</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Volunteer</label>
@@ -144,7 +144,7 @@ export function HoursTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Hours for {volunteers.find((v) => v.id === hoursVolunteerId)?.user_name}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -211,7 +211,7 @@ export function HoursTab({
       {!hoursVolunteerId && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Volunteer Hours Summary</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Volunteer Hours Summary</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryVolunteers.selectAVolunteerAboveTo')}</p>
           </div>
           <div className="overflow-x-auto">

@@ -25,7 +25,7 @@ export function RoutesTab({ routes, onCreateRoute, getStatusColor }: RoutesTabPr
           <div key={route.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(route.date).toLocaleDateString()}</p>
               </div>
               <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(route.status)}`}>

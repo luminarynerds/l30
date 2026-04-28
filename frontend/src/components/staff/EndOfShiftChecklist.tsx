@@ -304,7 +304,7 @@ export function EndOfShiftChecklist() {
                     <span className="text-lg">{config.emoji}</span>
                   </div>
                   <div>
-                    <h3 className="font-semibold">{config.label}</h3>
+                    <h3 className="font-serif font-semibold">{config.label}</h3>
                     <p className="text-sm text-muted-foreground">
                       {items?.filter((i: ChecklistItem) => i.status === 'completed').length}/{items?.length} done
                     </p>

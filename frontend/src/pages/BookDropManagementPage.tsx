@@ -367,7 +367,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               {/* Active Sessions */}
               {processingHook.activeSessions.length > 0 && (
                 <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
-                  <h3 className="font-semibold text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
+                  <h3 className="font-serif font-semibold text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
                     <Activity className="w-5 h-5" />
                     Active Sessions
                   </h3>
@@ -413,7 +413,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               {/* Sessions Table Component */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Recent Sessions
                   </h3>
                 </div>

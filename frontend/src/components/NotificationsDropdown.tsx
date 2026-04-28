@@ -278,7 +278,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('notificationsDropdown.notifications')}</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('notificationsDropdown.notifications')}</h2>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}

@@ -539,42 +539,42 @@ export default function AIToolsPage(): React.ReactElement {
           </p>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.isTheSessionWipedWhen')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Transparency</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Transparency</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.canWeExplainHowThis')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Local Control</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Local Control</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesYourDataStayOn')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Equity</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Equity</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesThisWorkInSensory')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Bias Audit</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Bias Audit</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.haveWeTestedForBias')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Staff Impact</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Staff Impact</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesThisHelpOurTeam')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Patron Benefit</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Patron Benefit</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.isThisActuallyForPatrons')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reversibility</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reversibility</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.canWeTurnThisOff')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
@@ -624,7 +624,7 @@ export default function AIToolsPage(): React.ReactElement {
 
             {/* Where the Time Went */}
             <div>
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('aITools.whereTheTimeWent')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('aITools.whereTheTimeWent')}</h4>
               <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-3">
                   <span className="text-lsc-orange font-bold mt-0.5">+</span>
@@ -845,22 +845,22 @@ export default function AIToolsPage(): React.ReactElement {
           </p>
           <div className="space-y-4">
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Patty's Read-Alike Database</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Patty's Read-Alike Database</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">30 years of "if you liked X, try Y" recommendations, manually documented over 6 months</p>
               <p className="text-xs text-lsc-orange font-medium mt-1">2,847 book connections</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Community Context</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Community Context</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('aITools.localEventsSchoolSchedulesReading')}</p>
               <p className="text-xs text-lsc-orange font-medium mt-1">Updated monthly</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.masterGardenerWisdomZone')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.masterGardenerWisdomZone')}</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">5b planting guides, frost dates, local soil tips, pest identification</p>
               <p className="text-xs text-lsc-orange font-medium mt-1">{t('aITools.fromElmdaleSGardeningClub')}</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">FAQ History</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">FAQ History</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">5 years of reference desk questions, anonymized and categorized by Thel</p>
               <p className="text-xs text-lsc-orange font-medium mt-1">12,000+ Q&A pairs</p>
             </div>

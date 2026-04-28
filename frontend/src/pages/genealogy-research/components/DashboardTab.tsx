@@ -73,7 +73,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Persons */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Users className="w-4 h-4 text-earth-600" />
             Recent People
           </h3>
@@ -102,7 +102,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
         {/* Research Guidance */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-amber-500" />
             Research Suggestions
           </h3>
@@ -128,7 +128,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
       {/* Collaborators */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
           <Shield className="w-4 h-4 text-green-500" />
           Team ({dashboard.collaborator_count} member{dashboard.collaborator_count !== 1 ? 's' : ''})
         </h3>

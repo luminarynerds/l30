@@ -376,7 +376,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                       <div key={program.id} className="p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                               {program.name}
                             </h3>
                             {program.description && (

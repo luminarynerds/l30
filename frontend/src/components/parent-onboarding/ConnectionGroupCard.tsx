@@ -51,7 +51,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         </span>
 
         {/* Name */}
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-base">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-base">
           {group.name}
         </h3>
 

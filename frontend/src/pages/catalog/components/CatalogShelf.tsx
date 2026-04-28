@@ -81,7 +81,7 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
   if (quietMode) {
     return (
       <div className="mb-8">
-        <h2 className="text-base font-bold text-lsc-dark dark:text-lsc-cream mb-3">{title}</h2>
+        <h2 className="font-serif text-base font-bold text-lsc-dark dark:text-lsc-cream mb-3">{title}</h2>
         <div className="space-y-1">
           {items.map(item => (
             <Link

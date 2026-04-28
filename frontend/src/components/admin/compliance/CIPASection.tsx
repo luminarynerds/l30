@@ -358,7 +358,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
           {viewMode === 'sessions' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Active Computer Sessions
                 </h3>
               </div>
@@ -423,7 +423,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
           {viewMode === 'bypasses' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Active Filter Bypasses
                 </h3>
               </div>
@@ -467,7 +467,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
 
           {viewMode === 'reports' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Generate CIPA Compliance Report
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

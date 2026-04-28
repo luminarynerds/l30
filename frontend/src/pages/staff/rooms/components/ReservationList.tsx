@@ -49,7 +49,7 @@ export function ReservationList({
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-            <h3 className="font-semibold text-yellow-800 dark:text-yellow-300">
+            <h3 className="font-serif font-semibold text-yellow-800 dark:text-yellow-300">
               {pendingReservations.length} Pending Approval{pendingReservations.length !== 1 ? "s" : ""}
             </h3>
           </div>

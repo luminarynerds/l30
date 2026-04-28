@@ -491,13 +491,13 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           </div>
           <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
             <div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Sources</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Sources</h3>
               <p className="mb-3">
                 Ban reports are aggregated from multiple sources including PEN America's Index of
                 School Book Bans, the American Library Association's Office for Intellectual Freedom,
                 news reports, and verified staff entries. Each report includes its source for transparency.
               </p>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Definitions</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Definitions</h3>
               <ul className="space-y-1.5">
                 <li><span className="font-medium">Banned:</span> Removed entirely from a library or school</li>
                 <li><span className="font-medium">Restricted:</span> Access limited (e.g., parental permission required, moved to a different section)</li>
@@ -505,13 +505,13 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Limitations</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Limitations</h3>
               <p className="mb-3">
                 This tracker reflects publicly documented cases and may not capture every ban
                 or challenge. Many removals happen quietly without formal reporting. Data may lag
                 behind real-time events as reports are verified before publication.
               </p>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Catalog Matches</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Catalog Matches</h3>
               <p>
                 Books marked "In Our Catalog" are titles we carry at L/30 Library.
                 We believe access to challenged books is fundamental to intellectual freedom, and

@@ -135,7 +135,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
             <>
               {/* Add Resource */}
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Add Resource</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Add Resource</h4>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <input type="text" value={newResourceName} onChange={(e) => setNewResourceName(e.target.value)}
                     placeholder="Resource name" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
@@ -209,7 +209,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
           {activeTab === 'discover' && (
             <div className="space-y-4">
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">AI Resource Discovery</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">AI Resource Discovery</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Describe what kinds of community resources you're looking for and AI will suggest relevant local organizations.</p>
                 <div className="flex gap-3">
                   <input type="text" value={discoverQuery} onChange={(e) => setDiscoverQuery(e.target.value)}
@@ -226,7 +226,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
               {suggestions.length > 0 && (
                 <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggestions ({suggestions.length})</h4>
+                    <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Suggestions ({suggestions.length})</h4>
                     <button onClick={handleSaveDiscovered} disabled={selectedSuggestions.size === 0}
                       className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                       <FolderPlus className="w-4 h-4" /> Save Selected ({selectedSuggestions.size})

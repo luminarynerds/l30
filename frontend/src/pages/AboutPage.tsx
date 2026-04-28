@@ -304,7 +304,7 @@ export default function AboutPage(): React.ReactElement {
           </p>
 
           <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
@@ -332,7 +332,7 @@ export default function AboutPage(): React.ReactElement {
             </div>
             <div className="space-y-4">
               <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h3>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
@@ -357,7 +357,7 @@ export default function AboutPage(): React.ReactElement {
                 </ul>
               </div>
               <div className="bg-sage-50 dark:bg-sage-900/30 rounded-lg p-5 border border-sage-200 dark:border-sage-800">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h3>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex gap-2">
                     <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
@@ -381,7 +381,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {t('about.whyIndieAuthorsText')}
             </p>
@@ -449,21 +449,21 @@ export default function AboutPage(): React.ReactElement {
             </p>
             <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.communityShaped')}
                 </h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.listeningSessionsInformedEveryDecision')}</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.privacyFirst')}
                 </h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.sessionsAreWipedWhenYou')}</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.transparent')}
                 </h4>
@@ -498,7 +498,7 @@ export default function AboutPage(): React.ReactElement {
             </p>
 
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.whatWeWorryAboutText')}
               </p>
@@ -535,7 +535,7 @@ export default function AboutPage(): React.ReactElement {
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.accessibilityPresets')}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.accessibilityPresets')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.accessibilityPresetsText')}
               </p>
@@ -551,7 +551,7 @@ export default function AboutPage(): React.ReactElement {
               </a>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.languageLiteracy')}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.languageLiteracy')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.languageLiteracyText')}
               </p>
@@ -565,7 +565,7 @@ export default function AboutPage(): React.ReactElement {
             <div className="flex items-start gap-3">
               <Code className="w-5 h-5 text-sage-600 dark:text-sage-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                   {t('about.poweredByOpenSourceText')}
                 </p>
@@ -593,13 +593,13 @@ export default function AboutPage(): React.ReactElement {
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.ourPosition')}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.ourPosition')}</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed text-sm">
                 {t('about.ourPositionText')}
               </p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProcess')}</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProcess')}</h3>
               <ol className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-2">
                   <span className="text-lsc-orange font-bold flex-shrink-0">1.</span>
@@ -630,7 +630,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
@@ -748,7 +748,7 @@ export default function AboutPage(): React.ReactElement {
                   className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
                 >
                   <div>
-                    <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
+                    <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {formatAddress(branch)}
                     </p>

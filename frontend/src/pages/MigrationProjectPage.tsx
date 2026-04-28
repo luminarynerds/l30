@@ -375,7 +375,7 @@ export default function MigrationProjectPage() {
             {projects.length > 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
                 <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Previous Projects</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Previous Projects</h3>
                 </div>
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
                   {projects.map(p => (

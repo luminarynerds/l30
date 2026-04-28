@@ -48,7 +48,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
         <div className="flex items-start gap-3">
           {getEmergencyIcon(alert.emergency_type)}
           <div>
-            <h4 className="font-semibold capitalize">{alert.emergency_type.replace(/_/g, ' ')}</h4>
+            <h4 className="font-serif font-semibold capitalize">{alert.emergency_type.replace(/_/g, ' ')}</h4>
             <p className="text-sm opacity-75">{alert.location}</p>
           </div>
         </div>
