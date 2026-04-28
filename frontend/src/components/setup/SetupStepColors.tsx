@@ -73,7 +73,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-cream mb-2">
+      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
         Pick your style
       </h1>
       <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
@@ -116,7 +116,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                 </div>
               </div>
               <div className="px-3 pb-3 bg-lsc-white dark:bg-earth-800">
-                <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">{preset.name}</p>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{preset.name}</p>
                 <p className="text-xs text-earth-500">
                   {preset.primary} / {preset.accent}
                 </p>
@@ -133,14 +133,14 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
           onClick={() => setCustomOpen(!customOpen)}
           className="w-full flex items-center justify-between px-6 py-4 text-left"
         >
-          <span className="font-medium text-earth-900 dark:text-lsc-cream">Custom Colors</span>
+          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Custom Colors</span>
           <span className="text-sm text-earth-500">{customOpen ? 'Close' : 'Open'}</span>
         </button>
 
         {customOpen && (
           <div className="px-6 pb-6 space-y-4">
             <div className="flex items-center gap-4">
-              <label htmlFor="primary_color" className="text-sm font-medium text-earth-700 dark:text-earth-300 w-28">
+              <label htmlFor="primary_color" className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 w-28">
                 Primary color
               </label>
               <input
@@ -157,11 +157,11 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                   const v = e.target.value
                   if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, primary_color: v })
                 }}
-                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm font-mono"
+                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
               />
             </div>
             <div className="flex items-center gap-4">
-              <label htmlFor="accent_color" className="text-sm font-medium text-earth-700 dark:text-earth-300 w-28">
+              <label htmlFor="accent_color" className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 w-28">
                 Accent color
               </label>
               <input
@@ -178,7 +178,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
                   const v = e.target.value
                   if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, accent_color: v })
                 }}
-                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream text-sm font-mono"
+                className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
               />
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
         >
           Back
         </button>

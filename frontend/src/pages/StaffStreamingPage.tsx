@@ -121,7 +121,7 @@ export default function StaffStreamingPage() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   activeTab === tab.id
                     ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                    : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -178,10 +178,10 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Budget Utilization */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Budget Utilization</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Budget Utilization</h3>
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <div className="flex justify-between text-sm text-earth-600 dark:text-earth-300 mb-2">
+            <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               <span>Spent: ${parseFloat(stats.total_budget_spent).toFixed(2)}</span>
               <span>
                 Allocated: ${parseFloat(stats.total_budget_allocated).toFixed(2)}
@@ -200,7 +200,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
               />
             </div>
           </div>
-          <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
+          <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {stats.budget_utilization_percentage.toFixed(1)}%
           </div>
         </div>
@@ -209,7 +209,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Service Breakdown */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Service</h3>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">By Service</h3>
           <div className="space-y-4">
             {stats.service_stats.map((service) => (
               <div key={service.service} className="flex items-center justify-between">
@@ -226,17 +226,17 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     />
                   </div>
                   <div>
-                    <p className="font-medium text-earth-900 dark:text-earth-50">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {formatServiceName(service.service as 'palace')}
                     </p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {service.unique_patrons} patrons
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{service.checkouts} checkouts</p>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">${service.cost.toFixed(2)}</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{service.checkouts} checkouts</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">${service.cost.toFixed(2)}</p>
                 </div>
               </div>
             ))}
@@ -245,7 +245,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
         {/* Content Type Breakdown */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">By Content Type</h3>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">By Content Type</h3>
           <div className="space-y-3">
             {Object.entries(stats.checkouts_by_content_type)
               .sort(([, a], [, b]) => b - a)
@@ -260,10 +260,10 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     <ContentTypeIcon type={type} />
                     <div className="flex-1">
                       <div className="flex justify-between mb-1">
-                        <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
+                        <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                           {formatContentType(type as StreamingContentType)}
                         </span>
-                        <span className="text-sm text-earth-600 dark:text-earth-300">{count}</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{count}</span>
                       </div>
                       <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                         <div
@@ -281,11 +281,11 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Top Titles */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Top Titles</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Top Titles</h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-left text-sm text-earth-600 dark:text-earth-300 border-b">
+              <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b">
                 <th className="pb-3 font-medium">Rank</th>
                 <th className="pb-3 font-medium">Title</th>
                 <th className="pb-3 font-medium">Type</th>
@@ -295,12 +295,12 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             <tbody>
               {stats.top_titles.map((title, index) => (
                 <tr key={index} className="border-b last:border-0">
-                  <td className="py-3 text-earth-600 dark:text-earth-300">#{index + 1}</td>
-                  <td className="py-3 font-medium text-earth-900 dark:text-earth-50">{title.title}</td>
-                  <td className="py-3 text-earth-600 dark:text-earth-300">
+                  <td className="py-3 text-lsc-dark/70 dark:text-lsc-cream/70">#{index + 1}</td>
+                  <td className="py-3 font-medium text-lsc-dark dark:text-lsc-cream">{title.title}</td>
+                  <td className="py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {title.content_type ? formatContentType(title.content_type) : 'N/A'}
                   </td>
-                  <td className="py-3 text-right font-semibold text-earth-900 dark:text-earth-50">
+                  <td className="py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">
                     {title.checkouts}
                   </td>
                 </tr>
@@ -312,7 +312,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Daily Trend */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Daily Checkouts Trend</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Daily Checkouts Trend</h3>
         <div className="h-64 flex items-end gap-1">
           {stats.checkouts_trend.slice(-30).map((day) => {
             const maxCheckouts = Math.max(...stats.checkouts_trend.map((d) => d.checkouts), 1)
@@ -333,7 +333,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             )
           })}
         </div>
-        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-300 mt-2">
+        <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
           <span>30 days ago</span>
           <span>Today</span>
         </div>
@@ -382,8 +382,8 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b flex items-center justify-between">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Budgets</h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
           </div>
           <button
             onClick={() => setShowCreate(!showCreate)}
@@ -397,11 +397,11 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
           <div className="p-6 border-b bg-earth-50 dark:bg-earth-900/50">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
-                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Service</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Service</label>
                 <select
                   value={createForm.service_config_id}
                   onChange={(e) => setCreateForm({ ...createForm, service_config_id: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 >
                   <option value="">Select service...</option>
                   {configs.map((c) => (
@@ -412,23 +412,23 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Monthly Amount ($)</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Monthly Amount ($)</label>
                 <input
                   type="number"
                   step="0.01"
                   value={createForm.monthly_amount}
                   onChange={(e) => setCreateForm({ ...createForm, monthly_amount: e.target.value })}
                   placeholder="0.00"
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Fiscal Year</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fiscal Year</label>
                 <input
                   type="text"
                   value={createForm.fiscal_year}
                   onChange={(e) => setCreateForm({ ...createForm, fiscal_year: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 />
               </div>
             </div>
@@ -443,7 +443,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
               </button>
               <button
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
+                className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
               >
                 Cancel
               </button>
@@ -452,7 +452,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
         )}
         <div className="divide-y">
           {budgets.length === 0 ? (
-            <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               <DollarSign className="w-12 h-12 mx-auto mb-4 text-earth-300" />
               <p>{t('staffStreaming.noBudgetsConfiguredYet')}</p>
               <p className="text-sm">{t('staffStreaming.contactAnAdministratorToSet')}</p>
@@ -478,12 +478,12 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                         />
                       </div>
                       <div>
-                        <h4 className="font-medium text-earth-900 dark:text-earth-50">
+                        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {budget.service_name
                             ? formatServiceName(budget.service_name as 'palace')
                             : 'Unknown Service'}
                         </h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           FY {budget.fiscal_year}
                           {budget.fiscal_month && ` - Month ${budget.fiscal_month}`}
                         </p>
@@ -513,26 +513,26 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">Allocated</p>
-                      <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allocated</p>
+                      <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         ${parseFloat(budget.allocated_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">Spent</p>
-                      <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Spent</p>
+                      <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         ${parseFloat(budget.spent_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">Remaining</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Remaining</p>
                       <p className="text-lg font-semibold text-green-600">
                         ${parseFloat(budget.remaining_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">Checkouts</p>
-                      <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts</p>
+                      <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         {budget.current_checkouts}
                         {budget.max_checkouts && ` / ${budget.max_checkouts}`}
                       </p>
@@ -622,14 +622,14 @@ function SettingsTab({
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b">
-          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Service Configurations</h3>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Service Configurations</h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Manage streaming service API connections and settings
           </p>
         </div>
         <div className="divide-y">
           {configs.length === 0 ? (
-            <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               <Settings className="w-12 h-12 mx-auto mb-4 text-earth-300" />
               <p>{t('staffStreaming.noStreamingServicesConfiguredYet')}</p>
             </div>
@@ -639,7 +639,7 @@ function SettingsTab({
                 {editingId === config.id ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50">
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {formatServiceName(config.service)}
                       </h4>
                       <div className="flex items-center gap-2">
@@ -653,7 +653,7 @@ function SettingsTab({
                         </button>
                         <button
                           onClick={cancelEdit}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 text-sm"
+                          className="flex items-center gap-1 px-3 py-1.5 bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 text-sm"
                         >
                           <X className="w-3.5 h-3.5" />
                           Cancel
@@ -667,44 +667,44 @@ function SettingsTab({
                         onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
                         className="w-4 h-4 rounded border-lsc-border text-blue-600 focus:ring-blue-500"
                       />
-                      <span className="text-sm text-earth-700 dark:text-earth-200">Active</span>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">API Base URL</label>
+                        <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">API Base URL</label>
                         <input
                           type="text"
                           value={editForm.api_base_url}
                           onChange={(e) => setEditForm({ ...editForm, api_base_url: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Library ID</label>
+                        <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Library ID</label>
                         <input
                           type="text"
                           value={editForm.library_id}
                           onChange={(e) => setEditForm({ ...editForm, library_id: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Cost per Checkout</label>
+                        <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Cost per Checkout</label>
                         <input
                           type="number"
                           step="0.01"
                           value={editForm.cost_per_checkout}
                           onChange={(e) => setEditForm({ ...editForm, cost_per_checkout: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Web Deep Link Template</label>
+                        <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Web Deep Link Template</label>
                         <input
                           type="text"
                           value={editForm.web_deep_link_template}
                           onChange={(e) => setEditForm({ ...editForm, web_deep_link_template: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
                         />
                       </div>
                     </div>
@@ -725,10 +725,10 @@ function SettingsTab({
                       />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50">
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {formatServiceName(config.service)}
                       </h4>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Library ID: {config.library_id || 'Not configured'}
                       </p>
                     </div>
@@ -736,7 +736,7 @@ function SettingsTab({
                   <div className="flex items-center gap-4">
                         <button
                           onClick={() => startEdit(config)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           Edit
@@ -745,14 +745,14 @@ function SettingsTab({
                       className={`px-3 py-1 rounded-full text-sm font-medium ${
                         config.is_active
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                          : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >
                       {config.is_active ? 'Active' : 'Inactive'}
                     </span>
                     <div className="text-right">
-                      <p className="text-sm text-earth-600 dark:text-earth-300">Cost per checkout</p>
-                      <p className="font-semibold text-earth-900 dark:text-earth-50">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Cost per checkout</p>
+                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         ${parseFloat(config.cost_per_checkout).toFixed(2)}
                       </p>
                     </div>
@@ -760,14 +760,14 @@ function SettingsTab({
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-earth-600 dark:text-earth-300">API Base URL</p>
-                    <p className="text-earth-900 dark:text-earth-50 font-mono text-xs truncate" title={config.api_base_url}>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">API Base URL</p>
+                    <p className="text-lsc-dark dark:text-lsc-cream font-mono text-xs truncate" title={config.api_base_url}>
                       {config.api_base_url}
                     </p>
                   </div>
                   <div>
-                    <p className="text-earth-600 dark:text-earth-300">Last Updated</p>
-                    <p className="text-earth-900 dark:text-earth-50">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Last Updated</p>
+                    <p className="text-lsc-dark dark:text-lsc-cream">
                       {new Date(config.updated_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -809,8 +809,8 @@ function StatCard({
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{label}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{value}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
         </div>
       </div>
     </div>
@@ -834,7 +834,7 @@ function ContentTypeIcon({ type }: { type: string }) {
   return (
 
     <AdminShell title="Streaming Services">    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
-      <Icon className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+      <Icon className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     </div>
   </AdminShell>
   )

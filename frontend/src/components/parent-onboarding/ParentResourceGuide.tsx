@@ -100,7 +100,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
         <div className="p-5 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="text-lg font-serif font-semibold text-earth-900 dark:text-earth-100">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('parentOnboarding.resourceGuide', 'Parent Resource Guide')}
             </h2>
           </div>
@@ -137,7 +137,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
                           {section.icon}
                         </span>
                       )}
-                      <h3 className="font-semibold text-earth-900 dark:text-earth-100">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {section.title}
                       </h3>
                       <span className="text-xs text-earth-600 dark:text-earth-400 ml-1">

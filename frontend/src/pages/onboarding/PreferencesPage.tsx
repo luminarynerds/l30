@@ -95,7 +95,7 @@ export default function PreferencesPage(): React.ReactElement {
           <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             What do you enjoy reading?
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Pick at least 3 genres so we can personalize your recommendations.
           </p>
         </div>

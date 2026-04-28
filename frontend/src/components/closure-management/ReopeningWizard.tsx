@@ -94,15 +94,15 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
     return (
       <div className="text-center py-12">
         <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
-        <h3 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">Reopening Scheduled!</h3>
-        <p className="text-earth-600 dark:text-earth-300 mb-6">
+        <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reopening Scheduled!</h3>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           Your reopening announcement is scheduled for{' '}
           <span className="font-medium">
             {reopeningDateTime.toLocaleDateString()} at{' '}
             {reopeningDateTime.toLocaleTimeString()}
           </span>
         </p>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-6 max-w-md mx-auto">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
           Patrons will be notified via email, SMS, and social media when your
           library reopens.
         </p>
@@ -132,15 +132,15 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   step === s.id
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : s.id === 'confirm'
-                    ? 'text-earth-600 dark:text-earth-300'
-                    : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
+                    ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-earth-100'
                 }`}
               >
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
                     step === s.id
                       ? 'bg-lsc-orange text-white'
-                      : 'bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200'
+                      : 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                 >
                   {s.icon}
@@ -165,17 +165,17 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'message' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Craft Your Reopening Message
               </h3>
-              <p className="text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Let your patrons know you're back and ready to serve them!
               </p>
             </div>
 
             {/* Templates */}
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-3">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Start with a template:
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -185,7 +185,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                     onClick={() => setAnnouncement(template.text)}
                     className="text-left px-3 py-2 border border-lsc-border dark:border-earth-700 rounded hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 hover:border-lsc-border transition text-sm"
                   >
-                    <p className="font-medium text-earth-900 dark:text-earth-50">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {template.label}
                     </p>
                   </button>
@@ -195,7 +195,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
 
             {/* Message Editor */}
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Your announcement:
               </label>
               <textarea
@@ -205,7 +205,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
                 placeholder={'Write your reopening announcement here...'}
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 {announcement.length} characters
               </p>
             </div>
@@ -215,10 +215,10 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'timing' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 When to Announce Reopening?
               </h3>
-              <p className="text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Choose when your reopening announcement should be sent out.
               </p>
             </div>
@@ -230,7 +230,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Send announcement at:
               </label>
               <div className="flex gap-3 items-center">
@@ -238,9 +238,9 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   type="date"
                   value={closureEndDate}
                   disabled
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded bg-earth-50 dark:bg-earth-900 text-earth-700 dark:text-earth-200"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded bg-earth-50 dark:bg-earth-900 text-lsc-dark/70 dark:text-lsc-cream/70"
                 />
-                <span className="text-earth-600 dark:text-earth-300">at</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">at</span>
                 <input
                   type="time"
                   value={scheduledTime}
@@ -268,22 +268,22 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'preview' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Preview
               </h3>
-              <p className="text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Here's how your announcement will appear to patrons:
               </p>
             </div>
 
             {/* Email Preview */}
             <div>
-              <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Email:</p>
+              <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Email:</p>
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 space-y-2 max-h-64 overflow-y-auto">
-                <p className="font-bold text-earth-900 dark:text-earth-50 text-sm">
+                <p className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
                   Subject: We're Reopened!
                 </p>
-                <div className="border-t border-lsc-border dark:border-earth-700 pt-3 text-sm text-earth-700 dark:text-earth-200">
+                <div className="border-t border-lsc-border dark:border-earth-700 pt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <p className="mb-3">Dear Valued Patron,</p>
                   <p className="whitespace-pre-wrap mb-3">{announcement}</p>
                   <p>{'Visit us during our regular business hours.'}</p>
@@ -294,7 +294,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
 
             {/* SMS Preview */}
             <div>
-              <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">SMS:</p>
+              <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">SMS:</p>
               <div className="bg-earth-900 text-white rounded-lg p-4 max-w-xs text-sm">
                 <p>We're reopened! {announcement.substring(0, 80)}...</p>
               </div>
@@ -305,35 +305,35 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         {step === 'confirm' && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Confirm Reopening Schedule
               </h3>
-              <p className="text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Review your reopening announcement details:
               </p>
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg space-y-4 p-4">
               <div>
-                <p className="text-sm font-medium text-earth-700 dark:text-earth-200">Message:</p>
-                <p className="text-sm text-earth-900 dark:text-earth-50 mt-1">{announcement}</p>
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Message:</p>
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{announcement}</p>
               </div>
 
               <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-                <p className="text-sm font-medium text-earth-700 dark:text-earth-200">
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Scheduled for:
                 </p>
-                <p className="text-sm text-earth-900 dark:text-earth-50 mt-1">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">
                   {reopeningDateTime.toLocaleDateString()} at{' '}
                   {reopeningDateTime.toLocaleTimeString()}
                 </p>
               </div>
 
               <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-                <p className="text-sm font-medium text-earth-700 dark:text-earth-200">
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Notifications:
                 </p>
-                <ul className="text-sm text-earth-900 dark:text-earth-50 mt-2 space-y-1">
+                <ul className="text-sm text-lsc-dark dark:text-lsc-cream mt-2 space-y-1">
                   <li>✓ Email to all patrons</li>
                   <li>✓ SMS to opted-in patrons</li>
                   <li>✓ Social media post</li>
@@ -350,7 +350,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         <button
           onClick={handlePrev}
           disabled={step === 'message'}
-          className="flex items-center gap-2 px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
@@ -359,7 +359,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         <button
           onClick={handleNext}
           disabled={step === 'confirm'}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
         >
           Next
           <ChevronRight className="w-4 h-4" />

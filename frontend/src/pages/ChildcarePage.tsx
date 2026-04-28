@@ -179,7 +179,7 @@ export default function ChildcarePage() {
                   </p>
                 )}
 
-                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex-1">
+                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
                     {formatDate(session.date)}

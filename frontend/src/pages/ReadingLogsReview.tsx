@@ -265,7 +265,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                               </p>
                             )}
                             {log.notes && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 italic">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 italic">
                                 "{log.notes}"
                               </p>
                             )}
@@ -433,7 +433,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Reject Reading Log
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Please provide a reason for rejection (optional but helpful):
             </p>
             <textarea

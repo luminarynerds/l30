@@ -27,7 +27,7 @@ export function ApplicationsTab({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder={t('placeholder.homeDeliveryManagement.searchPatrons')}
@@ -56,11 +56,11 @@ export function ApplicationsTab({
         <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
           <thead className="bg-earth-50 dark:bg-earth-900">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Patron</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Submitted</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Frequency</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Actions</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Patron</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Submitted</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Frequency</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -68,8 +68,8 @@ export function ApplicationsTab({
               <tr key={app.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                 <td className="px-6 py-4">
                   <div>
-                    <p className="font-medium text-earth-900 dark:text-earth-50">{app.patron_name}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{app.patron_library_card}</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{app.patron_name}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{app.patron_library_card}</p>
                   </div>
                 </td>
                 <td className="px-6 py-4">
@@ -77,10 +77,10 @@ export function ApplicationsTab({
                     {app.status.replace('_', ' ')}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date(app.submitted_at).toLocaleDateString()}
                 </td>
-                <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300 capitalize">
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                   {app.preferred_frequency.replace('_', ' ')}
                 </td>
                 <td className="px-6 py-4">
@@ -97,7 +97,7 @@ export function ApplicationsTab({
             ))}
             {applications.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-earth-600 dark:text-earth-300">
+                <td colSpan={5} className="px-6 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                   No applications found
                 </td>
               </tr>

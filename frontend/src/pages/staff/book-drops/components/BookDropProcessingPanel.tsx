@@ -155,7 +155,7 @@ const NoSession: React.FC<NoSessionProps> = ({
       <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         No Active Session
       </h3>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Start a new session or select an active session to process returns
       </p>
       <div className="flex justify-center gap-3">

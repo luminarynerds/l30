@@ -55,9 +55,9 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ElementType; 
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="bg-lsc-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="text-xl font-bold text-gray-900 dark:text-lsc-cream">{value}</p>
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700">
+      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
+      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
     </div>
   )
 }
@@ -85,8 +85,8 @@ function CategoryCard({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
-      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5">
+      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-2">
         <Icon size={16} />
         {config.label}
       </h3>
@@ -179,7 +179,7 @@ export default function CommunityOutcomesDashboardPage() {
               className={`px-3 py-1.5 text-sm rounded-lg border ${
                 preset === p.key
                   ? 'bg-lsc-orange text-white border-lsc-orange'
-                  : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                  : 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
               {p.label}
@@ -190,7 +190,7 @@ export default function CommunityOutcomesDashboardPage() {
           <select
             value={branchId ?? ''}
             onChange={(e) => setBranchId(e.target.value ? Number(e.target.value) : undefined)}
-            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+            className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
           >
             <option value="">All Branches</option>
             {branches.map((b: { id: number; name: string }) => (
@@ -198,7 +198,7 @@ export default function CommunityOutcomesDashboardPage() {
             ))}
           </select>
         )}
-        <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">
+        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 ml-auto">
           <Calendar size={12} className="inline mr-1" />
           {range.start} to {range.end}
         </span>
@@ -220,7 +220,7 @@ export default function CommunityOutcomesDashboardPage() {
           ))}
         </div>
       ) : (
-        <p className="text-center text-gray-500 dark:text-gray-400 py-12">
+        <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/70 py-12">
           No data available for the selected period.
         </p>
       )}

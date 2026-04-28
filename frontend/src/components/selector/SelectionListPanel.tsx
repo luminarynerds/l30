@@ -239,7 +239,7 @@ export function SelectionListPanel() {
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         item.priority === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
-                          : item.priority === 'low' ? 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300'
+                          : item.priority === 'low' ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70'
                           : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                       }`}>
                         {item.priority}

@@ -188,7 +188,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                         activeTab === item.id
                           ? "bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light"
-                          : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
                       }`}
                     >
                       {item.icon}
@@ -208,7 +208,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "content-flags"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Flag aria-hidden="true" className="w-5 h-5" />
@@ -219,7 +219,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "audit-logs"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <ScrollText aria-hidden="true" className="w-5 h-5" />
@@ -230,7 +230,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "patron-segmentation"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Tags aria-hidden="true" className="w-5 h-5" />
@@ -241,7 +241,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "sip2"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Monitor aria-hidden="true" className="w-5 h-5" />
@@ -249,14 +249,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
               </button>
               <button
                 onClick={() => navigate("/staff/admin/users")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <ShieldCheck aria-hidden="true" className="w-5 h-5" />
                 <span className="font-medium text-sm">User Management</span>
               </button>
               <button
                 onClick={() => navigate("/staff/admin/board")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <UserCog aria-hidden="true" className="w-5 h-5" />
                 <span className="font-medium text-sm">Board of Trustees</span>
@@ -451,7 +451,7 @@ export default function StaffDashboardPage(): React.ReactElement {
       case "hold_ready": return <Package aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "patron_created": return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "item_added": return <BookPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-      default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+      default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -538,11 +538,11 @@ export default function StaffDashboardPage(): React.ReactElement {
           ) : (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
-                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_count || stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts Today</p></div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns Today</p></div>
+                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Holds Ready</p></Link>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_count || stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p></div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p></div>
               </div>
 
               {!isSectionHidden("library-stats") && (
@@ -642,7 +642,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                         <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                         {peakInsights.isPeakNow ? "Peak mode active" : "Prepared mode"}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {peakInsights.incomingRush ? "Incoming rush in the next hour." : "No immediate rush. Monitoring patterns."}
                       </p>
                     </div>
@@ -652,7 +652,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                   <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
                     <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Predicted busy windows</p>
                     {peakInsights.predictedPeakHours.length === 0 ? (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
                     ) : (
                       <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
                         {peakInsights.predictedPeakHours.map((slot) => (
@@ -675,11 +675,11 @@ export default function StaffDashboardPage(): React.ReactElement {
           )}
           {!isDeskMode && !isSectionHidden("recent-activity") && (
             <DashboardSection id="recent-activity" title="Recent Activity" collapsed={isSectionCollapsed("recent-activity")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
-              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
+              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No recent activity</p> : (
                 <div className="space-y-3">{activity.map((item) => (
                   <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
                     <div className="w-8 h-8 bg-lsc-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
-                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
+                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.item_title}</p></div>
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
                   </div>
                 ))}</div>

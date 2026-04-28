@@ -117,7 +117,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_shared_catalog ? 'Enabled' : 'Disabled'}
                 </span>
@@ -145,7 +145,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.catalog_search_all_members ? 'Enabled' : 'Disabled'}
                 </span>
@@ -187,7 +187,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_reciprocal_borrowing ? 'Enabled' : 'Disabled'}
                 </span>
@@ -265,7 +265,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_ill ? 'Enabled' : 'Disabled'}
                 </span>
@@ -349,7 +349,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-green-600' : 'text-earth-600 dark:text-earth-300'}`}
+                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_consortium_transit ? 'Enabled' : 'Disabled'}
                 </span>

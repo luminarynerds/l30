@@ -176,7 +176,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Items</h3>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
                 <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{totalItems}</div>
@@ -223,41 +223,41 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{project.project_name}</h3>
+                      <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{project.project_name}</h3>
                       {project.project_description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{project.project_description}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{project.project_description}</p>
                       )}
                     </div>
                     {expandedProject === project.id ? (
-                      <EyeOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                      <EyeOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     ) : (
-                      <Eye className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                      <Eye className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                     <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
-                      <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Disaster Type</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50 capitalize">{project.disaster_type}</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">Disaster Type</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream capitalize">{project.disaster_type}</div>
                     </div>
 
                     <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
-                      <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Date</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">Date</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                         {new Date(project.disaster_date).toLocaleDateString()}
                       </div>
                     </div>
 
                     <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
-                      <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Items Assessed</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{project.total_items_assessed}</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">Items Assessed</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{project.total_items_assessed}</div>
                     </div>
 
                     <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
-                      <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Status</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">Status</div>
                       <div
                         className={`text-lg font-bold ${
-                          project.is_active ? "text-lsc-orange dark:text-lsc-orange-light" : "text-earth-600 dark:text-earth-300"
+                          project.is_active ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"
                         }`}
                       >
                         {project.is_active ? "Active" : "Completed"}
@@ -269,7 +269,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   <div className="mb-4">
                     <div className="flex justify-between mb-2">
                       <span className="font-semibold text-sm">Assessment Progress</span>
-                      <span className="text-sm text-earth-600 dark:text-earth-300">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {project.estimated_items_affected
                           ? (
                               ((project.total_items_assessed /
@@ -322,7 +322,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-4">
                     {project.affected_areas.length > 0 && (
                       <div>
-                        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Affected Areas:</h4>
+                        <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Affected Areas:</h4>
                         <div className="flex flex-wrap gap-2">
                           {project.affected_areas.map((area) => (
                             <span
@@ -351,8 +351,8 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         ) : (
           <div className="bg-pink-50 dark:bg-pink-900/20 border-2 border-pink-200 dark:border-pink-800 rounded-lg p-8 text-center">
             <Package className="w-12 h-12 text-pink-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsRecovery.noRecoveryProjectsCreatedYet')}</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm">{t('emergencyOperationsRecovery.createAProjectToBegin')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsRecovery.noRecoveryProjectsCreatedYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('emergencyOperationsRecovery.createAProjectToBegin')}</p>
           </div>
         )}
 

@@ -201,13 +201,13 @@ export default function ProblemResolutionModal({
           <div className="flex items-start gap-4 flex-1">
             <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{problem.title}</h2>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{problem.description}</p>
+              <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{problem.title}</h2>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{problem.description}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
+            className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
             disabled={actionInProgress}
           >
             <X className="h-5 w-5" />
@@ -219,14 +219,14 @@ export default function ProblemResolutionModal({
           {/* Context Information */}
           {Object.keys(problem.context).length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Details</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Details</h3>
               <dl className="grid grid-cols-1 gap-2 text-sm">
                 {Object.entries(problem.context).map(([key, value]) => {
                   if (Array.isArray(value)) return null // Skip arrays for now
                   return (
                     <div key={key} className="flex justify-between">
-                      <dt className="text-earth-600 dark:text-earth-300 font-medium">{humanizeKey(key)}:</dt>
-                      <dd className="text-earth-900 dark:text-earth-50 font-semibold">{formatValue(value)}</dd>
+                      <dt className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{humanizeKey(key)}:</dt>
+                      <dd className="text-lsc-dark dark:text-lsc-cream font-semibold">{formatValue(value)}</dd>
                     </div>
                   )
                 })}
@@ -241,14 +241,14 @@ export default function ProblemResolutionModal({
                 onClick={() => setExpandedSolutions(!expandedSolutions)}
                 className="flex items-center justify-between w-full"
               >
-                <h3 className="font-semibold text-earth-900 dark:text-earth-50">Suggested Solutions</h3>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggested Solutions</h3>
                 <MoreVertical className={`h-4 w-4 transition-transform ${expandedSolutions ? "rotate-180" : ""}`} />
               </button>
               {expandedSolutions && (
                 <ul className="mt-3 space-y-2">
                   {problem.solutions.map((solution, idx) => (
-                    <li key={idx} className="flex gap-2 text-sm text-earth-700 dark:text-earth-200">
-                      <span className="text-earth-600 dark:text-earth-300">•</span>
+                    <li key={idx} className="flex gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">•</span>
                       <span>{solution}</span>
                     </li>
                   ))}
@@ -260,7 +260,7 @@ export default function ProblemResolutionModal({
           {/* Resolution Actions */}
           {!selectedAction ? (
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Available Actions</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Available Actions</h3>
               <div className="grid grid-cols-1 gap-2">
                 {problem.actions.map((action) => {
                   const IconComponent = ActionIcons[action.icon] || CheckCircle
@@ -274,8 +274,8 @@ export default function ProblemResolutionModal({
                       <div className="flex items-start gap-3">
                         <IconComponent className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <div className="font-semibold text-earth-900 dark:text-earth-50">{action.label}</div>
-                          <div className="text-sm text-earth-600 dark:text-earth-300">{action.description}</div>
+                          <div className="font-semibold text-lsc-dark dark:text-lsc-cream">{action.label}</div>
+                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{action.description}</div>
                         </div>
                       </div>
                     </button>
@@ -293,15 +293,15 @@ export default function ProblemResolutionModal({
                 ← Back to actions
               </button>
 
-              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">{selectedAction.label}</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">{selectedAction.description}</p>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{selectedAction.label}</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{selectedAction.description}</p>
 
               {selectedAction.required_input && (
                 <div className="mb-4">
                   {selectedAction.required_input === "item_to_return_id" ? (
                     // Show list of current checkouts
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-earth-700 dark:text-earth-200">{t('components.staff.problemResolution.selectItemToReturn')}</label>
+                      <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.problemResolution.selectItemToReturn')}</label>
                       {problem.context.items_checked_out?.length > 0 ? (
                         <select
                           value={inputValue}

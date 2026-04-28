@@ -33,7 +33,7 @@ export default function NotFoundPage(): React.ReactElement {
       <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
         We couldn't find that page
       </h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-md mb-8">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mb-8">
         The page you're looking for doesn't exist or may have been moved. Let's help you find what you need!
       </p>
 
@@ -57,12 +57,12 @@ export default function NotFoundPage(): React.ReactElement {
 
       {/* Search Suggestion */}
       <div className="w-full max-w-md mb-8">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           Try searching for what you need:
         </p>
         <form onSubmit={handleSearch} className="flex gap-0 shadow-md rounded-xl overflow-hidden">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={searchQuery}
@@ -84,7 +84,7 @@ export default function NotFoundPage(): React.ReactElement {
 
       {/* Popular Pages */}
       <div className="w-full max-w-md">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           Or explore these popular pages:
         </p>
         <div className="grid grid-cols-2 gap-3">

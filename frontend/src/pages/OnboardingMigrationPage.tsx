@@ -29,8 +29,8 @@ export default function OnboardingMigrationPage() {
       </div>
 
       {/* Footer Help */}
-      <div className="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 px-4 mt-12">
-        <div className="max-w-2xl mx-auto text-center text-sm text-gray-600 dark:text-gray-400">
+      <div className="bg-lsc-cream dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 py-8 px-4 mt-12">
+        <div className="max-w-2xl mx-auto text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <p>
             Need help? Check out our{' '}
             <a href="/help" className="text-lsc-orange hover:underline">

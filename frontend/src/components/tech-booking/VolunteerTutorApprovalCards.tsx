@@ -62,7 +62,7 @@ export function VolunteerTutorApprovalCards({
     return (
       <Card>
         <CardContent className="text-center py-8">
-          <p className="text-earth-600 dark:text-earth-300">{t('components.techBooking.volunteerTutorApprovalCards.noVolunteerTutorsToReview')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.techBooking.volunteerTutorApprovalCards.noVolunteerTutorsToReview')}</p>
         </CardContent>
       </Card>
     )
@@ -92,7 +92,7 @@ export function VolunteerTutorApprovalCards({
           <Badge
             className={
               tutor.approval_status === 'pending'
-                ? 'bg-yellow-600'
+                ? 'bg-lsc-orange'
                 : 'bg-green-600'
             }
           >
@@ -105,16 +105,16 @@ export function VolunteerTutorApprovalCards({
         {/* Contact Info */}
         <div className="space-y-1 text-sm">
           {tutor.email && (
-            <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <a href={`mailto:${tutor.email}`} className="hover:underline">
                 {tutor.email}
               </a>
             </div>
           )}
           {tutor.phone && (
-            <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Phone className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Phone className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <a href={`tel:${tutor.phone}`} className="hover:underline">
                 {tutor.phone}
               </a>
@@ -125,8 +125,8 @@ export function VolunteerTutorApprovalCards({
         {/* Background */}
         {tutor.background && (
           <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700 text-sm">
-            <div className="font-semibold text-earth-900 dark:text-earth-50 mb-1">Background:</div>
-            <p className="text-earth-700 dark:text-earth-200">{tutor.background}</p>
+            <div className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Background:</div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{tutor.background}</p>
           </div>
         )}
 
@@ -154,7 +154,7 @@ export function VolunteerTutorApprovalCards({
         {tutor.total_sessions > 0 && (
           <div className="flex items-center justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <div>
-              <div className="text-earth-600 dark:text-earth-300">Sessions</div>
+              <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Sessions</div>
               <div className="font-bold text-lg">{tutor.total_sessions}</div>
             </div>
             <div className="flex items-center gap-1">

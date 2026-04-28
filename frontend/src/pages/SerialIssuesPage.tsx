@@ -29,7 +29,7 @@ const STATUS_COLORS: Record<SerialIssueStatus, string> = {
   late: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
   claimed: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   missing: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
-  not_published: 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300',
+  not_published: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
 }
 
 export default function SerialIssuesPage(): React.ReactElement {

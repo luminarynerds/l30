@@ -213,7 +213,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 CIPA Compliance Dashboard
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {"Children's Internet Protection Act monitoring and management"}
               </p>
             </div>
@@ -365,7 +365,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
               {sessions.length === 0 ? (
                 <div className="p-8 text-center">
                   <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active sessions</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -380,7 +380,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                           ) : (
-                            <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                            <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                           )}
                         </div>
                         <div>
@@ -430,7 +430,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
               {bypasses.length === 0 ? (
                 <div className="p-8 text-center">
                   <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active bypasses</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active bypasses</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">

@@ -122,7 +122,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Ask a Genealogist
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Get expert help from our local history and genealogy staff.
         </p>
       </div>

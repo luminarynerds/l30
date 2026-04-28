@@ -92,7 +92,7 @@ export default function GetHelpPage(): React.ReactElement {
                 <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                   {title}
                 </h3>
-                <p className="mt-1 text-earth-600 dark:text-earth-300 text-sm leading-relaxed">
+                <p className="mt-1 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed">
                   {description}
                 </p>
               </div>

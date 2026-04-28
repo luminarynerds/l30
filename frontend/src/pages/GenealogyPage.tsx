@@ -235,7 +235,7 @@ export default function GenealogyPage(): React.ReactElement {
         <h1 className="text-3xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Genealogy Services
         </h1>
-        <p className="text-lg md:text-xl text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-lg md:text-xl text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           Discover your family history with expert guidance, community resources,
           and free training programs from our local history specialists.
         </p>

@@ -53,8 +53,8 @@ export default function StaffMedicalEmergencyPage() {
     <AdminShell title={t('staffMedicalEmergency.medicalEmergencyResponseSystem')}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
-            <p className="text-earth-600 dark:text-earth-300">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
           </div>
@@ -67,7 +67,7 @@ export default function StaffMedicalEmergencyPage() {
                 className={`px-4 py-2 font-semibold border-b-2 transition ${
                   activeTab === tab
                     ? 'border-red-600 text-red-600'
-                    : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100'
+                    : 'border-transparent text-earth-600 hover:text-lsc-dark dark:text-lsc-cream dark:hover:text-earth-100'
                 }`}
               >
                 {tab === 'emergencies' && '🚨 Active Emergencies'}
@@ -81,9 +81,9 @@ export default function StaffMedicalEmergencyPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-1">Active Medical Emergencies</h2>
+                  <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">Active Medical Emergencies</h2>
                   {activeEmergencies && (
-                    <p className="text-earth-600 dark:text-earth-300">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       {activeEmergencies.total_active} active
                       {activeEmergencies.life_threatening_count > 0 &&
                         ` (${activeEmergencies.life_threatening_count} life-threatening)`}
@@ -106,7 +106,7 @@ export default function StaffMedicalEmergencyPage() {
               ) : (
                 <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
                   <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <p className="text-earth-600 dark:text-earth-300 font-semibold">{t('staffMedicalEmergency.noActiveMedicalEmergencies')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('staffMedicalEmergency.noActiveMedicalEmergencies')}</p>
                 </div>
               )}
             </div>

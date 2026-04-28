@@ -38,7 +38,7 @@ const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
   confirmed: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
   checked_in: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
-  completed: 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300',
+  completed: 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70',
   cancelled: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
   no_show: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
   rejected: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
@@ -314,7 +314,7 @@ export default function RoomBookingPage() {
           </div>
           <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Book a Room</h1>
         </div>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Reserve a quiet space for studying, meetings, or group work. All rooms are free for library patrons.
         </p>
       </div>
@@ -512,7 +512,7 @@ export default function RoomBookingPage() {
                         <div className="flex-1">
                           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
                           {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
-                            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                               {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
                             </span>
                           )}
@@ -759,7 +759,7 @@ export default function RoomBookingPage() {
                     className={`w-full py-3 px-6 font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
                       isFormReady
                         ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90 cursor-pointer'
-                        : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                        : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                     }`}
                   >
                     {submitting ? (

@@ -89,7 +89,7 @@ export default function ReadingLogEntryForm({
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged!
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Great job! You've added {successData?.minutes_read}
           {successData?.minutes_read ? ' minutes' : ''}
           {successData?.books_read && successData?.minutes_read ? ', ' : ''}
@@ -100,7 +100,7 @@ export default function ReadingLogEntryForm({
 
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-4 rounded-lg space-y-2">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">What's next?</p>
-          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside">
+          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 list-disc list-inside">
             <li>{t('components.readingLogEntryForm.yourProgressHasBeenUpdated')}</li>
             <li>{t('components.readingLogEntryForm.keepLoggingToReachYour')}</li>
             <li>{t('components.readingLogEntryForm.youMayEarnBadgesAs')}</li>
@@ -144,7 +144,7 @@ export default function ReadingLogEntryForm({
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
           Log Your Reading
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           for {program.name}
         </p>
       </div>

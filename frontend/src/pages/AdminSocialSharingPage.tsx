@@ -166,7 +166,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Social Sharing Settings
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Configure social media sharing options and tracking
             </p>
           </div>

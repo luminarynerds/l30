@@ -29,19 +29,19 @@ export function ReviewApplicationModal({
 
           <div className="space-y-4">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Patron</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patron</p>
               <p className="font-medium">{application.patron_name}</p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Reason for Service</p>
-              <p className="text-earth-700 dark:text-earth-200">{application.reason}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reason for Service</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{application.reason}</p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Delivery Address</p>
-              <p className="text-earth-700 dark:text-earth-200">{application.delivery_address}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Delivery Address</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{application.delivery_address}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Review Notes</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Review Notes</label>
               <textarea
                 value={reviewNotes}
                 onChange={(e) => onReviewNotesChange(e.target.value)}
@@ -51,7 +51,7 @@ export function ReviewApplicationModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">{t('homeDeliveryManagement.denialReasonIfDenying')}</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('homeDeliveryManagement.denialReasonIfDenying')}</label>
               <textarea
                 value={denialReason}
                 onChange={(e) => onDenialReasonChange(e.target.value)}

@@ -15,7 +15,7 @@ export function SaveBar({ isDirty, isSaving = false, onSave, onDiscard }: SaveBa
       <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" />
-          <span className="text-sm text-earth-600 dark:text-earth-300">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             You have unsaved changes
           </span>
         </div>
@@ -24,7 +24,7 @@ export function SaveBar({ isDirty, isSaving = false, onSave, onDiscard }: SaveBa
             <button
               onClick={onDiscard}
               disabled={isSaving}
-              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
             >
               Discard
             </button>

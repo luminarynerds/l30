@@ -363,7 +363,7 @@ export default function LifeSituationsPage(): React.ReactElement {
 
       {/* Bottom CTA */}
       <div className="mt-8 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Don&apos;t see your situation? We can still help.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

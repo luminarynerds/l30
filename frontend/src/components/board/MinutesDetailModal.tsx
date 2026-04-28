@@ -98,8 +98,8 @@ Generated on: ${new Date().toLocaleDateString()}
           {/* Plain Language Summary */}
           {minutes.plain_language_summary && (
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
-              <h4 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2">What This Means</h4>
-              <p className="text-sm text-earth-600 dark:text-earth-300">{minutes.plain_language_summary}</p>
+              <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">What This Means</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{minutes.plain_language_summary}</p>
             </div>
           )}
 

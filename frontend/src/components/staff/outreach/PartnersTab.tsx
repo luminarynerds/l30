@@ -68,7 +68,7 @@ export function PartnersTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                   <th className="px-4 py-3 font-medium">
                     <input
                       type="checkbox"
@@ -139,7 +139,7 @@ export function PartnersTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Building2 className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>No partners found</p>
           </div>

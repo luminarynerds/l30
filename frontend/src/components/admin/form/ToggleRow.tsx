@@ -23,7 +23,7 @@ export function ToggleRow({
       <div className="min-w-0">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</h3>
         {description && (
-          <div className="text-sm text-earth-600 dark:text-earth-300">{description}</div>
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</div>
         )}
       </div>
       <button

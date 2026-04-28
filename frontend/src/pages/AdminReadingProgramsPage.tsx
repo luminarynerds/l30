@@ -115,9 +115,9 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -154,7 +154,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         ) : programs.length === 0 ? (
           <div className="text-center py-12">
             <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">No programs found</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">No programs found</p>
             <button
               onClick={() => setShowForm(true)}
               className="text-lsc-orange hover:text-lsc-orange/80 font-medium"
@@ -209,7 +209,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Program?</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 This action cannot be undone. All associated data will be permanently deleted.
               </p>
               <div className="flex gap-3">
@@ -312,7 +312,7 @@ function ProgramsTable({
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{program.age_group || 'All ages'}</p>
                   </div>
                 </td>
-                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date(program.start_date).toLocaleDateString()} –{' '}
                   {new Date(program.end_date).toLocaleDateString()}
                 </td>
@@ -341,7 +341,7 @@ function ProgramsTable({
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => onEdit(program)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
                       aria-label={`Edit ${program.name}`}
                     >
                       <Edit2 className="w-4 h-4" />

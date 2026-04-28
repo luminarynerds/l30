@@ -25,7 +25,7 @@ function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (
   return (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'}`}>
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
       <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
@@ -138,11 +138,11 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Add Resource</h4>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <input type="text" value={newResourceName} onChange={(e) => setNewResourceName(e.target.value)}
-                    placeholder="Resource name" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
+                    placeholder="Resource name" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <input type="text" value={newResourceUrl} onChange={(e) => setNewResourceUrl(e.target.value)}
-                    placeholder="URL (optional)" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
+                    placeholder="URL (optional)" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <input type="text" value={newResourceCategory} onChange={(e) => setNewResourceCategory(e.target.value)}
-                    placeholder="Category" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
+                    placeholder="Category" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <button onClick={handleAddResource} disabled={!newResourceName.trim() || createMutation.isPending}
                     className="flex items-center justify-center gap-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                     <Plus className="w-4 h-4" /> Add
@@ -214,7 +214,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                 <div className="flex gap-3">
                   <input type="text" value={discoverQuery} onChange={(e) => setDiscoverQuery(e.target.value)}
                     placeholder="e.g., mental health services, food banks, job training..."
-                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream text-sm" />
+                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <button onClick={handleDiscover} disabled={discovering || !discoverQuery.trim()}
                     className="flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                     {discovering ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Sparkles className="w-4 h-4" />}

@@ -105,7 +105,7 @@ export default function AdminDataExportPage(): React.ReactElement {
           </div>
         ) : manifest ? (
           <div className="p-4 space-y-4">
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {manifest.library_system_name}
               </span>{' '}

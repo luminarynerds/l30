@@ -21,8 +21,8 @@ export function StatCard({ title, value, icon: Icon, color }: StatCardProps): Re
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-lsc-cream">{value}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
         </div>
       </div>
     </div>

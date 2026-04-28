@@ -53,7 +53,7 @@ function RankBadge({ rank }: { rank: number }) {
   }
   if (rank === 2) {
     return (
-      <div className="w-10 h-10 rounded-full bg-earth-400 text-earth-900 dark:text-earth-50 flex items-center justify-center font-bold text-lg">
+      <div className="w-10 h-10 rounded-full bg-earth-400 text-lsc-dark dark:text-lsc-cream flex items-center justify-center font-bold text-lg">
         {rank}
       </div>
     )
@@ -66,7 +66,7 @@ function RankBadge({ rank }: { rank: number }) {
     )
   }
   return (
-    <div className="w-10 h-10 rounded-full bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 flex items-center justify-center font-bold text-lg">
+    <div className="w-10 h-10 rounded-full bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center justify-center font-bold text-lg">
       {rank}
     </div>
   )
@@ -110,12 +110,12 @@ function LeaderboardCard({
           <h3 className={`font-medium truncate ${
             isSelected
               ? 'text-lsc-orange dark:text-lsc-orange-light'
-              : 'text-earth-900 dark:text-earth-100'
+              : 'text-lsc-dark dark:text-lsc-cream'
           }`}>
             {leaderboard.name}
           </h3>
           {leaderboard.description && (
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1 line-clamp-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
               {leaderboard.description}
             </p>
           )}
@@ -134,7 +134,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
     return (
       <div className="text-center py-12">
         <BookOpen className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" aria-hidden="true" />
-        <p className="text-earth-600 dark:text-earth-300">No entries yet. Start reading to join the leaderboard!</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No entries yet. Start reading to join the leaderboard!</p>
       </div>
     )
   }
@@ -152,7 +152,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
         >
           <RankBadge rank={entry.rank} />
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-earth-900 dark:text-earth-100 truncate">
+            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
               {entry.display_name || 'Anonymous Reader'}
               {entry.rank === 1 && (
                 <Sparkles className="w-4 h-4 text-yellow-500 inline ml-1.5" aria-label="Champion" />
@@ -245,7 +245,7 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Leaderboard selector */}
         <div className="lg:col-span-1 space-y-3">
-          <h2 className="text-sm font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide flex items-center gap-2">
+          <h2 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide flex items-center gap-2">
             <Medal className="w-4 h-4" aria-hidden="true" />
             Active Leaderboards
           </h2>
@@ -267,10 +267,10 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
             {/* Header */}
             {selectedId && leaderboards.find((lb) => lb.id === selectedId) && (
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {leaderboards.find((lb) => lb.id === selectedId)?.name}
                 </h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   {leaderboards.find((lb) => lb.id === selectedId)?.description}
                 </p>
               </div>
@@ -298,7 +298,7 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
             ) : entriesData ? (
               <EntriesTable data={entriesData} />
             ) : (
-              <div className="text-center py-16 text-earth-600 dark:text-earth-300">
+              <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Trophy className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
                 <p>Select a leaderboard to view rankings</p>
               </div>

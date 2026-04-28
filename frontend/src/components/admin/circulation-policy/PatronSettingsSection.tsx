@@ -262,7 +262,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                 <div className="flex items-center">{renderToggle(config.anonymous_usage_statistics as boolean, () => toggleField('anonymous_usage_statistics'), 'Anonymous usage statistics')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Anonymous usage statistics</span></div>
                 <div>
                   <div className="flex items-center">{renderToggle(config.coppa_compliance_for_minors as boolean, () => toggleField('coppa_compliance_for_minors'), 'COPPA compliance')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">COPPA compliance for minors</span></div>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 ml-14">Enforces COPPA requirements for patrons under 13.</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 ml-14">Enforces COPPA requirements for patrons under 13.</p>
                 </div>
               </div>
               <div className="pt-4 border-t border-lsc-border dark:border-earth-700 max-w-xs">

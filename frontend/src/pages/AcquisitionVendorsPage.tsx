@@ -156,11 +156,11 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
               <Building2 className="w-8 h-8 text-lsc-orange" />
               Vendor Management
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('acquisitionVendors.manageSupplierRelationshipsAndContacts')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('acquisitionVendors.manageSupplierRelationshipsAndContacts')}</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingVendor(null); setShowModal(true) }}
@@ -174,14 +174,14 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="relative flex-1 min-w-full sm:min-w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('placeholder.acquisitionManagement.searchVendors')}
               aria-label={t('aria.acquisitionManagement.searchVendors')}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <select
@@ -189,7 +189,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
             aria-label={t('aria.acquisition.filterByStatus')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -212,8 +212,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <h3 className="font-semibold text-earth-900 dark:text-earth-100">{vendor.name}</h3>
-                    <p className="text-sm font-mono text-earth-600 dark:text-earth-300">{vendor.code}</p>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{vendor.name}</h3>
+                    <p className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{vendor.code}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {vendorEDIStatus[vendor.id] && (
@@ -229,10 +229,10 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 </div>
 
                 {vendor.contact_name && (
-                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">{vendor.contact_name}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{vendor.contact_name}</p>
                 )}
 
-                <div className="space-y-1 text-sm text-earth-600 dark:text-earth-300">
+                <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {vendor.email && (
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
@@ -255,7 +255,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </div>
                   )}
                   {vendor.average_delivery_days && (
-                    <div className="flex items-center gap-1 text-earth-600 dark:text-earth-300">
+                    <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Clock className="w-4 h-4" />
                       <span>{vendor.average_delivery_days} days avg</span>
                     </div>
@@ -269,7 +269,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {vendorsData?.items.length === 0 && (
           <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
             <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-            <p className="text-earth-600 dark:text-earth-300">No vendors found.</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No vendors found.</p>
           </div>
         )}
 
@@ -278,87 +278,87 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {editingVendor ? 'Edit Vendor' : 'New Vendor'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
+                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor Name *</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Name *</label>
                     <input
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor Code *</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Code *</label>
                     <input
                       type="text"
                       value={formData.code}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                       required
                       disabled={!!editingVendor}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 disabled:opacity-50"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Contact Name</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Contact Name</label>
                   <input
                     type="text"
                     value={formData.contact_name}
                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Email</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Email</label>
                     <input
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Phone</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</label>
                     <input
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Address</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Address</label>
                   <textarea
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Website</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Website</label>
                   <input
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     placeholder={t('placeholder.acquisitionVendors.httpswwwvendorsitecom')}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Discount %</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Discount %</label>
                   <input
                     type="number"
                     value={formData.discount_percentage}
@@ -366,16 +366,16 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     min="0"
                     max="100"
                     step="0.1"
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
                   <textarea
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </form>
@@ -383,7 +383,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingVendor(null) }}
-                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 >
                   Cancel
                 </button>
@@ -406,29 +406,29 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.name}</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{selectedVendor.name}</h3>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => { openEditModal(selectedVendor); setSelectedVendor(null) }}
-                    className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
+                    className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
+                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
               </div>
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-earth-600 dark:text-earth-300">{selectedVendor.code}</span>
+                  <span className="font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{selectedVendor.code}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(selectedVendor.status)}`}>
                     {selectedVendor.status}
                   </span>
                 </div>
 
                 {selectedVendor.contact_name && (
-                  <div className="text-earth-700 dark:text-earth-300">{selectedVendor.contact_name}</div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{selectedVendor.contact_name}</div>
                 )}
 
                 <div className="space-y-2">
@@ -439,19 +439,19 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </a>
                   )}
                   {selectedVendor.phone && (
-                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
+                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:underline">
                       <Phone className="w-4 h-4" />
                       {selectedVendor.phone}
                     </a>
                   )}
                   {selectedVendor.website && (
-                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
+                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:underline">
                       <Globe className="w-4 h-4" />
                       {selectedVendor.website}
                     </a>
                   )}
                   {selectedVendor.address && (
-                    <div className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
+                    <div className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <MapPin className="w-4 h-4 mt-0.5" />
                       <span className="whitespace-pre-wrap">{selectedVendor.address}</span>
                     </div>
@@ -460,19 +460,19 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
                 <div className="pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Discount</p>
-                    <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.discount_percentage}%</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Discount</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedVendor.discount_percentage}%</p>
                   </div>
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Avg Delivery</p>
-                    <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.average_delivery_days ?? '-'} days</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg Delivery</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedVendor.average_delivery_days ?? '-'} days</p>
                   </div>
                 </div>
 
                 {selectedVendor.notes && (
                   <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Notes</p>
-                    <p className="text-earth-700 dark:text-earth-300">{selectedVendor.notes}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{selectedVendor.notes}</p>
                   </div>
                 )}
 
@@ -480,7 +480,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Zap className="w-4 h-4 text-earth-600" />
-                      <span className="text-sm font-medium text-earth-700 dark:text-earth-300">EDI Integration</span>
+                      <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">EDI Integration</span>
                     </div>
                     {vendorEDIStatus[selectedVendor.id] ? (
                       <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Connected</span>

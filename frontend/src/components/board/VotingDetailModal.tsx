@@ -89,7 +89,7 @@ export default function VotingDetailModal({
                 <span
                   className={`font-semibold ${
                     noVotes
-                      ? 'text-earth-600 dark:text-earth-300'
+                      ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       : isTie
                       ? 'text-amber-800 dark:text-amber-200'
                       : passed

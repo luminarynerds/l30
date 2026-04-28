@@ -168,7 +168,7 @@ function PublicCommentsLanding() {
                         Open
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded-full text-xs font-medium">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-xs font-medium">
                         Upcoming
                       </span>
                     )}

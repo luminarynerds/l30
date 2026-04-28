@@ -179,7 +179,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Submissions</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Submissions</h3>
               <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total}</div>
@@ -302,10 +302,10 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                           )}
 
                           <div className="flex-1">
-                            <div className="font-semibold text-earth-900 dark:text-earth-50">
+                            <div className="font-semibold text-lsc-dark dark:text-lsc-cream">
                               {submission.form_type} - {submission.staff_initials}
                             </div>
-                            <div className="text-sm text-earth-600 dark:text-earth-300">
+                            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {new Date(submission.transaction_date).toLocaleString()}
                             </div>
                           </div>
@@ -322,9 +322,9 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                         </span>
 
                         {expandedSubmission === submission.id ? (
-                          <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-300 ml-3" />
+                          <EyeOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-3" />
                         ) : (
-                          <Eye className="w-4 h-4 text-earth-600 dark:text-earth-300 ml-3" />
+                          <Eye className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-3" />
                         )}
                       </div>
                     </div>
@@ -335,50 +335,50 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                     <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-3 ml-7">
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Form Type:</label>
-                          <p className="text-sm text-earth-600 dark:text-earth-300">{submission.form_type}</p>
+                          <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Form Type:</label>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{submission.form_type}</p>
                         </div>
 
                         <div>
-                          <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Staff Initials:</label>
-                          <p className="text-sm text-earth-600 dark:text-earth-300">{submission.staff_initials}</p>
+                          <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Staff Initials:</label>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{submission.staff_initials}</p>
                         </div>
 
                         {submission.patron_id && (
                           <div>
-                            <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm flex items-center gap-1">
+                            <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm flex items-center gap-1">
                               <User className="w-4 h-4" />
                               Patron ID:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-300">{submission.patron_id}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{submission.patron_id}</p>
                           </div>
                         )}
 
                         {submission.item_barcode && (
                           <div>
-                            <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm flex items-center gap-1">
+                            <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm flex items-center gap-1">
                               <Barcode className="w-4 h-4" />
                               Item Barcode:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-300 font-mono">{submission.item_barcode}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">{submission.item_barcode}</p>
                           </div>
                         )}
 
                         <div>
-                          <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm flex items-center gap-1">
+                          <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm flex items-center gap-1">
                             <Clock className="w-4 h-4" />
                             Created:
                           </label>
-                          <p className="text-sm text-earth-600 dark:text-earth-300">{new Date(submission.created_at).toLocaleString()}</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(submission.created_at).toLocaleString()}</p>
                         </div>
 
                         {submission.synced && submission.synced_at && (
                           <div>
-                            <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm flex items-center gap-1">
+                            <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm flex items-center gap-1">
                               <CheckCircle2 className="w-4 h-4" />
                               Synced:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-300">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {new Date(submission.synced_at).toLocaleString()}
                             </p>
                           </div>
@@ -386,8 +386,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
                         {submission.sync_resolution && (
                           <div>
-                            <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Resolution:</label>
-                            <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">{submission.sync_resolution}</p>
+                            <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Resolution:</label>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{submission.sync_resolution}</p>
                           </div>
                         )}
                       </div>
@@ -411,8 +411,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                 </div>
               ))
             ) : (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
-                <FileText className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                <FileText className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
                 <p className="font-semibold">{t('emergencyOperationsPaperBackup.noSubmissionsToDisplay')}</p>
                 <p className="text-sm mt-1">{t('emergencyOperationsPaperBackup.allPaperSubmissionsHaveBeen')}</p>
               </div>

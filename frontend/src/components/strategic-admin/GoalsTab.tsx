@@ -54,7 +54,7 @@ export default function GoalsTab({
       </div>
       <div className="divide-y divide-lsc-border dark:divide-earth-700">
         {goals.length === 0 ? (
-          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             No goals yet. Add your first strategic goal.
           </div>
         ) : (
@@ -90,7 +90,7 @@ export default function GoalsTab({
                   <CommentCountBadge count={goal.comment_count || 0} />
                 </div>
                 {goal.description && (
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
                     <RichTextDisplay content={goal.description} />
                   </div>
                 )}

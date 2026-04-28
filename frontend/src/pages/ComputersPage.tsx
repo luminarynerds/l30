@@ -73,8 +73,8 @@ export default function ComputersPage() {
       <div className="flex items-center gap-3 mb-6">
         <Monitor className="w-8 h-8 text-lsc-orange" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">Public Computers</h1>
-          <p className="text-earth-600 dark:text-earth-300">Browse, reserve, and manage computer sessions</p>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Computers</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Browse, reserve, and manage computer sessions</p>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export default function ComputersPage() {
           <StationList />
           <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-earth-600 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-earth-600 dark:text-earth-300">
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <p className="font-medium mb-1">How it works</p>
               <p>Click "Start Session" on an available computer for immediate use (60 min default). To book ahead, use the "Book a Time" tab.</p>
             </div>
@@ -127,7 +127,7 @@ export default function ComputersPage() {
           <WaitlistStatus />
           {activeReservations.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-lg font-medium text-earth-900 dark:text-earth-50">My Reservations</h3>
+              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">My Reservations</h3>
               {activeReservations.map(r => (
                 <ReservationCard key={r.id} reservation={r} onCancel={handleCancel} />
               ))}

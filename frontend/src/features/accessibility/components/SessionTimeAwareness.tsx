@@ -207,10 +207,10 @@ export function SessionTimeAwareness({
           aria-live="polite"
         >
           <div className="flex justify-between items-start mb-3">
-            <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+              className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
               aria-label={t('aria.accessibility.closeSessionInfo')}
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -219,17 +219,17 @@ export function SessionTimeAwareness({
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Active time:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active time:</span>
               <span className="font-medium">{formatTime(session.totalActiveTime)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Since last break:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Since last break:</span>
               <span className="font-medium">
                 {formatTime(now - session.lastBreakTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Break interval:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Break interval:</span>
               <span className="font-medium">{breakInterval / 60000}m</span>
             </div>
           </div>
@@ -280,7 +280,7 @@ export function SessionTimeAwareness({
             </button>
             <button
               onClick={dismissReminder}
-              className="px-3 py-1 bg-lsc-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
+              className="px-3 py-1 bg-lsc-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-lsc-white/30 transition-colors"
               aria-label={t('aria.accessibility.remindMeLater')}
             >
               Later

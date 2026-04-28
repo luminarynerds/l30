@@ -74,9 +74,9 @@ const PIPELINE_STAGES: PipelineStage[] = [
     description: 'Track, audit, and manage copies',
     icon: Package,
     path: "/staff/inventory",
-    color: "text-indigo-700 dark:text-indigo-400",
-    bgColor: "bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40",
-    borderColor: "border-indigo-200 dark:border-indigo-800",
+    color: "text-lsc-orange dark:text-lsc-orange-light",
+    bgColor: "bg-lsc-orange/10 dark:bg-lsc-orange/20 hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/30",
+    borderColor: "border-lsc-orange/30 dark:border-lsc-orange/30",
   },
   {
     id: "weeding",

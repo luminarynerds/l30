@@ -83,13 +83,13 @@ function getStatusBadge(status: AmaSessionStatus) {
       return {
         label: 'Completed',
         className:
-          'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-lsc-border dark:border-earth-600',
+          'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600',
         dot: false,
       }
     default:
       return {
         label: status,
-        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+        className: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
         dot: false,
       }
   }
@@ -159,7 +159,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
               <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
           )}
-          <span className="text-sm font-medium text-earth-600 dark:text-earth-300 truncate" title={authorName}>
+          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={authorName}>
             {authorName}
           </span>
         </div>
@@ -295,7 +295,7 @@ function AmasPageContent() {
               className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation ${
                 isActive
                   ? 'bg-lsc-orange text-white shadow-sm'
-                  : 'bg-lsc-cream dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700'
+                  : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700'
               }`}
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
@@ -338,7 +338,7 @@ function AmasPageContent() {
             className="w-12 h-12 text-red-400 dark:text-red-500 mx-auto mb-4"
             aria-hidden="true"
           />
-          <p className="text-earth-600 dark:text-earth-300 text-lg mb-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg mb-1">
             Unable to load AMA sessions
           </p>
           <p className="text-sm text-earth-600 dark:text-earth-400">

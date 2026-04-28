@@ -156,7 +156,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             No Statistics Available
           </h3>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Select a date range and click Update to view statistics
           </p>
         </div>

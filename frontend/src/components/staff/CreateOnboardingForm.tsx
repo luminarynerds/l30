@@ -110,7 +110,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 onChange={(e) => handleChange('user_id', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.theUniqueIdOfThe')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.createOnboardingForm.theUniqueIdOfThe')}</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="position" className="font-semibold">
@@ -177,7 +177,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 onChange={(e) => handleChange('expected_completion_date', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.typicallyDaysAfterStartDate')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.createOnboardingForm.typicallyDaysAfterStartDate')}</p>
             </div>
           </div>
 
@@ -201,7 +201,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 value={formData.probation_end_date}
                 onChange={(e) => handleChange('probation_end_date', e.target.value)}
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.defaultDaysFromStartDate')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.createOnboardingForm.defaultDaysFromStartDate')}</p>
             </div>
           </div>
 

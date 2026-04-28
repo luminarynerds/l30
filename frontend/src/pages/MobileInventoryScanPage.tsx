@@ -73,7 +73,7 @@ function ScanStatusBadge({ status }: { status: ScanRecord['status'] }) {
       label: 'Out of order',
     },
     already_scanned: {
-      bg: 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300',
+      bg: 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70',
       icon: <AlertTriangle className="w-4 h-4" />,
       label: 'Duplicate',
     },
@@ -102,7 +102,7 @@ function StatCard({
   label,
   value,
   icon,
-  color = 'text-earth-900 dark:text-earth-100',
+  color = 'text-lsc-dark dark:text-lsc-cream',
 }: {
   label: string
   value: string | number
@@ -111,10 +111,10 @@ function StatCard({
 }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700 flex items-center gap-3">
-      <div className="text-earth-600 dark:text-earth-300">{icon}</div>
+      <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</div>
       <div>
         <p className={`text-lg font-bold ${color}`}>{value}</p>
-        <p className="text-xs text-earth-600 dark:text-earth-300">{label}</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       </div>
     </div>
   )
@@ -143,7 +143,7 @@ function SectionPicker({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('placeholder.mobileInventoryScan.searchSections')}
-          className="w-full pl-10 pr-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
+          className="w-full pl-10 pr-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg"
           autoFocus
         />
       </div>
@@ -155,8 +155,8 @@ function SectionPicker({
             className="flex items-center justify-between p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors text-left"
           >
             <div>
-              <p className="font-medium text-earth-900 dark:text-earth-100">{section.location}</p>
-              <p className="text-sm text-earth-600 dark:text-earth-300">
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{section.location}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {section.item_count} items
               </p>
             </div>
@@ -164,7 +164,7 @@ function SectionPicker({
           </button>
         ))}
         {filtered.length === 0 && (
-          <p className="text-center py-8 text-earth-600 dark:text-earth-300">
+          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             No sections found
           </p>
         )}
@@ -186,22 +186,22 @@ function ScanFeed({
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-earth-900 dark:text-earth-100">Scan History</h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Scan History</h3>
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="p-4 overflow-y-auto max-h-[60vh] space-y-2">
           {records.length === 0 ? (
-            <p className="text-center py-8 text-earth-600 dark:text-earth-300">No scans yet</p>
+            <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No scans yet</p>
           ) : (
             [...records].reverse().map((record, i) => (
               <div key={`${record.barcode}-${i}`} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={record.title || record.barcode}>
+                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={record.title || record.barcode}>
                     {record.title || record.barcode}
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 font-mono">{record.barcode}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">{record.barcode}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                   <ScanStatusBadge status={record.status} />
@@ -235,7 +235,7 @@ function MissingItemsPanel({
           <h3 className="font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -243,15 +243,15 @@ function MissingItemsPanel({
           {items.length === 0 ? (
             <div className="text-center py-8">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-2" />
-              <p className="text-earth-600 dark:text-earth-300">{t('mobileInventoryScan.allItemsAccountedFor')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('mobileInventoryScan.allItemsAccountedFor')}</p>
             </div>
           ) : (
             items.map((item) => (
               <div key={item.id} className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-900/40">
-                <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   {item.catalog_title || 'Unknown Title'}
                 </p>
-                <p className="text-xs text-earth-600 dark:text-earth-300">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {item.catalog_author} &bull; {item.barcode}
                 </p>
               </div>
@@ -424,12 +424,12 @@ export default function MobileInventoryScanPage(): React.ReactElement {
               </button>
             )}
             <div>
-              <h1 className="text-lg font-bold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+              <h1 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <ScanBarcode className="w-5 h-5 text-lsc-orange" />
                 Inventory Scan
               </h1>
               {selectedSection && (
-                <p className="text-xs text-earth-600 dark:text-earth-300">{selectedSection.location}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{selectedSection.location}</p>
               )}
             </div>
           </div>
@@ -457,7 +457,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
         {/* ==================== Section Picker ==================== */}
         {viewState === 'section-picker' && (
           <div className="space-y-4">
-            <p className="text-earth-600 dark:text-earth-300">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Select a section to start scanning inventory
             </p>
             {loadingSections ? (
@@ -486,7 +486,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 {scanner.encouragement && (
                   <div className="bg-gradient-to-r from-lsc-orange/10 to-green-500/10 border border-lsc-orange/20 rounded-lg p-3 flex items-center gap-3">
                     <Trophy className="w-5 h-5 text-lsc-orange flex-shrink-0" />
-                    <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {scanner.encouragement}
                     </p>
                   </div>
@@ -495,15 +495,15 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 {/* Progress section */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-earth-900 dark:text-earth-100">
+                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {scanner.stats.completionPct}% Complete
                     </span>
-                    <span className="text-xs text-earth-600 dark:text-earth-300">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {scanner.stats.totalScanned} / {scanner.stats.totalExpected}
                     </span>
                   </div>
                   <ProgressBar pct={scanner.stats.completionPct} />
-                  <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
+                  <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {formatDuration(scanner.stats.elapsedMs)}
@@ -527,7 +527,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                     label="Not Yet Scanned"
                     value={scanner.stats.totalMissing}
                     icon={<Package className="w-5 h-5" />}
-                    color="text-earth-600 dark:text-earth-300"
+                    color="text-lsc-dark/70 dark:text-lsc-cream/70"
                   />
                   <StatCard
                     label="Out of Order"
@@ -555,7 +555,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                       placeholder={scanner.isPaused ? 'Paused — resume to scan' : 'Scan or type barcode...'}
                       disabled={scanner.isPaused}
                       autoFocus
-                      className="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-lsc-orange/50 focus:border-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-lsc-orange/50 focus:border-lsc-orange bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
                       aria-label={t('aria.mobileInventoryScan.barcodeInput')}
                     />
                   </div>
@@ -574,10 +574,10 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                   }`}>
                     <div className="flex items-center justify-between">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={scanner.lastScanResult.title || scanner.lastScanResult.barcode}>
+                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={scanner.lastScanResult.title || scanner.lastScanResult.barcode}>
                           {scanner.lastScanResult.title || scanner.lastScanResult.barcode}
                         </p>
-                        <p className="text-xs text-earth-600 dark:text-earth-300 font-mono">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                           {scanner.lastScanResult.barcode}
                         </p>
                       </div>
@@ -588,7 +588,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
                 {/* Syncing indicator */}
                 {scanner.isSyncing && (
-                  <div className="flex items-center gap-2 text-xs text-earth-600 dark:text-earth-300">
+                  <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Cloud className="w-4 h-4 motion-safe:animate-spin" />
                     Syncing scans...
                   </div>
@@ -598,14 +598,14 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setShowFeed(true)}
-                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700"
                   >
                     <List className="w-4 h-4" />
                     History ({scanner.session?.scanRecords.length ?? 0})
                   </button>
                   <button
                     onClick={() => setShowMissing(true)}
-                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700"
                   >
                     <Eye className="w-4 h-4" />
                     Missing ({scanner.missingItems.length})
@@ -621,10 +621,10 @@ export default function MobileInventoryScanPage(): React.ReactElement {
           <div className="space-y-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 text-center space-y-3">
               <Trophy className="w-16 h-16 text-lsc-orange mx-auto" />
-              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Section Complete!
               </h2>
-              <p className="text-earth-600 dark:text-earth-300">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {selectedSection?.location}
               </p>
             </div>
@@ -695,7 +695,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             ) : (
               <button
                 onClick={scanner.pauseSession}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-medium hover:bg-earth-300 dark:hover:bg-earth-600"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:bg-earth-300 dark:hover:bg-earth-600"
               >
                 <Pause className="w-5 h-5" />
                 Pause

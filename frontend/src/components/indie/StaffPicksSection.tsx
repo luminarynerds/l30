@@ -98,7 +98,7 @@ function StaffPickCard({
 
           {/* Genre badge */}
           {book.genre && (
-            <span className="inline-block text-xs px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+            <span className="inline-block text-xs px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
               {formatGenre(book.genre)}
             </span>
           )}

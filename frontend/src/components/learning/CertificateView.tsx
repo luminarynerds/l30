@@ -134,13 +134,13 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
         <CardContent className="space-y-6">
           {/* Certificate Preview */}
           <div className="bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-8 rounded-lg text-center space-y-4 shadow-sm">
-            <p className="text-sm text-earth-600 dark:text-earth-300">Certificate of Completion</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Certificate of Completion</p>
             <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-lsc-orange-light">{userName}</h2>
-            <p className="text-earth-700 dark:text-earth-200">has successfully completed</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">has successfully completed</p>
             <p className="text-xl font-semibold text-earth-900 dark:text-lsc-orange-light">{certificate.course_title}</p>
-            <p className="text-sm text-earth-600 dark:text-earth-300">Issued: {issuedDate}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Issued: {issuedDate}</p>
             <div className="pt-4 border-t dark:border-earth-700">
-              <p className="text-xs text-earth-600 dark:text-earth-300">Certificate ID: {certificate.certificate_number}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Certificate ID: {certificate.certificate_number}</p>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded-lg space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Certificate Number</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Certificate Number</p>
                 <p className="font-mono font-semibold text-sm">{certificate.certificate_number}</p>
               </div>
               <Button
@@ -164,7 +164,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
               </Button>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Issued Date</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Issued Date</p>
               <p className="font-semibold text-sm">{issuedDate}</p>
             </div>
           </div>
@@ -228,13 +228,13 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           <CardTitle className="text-base">Verify Certificate</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             This certificate can be verified using the certificate number below:
           </p>
           <p className="font-mono bg-earth-100 dark:bg-earth-700 p-2 rounded text-center font-semibold">
             {certificate.certificate_number}
           </p>
-          <p className="text-earth-600 dark:text-earth-300 text-xs">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
             Certificate verification link: <br />
             {`${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`}
           </p>

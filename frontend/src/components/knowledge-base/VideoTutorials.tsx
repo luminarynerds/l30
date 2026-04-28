@@ -42,7 +42,7 @@ export default function VideoTutorials() {
   if (!videos || videos.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.videoTutorials.noVideoTutorialsAvailableYet')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.knowledgeBase.videoTutorials.noVideoTutorialsAvailableYet')}</p>
       </div>
     );
   }
@@ -78,15 +78,15 @@ export default function VideoTutorials() {
           </div>
 
           <div className="p-4">
-            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1 line-clamp-2" title={video.title}>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1 line-clamp-2" title={video.title}>
               {video.title}
             </h3>
             {video.description && (
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-3 line-clamp-2" title={video.description}>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2" title={video.description}>
                 {video.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-300">
+            <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span className="bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">
                 {video.category}
               </span>

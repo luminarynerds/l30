@@ -95,7 +95,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                           onClick={() => setCurrentImageIndex(idx)}
                           className={clsx(
                             'w-2 h-2 rounded-full transition-colors',
-                            idx === safeIndex ? 'bg-white' : 'bg-white/40 hover:bg-white/70'
+                            idx === safeIndex ? 'bg-white' : 'bg-lsc-white/40 hover:bg-lsc-white/70'
                           )}
                           aria-label={`View image ${idx + 1}`}
                         />
@@ -120,7 +120,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Author */}
         {item.author && (
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             by{' '}
             <Link
               to={`/catalog?q=${encodeURIComponent(item.author)}`}
@@ -170,7 +170,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
         </div>
 
         {/* Quick info */}
-        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-3">
+        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
           {item.publication_year && (
             <span className="flex items-center gap-1">
               <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -188,7 +188,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
         {/* Description with read more */}
         {item.description && (
           <div className="mt-4">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {descExpanded ? item.description : shortDesc}
             </p>
             {hasLongDesc && (

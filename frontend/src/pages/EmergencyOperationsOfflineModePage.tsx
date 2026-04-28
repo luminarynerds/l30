@@ -247,7 +247,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <div>
                   <div className="flex justify-between mb-2">
                     <span className="font-semibold">{syncData.pending_percentage.toFixed(1)}% Complete</span>
-                    <span className="text-sm text-earth-600 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {syncData.synced} of {syncData.total_items}
                     </span>
                   </div>
@@ -273,7 +273,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                     <div className="text-sm text-red-800 dark:text-red-300">Failed</div>
                   </div>
                   <div className="bg-earth-50 dark:bg-earth-900 p-3 rounded border border-lsc-border dark:border-earth-700">
-                    <div className="text-2xl font-bold text-earth-600 dark:text-earth-300">{syncData.total_items}</div>
+                    <div className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">{syncData.total_items}</div>
                     <div className="text-sm text-earth-800 dark:text-earth-100">Total Items</div>
                   </div>
                 </div>
@@ -329,8 +329,8 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <h4 className="font-semibold text-earth-900 dark:text-earth-50">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
-              <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
+              <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                   <span>{t('emergencyOperationsOfflineMode.paperBasedCheckoutAndReturn')}</span>
@@ -500,11 +500,11 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               </button>
             </div>
 
-            <p className="text-earth-700 dark:text-earth-200 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Are you sure? Deactivating offline mode will:
             </p>
 
-            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 mb-6 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 list-disc list-inside">
               <li>{t('emergencyOperationsOfflineMode.endPaperBackupProcedures')}</li>
               <li>{t('emergencyOperationsOfflineMode.beginAutomaticDataSynchronization')}</li>
               <li>Process {syncData.pending} pending items</li>

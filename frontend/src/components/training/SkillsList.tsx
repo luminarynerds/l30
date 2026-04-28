@@ -187,19 +187,19 @@ export const SkillsList: React.FC<{
           <table className="w-full">
             <thead className="border-b border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Category
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Proficiency Levels
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Assessments
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Actions
                 </th>
               </tr>

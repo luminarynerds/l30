@@ -45,7 +45,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   milestone: 'text-green-500 bg-green-100 dark:bg-green-900/30',
   mastery: 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900/30',
   community: 'text-pink-500 bg-pink-100 dark:bg-pink-900/30',
-  completionist: 'text-indigo-500 bg-indigo-100 dark:bg-indigo-900/30',
+  completionist: 'text-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20',
 };
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
@@ -134,7 +134,7 @@ export default function AchievementsPage() {
         {/* Header */}
         <Link 
           to="/learn"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Learning
@@ -145,7 +145,7 @@ export default function AchievementsPage() {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Your Achievements
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Celebrating your learning journey
             </p>
           </div>
@@ -270,11 +270,11 @@ export default function AchievementsPage() {
                             <div className="flex-1 min-w-0">
                               <h3 className={clsx(
                                 'font-medium truncate',
-                                earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                                earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                               )} title={achievement.name}>
                                 {achievement.name}
                               </h3>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={achievement.description}>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={achievement.description}>
                                 {achievement.description}
                               </p>
                               

@@ -210,14 +210,14 @@ export default function LearnPage() {
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Welcome back, {user?.first_name}
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('learn.continueYourLearningJourney')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('learn.continueYourLearningJourney')}</p>
               </>
             ) : (
               <>
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Library Learning Center
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Free courses designed with your learning style in mind
                 </p>
               </>
@@ -380,14 +380,14 @@ export default function LearnPage() {
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">{course.title}</h3>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={course.description}>{course.description}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={course.description}>{course.description}</p>
                           </div>
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
                             <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
                           </div>
                         </div>
                         <div className="mt-4">
-                          <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                          <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                             <span>{completed_lessons} of {total_lessons} lessons</span>
                             {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
                           </div>
@@ -556,7 +556,7 @@ export default function LearnPage() {
                 {isAuthenticated ? (
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.readyToStartLearning')}</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('learn.exploreOurCoursesAndFind')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('learn.exploreOurCoursesAndFind')}</p>
                     <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
                       Explore Courses
                       <ChevronRight aria-hidden="true" className="w-5 h-5" />
@@ -565,7 +565,7 @@ export default function LearnPage() {
                 ) : (
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.registerToTakeClasses')}</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                       Browse our courses freely. Create a free account to enroll in classes and track your progress.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -637,29 +637,29 @@ export default function LearnPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Quick Links</h3>
               <div className="space-y-2">
-                <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <BookOpen aria-hidden="true" className="w-5 h-5" />
                   Course Catalog
                 </Link>
-                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <GraduationCap aria-hidden="true" className="w-5 h-5" />
                   Learning Paths
                 </Link>
-                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <Sparkles aria-hidden="true" className="w-5 h-5" />
                   AI Literacy Labs
                 </Link>
                 {isAuthenticated && (
                   <>
-                    <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <Award aria-hidden="true" className="w-5 h-5" />
                       My Achievements
                     </Link>
-                    <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <BarChart3 aria-hidden="true" className="w-5 h-5" />
                       Analytics
                     </Link>
-                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <Settings aria-hidden="true" className="w-5 h-5" />
                       Account Settings
                     </Link>

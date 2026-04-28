@@ -81,20 +81,20 @@ export default function QuickAnswers() {
               {selectedAnswer.category}
             </span>
           </div>
-          <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             {selectedAnswer.title}
           </h3>
           {selectedAnswer.description && (
-            <p className="text-earth-600 dark:text-earth-300 mb-4 italic">{selectedAnswer.description}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 italic">{selectedAnswer.description}</p>
           )}
           <div className="prose prose-sm max-w-none">
             {selectedAnswer.content.split('\n').map((paragraph, index) => (
-              <p key={index} className="text-earth-700 dark:text-earth-200 mb-3 whitespace-pre-wrap">
+              <p key={index} className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 whitespace-pre-wrap">
                 {paragraph}
               </p>
             ))}
           </div>
-          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
+          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
               <ThumbsUp className="w-4 h-4" /> {selectedAnswer.helpful_count} found helpful
             </span>
@@ -119,7 +119,7 @@ export default function QuickAnswers() {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder='Type your question... e.g. "How do I waive a fine?"'
             aria-label={t('components.knowledgeBase.quickAnswers.searchForQuickAnswers')}
-            className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-lg"
+            className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
           />
           <button
             type="submit"
@@ -134,7 +134,7 @@ export default function QuickAnswers() {
       {/* Common Questions Grid */}
       {!activeQuery && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide mb-3">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-3">
             Common Questions
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -142,7 +142,7 @@ export default function QuickAnswers() {
               <button
                 key={q.query}
                 onClick={() => handleQuickQuestion(q.query)}
-                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-700 dark:text-earth-200 hover:bg-amber-50 hover:border-amber-300 dark:hover:bg-amber-900/20 dark:hover:border-amber-700 transition flex items-center gap-2"
+                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-amber-50 hover:border-amber-300 dark:hover:bg-amber-900/20 dark:hover:border-amber-700 transition flex items-center gap-2"
               >
                 <ChevronRight className="w-3 h-3 text-amber-500 flex-shrink-0" />
                 {q.label}
@@ -156,7 +156,7 @@ export default function QuickAnswers() {
       {activeQuery && (
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-300">
+            <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
               Results for &ldquo;{activeQuery}&rdquo;
             </h3>
             <button
@@ -170,13 +170,13 @@ export default function QuickAnswers() {
           {isLoading && (
             <div className="text-center py-8">
               <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-amber-500"></div>
-              <p className="mt-2 text-earth-600 dark:text-earth-300 text-sm">Searching...</p>
+              <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">Searching...</p>
             </div>
           )}
 
           {results && results.length === 0 && (
             <div className="text-center py-8 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-              <p className="text-earth-600 dark:text-earth-300">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.
               </p>
             </div>
@@ -196,13 +196,13 @@ export default function QuickAnswers() {
                         <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-medium rounded">
                           {result.content_type.replace('_', ' ')}
                         </span>
-                        <span className="text-xs text-earth-600 dark:text-earth-300">{result.category}</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{result.category}</span>
                       </div>
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 truncate" title={result.title}>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>
                         {result.title}
                       </h4>
                       {result.description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-1 mt-1" title={result.description}>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-1 mt-1" title={result.description}>
                           {result.description}
                         </p>
                       )}

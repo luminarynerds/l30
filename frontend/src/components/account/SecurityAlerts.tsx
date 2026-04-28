@@ -51,7 +51,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
 
   return (
     <div>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         {simplifiedView ? 'Get notified about important security events.' : t('accountSecurity.alerts.description')}
       </p>
 

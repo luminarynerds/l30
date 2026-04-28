@@ -84,7 +84,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
             className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
               bookmarked
                 ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                : 'bg-white/80 dark:bg-earth-800/80 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100'
+                : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100'
             }`}
             aria-label={bookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
             aria-pressed={bookmarked}
@@ -113,7 +113,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
       {/* Card content */}
       <div className="p-3">
         {/* Time */}
-        <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1.5">
+        <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
           <Clock aria-hidden="true" className="w-3.5 h-3.5" />
           {formatTime(event.start_time)}
         </div>

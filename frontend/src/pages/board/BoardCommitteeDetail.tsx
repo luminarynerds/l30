@@ -91,7 +91,7 @@ const roleOrder: Record<string, number> = {
 const statusColors: Record<string, string> = {
   active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
   inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
-  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300",
+  dissolved: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 };
 
 export default function BoardCommitteeDetail() {
@@ -245,7 +245,7 @@ export default function BoardCommitteeDetail() {
             </div>
           </div>
           {committee.meeting_schedule && (
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-2">
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
               <Calendar className="h-4 w-4" />
               {committee.meeting_schedule}
             </div>
@@ -253,15 +253,15 @@ export default function BoardCommitteeDetail() {
         </div>
 
         {committee.description && (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{committee.description}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{committee.description}</p>
         )}
 
         {committee.status === "dissolved" && committee.dissolution_reason && (
           <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-700 rounded-xl">
-            <p className="text-sm text-earth-600 dark:text-earth-300">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <strong>Dissolved:</strong> {formatDate(committee.dissolution_date)}
             </p>
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               <strong>Reason:</strong> {committee.dissolution_reason}
             </p>
           </div>
@@ -325,7 +325,7 @@ export default function BoardCommitteeDetail() {
                   Committee Charter
                 </h2>
                 <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-pre-wrap">
                     {committee.charter_text}
                   </p>
                 </div>
@@ -438,7 +438,7 @@ export default function BoardCommitteeDetail() {
           {members.length === 0 ? (
             <div className="text-center py-8">
               <User className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No member information available.
               </p>
             </div>
@@ -487,7 +487,7 @@ export default function BoardCommitteeDetail() {
             </div>
 
             {upcomingMeetings.length === 0 ? (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 py-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 py-4">
                 No upcoming meetings scheduled.
               </p>
             ) : (
@@ -527,7 +527,7 @@ export default function BoardCommitteeDetail() {
           {documents.length === 0 ? (
             <div className="text-center py-8">
               <FileText className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No documents available for this committee.
               </p>
             </div>
@@ -544,7 +544,7 @@ export default function BoardCommitteeDetail() {
                       {doc.title}
                     </h3>
                     {doc.description && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {doc.description}
                       </p>
                     )}
@@ -595,7 +595,7 @@ function MeetingCard({
           </span>
         )}
       </div>
-      <div className="space-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <div className="space-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <div className="flex items-center gap-2">
           <Calendar className="h-4 w-4" />
           <span>{formatDateTime(meeting.scheduled_date)}</span>

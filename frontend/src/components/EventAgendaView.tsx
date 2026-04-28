@@ -160,7 +160,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
           </button>
 
           {/* Meta info */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {event.location && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />

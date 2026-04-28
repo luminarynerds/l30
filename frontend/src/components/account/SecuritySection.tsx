@@ -246,7 +246,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Security Settings
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
         Manage your password and account security.
       </p>
 
@@ -383,7 +383,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 </div>
               )}
               {!passwordData.newPassword && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Password must be at least 8 characters long
                 </p>
               )}
@@ -512,7 +512,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               </button>
             </div>
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             These are the devices currently logged into your account. If you see a session you
             don't recognize, revoke it immediately and change your password.
           </p>
@@ -576,7 +576,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
+                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                         {session.ip_address && <p>IP: {session.ip_address}</p>}
                         <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
                         {session.last_active_at && (

@@ -161,7 +161,7 @@ export default function CardApplicationPage(): React.ReactElement {
             Library Card Application
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           Apply for a free library card and unlock access to our entire collection, digital resources, and programs.
         </p>
       </section>
@@ -174,7 +174,7 @@ export default function CardApplicationPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Application Review Process</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Applications are reviewed by our staff within 1-2 business days. Once approved, you will receive your library card number via email and can pick up your physical card at any branch.
             </p>
           </div>
@@ -189,14 +189,14 @@ export default function CardApplicationPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">When Should I Create an Online Account?</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Your library card application and online account are separate. You don't need to wait for card approval to create an account — <strong>you can do both at the same time!</strong>
             </p>
-            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside mb-3">
+            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 list-disc list-inside mb-3">
               <li><strong>Library card</strong> — gives you borrowing privileges at any branch</li>
               <li><strong>Online account</strong> — lets you place holds, renew items, and access digital resources</li>
             </ul>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               We recommend: apply for your card, then{' '}
               <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
                 create your account
@@ -208,7 +208,7 @@ export default function CardApplicationPage(): React.ReactElement {
       </section>
 
       {/* Cross-link: account login/register */}
-      <div className="bg-earth-50 dark:bg-earth-800/30 border border-lsc-border dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
+      <div className="bg-earth-50 dark:bg-earth-800/30 border border-lsc-border dark:border-earth-700 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         Already have an account?{' '}
         <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
           Sign in
@@ -259,7 +259,7 @@ export default function CardApplicationPage(): React.ReactElement {
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Application Submitted!
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 Thank you, {submittedApplication.first_name}! Your library card application has been received. We will review it and notify you at <strong>{submittedApplication.email}</strong> within 1-2 business days.
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-6">

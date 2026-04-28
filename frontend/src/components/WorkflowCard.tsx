@@ -89,7 +89,7 @@ function WorkflowHeader({
             <PriorityBadge priority={priority} />
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2" title={description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={description}>
             {description}
           </p>
 

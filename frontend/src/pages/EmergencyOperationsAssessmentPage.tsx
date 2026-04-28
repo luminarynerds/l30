@@ -118,7 +118,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
               <AlertTriangle className="w-5 h-5 text-orange-600" />
               Initial Assessment (First 24hrs)
             </h3>
-            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">
               <li>Structural integrity evaluation</li>
               <li>Safety hazard identification</li>
               <li>Utilities status check</li>
@@ -132,7 +132,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
               <ClipboardList className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Detailed Assessment (24-72hrs)
             </h3>
-            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">
               <li>Comprehensive room-by-room audit</li>
               <li>Collection damage evaluation</li>
               <li>Equipment status assessment</li>
@@ -146,7 +146,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
               <FileText className="w-5 h-5 text-green-600" />
               Recovery Planning (After Assessment)
             </h3>
-            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">
               <li>Insurance claim documentation</li>
               <li>Restoration vendor quotes</li>
               <li>Resource allocation planning</li>
@@ -159,8 +159,8 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         {/* No Assessments Yet */}
         <div className="bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-8 text-center">
           <AlertTriangle className="w-12 h-12 text-cyan-600 mx-auto mb-3" />
-          <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsAssessment.noAssessmentsCreatedYet')}</p>
-          <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsAssessment.noAssessmentsCreatedYet')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
             Create a new assessment to begin documenting post-disaster damage and recovery efforts
           </p>
         </div>

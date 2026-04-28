@@ -17,8 +17,8 @@ const STATUS_FILL: Record<ShelfStatus, string> = {
   currently_reading: 'text-green-500 dark:text-green-400',
   want_to_read: 'text-blue-500 dark:text-blue-400',
   on_hold: 'text-amber-500 dark:text-amber-400',
-  finished: 'text-gray-500 dark:text-gray-500',
-  did_not_finish: 'text-gray-300 dark:text-gray-600',
+  finished: 'text-lsc-dark/60 dark:text-lsc-cream/70',
+  did_not_finish: 'text-lsc-dark/50 dark:text-lsc-cream/70',
 }
 
 const STATUS_LABELS: Record<ShelfStatus, string> = {

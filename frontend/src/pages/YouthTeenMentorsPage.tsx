@@ -92,7 +92,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Teen Tech Mentors
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Connect with experienced teen mentors or become a mentor yourself
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -149,7 +149,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
                   Become a Teen Tech Mentor
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 max-w-2xl mx-auto">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl mx-auto">
                   Share your tech skills and passion with younger students. Earn volunteer hours while making an impact in your community. We provide training and support to ensure you're set up for success!
                 </p>
                 <button
@@ -323,7 +323,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-earth-50">{log.description}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{log.date}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{log.date}</p>
                       </div>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(log.status)}`}>
                         {log.status.charAt(0).toUpperCase() + log.status.slice(1)}

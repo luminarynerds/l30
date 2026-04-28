@@ -197,7 +197,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       case "denied":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -224,7 +224,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Public Records Requests
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage FOIA and public records requests
               </p>
             </div>
@@ -340,7 +340,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Requests Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No public records requests match your criteria.
                 </p>
               </div>

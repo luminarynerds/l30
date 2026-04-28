@@ -232,17 +232,17 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       {/* Content */}
       <div className="p-4 space-y-4">
         {/* Problem Description */}
-        <p className="text-earth-700 dark:text-earth-200 text-sm leading-relaxed">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed">
           {problem.description}
         </p>
 
         {/* Context Details */}
         {Object.keys(problem.context).length > 0 && (
-          <div className="bg-white/50 dark:bg-earth-800/50 rounded p-3 space-y-2">
-            <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide">
+          <div className="bg-lsc-white/50 dark:bg-earth-800/50 rounded p-3 space-y-2">
+            <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
               Details
             </p>
-            <div className="space-y-1 text-sm text-earth-700 dark:text-earth-200">
+            <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {problem.context.hold_patron && (
                 <p>
                   <span className="font-semibold">On hold for:</span>{' '}
@@ -291,13 +291,13 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
 
         {/* Suggested Solutions */}
         {problem.solutions.length > 0 && (
-          <div className="bg-white/50 dark:bg-earth-800/50 rounded p-3">
-            <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide mb-2">
+          <div className="bg-lsc-white/50 dark:bg-earth-800/50 rounded p-3">
+            <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
               Suggested Solutions
             </p>
             <ul className="space-y-1">
               {problem.solutions.map((solution, idx) => (
-                <li key={idx} className="text-sm text-earth-700 dark:text-earth-200 flex gap-2">
+                <li key={idx} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex gap-2">
                   <span className="text-earth-600 font-bold">•</span>
                   <span>{solution}</span>
                 </li>
@@ -308,14 +308,14 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
 
         {/* Input Fields for Actions with Required Input */}
         {problem.actions.some((a) => a.required_input) && (
-          <div className="space-y-3 bg-white/50 dark:bg-earth-800/50 rounded p-3">
+          <div className="space-y-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded p-3">
             {problem.actions
               .filter((a) => a.required_input)
               .map((action, idx) => (
                 <div key={idx}>
                   {action.required_input === 'payment_amount' && (
                     <div>
-                      <label className="block text-xs font-semibold text-earth-700 dark:text-earth-200 mb-1">
+                      <label className="block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         Payment Amount
                       </label>
                       <input
@@ -334,7 +334,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                   )}
                   {action.required_input === 'waive_reason' && (
                     <div>
-                      <label className="block text-xs font-semibold text-earth-700 dark:text-earth-200 mb-1">
+                      <label className="block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         Reason for Waiving
                       </label>
                       <input
@@ -348,7 +348,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                   )}
                   {action.required_input === 'override_reason' && (
                     <div>
-                      <label className="block text-xs font-semibold text-earth-700 dark:text-earth-200 mb-1">
+                      <label className="block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         Override Reason
                       </label>
                       <input
@@ -362,7 +362,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                   )}
                   {action.required_input === 'verification_notes' && (
                     <div>
-                      <label className="block text-xs font-semibold text-earth-700 dark:text-earth-200 mb-1">
+                      <label className="block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         Verification Notes
                       </label>
                       <input

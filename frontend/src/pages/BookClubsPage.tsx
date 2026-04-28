@@ -60,7 +60,7 @@ export default function BookClubsPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Book Clubs
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Join a community of readers. Discuss books, share perspectives, and make new friends.
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function BookClubsPage(): React.ReactElement {
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
               !selectedGenre
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -97,7 +97,7 @@ export default function BookClubsPage(): React.ReactElement {
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedGenre === genre
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
               }`}
             >
               {genre}
@@ -139,7 +139,7 @@ export default function BookClubsPage(): React.ReactElement {
                 {club.name}
               </h3>
               {club.description && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={club.description}>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={club.description}>
                   {club.description}
                 </p>
               )}
@@ -192,7 +192,7 @@ export default function BookClubsPage(): React.ReactElement {
               <Search className="w-6 h-6 text-lsc-orange" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Browse & Join</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Find a club that matches your reading interests and join with one click.
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function BookClubsPage(): React.ReactElement {
               <MessageCircle className="w-6 h-6 text-lsc-orange" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Discuss</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Share your thoughts in discussion threads and chat live during meetings.
             </p>
           </div>
@@ -210,7 +210,7 @@ export default function BookClubsPage(): React.ReactElement {
               <Calendar className="w-6 h-6 text-lsc-orange" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Meet</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Attend in-person or virtual meetings at your convenience.
             </p>
           </div>

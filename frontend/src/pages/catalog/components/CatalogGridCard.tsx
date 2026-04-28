@@ -115,7 +115,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
           <span
             className={clsx(
               'absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm',
-              SOURCE_BADGE_COLORS[source] || 'bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300',
+              SOURCE_BADGE_COLORS[source] || 'bg-lsc-cream text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream/70',
             )}
           >
             {getSourceLabel(source)}

@@ -48,7 +48,7 @@ function StatsCard({ icon, label, value, subtext, color }: {
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-2">
         <span className={color || 'text-lsc-orange'}>{icon}</span>
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</span>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
       </div>
       <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
         {value}
@@ -210,7 +210,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Sign In Required
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Please sign in to access this page.
         </p>
         <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
@@ -227,7 +227,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Staff Only
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This page is only accessible to library staff.
         </p>
         <Link to="/" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
@@ -245,7 +245,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             <MessageSquare className="w-8 h-8 text-lsc-orange" />
             Review Responses
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Manage and moderate author/staff responses to reviews
           </p>
         </div>
@@ -416,7 +416,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No responses waiting for moderation.
               </p>
             </div>
@@ -492,7 +492,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {typeFilter
                   ? `No ${REVIEW_TYPE_LABELS[typeFilter].toLowerCase()} need a staff response.`
                   : 'No reviews need a staff response right now.'}

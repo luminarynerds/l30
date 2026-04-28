@@ -160,7 +160,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {!infoBannerDismissed && (
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
           <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li>{t('readingPrograms.findAProgramThatMatches')}</li>
@@ -306,7 +306,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
 
               {isLoadingPrograms ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading programs...</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading programs...</p>
                   <ProgramCardSkeletonGrid count={4} />
                 </div>
               ) : programsError ? (
@@ -333,7 +333,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
                   <p className="mb-2">
                     {searchQuery
@@ -375,7 +375,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
                 aria-label={t('aria.readingPrograms.closeFilters')}
               >
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             </div>
             <div className="p-4">

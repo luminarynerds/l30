@@ -16,7 +16,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to={`/book-clubs/${id}`}
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Club
@@ -72,7 +72,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
 
             {/* Chat Input */}
             <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-gray-500 italic mb-2">Live discussion coming soon</p>
+              <p className="text-sm text-lsc-dark/60 italic mb-2">Live discussion coming soon</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()

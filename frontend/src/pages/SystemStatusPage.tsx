@@ -95,8 +95,8 @@ export default function SystemStatusPage() {
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">System Status</h1>
-        <p className="text-earth-600 dark:text-earth-300 mt-1">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">System Status</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Transparent, real-time information about our systems.
         </p>
       </div>
@@ -224,7 +224,7 @@ function ActiveIssuesSection({
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Active Issues</h2>
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Issues</h2>
       <div className="space-y-3">
         {issues.map((issue) => (
           <div key={issue.id} className="border rounded-lg p-4 bg-lsc-white dark:bg-earth-800">
@@ -232,19 +232,19 @@ function ActiveIssuesSection({
               <div>
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
-                  <h3 className="font-medium text-earth-900 dark:text-earth-50">{issue.title}</h3>
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{issue.title}</h3>
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   {issue.patron_message || issue.description}
                 </p>
                 {issue.degraded_features && issue.degraded_features.length > 0 && (
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     Affected: {issue.degraded_features.join(', ')}
                   </p>
                 )}
               </div>
               {issue.estimated_fix_time && (
-                <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 flex-shrink-0">
+                <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
                   <Clock className="w-4 h-4" aria-hidden="true" />
                   <span>
                     Est. fix:{' '}
@@ -313,7 +313,7 @@ function DegradationSection({ degradation }: { degradation: { degraded_features?
   const alternatives = degradation.alternatives ?? {}
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
       <div className="grid md:grid-cols-2 gap-4">
         {availableFeatures.length > 0 && (
           <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
@@ -372,10 +372,10 @@ function StaffNotificationsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <Bell className="w-5 h-5" aria-hidden="true" /> Staff Alerts
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
         You're notified first so you can help patrons proactively. Tech issues are never your fault.
       </p>
       <div className="space-y-2">
@@ -386,8 +386,8 @@ function StaffNotificationsSection({ token }: { token: string }) {
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{n.title}</p>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{n.message}</p>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{n.title}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{n.message}</p>
                 {n.patron_talking_points && (
                   <div className="mt-2 bg-earth-50 dark:bg-earth-800/20 rounded px-3 py-2">
                     <p className="text-xs font-medium text-earth-800 dark:text-lsc-orange-light">{t('systemStatus.whatToTellPatrons')}</p>
@@ -410,7 +410,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
                 </button>
               )}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {n.created_at && new Date(n.created_at).toLocaleString()}
             </p>
           </div>
@@ -436,7 +436,7 @@ function HealthMetricsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <Activity className="w-5 h-5" aria-hidden="true" /> System Health Metrics
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -487,8 +487,8 @@ function MetricCard({
 }) {
   return (
     <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200 dark:border-amber-800' : 'bg-lsc-white dark:bg-earth-800'}`}>
-      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300 text-xs">{icon} {label}</div>
-      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-earth-900 dark:text-earth-50'}`}>
+      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">{icon} {label}</div>
+      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-lsc-dark dark:text-lsc-cream'}`}>
         {value}
       </p>
     </div>
@@ -522,7 +522,7 @@ function WebSocketHealthSection() {
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <Wifi className="w-5 h-5" aria-hidden="true" /> WebSocket Connections
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -552,7 +552,7 @@ function WebSocketHealthSection() {
         />
       </div>
       {Object.keys(data.channel_subscriptions).length > 0 && (
-        <div className="mt-3 text-xs text-earth-600 dark:text-earth-300 flex flex-wrap gap-2">
+        <div className="mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-wrap gap-2">
           {Object.entries(data.channel_subscriptions).map(([ch, count]) => (
             <span key={ch} className="rounded bg-earth-100 px-2 py-0.5 dark:bg-earth-700 dark:text-earth-300">
               {ch}: {count}
@@ -560,7 +560,7 @@ function WebSocketHealthSection() {
           ))}
         </div>
       )}
-      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
         Total messages sent: {(data.total_messages_sent ?? 0).toLocaleString()} |
         Total connections accepted: {(data.total_connections_accepted ?? 0).toLocaleString()}
       </p>
@@ -602,10 +602,10 @@ function OfflineModeSection({
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <CloudOff className="w-5 h-5" aria-hidden="true" /> Offline Mode
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
         When the system is down, activate offline mode. Staff continue serving patrons with paper forms.
         All data syncs when connectivity returns.
       </p>
@@ -662,10 +662,10 @@ function PaperBackupsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <FileText className="w-5 h-5" aria-hidden="true" /> Paper Backup Procedures
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
         Ready-to-print forms and step-by-step manual procedures.
         Library service never stops, even during a complete outage.
       </p>
@@ -675,12 +675,12 @@ function PaperBackupsSection({ token }: { token: string }) {
           {data.procedures.map((proc) => (
             <div key={proc.id} className="border rounded-lg p-4 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800">
               <div className="flex items-center justify-between">
-                <h3 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{proc.title}</h3>
-                <span className="text-xs text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{proc.title}</h3>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">
                   {proc.backup_type.replace(/_/g, ' ')}
                 </span>
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{proc.description}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{proc.description}</p>
               {proc.trigger_conditions && (
                 <p className="text-xs text-amber-600 mt-1">Use when: {proc.trigger_conditions}</p>
               )}
@@ -696,7 +696,7 @@ function PaperBackupsSection({ token }: { token: string }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-earth-600 dark:text-earth-300 italic">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
           No paper backup procedures configured yet. Admin can add them from the settings.
         </p>
       )}
@@ -740,13 +740,13 @@ function ReportIssueSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <Shield className="w-5 h-5" aria-hidden="true" /> Report System Issue
       </h2>
 
       {!open ? (
         <button
-          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
           onClick={() => setOpen(true)}
         >
           Report a new issue
@@ -755,7 +755,7 @@ function ReportIssueSection({ token }: { token: string }) {
         <div className="border rounded-lg p-4 bg-lsc-white dark:bg-earth-800 space-y-3">
           <div className="grid md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Severity</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Severity</label>
               <select
                 className="mt-1 w-full border rounded px-3 py-2 text-sm"
                 value={form.status}
@@ -769,7 +769,7 @@ function ReportIssueSection({ token }: { token: string }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Component</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Component</label>
               <select
                 className="mt-1 w-full border rounded px-3 py-2 text-sm"
                 value={form.component}
@@ -791,7 +791,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Title</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</label>
             <input
               type="text"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
@@ -802,7 +802,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Description</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Description</label>
             <textarea
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
               placeholder={t('systemStatus.whatSHappeningIncludeAny')}
@@ -813,7 +813,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">{t('systemStatus.estimatedFixTimeOptional')}</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('systemStatus.estimatedFixTimeOptional')}</label>
             <input
               type="datetime-local"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
@@ -838,7 +838,7 @@ function ReportIssueSection({ token }: { token: string }) {
             </button>
           </div>
 
-          <p className="text-xs text-earth-600 dark:text-earth-300">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             A patron-friendly message will be automatically generated.
             Staff will receive talking points so they can help patrons without feeling blamed.
           </p>
@@ -855,7 +855,7 @@ function ReportIssueSection({ token }: { token: string }) {
 function RecoveriesSection({ recoveries }: { recoveries: Array<{ id: number; title: string; component: string | null; resolved_at: string | null; resolution_notes: string | null; duration_minutes: number | null }> }) {
   return (
     <section>
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
         <CheckCircle className="w-5 h-5 text-green-600" aria-hidden="true" /> Recently Resolved
       </h2>
       <div className="space-y-2">

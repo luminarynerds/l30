@@ -63,7 +63,7 @@ function DownloadStatsTab() {
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-        <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-3">
+        <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           {t('monitoring.perEbookStats', 'Per-Ebook Stats')}
         </h3>
         <div className="flex gap-2">
@@ -139,7 +139,7 @@ function AnomaliesTab() {
               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ANOMALY_COLORS[a.anomaly_type] || ''}`}>
                 {a.anomaly_type.replace(/_/g, ' ')}
               </span>
-              <span className="text-sm text-earth-600 dark:text-earth-300">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {t('monitoring.ebook', 'Ebook')} #{a.ebook_id}
               </span>
               <span className="text-xs text-earth-600">{new Date(a.created_at).toLocaleDateString()}</span>
@@ -149,7 +149,7 @@ function AnomaliesTab() {
 
           {expanded === a.id && (
             <div className="px-4 pb-4 border-t border-earth-100 dark:border-earth-700 pt-3 space-y-3">
-              <pre className="text-xs bg-earth-50 dark:bg-earth-900 p-3 rounded overflow-x-auto text-earth-600 dark:text-earth-300">
+              <pre className="text-xs bg-earth-50 dark:bg-earth-900 p-3 rounded overflow-x-auto text-lsc-dark/70 dark:text-lsc-cream/70">
                 {JSON.stringify(a.details, null, 2)}
               </pre>
 
@@ -173,7 +173,7 @@ function AnomaliesTab() {
                     <button
                       onClick={() => reviewMutation.mutate({ id: a.id, status: 'dismissed' })}
                       disabled={reviewMutation.isPending}
-                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300"
+                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-300"
                     >
                       <XCircle className="h-3 w-3" /> {t('monitoring.dismiss', 'Dismiss')}
                     </button>
@@ -188,7 +188,7 @@ function AnomaliesTab() {
               ) : (
                 <button
                   onClick={() => setReviewId(a.id)}
-                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700"
                 >
                   {t('monitoring.review', 'Review')}
                 </button>
@@ -238,7 +238,7 @@ function WatermarkTraceTab() {
         }`}
       >
         <Upload className="h-8 w-8 mx-auto text-earth-600 mb-3" />
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
         <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-orange text-white hover:bg-orange-600">
@@ -256,7 +256,7 @@ function WatermarkTraceTab() {
 
       {result && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
             <Shield className="h-4 w-4 text-green-500" /> {t('monitoring.traceResults', 'Trace Results')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -387,7 +387,7 @@ function AccessibilityTab() {
                 </button>
                 <button
                   onClick={() => setShowOverride(!showOverride)}
-                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700"
                 >
                   {t('monitoring.overrideScore', 'Override Score')}
                 </button>
@@ -398,7 +398,7 @@ function AccessibilityTab() {
           {/* Override form */}
           {showOverride && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
-              <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200">
+              <h4 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                 {t('monitoring.overrideScoreAdmin', 'Override Score (Admin)')}
               </h4>
               <input
@@ -429,7 +429,7 @@ function AccessibilityTab() {
           {report.violations.length > 0 ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
               <div className="p-4 border-b border-earth-100 dark:border-earth-700">
-                <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200">
+                <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   {t('monitoring.violations', 'Violations')} ({report.violations.length})
                 </h3>
               </div>

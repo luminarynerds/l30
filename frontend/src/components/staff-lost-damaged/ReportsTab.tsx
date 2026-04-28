@@ -70,32 +70,32 @@ export function ReportsTab({
         ) : financialSummary ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Charges</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Charges</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_charges)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Collected</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Collected</p>
               <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(financialSummary.total_collected)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Outstanding</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
               <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(financialSummary.total_outstanding)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Waived</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_waived)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Credits</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Credits</p>
               <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(financialSummary.total_credits)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Collection Rate</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collection Rate</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{(financialSummary.collection_rate * 100).toFixed(1)}%</p>
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noFinancialDataAvailable')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staffLostDamaged.reportsTab.noFinancialDataAvailable')}</p>
         )}
       </div>
 
@@ -111,24 +111,24 @@ export function ReportsTab({
         ) : inventorySummary ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Lost</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Lost</p>
               <p className="text-xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Damaged</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Damaged</p>
               <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{inventorySummary.total_damaged}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Mending</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">In Mending</p>
               <p className="text-xl font-bold text-purple-600 dark:text-purple-400">{inventorySummary.in_mending}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Items Found</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Found</p>
               <p className="text-xl font-bold text-green-600 dark:text-green-400">{inventorySummary.items_found}</p>
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noInventoryDataAvailable')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staffLostDamaged.reportsTab.noInventoryDataAvailable')}</p>
         )}
       </div>
 
@@ -140,19 +140,19 @@ export function ReportsTab({
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Lost Items</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lost Items</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.lost_item_charges)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Damaged Items</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Damaged Items</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.damaged_item_charges)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Processing Fees</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Processing Fees</p>
               <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.processing_fees)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total</p>
               <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(chargesByType.total)}</p>
             </div>
           </div>
@@ -168,7 +168,7 @@ export function ReportsTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <th className="px-4 py-2 font-medium">Patron</th>
                   <th className="px-4 py-2 font-medium">Lost</th>
                   <th className="px-4 py-2 font-medium">Damaged</th>

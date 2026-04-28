@@ -264,9 +264,9 @@ export default function ReleasesManagementPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Staff or admin access required
           </p>
         </div>
@@ -284,7 +284,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Release Alerts Management
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Track upcoming releases, manage authors, and create purchase orders
             </p>
           </div>

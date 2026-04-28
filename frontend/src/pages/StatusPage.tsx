@@ -85,7 +85,7 @@ function getStatusColor(status: ServiceStatus): string {
     case 'maintenance':
       return 'text-lsc-orange dark:text-lsc-orange-light'
     default:
-      return 'text-earth-600 dark:text-earth-300'
+      return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
 }
 
@@ -279,7 +279,7 @@ export default function StatusPage(): React.ReactElement {
             System Status
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           Real-time status of L30 services.
           Check here to see if our systems are running smoothly.
         </p>
@@ -351,7 +351,7 @@ export default function StatusPage(): React.ReactElement {
                     {incident.severity.charAt(0).toUpperCase() + incident.severity.slice(1)}
                   </span>
                 </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   {incident.description}
                 </p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -378,7 +378,7 @@ export default function StatusPage(): React.ReactElement {
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   {maintenance.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   {maintenance.description}
                 </p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -399,7 +399,7 @@ export default function StatusPage(): React.ReactElement {
             </div>
             <div>
               <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">No Current Issues</h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 All library systems are running normally. There are no active incidents or scheduled maintenance at this time.
               </p>
             </div>
@@ -491,19 +491,19 @@ export default function StatusPage(): React.ReactElement {
         <div className="flex flex-wrap gap-4 text-sm">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-green-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Operational</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Operational</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-yellow-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Degraded</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Degraded</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-red-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Outage</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Outage</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-earth-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Maintenance</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Maintenance</span>
           </div>
         </div>
       </section>
@@ -518,7 +518,7 @@ export default function StatusPage(): React.ReactElement {
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               About This Page
             </h2>
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-2">
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-2">
               <p>
                 This page shows the current operational status of all library systems and services.
                 We monitor our systems 24/7 and update this page automatically.
@@ -545,7 +545,7 @@ export default function StatusPage(): React.ReactElement {
             Still Having Issues?
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto mb-6">
           If everything shows as operational but you're still experiencing problems,
           our staff is here to help. Contact us and we'll get to the bottom of it.
         </p>

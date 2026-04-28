@@ -49,7 +49,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
       {resourcesLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading equipment...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading equipment...</p>
         </div>
       ) : resourcesData?.items && resourcesData.items.length > 0 ? (
         <div className="grid md:grid-cols-2 gap-4">
@@ -63,7 +63,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
                   <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
                     {resource.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {resource.resource_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </p>
                 </div>
@@ -112,7 +112,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
           <Wrench className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No equipment available at this time.
           </p>
         </div>

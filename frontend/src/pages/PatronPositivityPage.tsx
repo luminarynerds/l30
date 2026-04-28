@@ -37,7 +37,7 @@ export default function PatronPositivityPage(): React.ReactElement {
         <div className="max-w-md w-full text-center">
           <Heart className="w-12 h-12 text-lsc-orange mx-auto" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mt-4">Thank you!</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('patronPositivity.ourStaffWillReviewYour')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('patronPositivity.ourStaffWillReviewYour')}</p>
           <button onClick={() => { setSubmitted(false); setText(''); setPatronName(''); setPatronEmail(''); setEntryType('feedback') }} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors">Share another experience</button>
         </div>
       </div>
@@ -50,7 +50,7 @@ export default function PatronPositivityPage(): React.ReactElement {
         <div className="text-center mb-8">
           <Heart className="w-10 h-10 text-lsc-orange mx-auto" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mt-3">{t('patronPositivity.shareYourLibraryExperience')}</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('patronPositivity.hadAPositiveExperienceAt')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('patronPositivity.hadAPositiveExperienceAt')}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
           {error && <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3"><p className="text-sm text-red-800 dark:text-red-200">{error}</p></div>}

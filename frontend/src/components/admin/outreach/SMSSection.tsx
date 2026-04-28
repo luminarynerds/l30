@@ -278,25 +278,25 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Quiet Hours Start
                         </label>
                         <input
                           type="time"
                           value={config.quiet_hours_start || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Quiet Hours End
                         </label>
                         <input
                           type="time"
                           value={config.quiet_hours_end || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
                     </div>
@@ -340,7 +340,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
               {templates.length === 0 ? (
                 <div className="p-8 text-center">
                   <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" aria-hidden="true" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No templates configured</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No templates configured</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -351,7 +351,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {template.name}
                           </span>
-                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                             {template.template_type}
                           </span>
                         </div>
@@ -359,7 +359,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                             template.is_active
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                              : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                              : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >
                           {template.is_active ? 'Active' : 'Inactive'}

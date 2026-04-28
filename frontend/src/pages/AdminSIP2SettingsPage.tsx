@@ -168,7 +168,7 @@ export default function AdminSIP2SettingsPage() {
         </SettingsCard>
 
         <SettingsCard title="Configuration Summary" icon={Settings}>
-          <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300 space-y-2">
+          <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-2">
             <div className="flex items-center gap-2">
               <span
                 className={`w-2 h-2 rounded-full ${

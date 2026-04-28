@@ -88,10 +88,10 @@ export default function StaffKnowledgeBase() {
             <div className="flex items-center gap-3">
               <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
               <div>
-                <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Staff Knowledge Base
                 </h1>
-                <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                   Policies, procedures, how-tos, and answers all in one place
                 </p>
               </div>

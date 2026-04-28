@@ -81,7 +81,7 @@ export default function AiPolicyPage(): React.ReactElement {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Is the library using AI to pick my books?
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               No. Our Indie Author catalog is curated by real library staff. We believe human art deserves human voices and human curation. Our open content collections are selected by librarians, not algorithms.
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function AiPolicyPage(): React.ReactElement {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Will you accept AI-generated books from indie authors?
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Our staff review process evaluates every submission. We expect transparency about AI involvement in the creative process. Works that are substantially AI-generated without meaningful human creative input are not accepted into the collection.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function AiPolicyPage(): React.ReactElement {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Does the in-library AI assistant track what I write?
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               No. It runs locally on library hardware. Your conversations are not stored, sent to any cloud service, or used to train models. When your session ends, it's gone.
             </p>
           </div>

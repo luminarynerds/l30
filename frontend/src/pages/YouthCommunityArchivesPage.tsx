@@ -182,7 +182,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Community Archives & Genealogy
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Preserve our community's history and explore your family roots
               </p>
             </div>
@@ -233,7 +233,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     placeholder={t('placeholder.youthCommunityArchives.searchArchives')} aria-label={t('aria.youthCommunityArchives.searchArchives')}
@@ -262,7 +262,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{submission.title}</h3>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {submission.type.charAt(0).toUpperCase() + submission.type.slice(1)} • {submission.category}
                             </p>
                           </div>
@@ -271,9 +271,9 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                           </span>
                         </div>
 
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{submission.description}</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{submission.description}</p>
 
-                        <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <div className="flex items-center gap-1">
                             <Calendar aria-hidden="true" className="w-4 h-4" />
                             <span>{submission.submittedDate}</span>
@@ -303,7 +303,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No materials found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Try adjusting your search or browse other sections
                 </p>
               </div>
@@ -320,7 +320,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
                   Submit to Community Archives
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 max-w-2xl mx-auto">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl mx-auto">
                   Share photographs, documents, audio recordings, or videos that tell the story of our community. Your contributions help preserve our shared history.
                 </p>
                 <Button variant="primary"
@@ -427,7 +427,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
                 Research Your Family History
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 Use these resources to discover your family roots and connect with your heritage. Many are available free through your library card!
               </p>
             </div>
@@ -447,7 +447,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{resource.description}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{resource.description}</p>
 
                   <a
                     href={resource.link}
@@ -466,19 +466,19 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">1.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.startWithWhatYouKnow')}</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.startWithWhatYouKnow')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">2.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.organizeYourFindingsInA')}</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.organizeYourFindingsInA')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">3.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.searchPrimarySourcesLikeCensus')}</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.searchPrimarySourcesLikeCensus')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">4.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.connectWithOtherResearchersAnd')}</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.connectWithOtherResearchersAnd')}</span>
                 </li>
               </ul>
             </div>

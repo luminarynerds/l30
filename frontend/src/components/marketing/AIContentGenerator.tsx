@@ -176,7 +176,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors text-center ${
                   contentType === option.value
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 }`}
               >
                 {option.label}
@@ -252,7 +252,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         <button
           type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+          className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
         >
           <Sliders className="w-4 h-4" />
           Advanced Options
@@ -345,14 +345,14 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 <button
                   onClick={handleRegenerate}
                   disabled={generateMutation.isPending}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                   title="Regenerate"
                 >
                   <RefreshCw className={`w-4 h-4 ${generateMutation.isPending ? 'motion-safe:animate-spin' : ''}`} />
                 </button>
                 <button
                   onClick={handleCopy}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                   title="Copy to clipboard"
                 >
                   {copied ? (
@@ -364,7 +364,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 <button
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                   title="Save to history"
                 >
                   {saveMutation.isPending ? (

@@ -177,7 +177,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
             </table>
           </div>
         ) : (
-          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">No volunteer data</div>
+          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">No volunteer data</div>
         )}
       </div>
     </div>

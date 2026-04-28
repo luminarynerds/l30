@@ -103,7 +103,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         />
 
         {showCharCount && maxLength && (
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {charCount}/{maxLength}
           </p>
         )}
@@ -124,7 +124,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         {helperText && !error && (
           <p
             id={helperId}
-            className="text-xs text-earth-600 dark:text-earth-300 mt-1"
+            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1"
           >
             {helperText}
           </p>

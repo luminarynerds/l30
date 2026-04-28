@@ -43,7 +43,7 @@ function StatCard({
         <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">{icon}</div>
       </div>
       <p className={`text-2xl font-bold ${color}`}>{value}</p>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
     </div>
   )
 }

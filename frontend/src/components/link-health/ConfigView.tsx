@@ -92,14 +92,14 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_broken
                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on broken: {config.notify_on_broken ? "Yes" : "No"}
             </span>
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_recovered
                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on recovery: {config.notify_on_recovered ? "Yes" : "No"}
             </span>

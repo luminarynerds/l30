@@ -29,7 +29,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Create Legal Guide</h2>
           <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
         <div className="p-6 space-y-4">

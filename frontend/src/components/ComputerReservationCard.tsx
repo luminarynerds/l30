@@ -55,10 +55,10 @@ export function ComputerReservationCard({
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {computer.name}
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{computer.computer_number}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{computer.computer_number}</p>
         </div>
         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getTypeColor(computer.computer_type)}`}>
           {getComputerTypeLabel(computer.computer_type)}
@@ -67,7 +67,7 @@ export function ComputerReservationCard({
 
       {/* Location */}
       {computer.location && (
-        <div className="flex items-center gap-2 mb-3 text-sm text-earth-700 dark:text-earth-200">
+        <div className="flex items-center gap-2 mb-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin aria-hidden="true" className="w-4 h-4" />
           {computer.location}
         </div>
@@ -95,7 +95,7 @@ export function ComputerReservationCard({
             Accessible
           </div>
         )}
-        <div className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-200 bg-earth-50 dark:bg-earth-900 px-2 py-1 rounded">
+        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-50 dark:bg-earth-900 px-2 py-1 rounded">
           <Clock aria-hidden="true" className="w-4 h-4" />
           {computer.max_session_minutes}min max
         </div>
@@ -104,18 +104,18 @@ export function ComputerReservationCard({
       {/* Software */}
       {computer.installed_software && computer.installed_software.length > 0 && (
         <div className="mb-4">
-          <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Software:</p>
+          <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Software:</p>
           <div className="flex flex-wrap gap-1">
             {computer.installed_software.slice(0, 4).map((software) => (
               <span
                 key={software}
-                className="bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 text-xs px-2 py-1 rounded"
+                className="bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs px-2 py-1 rounded"
               >
                 {software}
               </span>
             ))}
             {computer.installed_software.length > 4 && (
-              <span className="bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 text-xs px-2 py-1 rounded">
+              <span className="bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs px-2 py-1 rounded">
                 +{computer.installed_software.length - 4} more
               </span>
             )}
@@ -136,7 +136,7 @@ export function ComputerReservationCard({
       {isAvailable && (
         <div className="space-y-3 border-t pt-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Session Duration
             </label>
             <select
@@ -151,7 +151,7 @@ export function ComputerReservationCard({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Start Time
             </label>
             <input

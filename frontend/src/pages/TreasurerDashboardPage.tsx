@@ -65,7 +65,7 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
   },
   cancelled: {
     bg: 'bg-earth-100 dark:bg-earth-900/30',
-    text: 'text-earth-700 dark:text-earth-300',
+    text: 'text-lsc-dark/70 dark:text-lsc-cream/70',
     icon: <CheckCircle className="w-4 h-4" />,
   },
 }

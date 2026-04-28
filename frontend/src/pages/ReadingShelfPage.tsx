@@ -33,7 +33,7 @@ export default function ReadingShelfPage() {
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Sign in to track your reading.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Sign in to track your reading.</p>
         <Link to="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
           Sign in
         </Link>
@@ -55,7 +55,7 @@ export default function ReadingShelfPage() {
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Start your reading journey
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
             Your personal reading dashboard lives here. Add a book from the catalog to get started — track your progress, earn milestones, and organize with tags.
           </p>
           <Link

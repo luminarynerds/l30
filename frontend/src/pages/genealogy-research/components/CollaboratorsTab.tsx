@@ -40,38 +40,38 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
     owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     admin: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
     editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
-    viewer: 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200',
+    viewer: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
   }
 
   return (
     <div className="space-y-6 max-w-2xl">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4">Project Settings</h3>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Project Settings</h3>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Project Name</label>
-            <p className="text-earth-900 dark:text-lsc-cream">{project.name}</p>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Project Name</label>
+            <p className="text-lsc-dark dark:text-lsc-cream">{project.name}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Visibility</label>
-            <p className="text-earth-900 dark:text-lsc-cream flex items-center gap-2">
-              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Visibility</label>
+            <p className="text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
               {project.is_public ? 'Public' : 'Private'}
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">License</label>
-            <p className="text-earth-900 dark:text-lsc-cream">{project.default_license}</p>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">License</label>
+            <p className="text-lsc-dark dark:text-lsc-cream">{project.default_license}</p>
           </div>
         </div>
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Users className="w-4 h-4" />
           Collaborators
         </h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Team members with access to this research project. Permission levels: Owner (full control),
           Admin (manage members), Editor (add/edit data), Viewer (read-only).
         </p>
@@ -85,7 +85,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
                   <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-sm font-medium text-amber-700 dark:text-amber-300">
                     U
                   </div>
-                  <span className="text-sm text-earth-900 dark:text-lsc-cream">User #{c.user_id}</span>
+                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">User #{c.user_id}</span>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[c.role] || roleColors.viewer}`}>
                   {c.role}

@@ -280,9 +280,9 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{cascade.cascade_name}</h3>
+                    <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{cascade.cascade_name}</h3>
                     {cascade.cascade_description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{cascade.cascade_description}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{cascade.cascade_description}</p>
                     )}
                   </div>
                   <div
@@ -296,7 +296,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   </div>
                 </div>
 
-                <div className="space-y-2 text-sm text-earth-700 dark:text-earth-200 mb-4">
+                <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   <p className="flex items-center gap-2">
                     <Users className="w-4 h-4" />
                     <strong>Max Levels:</strong> {cascade.max_contact_levels}
@@ -350,8 +350,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-8 text-center mb-8">
             <Phone className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsCascade.noCascadesCreatedYet')}</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm">{t('emergencyOperationsCascade.createYourFirstCascadeTo')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsCascade.noCascadesCreatedYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('emergencyOperationsCascade.createYourFirstCascadeTo')}</p>
           </div>
         )}
 
@@ -374,8 +374,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                             {contact.level}
                           </span>
                           <div>
-                            <h4 className="font-bold text-earth-900 dark:text-earth-50">{contact.contact_name}</h4>
-                            <p className="text-sm text-earth-600 dark:text-earth-300">{contact.contact_role}</p>
+                            <h4 className="font-bold text-lsc-dark dark:text-lsc-cream">{contact.contact_name}</h4>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{contact.contact_role}</p>
                           </div>
                         </div>
                       </div>
@@ -394,32 +394,32 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       {contact.contact_email && (
                         <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                          <span className="text-earth-700 dark:text-earth-200 break-all">{contact.contact_email}</span>
+                          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 break-all">{contact.contact_email}</span>
                         </div>
                       )}
 
                       {contact.contact_phone && (
                         <div className="flex items-center gap-2">
-                          <Phone className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                          <span className="text-earth-700 dark:text-earth-200">{contact.contact_phone}</span>
+                          <Phone className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{contact.contact_phone}</span>
                         </div>
                       )}
 
                       <div className="flex items-center gap-2">
-                        <MessageSquare className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                        <span className="text-earth-700 dark:text-earth-200 capitalize">{contact.contact_method}</span>
+                        <MessageSquare className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{contact.contact_method}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-                        <span className="text-earth-700 dark:text-earth-200">Wait: varies</span>
+                        <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Wait: varies</span>
                       </div>
                     </div>
 
                     {index < cascadeContacts.length - 1 && (
                       <div className="mt-4 flex justify-center">
-                        <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300 text-sm">
+                        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           <Phone className="w-4 h-4 rotate-90" />
                           <span>escalate if no response</span>
                         </div>
@@ -429,7 +429,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('emergencyOperationsCascade.noContactsAddedToThis')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('emergencyOperationsCascade.noContactsAddedToThis')}</p>
             )}
           </div>
         )}
@@ -561,7 +561,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               </button>
             </div>
 
-            <p className="text-earth-700 dark:text-earth-200 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               This will immediately notify all contacts in the <strong>{selectedCascade.cascade_name}</strong> cascade.
             </p>
 

@@ -34,7 +34,7 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
           {error}
         </p>
       )}
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
         You'll be taken to Google to sign in, then brought back here.
       </p>
       <button
@@ -42,13 +42,13 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
         onClick={handleClick}
         disabled={isLoading}
         aria-label={t('aria.googleSignInButton.signInWithYourGoogle')}
-        className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-lsc-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       >
         {isLoading ? (
           reduceMotion ? (
-            <span className="text-sm text-gray-500">Connecting...</span>
+            <span className="text-sm text-lsc-dark/60">Connecting...</span>
           ) : (
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-gray-500" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-dark/60" />
           )
         ) : (
           <>
@@ -58,7 +58,7 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
             </svg>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream">
               Sign in with Google
             </span>
           </>

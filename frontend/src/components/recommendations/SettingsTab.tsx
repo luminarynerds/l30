@@ -24,8 +24,8 @@ function WeightSlider({ label, value, onChange }: WeightSliderProps): React.Reac
   return (
     <div>
       <div className="flex justify-between items-center mb-1">
-        <label className="text-sm font-medium text-earth-700 dark:text-earth-300">{label}</label>
-        <span className="text-sm text-earth-600 dark:text-earth-300">{(value * 100).toFixed(0)}%</span>
+        <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{label}</label>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{(value * 100).toFixed(0)}%</span>
       </div>
       <input
         type="range"
@@ -106,13 +106,13 @@ export function SettingsTab({
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Settings className="h-5 w-5 text-earth-600 dark:text-earth-300" />
-            <span className="font-semibold text-earth-900 dark:text-lsc-cream">General Settings</span>
+            <Settings className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">General Settings</span>
           </div>
           {expandedSections.includes('general') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           )}
         </button>
 
@@ -121,10 +121,10 @@ export function SettingsTab({
             {/* Enable Recommendations */}
             <div className="flex items-center justify-between">
               <div>
-                <label className="font-medium text-earth-900 dark:text-lsc-cream">
+                <label className="font-medium text-lsc-dark dark:text-lsc-cream">
                   Enable Recommendations
                 </label>
-                <p className="text-sm text-earth-600 dark:text-earth-300">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Show similar items and personalized suggestions throughout the site
                 </p>
               </div>
@@ -144,13 +144,13 @@ export function SettingsTab({
 
             {/* Default Strategy */}
             <div>
-              <label className="block font-medium text-earth-900 dark:text-lsc-cream mb-1">
+              <label className="block font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Default Strategy
               </label>
               <select
                 value={settings.default_strategy}
                 onChange={(e) => onSettingChange('default_strategy', e.target.value as SimilarityStrategy)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               >
                 {strategies.map((strategy) => (
                   <option key={strategy} value={strategy}>
@@ -158,7 +158,7 @@ export function SettingsTab({
                   </option>
                 ))}
               </select>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 {getStrategyDescription(settings.default_strategy)}
               </p>
             </div>
@@ -166,7 +166,7 @@ export function SettingsTab({
             {/* Default Count */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium text-earth-900 dark:text-lsc-cream mb-1">
+                <label className="block font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Default Count
                 </label>
                 <input
@@ -175,11 +175,11 @@ export function SettingsTab({
                   max={settings.max_count}
                   value={settings.default_count}
                   onChange={(e) => onSettingChange('default_count', parseInt(e.target.value) || 6)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
-                <label className="block font-medium text-earth-900 dark:text-lsc-cream mb-1">
+                <label className="block font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Maximum Count
                 </label>
                 <input
@@ -188,14 +188,14 @@ export function SettingsTab({
                   max={50}
                   value={settings.max_count}
                   onChange={(e) => onSettingChange('max_count', parseInt(e.target.value) || 12)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             </div>
 
             {/* Cache TTL */}
             <div>
-              <label className="block font-medium text-earth-900 dark:text-lsc-cream mb-1">
+              <label className="block font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Cache Duration (minutes)
               </label>
               <input
@@ -204,9 +204,9 @@ export function SettingsTab({
                 max={1440}
                 value={settings.cache_ttl_minutes}
                 onChange={(e) => onSettingChange('cache_ttl_minutes', parseInt(e.target.value) || 60)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How long to cache recommendation results before recalculating
               </p>
             </div>
@@ -221,7 +221,7 @@ export function SettingsTab({
                   onChange={(e) => onSettingChange('include_indie_books', e.target.checked)}
                   className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="include-indie" className="text-earth-900 dark:text-lsc-cream">
+                <label htmlFor="include-indie" className="text-lsc-dark dark:text-lsc-cream">
                   Include Indie Author books in recommendations
                 </label>
               </div>
@@ -233,7 +233,7 @@ export function SettingsTab({
                   onChange={(e) => onSettingChange('include_events', e.target.checked)}
                   className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="include-events" className="text-earth-900 dark:text-lsc-cream">
+                <label htmlFor="include-events" className="text-lsc-dark dark:text-lsc-cream">
                   Include related events in recommendations
                 </label>
               </div>
@@ -245,7 +245,7 @@ export function SettingsTab({
                   onChange={(e) => onSettingChange('personalization_enabled', e.target.checked)}
                   className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="personalization" className="text-earth-900 dark:text-lsc-cream">
+                <label htmlFor="personalization" className="text-lsc-dark dark:text-lsc-cream">
                   Enable personalization based on user history
                 </label>
               </div>
@@ -257,7 +257,7 @@ export function SettingsTab({
                   onChange={(e) => onSettingChange('exclude_mature_content', e.target.checked)}
                   className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="exclude-mature" className="text-earth-900 dark:text-lsc-cream">
+                <label htmlFor="exclude-mature" className="text-lsc-dark dark:text-lsc-cream">
                   Exclude mature content by default
                 </label>
               </div>
@@ -273,19 +273,19 @@ export function SettingsTab({
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Sliders className="h-5 w-5 text-earth-600 dark:text-earth-300" />
-            <span className="font-semibold text-earth-900 dark:text-lsc-cream">Algorithm Weights</span>
+            <Sliders className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Algorithm Weights</span>
           </div>
           {expandedSections.includes('weights') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           )}
         </button>
 
         {expandedSections.includes('weights') && (
           <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4 space-y-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Adjust how much each factor contributes to similarity scoring. Weights should sum to 1.0.
             </p>
 
@@ -317,7 +317,7 @@ export function SettingsTab({
 
             <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-earth-700 dark:text-earth-300">Total Weight:</span>
+                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Weight:</span>
                 <span
                   className={`text-sm font-bold ${
                     Math.abs(
@@ -345,7 +345,7 @@ export function SettingsTab({
 
             {/* Minimum Similarity Score */}
             <div className="pt-4">
-              <label className="block font-medium text-earth-900 dark:text-lsc-cream mb-1">
+              <label className="block font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Minimum Similarity Score: {settings.min_similarity_score.toFixed(2)}
               </label>
               <input
@@ -357,7 +357,7 @@ export function SettingsTab({
                 onChange={(e) => onSettingChange('min_similarity_score', parseFloat(e.target.value))}
                 className="w-full"
               />
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Items below this threshold won't be shown as recommendations
               </p>
             </div>
@@ -372,13 +372,13 @@ export function SettingsTab({
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" />
-            <span className="font-semibold text-earth-900 dark:text-lsc-cream">Cache & Index Management</span>
+            <Database className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Cache & Index Management</span>
           </div>
           {expandedSections.includes('actions') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           )}
         </button>
 
@@ -386,14 +386,14 @@ export function SettingsTab({
           <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4">
-                <h4 className="font-medium text-earth-900 dark:text-lsc-cream mb-2">Clear Cache</h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Clear Cache</h4>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Remove all cached recommendations. New requests will be recalculated.
                 </p>
                 <button
                   onClick={onClearCache}
                   disabled={isClearingCache}
-                  className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isClearingCache ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -405,8 +405,8 @@ export function SettingsTab({
               </div>
 
               <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4">
-                <h4 className="font-medium text-earth-900 dark:text-lsc-cream mb-2">Rebuild Index</h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Rebuild Index</h4>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Rebuild the similarity index. This may take several minutes.
                 </p>
                 <button

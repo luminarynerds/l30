@@ -269,45 +269,45 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{service.service_name}</h3>
+                      <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{service.service_name}</h3>
                       {service.service_description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{service.service_description}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{service.service_description}</p>
                       )}
                     </div>
 
                     {expandedService === service.id ? (
-                      <EyeOff className="w-5 h-5 text-earth-600 dark:text-earth-300 ml-3 flex-shrink-0" />
+                      <EyeOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-3 flex-shrink-0" />
                     ) : (
-                      <Eye className="w-5 h-5 text-earth-600 dark:text-earth-300 ml-3 flex-shrink-0" />
+                      <Eye className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-3 flex-shrink-0" />
                     )}
                   </div>
 
                   {/* Key Metrics */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                     <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">RTO</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50 flex items-center gap-1">
+                      <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">RTO</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                         <Clock className="w-4 h-4" />
                         {service.rto_minutes}min
                       </div>
                     </div>
 
                     <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">RPO</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50 flex items-center gap-1">
+                      <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">RPO</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                         <BarChart3 className="w-4 h-4" />
                         {service.rpo_minutes}min
                       </div>
                     </div>
 
                     <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">Category</div>
-                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{service.service_category}</div>
+                      <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Category</div>
+                      <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{service.service_category}</div>
                     </div>
 
                     <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">Fallback</div>
-                      <div className="text-sm font-bold text-earth-900 dark:text-earth-50">
+                      <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Fallback</div>
+                      <div className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
                         {service.has_paper_process || service.has_phone_process ? (
                           <CheckCircle2 className="w-5 h-5 text-green-600" />
                         ) : (
@@ -322,8 +322,8 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     <div className="mt-4 pt-4 border-t-2 border-lsc-border dark:border-earth-700 space-y-3">
                       {service.manual_workaround && (
                         <div>
-                          <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Manual Workaround:</h4>
-                          <p className="text-sm text-earth-700 dark:text-earth-200 bg-lsc-white dark:bg-earth-800 p-3 rounded border border-lsc-border dark:border-earth-700">
+                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Manual Workaround:</h4>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 p-3 rounded border border-lsc-border dark:border-earth-700">
                             {service.manual_workaround}
                           </p>
                         </div>
@@ -331,7 +331,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {(service.has_paper_process || service.has_phone_process) && (
                         <div>
-                          <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Fallback Procedures:</h4>
+                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Fallback Procedures:</h4>
                           <div className="flex gap-2">
                             {service.has_paper_process && (
                               <span className="px-3 py-1 bg-lsc-white dark:bg-earth-800 rounded border-2 border-lsc-border dark:border-earth-700 text-sm font-semibold">
@@ -349,7 +349,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {service.required_staff_roles && service.required_staff_roles.length > 0 && (
                         <div>
-                          <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Required Staff:</h4>
+                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Required Staff:</h4>
                           <div className="flex flex-wrap gap-1">
                             {service.required_staff_roles.map((role) => (
                               <span
@@ -365,7 +365,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                       {service.critical_forms && service.critical_forms.length > 0 && (
                         <div>
-                          <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Critical Forms:</h4>
+                          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Critical Forms:</h4>
                           <div className="flex flex-wrap gap-1">
                             {service.critical_forms.map((form) => (
                               <span
@@ -387,8 +387,8 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
         ) : (
           <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
             <Shield className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsServicePriority.noServicesConfiguredYet')}</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{t('emergencyOperationsServicePriority.addServicesToEstablishYour')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsServicePriority.noServicesConfiguredYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('emergencyOperationsServicePriority.addServicesToEstablishYour')}</p>
           </div>
         )}
 

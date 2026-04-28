@@ -82,11 +82,11 @@ export default function ReadingMinutesPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Clock className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <Clock className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Reading Minutes
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Please log in to view and track your reading minutes.
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Reading Minutes
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl">
                 Track your reading time to clear any owed minutes. Read, log, and climb the leaderboard!
               </p>
             </div>
@@ -146,7 +146,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
           className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
           aria-hidden="true"
         />
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
           <ul className="space-y-1 text-xs list-disc list-inside">
             <li>{t('readingMinutes.insteadOfFinesYoungReaders')}</li>
@@ -238,7 +238,7 @@ function StatusView({
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading your status...</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your status...</p>
       </div>
     )
   }
@@ -262,7 +262,7 @@ function StatusView({
     return (
       <div className="text-center py-12">
         <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" aria-hidden="true" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No status available</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No status available</p>
       </div>
     )
   }
@@ -277,7 +277,7 @@ function StatusView({
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           You're All Caught Up!
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
           {status.message}
         </p>
 
@@ -400,7 +400,7 @@ function LogReadingView({
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Nothing to Log
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           You don't have any reading minutes to pay off. You're all caught up!
         </p>
       </div>
@@ -413,7 +413,7 @@ function LogReadingView({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Log Your Reading Time
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           How many minutes did you read? Be honest - this is based on the honor system.
         </p>
       </div>
@@ -534,7 +534,7 @@ function LeaderboardView({
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading leaderboard...</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading leaderboard...</p>
       </div>
     )
   }
@@ -555,7 +555,7 @@ function LeaderboardView({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No Readers Yet
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Be the first to log reading minutes and appear on the leaderboard!
         </p>
       </div>
@@ -567,7 +567,7 @@ function LeaderboardView({
       case 1:
         return 'bg-yellow-400 text-yellow-900 dark:text-yellow-200'
       case 2:
-        return 'bg-earth-300 text-earth-700 dark:text-earth-200'
+        return 'bg-earth-300 text-lsc-dark/70 dark:text-lsc-cream/70'
       case 3:
         return 'bg-amber-600 text-amber-100'
       default:
@@ -581,7 +581,7 @@ function LeaderboardView({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
           Top Readers
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           See who's reading the most in our community
         </p>
       </div>

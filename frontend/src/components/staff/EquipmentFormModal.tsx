@@ -227,7 +227,7 @@ export function EquipmentFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
             >
               Cancel
             </button>

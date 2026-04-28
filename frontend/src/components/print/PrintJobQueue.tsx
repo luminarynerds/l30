@@ -75,7 +75,7 @@ export default function PrintJobQueue({
   if (isLoading && jobs.length === 0) {
     return (
       <div
-        className={`flex items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
+        className={`flex items-center justify-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`}
       >
         <p>Loading queue...</p>
       </div>
@@ -85,7 +85,7 @@ export default function PrintJobQueue({
   if (jobs.length === 0) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`}
       >
         <p className="text-lg font-semibold">No print jobs</p>
         <p className="text-sm">{t('components.print.printJobQueue.theQueueIsEmpty')}</p>
@@ -98,7 +98,7 @@ export default function PrintJobQueue({
       {/* Ready Jobs Section */}
       {sortedGroups.ready.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 px-2">
             Ready for Pickup ({sortedGroups.ready.length})
           </h3>
           <div className="space-y-2">
@@ -117,7 +117,7 @@ export default function PrintJobQueue({
       {/* Pending Jobs Section */}
       {sortedGroups.pending.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 px-2">
             Processing ({sortedGroups.pending.length})
           </h3>
           <div className="space-y-2">
@@ -136,7 +136,7 @@ export default function PrintJobQueue({
       {/* Released Jobs Section */}
       {sortedGroups.released.length > 0 && (
         <div className="opacity-60">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 px-2">
             Released ({sortedGroups.released.length})
           </h3>
           <div className="space-y-2">
@@ -155,7 +155,7 @@ export default function PrintJobQueue({
       {/* Failed Jobs Section */}
       {sortedGroups.failed.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 px-2">
             Failed ({sortedGroups.failed.length})
           </h3>
           <div className="space-y-2">
@@ -197,13 +197,13 @@ function JobCard({ job, isSelected, onSelect }: JobCardProps) {
           <p className="font-semibold text-earth-800 dark:text-earth-100 truncate" title={job.job_name}>
             {job.job_name}
           </p>
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Code: <span className="font-mono font-bold">{job.release_code}</span>
           </p>
         </div>
         <PrintJobStatusBadge status={job.status} size="sm" />
       </div>
-      <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
+      <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span>
           {job.pages} {job.pages === 1 ? 'page' : 'pages'} × {job.copies}{' '}
           {job.copies === 1 ? 'copy' : 'copies'}

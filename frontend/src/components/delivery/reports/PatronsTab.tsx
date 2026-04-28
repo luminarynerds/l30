@@ -91,7 +91,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
             </table>
           </div>
         ) : (
-          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noPatronDataAvailable')}</div>
+          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryReports.noPatronDataAvailable')}</div>
         )}
       </div>
     </div>

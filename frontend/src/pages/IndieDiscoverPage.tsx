@@ -233,7 +233,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Unable to Load
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Please refresh the page or try again later.
         </p>
       </div>
@@ -249,7 +249,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Discover Local Stories
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto mb-6">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto mb-6">
             {data.total_books} eBooks from {data.total_authors} local authors.
             Your neighbor might just be your next favorite writer.
           </p>
@@ -358,7 +358,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                   <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                     {collection.title}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 line-clamp-2" title={collection.description ?? undefined}>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 line-clamp-2" title={collection.description ?? undefined}>
                     {collection.description}
                   </p>
                   <span className="text-xs text-lsc-orange">
@@ -426,7 +426,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Want More?
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-xl mx-auto">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-xl mx-auto">
             Check out our infinite scroll feed for endless discovery, or subscribe to our RSS feed for the latest releases.
           </p>
           <div className="flex flex-wrap justify-center gap-4">

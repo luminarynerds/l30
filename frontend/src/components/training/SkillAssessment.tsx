@@ -376,7 +376,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <input
                   type="text"
                   placeholder={t('components.training.skillAssessment.staffResponseWouldGoHere')}
-                  className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream/80"
+                  className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream/70"
                   disabled
                 />
               </div>

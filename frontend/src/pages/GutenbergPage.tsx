@@ -96,11 +96,11 @@ function GenreCard({ genre, expanded, onToggle }: {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {genre.name}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {genre.description}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
@@ -113,7 +113,7 @@ function GenreCard({ genre, expanded, onToggle }: {
             </p>
             <ul className="space-y-2">
               {genre.sampleTitles.map((title, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{title}</span>
                 </li>
@@ -223,7 +223,7 @@ export default function GutenbergPage(): React.ReactElement {
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Project Gutenberg
               </h1>
-              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
                 70,000+ free eBooks. No waitlists. No library card needed. Yours to keep forever.
               </p>
             </div>
@@ -259,7 +259,7 @@ export default function GutenbergPage(): React.ReactElement {
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Why We're Canceling Commercial Digital Platforms
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 And why Project Gutenberg matters more than ever
               </p>
             </div>
@@ -271,7 +271,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <TrendingDown className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Unsustainable Costs</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Each year we spent more and received less value. The costs climbed at a pace
                 we could not sustain. Stressful on staff, stressful on patrons, and the math
                 stopped working.
@@ -283,7 +283,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <DollarSign className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Private Equity Extraction</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Our vendors were acquired by private equity. The pattern is textbook: prices go up,
                 licensing terms get worse, and the platform extracts more value from libraries
                 while delivering less. We refused to keep feeding that cycle.
@@ -295,7 +295,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 We want to be good stewards of your tax funds. Every dollar
                 we sent to a private equity firm was a dollar that did not go back into
                 our community.
@@ -307,7 +307,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <Hammer className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 As a system, a board, and a community, we decided to reinvest those dollars in
                 ourselves: <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
                 and free resources like Project Gutenberg.
@@ -383,7 +383,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Browse or Search</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Use the search above or browse by genre below to find books.
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Choose Format</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Select EPUB for most e-readers, or HTML to read in your browser.
                   </p>
                 </div>
@@ -405,7 +405,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Download & Enjoy</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     It's yours to keep forever. No due dates, no fees, no limits.
                   </p>
                 </div>
@@ -422,7 +422,7 @@ export default function GutenbergPage(): React.ReactElement {
               Browse by Genre
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             Explore the classics. Click any genre to see popular titles and browse the collection.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -499,7 +499,7 @@ export default function GutenbergPage(): React.ReactElement {
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Staff Picks: Where to Start
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             New to public domain literature? Here are some timeless favorites to get you started.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -521,7 +521,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                   {book.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{book.author}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{book.author}</p>
                 <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-2 italic">{book.why}</p>
               </a>
             ))}
@@ -539,7 +539,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Indie Author Selection
                 </h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Vetted independent authors, right here in our catalog. This is what reinvesting in ourselves looks like.
                 </p>
               </div>
@@ -613,7 +613,7 @@ export default function GutenbergPage(): React.ReactElement {
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Life After Commercial Vendors: Where to Find What You Need
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               We walked away from the vendor treadmill. Here is how to keep reading digitally.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -623,7 +623,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Project Gutenberg</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE FOREVER</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>70,000+ classic eBooks you own forever</span>
@@ -644,7 +644,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Authors</h3>
                 </div>
                 <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-2">STAFF-VETTED</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.freshTitlesFromIndependentWriters')}</span>
@@ -674,7 +674,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>eBooks and audiobooks, built by libraries</span>
@@ -695,7 +695,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">MakerSpace 3.0</h3>
                 </div>
                 <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>3D printing, laser cutting, electronics</span>
@@ -737,7 +737,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   {faq.question}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {faq.answer}
                 </p>
               </div>

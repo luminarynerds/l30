@@ -12,12 +12,12 @@ export function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <Gem className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate" title={gem.title}>
+            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={gem.title}>
               {gem.title}
             </h3>
           </div>
           {gem.author && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">{gem.author}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{gem.author}</p>
           )}
 
           <p className="text-xs text-amber-700 dark:text-amber-300 mb-2">
@@ -40,7 +40,7 @@ export function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
           <div className="flex items-center gap-2 mt-2">
             <SourceBadge source={gem.source_collection} />
-            <span className="text-xs text-earth-600 dark:text-earth-300">{gem.circulation_count} checkouts</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{gem.circulation_count} checkouts</span>
           </div>
         </div>
 

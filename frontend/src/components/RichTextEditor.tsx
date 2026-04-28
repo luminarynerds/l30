@@ -116,7 +116,7 @@ export default function RichTextEditor({
     }
   };
 
-  const toolbarButtonClass = "p-1.5 rounded hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 transition-colors";
+  const toolbarButtonClass = "p-1.5 rounded hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors";
 
   return (
     <div className="rich-text-editor">

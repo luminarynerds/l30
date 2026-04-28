@@ -31,7 +31,7 @@ export function QuickActionCard({
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
       </div>
       {badge != null && (
         <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">

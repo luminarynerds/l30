@@ -76,7 +76,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'extended':
         return 'text-orange-600';
       default:
-        return 'text-earth-600 dark:text-earth-300';
+        return 'text-lsc-dark/70 dark:text-lsc-cream/70';
     }
   };
 
@@ -112,13 +112,13 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell>
                   <div>
                     <p className="font-medium">{staff.name}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{staff.email}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{staff.email}</p>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div>
                     <p className="text-sm font-medium">{staff.position}</p>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">{staff.department}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{staff.department}</p>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -134,12 +134,12 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                   {onboarding ? (
                     <div className="flex items-center gap-2">
                       <Progress value={onboarding.progress_percentage} className="h-2 w-24" />
-                      <span className="text-xs font-medium text-earth-700 dark:text-earth-200 whitespace-nowrap">
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                         {onboarding.progress_percentage}%
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -150,7 +150,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <span title="Pending policies"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
-                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -161,7 +161,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <span title="Pending system access"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
-                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -195,7 +195,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
 
       {staffMembers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-earth-600 dark:text-earth-300">{t('components.staff.staffListWithOnboardingStatus.noStaffMembersFound')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.staffListWithOnboardingStatus.noStaffMembersFound')}</p>
         </div>
       )}
     </div>

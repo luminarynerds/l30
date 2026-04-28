@@ -144,7 +144,7 @@ export default function StaffManagementPage(): React.ReactElement {
           </div>
         ) : staff.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffManagement.noStaffMembersFound')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffManagement.noStaffMembersFound')}</p>
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
@@ -168,21 +168,21 @@ export default function StaffManagementPage(): React.ReactElement {
                           {member.first_name} {member.last_name}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{member.email}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{member.email}</td>
                       <td className="px-4 py-3 text-sm">
                         <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-lsc-dark dark:text-lsc-cream text-xs font-medium">
                           {member.role}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{member.department || '-'}</td>
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{member.department || '-'}</td>
                       <td className="px-4 py-3 text-sm">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200'}`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                           {member.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
+                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
                             <Edit2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                           <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
@@ -207,7 +207,7 @@ export default function StaffManagementPage(): React.ReactElement {
                 {editingId ? 'Edit Staff Member' : 'Add Staff Member'}
               </h2>
               <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label={t('aria.authModals.close')}>
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -248,7 +248,7 @@ export default function StaffManagementPage(): React.ReactElement {
                 </label>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">
-                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium disabled:opacity-50">
+                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium disabled:opacity-50">
                   Cancel
                 </button>
                 <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50">

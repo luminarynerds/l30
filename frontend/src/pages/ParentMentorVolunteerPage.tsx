@@ -94,7 +94,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
             felt like.
           </p>
 
-          <div className="p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700/50 space-y-2 text-sm text-earth-700 dark:text-earth-300">
+          <div className="p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700/50 space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <p>
               <span className="font-semibold">Stipend:</span> Mentors receive a
               small monthly stipend for their time.
@@ -176,7 +176,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
                     onChange={() => toggleAvailability(option.value)}
                     className="accent-lsc-orange"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-300">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {option.label}
                   </span>
                 </label>

@@ -83,7 +83,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             {/* Content */}
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Reason for Closure *
                 </label>
                 <input
@@ -97,7 +97,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Additional Documentation
                 </label>
                 <textarea
@@ -119,7 +119,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     disabled={isLoading}
                     className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Send notifications to patrons and staff
                   </span>
                 </label>
@@ -132,7 +132,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     disabled={isLoading}
                     className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Cancel today's events
                   </span>
                 </label>
@@ -145,7 +145,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     disabled={isLoading}
                     className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Update external services (website, maps, etc.)
                   </span>
                 </label>
@@ -157,7 +157,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
               <button
                 onClick={() => setIsOpen(false)}
                 disabled={isLoading}
-                className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
               >
                 Cancel
               </button>

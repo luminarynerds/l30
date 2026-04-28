@@ -37,7 +37,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-lsc-cream">DNA Matching Interface</h2>
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">DNA Matching Interface</h2>
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
           <strong>Future Integration Ready.</strong> This interface is designed to integrate with DNA testing services
@@ -47,8 +47,8 @@ export default function DNATab({ projectId }: { projectId: number }) {
       </div>
       {profiles.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-          <Dna className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDnaProfilesYetAdd')}</p>
+          <Dna className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noDnaProfilesYetAdd')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -56,13 +56,13 @@ export default function DNATab({ projectId }: { projectId: number }) {
             <div key={profile.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Dna className="w-5 h-5 text-purple-500" />
-                <span className="font-medium text-sm text-earth-900 dark:text-lsc-cream">
+                <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                   {profile.test_type.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
-              {profile.testing_company && <p className="text-xs text-earth-600 dark:text-earth-300">Provider: {profile.testing_company}</p>}
-              {profile.haplogroup && <p className="text-xs text-earth-600 dark:text-earth-300">Haplogroup: {profile.haplogroup}</p>}
-              {profile.kit_number && <p className="text-xs text-earth-600 dark:text-earth-300">Kit: {profile.kit_number}</p>}
+              {profile.testing_company && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Provider: {profile.testing_company}</p>}
+              {profile.haplogroup && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Haplogroup: {profile.haplogroup}</p>}
+              {profile.kit_number && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Kit: {profile.kit_number}</p>}
             </div>
           ))}
         </div>

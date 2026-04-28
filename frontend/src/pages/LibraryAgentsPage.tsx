@@ -152,7 +152,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     </p>
                   </div>
 
-                  <p className="text-earth-600 dark:text-earth-300 leading-relaxed mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                     {spotlightAgent.bio}
                   </p>
 
@@ -160,7 +160,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     {spotlightAgent.specialties.map(s => (
                       <span
                         key={s}
-                        className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                        className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                       >
                         {s}
                       </span>

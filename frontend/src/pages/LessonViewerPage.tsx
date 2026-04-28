@@ -230,7 +230,7 @@ export default function LessonViewerPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('lessonViewer.pleaseSignInToView')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('lessonViewer.pleaseSignInToView')}</p>
           <Link to="/account" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">Sign In</Link>
         </div>
       </div>
@@ -268,7 +268,7 @@ export default function LessonViewerPage() {
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link
             to={`/learn/course/${courseId}`}
-            className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange"
+            className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
           >
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
             Back to Course
@@ -373,7 +373,7 @@ export default function LessonViewerPage() {
           <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             {lesson.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {lesson.estimated_minutes && (
               <span className="flex items-center gap-1">
                 <Clock aria-hidden="true" className="w-4 h-4" />
@@ -394,7 +394,7 @@ export default function LessonViewerPage() {
 
         {lesson.variants.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 shadow-sm">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Choose your preferred format:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -438,7 +438,7 @@ export default function LessonViewerPage() {
               ) : (content as ArticleContent)?.text ? (
                 <div className="whitespace-pre-wrap">{(content as ArticleContent).text}</div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No content available.</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No content available.</p>
               )}
             </div>
           )}
@@ -456,7 +456,7 @@ export default function LessonViewerPage() {
                   />
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Video not available.</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Video not available.</p>
               )}
               {(content as VideoContent)?.transcript && (
                 <details className="mt-6">
@@ -540,7 +540,7 @@ export default function LessonViewerPage() {
                     <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
                       {quizResult.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
                     </p>
-                    <p className="text-sm mt-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm mt-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       Score: {quizResult.score}/{quizResult.total_questions} ({quizResult.percentage}%)
                     </p>
                     {!quizResult.passed && (

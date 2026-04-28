@@ -47,7 +47,7 @@ export function AdminShell({
                   </h1>
                 )}
                 {subtitle && (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                     {subtitle}
                   </p>
                 )}

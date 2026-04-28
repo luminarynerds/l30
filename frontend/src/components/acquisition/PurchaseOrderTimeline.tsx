@@ -309,9 +309,9 @@ export default function PurchaseOrderTimeline({
                         block text-xs font-medium
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
-                        ${stepStatus === 'upcoming' ? 'text-earth-600 dark:text-earth-300' : ''}
+                        ${stepStatus === 'upcoming' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
                         ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
-                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-300' : ''}
+                        ${stepStatus === 'cancelled' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
                       `}
                     >
                       {step.label}

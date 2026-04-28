@@ -355,7 +355,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'dismissed')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-900/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-900/50 transition-colors disabled:opacity-50"
                         >
                           <XCircle className="w-3.5 h-3.5" /> Dismiss
                         </button>

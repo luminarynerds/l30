@@ -217,7 +217,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Book Drop Operations
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage book drops, process returns, and handle exceptions
               </p>
             </div>
@@ -427,7 +427,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Sessions Found
                     </h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       Start a new check-in session to begin processing returns
                     </p>
                   </div>

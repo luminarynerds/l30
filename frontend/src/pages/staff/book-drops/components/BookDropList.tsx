@@ -28,13 +28,13 @@ export const BookDropList: React.FC<BookDropListProps> = ({
       case "active":
         return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
       case "inactive":
-        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+        return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
       case "maintenance":
         return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
       case "completed":
         return "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light"
       default:
-        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+        return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
     }
   }
 
@@ -66,7 +66,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No Book Drops Found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Add your first book drop location
             </p>
             <button
@@ -100,7 +100,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                           ? "text-green-600 dark:text-green-400"
                           : drop.status === "maintenance"
                           ? "text-amber-600 dark:text-amber-400"
-                          : "text-earth-600 dark:text-earth-300"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/70"
                       }`}
                     />
                   </div>

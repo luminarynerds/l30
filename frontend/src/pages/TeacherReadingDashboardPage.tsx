@@ -63,9 +63,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
         </div>
       </div>
     )
@@ -149,7 +149,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <div className="inline-block">
             <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">Loading dashboard...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">Loading dashboard...</p>
         </div>
       </div>
     )
@@ -199,7 +199,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Reading Program Dashboard
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                   {dashboardData?.school_name || 'School Reading Programs'}
                 </p>
               </div>
@@ -280,7 +280,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
 
             <div className="divide-y divide-lsc-dark/5 dark:divide-lsc-cream/5">
               {filteredPrograms.length === 0 ? (
-                <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                   <p>{t('teacherReadingDashboard.noReadingProgramsFoundCreate')}</p>
                 </div>
               ) : (
@@ -301,7 +301,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               </h3>
               <div className="space-y-3">
                 {badges.length === 0 ? (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     No badges created yet. Create custom badges for your students!
                   </p>
                 ) : (
@@ -357,12 +357,12 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Shared Reading Lists
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Curated reading lists from librarians aligned with your curriculum
             </p>
           </div>
           <div className="p-6">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               No shared reading lists yet. Coordinate with your librarian to create curriculum-aligned collections.
             </p>
             <button className="flex items-center gap-2 px-4 py-2 bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">

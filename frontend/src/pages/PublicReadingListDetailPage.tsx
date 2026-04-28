@@ -101,7 +101,7 @@ export default function PublicReadingListDetailPage() {
         {/* Back Link */}
         <Link
           to="/public-reading-lists"
-          className="inline-flex items-center gap-2 text-sm mb-6 text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm mb-6 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Reading Lists

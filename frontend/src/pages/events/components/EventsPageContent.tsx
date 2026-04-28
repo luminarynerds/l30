@@ -311,7 +311,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t(getRandomLoadingMessageKey())}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t(getRandomLoadingMessageKey())}</p>
           <EventCardSkeletonList count={5} />
         </div>
       )}

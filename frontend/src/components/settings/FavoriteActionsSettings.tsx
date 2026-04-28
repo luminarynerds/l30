@@ -105,7 +105,7 @@ export function FavoriteActionsSettings() {
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {action.label}
                     </h4>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {action.id}
                     </p>
                   </div>
@@ -133,7 +133,7 @@ export function FavoriteActionsSettings() {
               return (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-earth-700 dark:text-earth-300 p-2"
+                  className="flex items-center justify-between text-lsc-dark/70 dark:text-lsc-cream/70 p-2"
                 >
                   <span className="text-sm font-medium">{label}</span>
                   <div className="flex items-center gap-2">

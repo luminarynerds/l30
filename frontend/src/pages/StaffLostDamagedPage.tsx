@@ -370,7 +370,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
                   {tab.icon}
@@ -449,7 +449,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Found Item Modal */}
           {showFoundModal && selectedLostItem && (
             <Modal isOpen onClose={() => { setShowFoundModal(false); setSelectedLostItem(null) }} title={t('staffLostDamaged.markItemAsFound')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
                 <div className="space-y-4">
@@ -503,7 +503,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Write Off Modal */}
           {showWriteOffModal && selectedLostItem && (
             <Modal isOpen onClose={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }} title={t('staffLostDamaged.writeOffLostItem')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 mb-4">
@@ -545,7 +545,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Send to Mending Modal */}
           {showMendingModal && selectedDamagedItem && (
             <Modal isOpen onClose={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }} title={t('staffLostDamaged.sendToMendingQueue')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Item: <strong>{selectedDamagedItem.item_title || `Item #${selectedDamagedItem.item_copy_id}`}</strong>
                 </p>
                 <div className="space-y-4">
@@ -588,7 +588,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Resolve Claim Modal */}
           {showResolveClaimModal && selectedClaim && (
             <Modal isOpen onClose={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }} title="Resolve Claim" size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Item: <strong>{selectedClaim.item_title || `Item #${selectedClaim.item_copy_id}`}</strong><br />
                   Patron: <strong>{selectedClaim.patron_name}</strong>
                 </p>
@@ -653,7 +653,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Auto-Convert Modal */}
           {showAutoConvertModal && (
             <Modal isOpen onClose={() => setShowAutoConvertModal(false)} title="Auto-Convert Overdue Items" size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Automatically mark items as lost if they have been overdue for a specified number of days.
                 </p>
                 <div className="space-y-4">
@@ -709,7 +709,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Bulk Write-Off Modal */}
           {showBulkWriteOffModal && (
             <Modal isOpen onClose={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }} title={t('staffLostDamaged.bulkWriteOffLostItems')} size="lg">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Select items to write off from the lost items list, then use this modal to process them.
                 </p>
                 {lostItemsData?.items && lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off").length > 0 ? (
@@ -742,7 +742,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.item_title || `Item #${item.item_copy_id}`}>{item.item_title || `Item #${item.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{formatCurrency(item.replacement_cost)}</p>
                           </div>
                         </label>
                       ))})()}
@@ -757,12 +757,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         placeholder={t('staffLostDamaged.reasonForBulkWriteOff')}
                       />
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                       {selectedLostItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffLostDamaged.noEligibleItemsToWrite')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffLostDamaged.noEligibleItemsToWrite')}</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
@@ -818,7 +818,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={entry.item_title || `Item #${entry.item_copy_id}`}>{entry.item_title || `Item #${entry.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Priority: P{entry.priority}</p>
                           </div>
                         </label>
                       ))
@@ -851,12 +851,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         </select>
                       </div>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                       {selectedMendingItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffLostDamaged.noPendingItemsInMending')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffLostDamaged.noPendingItemsInMending')}</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button

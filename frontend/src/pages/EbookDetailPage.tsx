@@ -234,7 +234,7 @@ export default function EbookDetailPage(): React.ReactElement {
                 <button
                   onClick={() => holdMutation.mutate()}
                   disabled={holdMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {holdMutation.isPending ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -280,7 +280,7 @@ export default function EbookDetailPage(): React.ReactElement {
             )}
             <button
               onClick={handleShare}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
             >
               <Share2 className="w-4 h-4" />
               Share
@@ -345,7 +345,7 @@ export default function EbookDetailPage(): React.ReactElement {
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 About this book
               </h2>
-              <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {ebook.description}
               </p>
             </div>

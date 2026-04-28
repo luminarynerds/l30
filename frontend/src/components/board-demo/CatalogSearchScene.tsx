@@ -32,14 +32,14 @@ export function CatalogSearchScene() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-sky-300 dark:border-sky-700 p-4 shadow-lg">
         <div className="flex items-center gap-3">
           <Search className="w-5 h-5 text-sky-500" />
-          <div className="flex-1 text-lg text-earth-900 dark:text-earth-50">
+          <div className="flex-1 text-lg text-lsc-dark dark:text-lsc-cream">
             {query}
             {typed < searchText.length && <span className="inline-block w-0.5 h-5 bg-sky-500 animate-pulse ml-0.5" />}
           </div>
         </div>
         <div className="flex gap-2 mt-3">
           {['All Formats', 'Available Now', 'At My Branch'].map((f) => (
-            <span key={f} className="text-xs px-2.5 py-1 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-lsc-border dark:border-earth-700">
+            <span key={f} className="text-xs px-2.5 py-1 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700">
               {f}
             </span>
           ))}
@@ -48,7 +48,7 @@ export function CatalogSearchScene() {
 
       {showResults && (
         <div className="space-y-2">
-          <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center justify-between">
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center justify-between">
             <span>6 results &middot; Sorted by relevance</span>
             <span className="text-sky-600 dark:text-sky-400 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> Semantic search active
@@ -64,8 +64,8 @@ export function CatalogSearchScene() {
                 <BookOpen className="w-5 h-5 text-sky-500" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-earth-900 dark:text-earth-50">{r.title}</div>
-                <div className="text-sm text-earth-600 dark:text-earth-300">{r.author} &middot; {r.year} &middot; {r.format}</div>
+                <div className="font-medium text-lsc-dark dark:text-lsc-cream">{r.title}</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{r.author} &middot; {r.year} &middot; {r.format}</div>
               </div>
               <div className="text-right shrink-0">
                 {r.available ? (

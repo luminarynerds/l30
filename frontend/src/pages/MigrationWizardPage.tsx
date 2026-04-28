@@ -160,7 +160,7 @@ export default function MigrationWizardPage() {
   const renderUploadStep = () => (
     <div className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-earth-300 mb-3">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-earth-300 mb-3">
           Select source ILS system:
         </label>
         <div className="grid grid-cols-3 gap-4">
@@ -171,17 +171,17 @@ export default function MigrationWizardPage() {
               className={`p-4 border-2 rounded-lg transition ${
                 sourceSystem === sys.value
                   ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
-                  : 'border-gray-200 dark:border-earth-700 hover:border-gray-300'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
               }`}
             >
-              <div className="font-medium text-gray-900 dark:text-lsc-cream">{sys.label}</div>
+              <div className="font-medium text-lsc-dark dark:text-lsc-cream">{sys.label}</div>
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-earth-300 mb-3">
+        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-earth-300 mb-3">
           Upload your data file:
         </label>
         <FileUploadZone file={file} onFileSelect={handleFileSelect} />
@@ -200,8 +200,8 @@ export default function MigrationWizardPage() {
   const renderAnalyzingStep = () => (
     <div className="flex flex-col items-center justify-center py-12">
       <RefreshCw className="w-12 h-12 text-lsc-orange motion-safe:animate-spin mb-4" />
-      <p className="text-gray-700 dark:text-earth-300">Analyzing your file...</p>
-      <p className="text-sm text-gray-500 dark:text-earth-400 mt-2">
+      <p className="text-lsc-dark/70 dark:text-earth-300">Analyzing your file...</p>
+      <p className="text-sm text-lsc-dark/60 dark:text-earth-400 mt-2">
         {job && `File: ${job.original_filename}`}
       </p>
     </div>
@@ -219,11 +219,11 @@ export default function MigrationWizardPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 dark:text-lsc-cream">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
             {analysis.detected_columns.map((col) => (
               <div key={col} className="flex gap-4 items-center">
                 <div className="flex-1">
-                  <label className="text-sm font-medium text-gray-700 dark:text-earth-300">{col}</label>
+                  <label className="text-sm font-medium text-lsc-dark/70 dark:text-earth-300">{col}</label>
                 </div>
                 <div className="flex-1">
                   <input
@@ -231,7 +231,7 @@ export default function MigrationWizardPage() {
                     value={fieldMapping[col] || ''}
                     onChange={(e) => handleFieldMappingChange(col, e.target.value)}
                     placeholder={t('placeholder.migrationWizard.l30FieldName')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-800 text-gray-900 dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -254,8 +254,8 @@ export default function MigrationWizardPage() {
       {analysis && (
         <>
           <div className="bg-earth-50 dark:bg-earth-800 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-900 dark:text-lsc-cream mb-3">File summary:</h3>
-            <ul className="text-sm text-gray-700 dark:text-earth-300 space-y-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">File summary:</h3>
+            <ul className="text-sm text-lsc-dark/70 dark:text-earth-300 space-y-1">
               <li>
                 <strong>Source system:</strong> {analysis.source_system_detected}
               </li>
@@ -311,10 +311,10 @@ export default function MigrationWizardPage() {
               <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Would update</div>
             </div>
             <div className="bg-earth-50 dark:bg-earth-800 p-4 rounded-lg">
-              <div className="text-2xl font-bold text-gray-700 dark:text-earth-300">
+              <div className="text-2xl font-bold text-lsc-dark/70 dark:text-earth-300">
                 {dryRunResult.would_skip}
               </div>
-              <div className="text-sm text-gray-600 dark:text-earth-400">Would skip</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-earth-400">Would skip</div>
             </div>
           </div>
 
@@ -347,8 +347,8 @@ export default function MigrationWizardPage() {
         <>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-700 dark:text-earth-300">Progress</span>
-              <span className="font-medium text-gray-900 dark:text-lsc-cream">{job.progress_percent}%</span>
+              <span className="text-lsc-dark/70 dark:text-earth-300">Progress</span>
+              <span className="font-medium text-lsc-dark dark:text-lsc-cream">{job.progress_percent}%</span>
             </div>
             <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-3 overflow-hidden">
               <div
@@ -360,18 +360,18 @@ export default function MigrationWizardPage() {
 
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-gray-600 dark:text-earth-400">Processed:</span>
-              <div className="font-bold text-gray-900 dark:text-lsc-cream">
+              <span className="text-lsc-dark/70 dark:text-earth-400">Processed:</span>
+              <div className="font-bold text-lsc-dark dark:text-lsc-cream">
                 {job.processed_rows} / {job.total_rows}
               </div>
             </div>
             <div>
-              <span className="text-gray-600 dark:text-earth-400">Failed:</span>
+              <span className="text-lsc-dark/70 dark:text-earth-400">Failed:</span>
               <div className="font-bold text-red-600 dark:text-red-400">{job.failed_rows}</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-earth-300">
+          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-earth-300">
             <RefreshCw className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
             Import in progress...
           </div>
@@ -386,22 +386,22 @@ export default function MigrationWizardPage() {
         <>
           <div className="flex flex-col items-center justify-center py-8">
             <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
-            <h2 className="text-2xl font-serif font-bold text-gray-900 dark:text-lsc-cream">Migration Complete!</h2>
-            <p className="text-gray-600 dark:text-earth-400 mt-2">{t('migrationWizard.yourDataHasBeenSuccessfully')}</p>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Migration Complete!</h2>
+            <p className="text-lsc-dark/70 dark:text-earth-400 mt-2">{t('migrationWizard.yourDataHasBeenSuccessfully')}</p>
           </div>
 
           <div className="bg-earth-50 dark:bg-earth-800 p-4 rounded-lg space-y-2">
             <div className="text-sm">
-              <span className="text-gray-600 dark:text-earth-400">Records processed:</span>
-              <div className="font-bold text-gray-900 dark:text-lsc-cream">{job.processed_rows}</div>
+              <span className="text-lsc-dark/70 dark:text-earth-400">Records processed:</span>
+              <div className="font-bold text-lsc-dark dark:text-lsc-cream">{job.processed_rows}</div>
             </div>
             <div className="text-sm">
-              <span className="text-gray-600 dark:text-earth-400">Failed rows:</span>
-              <div className="font-bold text-gray-900 dark:text-lsc-cream">{job.failed_rows}</div>
+              <span className="text-lsc-dark/70 dark:text-earth-400">Failed rows:</span>
+              <div className="font-bold text-lsc-dark dark:text-lsc-cream">{job.failed_rows}</div>
             </div>
             <div className="text-sm">
-              <span className="text-gray-600 dark:text-earth-400">Completed:</span>
-              <div className="font-bold text-gray-900 dark:text-lsc-cream">
+              <span className="text-lsc-dark/70 dark:text-earth-400">Completed:</span>
+              <div className="font-bold text-lsc-dark dark:text-lsc-cream">
                 {job.completed_at ? new Date(job.completed_at).toLocaleString() : 'N/A'}
               </div>
             </div>
@@ -431,7 +431,7 @@ export default function MigrationWizardPage() {
                 className={`text-center text-sm font-medium ${
                   STEP_SEQUENCE.indexOf(step) >= i
                     ? 'text-lsc-orange'
-                    : 'text-gray-500 dark:text-earth-600'
+                    : 'text-lsc-dark/60 dark:text-earth-600'
                 }`}
               >
                 <div className="text-xs">{STEP_LABELS[s]}</div>
@@ -530,7 +530,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
         dragActive
           ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
-          : 'border-gray-300 dark:border-earth-600 hover:border-gray-400'
+          : 'border-lsc-border dark:border-earth-600 hover:border-earth-400'
       }`}
       onClick={() => inputRef.current?.click()}
     >
@@ -545,8 +545,8 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
       {file ? (
         <div className="space-y-2">
           <CheckCircle className="w-8 h-8 text-green-500 mx-auto" />
-          <p className="font-medium text-gray-900 dark:text-lsc-cream">{file.name}</p>
-          <p className="text-sm text-gray-600 dark:text-earth-400">
+          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{file.name}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-earth-400">
             {(file.size / 1024 / 1024).toFixed(2)} MB
           </p>
           <button
@@ -561,9 +561,9 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
         </div>
       ) : (
         <div className="space-y-2">
-          <Upload className="w-8 h-8 text-gray-500 mx-auto" />
-          <p className="font-medium text-gray-900 dark:text-lsc-cream">{t('migrationWizard.dragYourFileHereOr')}</p>
-          <p className="text-sm text-gray-600 dark:text-earth-400">
+          <Upload className="w-8 h-8 text-lsc-dark/60 mx-auto" />
+          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.dragYourFileHereOr')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-earth-400">
             Supported formats: CSV, TSV, MARC (.mrc, .xml)
           </p>
         </div>

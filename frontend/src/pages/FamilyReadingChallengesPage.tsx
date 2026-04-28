@@ -151,10 +151,10 @@ export default function FamilyReadingChallengesPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Family Reading Challenges
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Engage families in fun reading challenges
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function FamilyReadingChallengesPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
@@ -186,7 +186,7 @@ export default function FamilyReadingChallengesPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                   view === 'challenges'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                 }`}
               >
                 Available Challenges
@@ -196,7 +196,7 @@ export default function FamilyReadingChallengesPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
                   view === 'myProgress'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                 }`}
               >
                 My Challenges
@@ -214,12 +214,12 @@ export default function FamilyReadingChallengesPage() {
         {view === 'challenges' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading challenges...
               </div>
             ) : challenges.length === 0 ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">No challenges available.</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No challenges available.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -232,10 +232,10 @@ export default function FamilyReadingChallengesPage() {
                     >
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                             {challenge.title}
                           </h3>
-                          <p className="text-sm text-earth-600 dark:text-earth-300">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {challenge.description}
                           </p>
                         </div>
@@ -243,7 +243,7 @@ export default function FamilyReadingChallengesPage() {
                           className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                             isActive
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
-                              : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-100'
+                              : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
                           {isActive ? 'Active' : 'Upcoming'}
@@ -252,27 +252,27 @@ export default function FamilyReadingChallengesPage() {
 
                       <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-300">Age Group:</span>
-                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Age Group:</span>
+                          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {challenge.targetAgeGroup}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-300">Goal:</span>
-                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Goal:</span>
+                          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {challenge.goalMinutes} min / {challenge.goalBooks} books
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-300">Participants:</span>
-                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Participants:</span>
+                          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {challenge.participantCount}
                           </span>
                         </div>
                         {challenge.prizes && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-earth-600 dark:text-earth-300">Prizes:</span>
-                            <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Prizes:</span>
+                            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                               ✓
                             </span>
                           </div>
@@ -302,7 +302,7 @@ export default function FamilyReadingChallengesPage() {
           <div className="space-y-6">
             {registrations.length === 0 ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No challenges joined yet. Join a challenge to track your progress!
                 </p>
               </div>
@@ -310,10 +310,10 @@ export default function FamilyReadingChallengesPage() {
               registrations.map((reg) => (
                 <div key={reg.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                   <div className="mb-6">
-                    <h3 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">
+                    <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                       {reg.challengeTitle}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Family: {reg.familyName} | Student Age: {reg.studentAge}
                     </p>
                   </div>
@@ -321,15 +321,15 @@ export default function FamilyReadingChallengesPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     {/* Reading Minutes Progress */}
                     <div>
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                         Reading Minutes
                       </h4>
                       <div className="mb-3">
                         <div className="flex justify-between text-sm mb-2">
-                          <span className="text-earth-600 dark:text-earth-300">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             {reg.minutesRead} / {reg.goalMinutes} minutes
                           </span>
-                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {reg.goalMinutes > 0 ? Math.round((reg.minutesRead / reg.goalMinutes) * 100) : 0}%
                           </span>
                         </div>
@@ -346,15 +346,15 @@ export default function FamilyReadingChallengesPage() {
 
                     {/* Books Read Progress */}
                     <div>
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                         Books Read
                       </h4>
                       <div className="mb-3">
                         <div className="flex justify-between text-sm mb-2">
-                          <span className="text-earth-600 dark:text-earth-300">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             {reg.booksRead} / {reg.goalBooks} books
                           </span>
-                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {reg.goalBooks > 0 ? Math.round((reg.booksRead / reg.goalBooks) * 100) : 0}%
                           </span>
                         </div>
@@ -371,7 +371,7 @@ export default function FamilyReadingChallengesPage() {
                   </div>
 
                   <div className="flex justify-between items-center p-3 bg-earth-50 dark:bg-earth-700 rounded-lg mb-6">
-                    <span className="text-sm text-earth-700 dark:text-earth-300">Overall Progress:</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overall Progress:</span>
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-semibold ${
                         reg.progressPercentage >= 100
@@ -391,7 +391,7 @@ export default function FamilyReadingChallengesPage() {
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                         : reg.status === 'active'
                           ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                          : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                     }`}
                   >
                     {reg.status.charAt(0).toUpperCase() + reg.status.slice(1)}
@@ -411,17 +411,17 @@ export default function FamilyReadingChallengesPage() {
             onKeyDown={(e) => { if (e.key === 'Escape') { setShowRegistrationModal(false); setSelectedChallenge(null) } }}
           >
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-4">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Join Challenge
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-300 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 <span className="font-semibold">{selectedChallenge.title}</span>
               </p>
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Family Name *
                   </label>
                   <input
@@ -434,7 +434,7 @@ export default function FamilyReadingChallengesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Student Age *
                   </label>
                   <input
@@ -457,7 +457,7 @@ export default function FamilyReadingChallengesPage() {
                     setFamilyName('')
                     setStudentAge('')
                   }}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Cancel
                 </button>

@@ -316,7 +316,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Patron Segmentation
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage patron tags and groups for targeted communication
           </p>
         </div>

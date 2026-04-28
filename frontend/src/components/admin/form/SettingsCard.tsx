@@ -22,7 +22,7 @@ export function SettingsCard({
         <div className="min-w-0">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
           {description && (
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{description}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
           )}
         </div>
       </div>

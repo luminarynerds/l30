@@ -79,7 +79,7 @@ export default function CompletePage(): React.ReactElement {
           <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             You&apos;re all set{user?.first_name ? `, ${user.first_name}` : ''}!
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Your library experience is personalized and ready to go.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function CompletePage(): React.ReactElement {
               <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Recommended for you
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Based on your interest in {displayGenres.join(', ')}:
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -167,7 +167,7 @@ export default function CompletePage(): React.ReactElement {
               <CheckCircle2 className="w-5 h-5 text-sage-600" aria-hidden="true" />
               Reading Goal
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {status.reading_goal === 'casual' && 'Casual reader - 1-2 books per month'}
               {status.reading_goal === 'regular' && 'Regular reader - 3-4 books per month'}
               {status.reading_goal === 'avid' && 'Avid reader - 5+ books per month'}

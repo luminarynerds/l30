@@ -327,15 +327,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         {readingMinutes ? (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
+              <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
                 <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.owed')}</div>
                 <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{readingMinutes.minutes_owed}</div>
               </div>
-              <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
+              <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
                 <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.logged')}</div>
                 <div className="text-lg font-bold text-green-600">{readingMinutes.minutes_logged}</div>
               </div>
-              <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
+              <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
                 <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.remaining')}</div>
                 <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-green-600' : 'text-amber-600'}`}>
                   {readingMinutes.minutes_remaining}

@@ -307,7 +307,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
         <div>
-          <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
             <FileText className="w-8 h-8 text-library-600" aria-hidden="true" />
             {t('unifiedReports.title')}
           </h1>
@@ -351,7 +351,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
               }`}
             >
               <Icon className={`w-6 h-6 mb-2 ${isSelected ? 'text-library-600' : 'text-earth-600'}`} aria-hidden="true" />
-              <h2 className={`font-semibold text-sm ${isSelected ? 'text-library-700 dark:text-library-300' : 'text-earth-700 dark:text-earth-300'}`}>
+              <h2 className={`font-semibold text-sm ${isSelected ? 'text-library-700 dark:text-library-300' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                 {config.label}
               </h2>
               <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{config.description}</p>
@@ -376,7 +376,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
               const { start, end } = presetRange(key)
               setParam({ start, end })
             }}
-            className="px-3 py-1 text-xs rounded-full border border-lsc-border dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800"
+            className="px-3 py-1 text-xs rounded-full border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-800"
           >
             {label}
           </button>
@@ -393,12 +393,12 @@ export default function UnifiedReportsPage(): React.ReactElement {
         className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 mb-8"
         aria-label={t('aria.unifiedReports.reportFilters')}
       >
-        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           {t('unifiedReports.filters')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
-            <label htmlFor="report-start-date" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="report-start-date" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               {t('unifiedReports.startDate')}
             </label>
             <input
@@ -408,11 +408,11 @@ export default function UnifiedReportsPage(): React.ReactElement {
               max={endDate || undefined}
               onChange={(e) => setParam({ start: e.target.value })}
               aria-label={t('unifiedReports.startDate')}
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
-            <label htmlFor="report-end-date" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="report-end-date" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               {t('unifiedReports.endDate')}
             </label>
             <input
@@ -422,11 +422,11 @@ export default function UnifiedReportsPage(): React.ReactElement {
               min={startDate || undefined}
               onChange={(e) => setParam({ end: e.target.value })}
               aria-label={t('unifiedReports.endDate')}
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
-            <label htmlFor="report-branch" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="report-branch" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               {t('unifiedReports.branch')}
             </label>
             <select
@@ -434,7 +434,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
               value={branchId}
               onChange={(e) => setParam({ branch: e.target.value })}
               aria-label={t('unifiedReports.branch')}
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">{t('placeholder.unifiedReports.allBranches')}</option>
               {branchOptions.map((b) => (
@@ -443,7 +443,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
             </select>
           </div>
           <div>
-            <label htmlFor="report-format" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label htmlFor="report-format" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               {t('unifiedReports.format')}
             </label>
             <select
@@ -451,7 +451,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
               value={selectedFormat}
               onChange={(e) => setParam({ format: e.target.value })}
               aria-label={t('unifiedReports.format')}
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
             >
               {FORMAT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -493,7 +493,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
       {/* Quick Export Bar */}
       <div className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-4 mb-8">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
+          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
             {t('unifiedReports.quickExport')}: {REPORT_TYPE_CONFIG[selectedType]?.label}
           </span>
           <div className="flex gap-2">
@@ -515,7 +515,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
                       toast.error(t('toast.unifiedReports.failedToExportTouppercase', { toUpperCase: fmt.toUpperCase() }))
                     })
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
               >
                 <Download className="w-3 h-3" aria-hidden="true" />
                 {fmt.toUpperCase()}
@@ -531,7 +531,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <Loader2 className="w-5 h-5 motion-safe:animate-spin text-library-600" aria-hidden="true" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {t('unifiedReports.asyncProgress')}
               </p>
               {asyncState.message && (
@@ -581,7 +581,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
         {reportData != null && reportMeta && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
-              <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-library-600" aria-hidden="true" />
                 {t('unifiedReports.results')}
               </h2>
@@ -596,7 +596,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
                     type="button"
                     onClick={() => runSyncGenerate({ useCache: false })}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded border border-lsc-border dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-800 disabled:opacity-50"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     {t('unifiedReports.regenerateFresh')}

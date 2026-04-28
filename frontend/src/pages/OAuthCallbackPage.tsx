@@ -50,11 +50,11 @@ export default function OAuthCallbackPage(): React.ReactElement {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="text-center">
         {reduceMotion ? (
-          <p className="text-gray-600 dark:text-gray-300">Signing you in...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Signing you in...</p>
         ) : (
           <>
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-500 mx-auto mb-3" />
-            <p className="text-gray-600 dark:text-gray-300">Signing you in...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Signing you in...</p>
           </>
         )}
       </div>

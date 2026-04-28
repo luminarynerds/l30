@@ -42,7 +42,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">#{sort_order + 1}</span>
+          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">#{sort_order + 1}</span>
           {!is_required && (
             <span className="text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-2 py-0.5 rounded">Optional</span>
           )}

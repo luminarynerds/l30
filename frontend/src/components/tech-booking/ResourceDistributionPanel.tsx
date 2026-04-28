@@ -243,12 +243,12 @@ export function ResourceDistributionPanel({
                 <div className="flex-1 min-w-0">
                   <Label
                     htmlFor={`resource-${index}`}
-                    className="text-sm font-medium text-earth-900 dark:text-earth-50 cursor-pointer"
+                    className="text-sm font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer"
                   >
                     {resource.title}
                   </Label>
                   {resource.description && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {resource.description}
                     </p>
                   )}
@@ -330,8 +330,8 @@ export function ResourceDistributionPanel({
             <div className="space-y-3">
               <div className="p-4 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <BookOpen className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-2" />
-                  <p className="text-sm text-earth-600 dark:text-earth-300">
+                  <BookOpen className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-2" />
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Resource preview would display here
                   </p>
                   <a

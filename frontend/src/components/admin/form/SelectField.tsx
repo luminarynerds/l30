@@ -50,7 +50,7 @@ export function SelectField<T extends string | number = string>({
           </option>
         ))}
       </select>
-      {help && <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{help}</p>}
+      {help && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{help}</p>}
     </div>
   )
 }

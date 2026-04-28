@@ -62,7 +62,7 @@ export default function VerifyEmailPage(): React.ReactElement {
         <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-amber-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
           <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Verifying...</h2>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Please wait while we verify your email address.
           </p>
         </div>
@@ -80,7 +80,7 @@ export default function VerifyEmailPage(): React.ReactElement {
             </svg>
           </div>
           <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Email Verified!</h2>
-          <p className="text-earth-600 dark:text-earth-300 mb-6">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             Your email has been successfully verified. You can now access all features.
           </p>
           <Link
@@ -103,19 +103,19 @@ export default function VerifyEmailPage(): React.ReactElement {
           </svg>
         </div>
         <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Verification Failed</h2>
-        <p className="text-earth-600 dark:text-earth-300 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {error || "The verification link may have expired or isn't working."}
         </p>
 
         {/* Resend verification section */}
         <div className="bg-earth-100 dark:bg-earth-700 rounded-xl p-4 mb-6">
-          <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Need a new verification link? Enter your email below.
           </p>
           {resendSuccess ? (
             <div className="text-green-600 dark:text-green-400 text-sm">
               <p className="font-medium">Verification email sent!</p>
-              <p className="text-xs mt-1 text-earth-600 dark:text-earth-300">
+              <p className="text-xs mt-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Check your inbox (and spam folder) for the new link.
               </p>
             </div>
@@ -143,7 +143,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           )}
         </div>
 
-        <p className="text-xs text-earth-600 dark:text-earth-300 mb-4">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Tip: Check your spam or junk folder if you don't see the email.
         </p>
 

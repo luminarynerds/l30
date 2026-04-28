@@ -149,7 +149,7 @@ export default function FaqChatbotPage(): React.ReactElement {
                 className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "bg-lsc-orange text-white dark:bg-lsc-orange"
-                    : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
+                    : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 }`}
               >
                 {msg.role === "bot" && (
@@ -209,7 +209,7 @@ export default function FaqChatbotPage(): React.ReactElement {
               type="button"
               onClick={() => sendQuestion(q)}
               disabled={isLoading}
-              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors disabled:opacity-50"
+              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors disabled:opacity-50"
             >
               {q}
             </button>
@@ -230,7 +230,7 @@ export default function FaqChatbotPage(): React.ReactElement {
             placeholder="Type your question..."
             disabled={isLoading}
             maxLength={500}
-            className="flex-1 min-h-[44px] px-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            className="flex-1 min-h-[44px] px-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
           />
           <button
             type="submit"

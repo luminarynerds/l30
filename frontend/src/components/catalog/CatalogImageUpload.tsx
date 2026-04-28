@@ -129,7 +129,7 @@ export default function CatalogImageUpload({
                   <button
                     type="button"
                     onClick={() => handleSetPrimary(img.id)}
-                    className="p-1.5 bg-white/90 rounded-full text-lsc-orange hover:bg-white transition-colors"
+                    className="p-1.5 bg-lsc-white/90 rounded-full text-lsc-orange hover:bg-white transition-colors"
                     title="Set as primary"
                     aria-label={t('aria.catalog.setAsPrimaryImage')}
                   >
@@ -140,7 +140,7 @@ export default function CatalogImageUpload({
                   type="button"
                   onClick={() => handleDelete(img.id)}
                   disabled={deletingId === img.id}
-                  className="p-1.5 bg-white/90 rounded-full text-red-600 hover:bg-white transition-colors disabled:opacity-50"
+                  className="p-1.5 bg-lsc-white/90 rounded-full text-red-600 hover:bg-white transition-colors disabled:opacity-50"
                   title="Delete image"
                   aria-label={t('aria.catalog.deleteImage')}
                 >

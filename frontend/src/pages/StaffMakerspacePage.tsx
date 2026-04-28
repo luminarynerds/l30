@@ -326,7 +326,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
                   {tab.icon}
@@ -352,7 +352,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
                           <th className="pb-3 font-medium">Job #</th>
                           <th className="pb-3 font-medium">Project</th>
                           <th className="pb-3 font-medium">Patron</th>
@@ -403,7 +403,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>{t('staffMakerspace.noJobsInQueue')}</p>
                   </div>
@@ -446,7 +446,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                           {formatStatus(resource.status)}
                         </span>
                       </div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         {formatResourceType(resource.resource_type)}
                       </p>
                       {resource.location && (
@@ -468,7 +468,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Cpu className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No resources configured</p>
                 </div>
@@ -489,7 +489,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   }`}
                 >
                   <p className="text-2xl font-bold text-green-600 dark:text-green-400">{certStats.active}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Active</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
                 </button>
                 <button
                   onClick={() => setCertStatusFilter("pending")}
@@ -500,11 +500,11 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   }`}
                 >
                   <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{certStats.pending}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</p>
                 </button>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
                   <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{certStats.expiring}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Expiring Soon</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expiring Soon</p>
                 </div>
                 <button
                   onClick={() => setCertStatusFilter("suspended")}
@@ -515,7 +515,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   }`}
                 >
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">{certStats.suspended}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Suspended</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Suspended</p>
                 </button>
               </div>
 
@@ -523,7 +523,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-2">
-                    <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Status:</label>
+                    <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Status:</label>
                     <select
                       value={certStatusFilter}
                       onChange={(e) => setCertStatusFilter(e.target.value as CertificationStatus | "")}
@@ -547,7 +547,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   {certStatusFilter && (
                     <button
                       onClick={() => setCertStatusFilter("")}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     >
                       <XCircle className="w-4 h-4" /> Clear Filter
                     </button>
@@ -569,7 +569,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700">
+                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
                           <th className="pb-3 font-medium">Patron</th>
                           <th className="pb-3 font-medium">Certification</th>
                           <th className="pb-3 font-medium">Status</th>
@@ -636,7 +636,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <FileCheck className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No certifications found</p>
                   </div>
@@ -680,7 +680,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Suspend Certification
                     </h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                       Suspending certification for{" "}
                       <strong>{suspendModalCert.user_name || `User #${suspendModalCert.user_id}`}</strong>{" "}
                       ({suspendModalCert.certification_type_name})
@@ -703,7 +703,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                           setSuspendModalCert(null)
                           setSuspendReason("")
                         }}
-                        className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                       >
                         Cancel
                       </button>
@@ -738,7 +738,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <Plus className="w-4 h-4" /> Add Item
                 </button>
               </div>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Track filament, vinyl, resin, and other consumable materials.
               </p>
               <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
@@ -763,10 +763,10 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <AlertTriangle className="w-4 h-4" /> Report Incident
                 </button>
               </div>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Log and track safety incidents, injuries, and equipment damage.
               </p>
-              <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>No incidents reported</p>
               </div>
@@ -777,28 +777,28 @@ export default function StaffMakerspacePage(): React.ReactElement {
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     <DollarSign className="w-4 h-4" />
                     <span className="text-sm">Revenue (MTD)</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">$0.00</p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     <Clock className="w-4 h-4" />
                     <span className="text-sm">Hours Used (MTD)</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     <Calendar className="w-4 h-4" />
                     <span className="text-sm">Reservations (MTD)</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
                 </div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     <Users className="w-4 h-4" />
                     <span className="text-sm">Jobs Completed (MTD)</span>
                   </div>
@@ -816,7 +816,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                         Utilization Report
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Equipment usage statistics
                       </p>
                     </div>
@@ -825,7 +825,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">Revenue Report</p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Income breakdown
                       </p>
                     </div>
@@ -834,7 +834,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">Incident Report</p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Safety incident summary
                       </p>
                     </div>

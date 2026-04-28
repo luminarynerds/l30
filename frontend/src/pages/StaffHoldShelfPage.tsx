@@ -111,7 +111,7 @@ const esc = (str: string): string =>
   )
 
 const getUrgencyColor = (daysUntilExpiry: number | null): string => {
-  if (daysUntilExpiry === null) return "text-earth-600 dark:text-earth-300"
+  if (daysUntilExpiry === null) return "text-lsc-dark/70 dark:text-lsc-cream/70"
   if (daysUntilExpiry <= 0) return "text-red-600"
   if (daysUntilExpiry === 1) return "text-orange-600"
   if (daysUntilExpiry <= 3) return "text-yellow-600"
@@ -469,10 +469,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         <div className="p-8">
           <div className="mb-8 flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Smart Hold Shelf
               </h1>
-              <p className="mt-2 text-earth-600 dark:text-earth-300">
+              <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Automated shelf management with slot assignment, QR pickup, and expiry tracking
               </p>
             </div>
@@ -499,7 +499,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
                 viewMode === "pull-list"
                   ? "border-b-2 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                  : "text-earth-600 dark:text-earth-300 hover:text-earth-900"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900"
               }`}
             >
               <span className="flex items-center gap-2">
@@ -512,7 +512,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
                 viewMode === "expiring"
                   ? "border-b-2 border-red-600 text-red-600"
-                  : "text-earth-600 dark:text-earth-300 hover:text-earth-900"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900"
               }`}
             >
               <span className="flex items-center gap-2">
@@ -546,15 +546,15 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {viewMode === "pull-list" && pullList && (
             <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300">Total Items</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Items</div>
                 <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
               </div>
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300">Locations</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Locations</div>
                 <div className="text-2xl font-bold mt-1">{pullList.locations.length}</div>
               </div>
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300">Expiring Today</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expiring Today</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -564,7 +564,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 </div>
               </div>
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300">Critical (&le;1 day)</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Critical (&le;1 day)</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -577,13 +577,13 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 </div>
               </div>
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                   <Navigation className="h-3 w-3" /> On Way
                 </div>
                 <div className="text-2xl font-bold mt-1 text-lsc-orange dark:text-lsc-orange-light">{onWayCount}</div>
               </div>
               <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                   <UserX className="h-3 w-3" /> No-Shows
                 </div>
                 <div className="text-2xl font-bold mt-1 text-orange-600">{noShowCount}</div>
@@ -603,7 +603,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedLocation === null
                     ? "bg-lsc-orange text-white"
-                    : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                    : "bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                 }`}
               >
                 All Locations
@@ -619,7 +619,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedLocation === loc.location
                       ? "bg-lsc-orange text-white"
-                      : "bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                      : "bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                   }`}
                 >
                   {loc.location} ({loc.item_count})
@@ -631,7 +631,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Main Content */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
           ) : viewMode === "expiring" && expiringHolds ? (
             /* Expiring Holds View */
@@ -647,7 +647,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               {expiringHolds.holds.length === 0 ? (
                 <div className="p-12 text-center">
                   <CheckCircle2 className="h-12 w-12 text-green-400 mx-auto mb-4" />
-                  <p className="text-earth-600 dark:text-earth-300 font-medium">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                     No holds expiring in the next 48 hours
                   </p>
                 </div>
@@ -656,22 +656,22 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Slot
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Patron
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Item
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Expires In
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Status
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                           Actions
                         </th>
                       </tr>
@@ -699,21 +699,21 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 </span>
                               </div>
                               <div className="text-sm">
-                                <div className="font-medium text-earth-900 dark:text-earth-50">
+                                <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                                   {hold.patron_name}
                                 </div>
-                                <div className="text-earth-600 dark:text-earth-300">
+                                <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
                                   {hold.patron_library_card}
                                 </div>
                               </div>
                             </div>
                           </td>
                           <td className="px-6 py-4">
-                            <div className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                            <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                               {hold.item_title}
                             </div>
                             {hold.item_author && (
-                              <div className="text-sm text-earth-600 dark:text-earth-300">
+                              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {hold.item_author}
                               </div>
                             )}
@@ -783,10 +783,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   {/* Location Header */}
                   <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                     <div>
-                      <h3 className="font-semibold text-earth-900 dark:text-earth-50">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {locationGroup.location}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {locationGroup.item_count} items ready for pickup
                       </p>
                     </div>
@@ -804,25 +804,25 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Slot
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Patron
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Item Title
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Call #
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Expires
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Status
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                             Actions
                           </th>
                         </tr>
@@ -850,26 +850,26 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                   </span>
                                 </div>
                                 <div className="text-sm">
-                                  <div className="font-medium text-earth-900 dark:text-earth-50">
+                                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                                     {item.patron_name}
                                   </div>
-                                  <div className="text-earth-600 dark:text-earth-300">
+                                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
                                     {item.patron_library_card}
                                   </div>
                                 </div>
                               </div>
                             </td>
                             <td className="px-4 py-4">
-                              <div className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                                 {item.item_title}
                               </div>
                               {item.item_author && (
-                                <div className="text-sm text-earth-600 dark:text-earth-300">
+                                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                   {item.item_author}
                                 </div>
                               )}
                             </td>
-                            <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
+                            <td className="px-4 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {item.call_number || "-"}
                             </td>
                             <td className="px-4 py-4">
@@ -943,10 +943,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           ) : (
             <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-300 font-medium">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                 No ready holds at this time
               </p>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 All patrons have picked up their items
               </p>
             </div>

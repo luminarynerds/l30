@@ -98,7 +98,7 @@ export function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; i
       )}
 
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <strong className="text-lsc-dark dark:text-lsc-cream">Note:</strong> Per-agent analytics (conversation trends, top intents) are available via the API at{' '}
           <code className="text-xs bg-lsc-cream dark:bg-earth-700 px-1 py-0.5 rounded">/library-agents/admin/{'{agent_id}'}/analytics</code>.
           Extended reporting dashboards are planned for a future release.

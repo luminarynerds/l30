@@ -68,19 +68,19 @@ export function DiffField({
         )}
       </label>
       {description && (
-        <p className="text-xs text-earth-600 dark:text-earth-300 mb-3">{description}</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{description}</p>
       )}
 
       {isChanged && (
         <div className="mb-3 p-2 bg-earth-100 dark:bg-earth-700/50 rounded text-xs space-y-1">
           <div className="flex justify-between">
-            <span className="text-earth-600 dark:text-earth-300">Before:</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Before:</span>
             <span className="font-semibold text-red-600 dark:text-red-400">
               {format(beforeValue)}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-earth-600 dark:text-earth-300">After:</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">After:</span>
             <span className="font-semibold text-green-600 dark:text-green-400">
               {format(value)}
             </span>
@@ -90,7 +90,7 @@ export function DiffField({
 
       <div className="flex items-center gap-2">
         {type === 'currency' && (
-          <span className="text-earth-600 dark:text-earth-300" aria-hidden="true">
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
             $
           </span>
         )}
@@ -114,7 +114,7 @@ export function DiffField({
           }}
           className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
         />
-        {unit && <span className="text-xs text-earth-600 dark:text-earth-300">{unit}</span>}
+        {unit && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{unit}</span>}
       </div>
     </div>
   )

@@ -181,7 +181,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Homework Help Hub
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Access curated learning resources for all subjects
               </p>
             </div>
@@ -207,7 +207,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
           <div className="space-y-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder={t('placeholder.youthHomeworkHelp.searchResources')}
@@ -219,7 +219,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
                 <button
                   key={level}
@@ -255,15 +255,15 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                   {subject.icon}
                 </div>
                 {isLoading ? (
-                  <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                 ) : (
-                  <span className={`text-sm font-semibold ${selectedSubject === subject.id ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                  <span className={`text-sm font-semibold ${selectedSubject === subject.id ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                     {getSubjectResourceCount(subject.id)}
                   </span>
                 )}
               </div>
               <h3 className="font-semibold text-lg mb-1">{subject.name}</h3>
-              <p className={`text-sm ${selectedSubject === subject.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+              <p className={`text-sm ${selectedSubject === subject.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                 {subject.description}
               </p>
             </button>
@@ -290,12 +290,12 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
             {selectedSubject ? `${subjects.find((s) => s.id === selectedSubject)?.name} Resources` : 'All Resources'}
           </h2>
           {isLoading ? (
-            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm">Loading...</span>
             </div>
           ) : (
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{filteredResources.length} results</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{filteredResources.length} results</span>
           )}
         </div>
 
@@ -327,18 +327,18 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                       </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {resource.source_organization || resource.provider} • {capitalizeFirst(resource.resource_type)}
                         </p>
                       </div>
                     </div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{resource.description}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{resource.description}</p>
                     <div className="flex flex-wrap gap-4 text-sm">
                       <span className={`px-3 py-1 rounded-full font-medium ${getDifficultyColor(resource.difficulty)}`}>
                         {capitalizeFirst(resource.difficulty)}
                       </span>
                       {resource.estimated_minutes && (
-                        <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Clock aria-hidden="true" className="w-4 h-4" />
                           <span>{resource.estimated_minutes} min</span>
                         </div>
@@ -378,7 +378,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
           <div className="text-center py-16">
             <Search aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
             <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No resources found</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthHomeworkHelp.tryAdjustingYourSearchOr')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthHomeworkHelp.tryAdjustingYourSearchOr')}</p>
           </div>
         )}
       </div>

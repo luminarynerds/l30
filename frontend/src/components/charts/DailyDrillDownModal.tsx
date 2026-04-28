@@ -179,7 +179,7 @@ export default function DailyDrillDownModal({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={checkout.item_title}>
                             {checkout.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             by {checkout.item_author}
                           </p>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -216,7 +216,7 @@ export default function DailyDrillDownModal({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={returnItem.item_title}>
                             {returnItem.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             by {returnItem.item_author}
                           </p>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

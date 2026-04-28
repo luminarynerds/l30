@@ -186,7 +186,7 @@ export default function CommitteesSection({
       case 'advisory':
         return 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300'
       case 'subcommittee':
-        return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300'
+        return 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }

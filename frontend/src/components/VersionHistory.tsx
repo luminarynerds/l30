@@ -85,14 +85,14 @@ export function VersionHistory({
     return (
       <div className="flex items-center justify-center py-8">
         <div className="motion-safe:animate-spin">⚙️</div>
-        <span className="ml-2 text-earth-600 dark:text-earth-300">Loading history...</span>
+        <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">Loading history...</span>
       </div>
     );
   }
 
   if (!history || history.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600 dark:text-earth-300">
+      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
         <Clock size={32} className="mx-auto mb-2 opacity-50" />
         <p>No change history available for this {entityType.toLowerCase()}</p>
       </div>
@@ -102,8 +102,8 @@ export function VersionHistory({
   return (
     <div className="space-y-3">
       <div className="mb-4">
-        <h3 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-50">Version History</h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Version History</h3>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Total versions: {history.length}
         </p>
       </div>
@@ -124,20 +124,20 @@ export function VersionHistory({
               <div className="flex items-center gap-3 flex-1">
                 <span className="text-lg">{getChangeIcon(entry.change_type)}</span>
                 <div className="text-left">
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     Version {entry.version_number}
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-300">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatDate(entry.created_at)}
                   </p>
                 </div>
-                <span className="text-xs font-medium px-2 py-1 bg-lsc-white dark:bg-earth-800 rounded text-earth-700 dark:text-earth-200">
+                <span className="text-xs font-medium px-2 py-1 bg-lsc-white dark:bg-earth-800 rounded text-lsc-dark/70 dark:text-lsc-cream/70">
                   {entry.change_type}
                 </span>
               </div>
               <ChevronDown
                 size={20}
-                className={`text-earth-600 dark:text-earth-300 transition-transform ${
+                className={`text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform ${
                   expandedVersion === entry.version_number ? 'rotate-180' : ''
                 }`}
               />
@@ -149,10 +149,10 @@ export function VersionHistory({
                 {/* Change reason */}
                 {entry.change_reason && (
                   <div>
-                    <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
                       Reason
                     </p>
-                    <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {entry.change_reason}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ export function VersionHistory({
                 {/* Field-level changes */}
                 {entry.changes && Object.keys(entry.changes).length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
                       Changes
                     </p>
                     <div className="mt-2 space-y-2">
@@ -171,7 +171,7 @@ export function VersionHistory({
                           key={field}
                           className="text-sm bg-lsc-white dark:bg-earth-800 bg-opacity-50 rounded p-2"
                         >
-                          <p className="font-mono text-earth-700 dark:text-earth-200">{field}</p>
+                          <p className="font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{field}</p>
                           {typeof change === 'object' && change.old !== undefined && (
                             <div className="text-xs mt-1 space-y-1">
                               <p>
@@ -197,7 +197,7 @@ export function VersionHistory({
                 {/* Entity snapshot */}
                 {entry.entity_state && Object.keys(entry.entity_state).length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
                       Full State
                     </p>
                     <pre className="text-xs bg-lsc-white dark:bg-earth-800 bg-opacity-50 rounded p-2 mt-2 overflow-auto max-h-48">

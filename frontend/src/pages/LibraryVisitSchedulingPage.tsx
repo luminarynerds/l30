@@ -163,10 +163,10 @@ export default function LibraryVisitSchedulingPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Library Visit Scheduling
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Schedule and track school visits to the library
           </p>
         </div>
@@ -175,7 +175,7 @@ export default function LibraryVisitSchedulingPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
@@ -221,12 +221,12 @@ export default function LibraryVisitSchedulingPage() {
         {view === 'scheduled' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading visits...
               </div>
             ) : visits.length === 0 ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No scheduled visits yet. Request a visit to get started!
                 </p>
               </div>
@@ -236,10 +236,10 @@ export default function LibraryVisitSchedulingPage() {
                   <div key={visit.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
+                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                           {visit.schoolName}
                         </h3>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {visit.gradeLevel} Class
                         </p>
                       </div>
@@ -258,26 +258,26 @@ export default function LibraryVisitSchedulingPage() {
 
                     <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Date:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Date:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {new Date(visit.visitDate).toLocaleDateString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Time:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Time:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {visit.startTime} - {visit.endTime}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Students:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Students:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {visit.numberOfStudents}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Teacher:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Teacher:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {visit.classroomTeacher}
                         </span>
                       </div>
@@ -285,7 +285,7 @@ export default function LibraryVisitSchedulingPage() {
 
                     {visit.activities.length > 0 && (
                       <div className="mb-4">
-                        <p className="text-sm text-earth-600 dark:text-earth-300 font-semibold mb-2">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold mb-2">
                           Planned Activities:
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -302,7 +302,7 @@ export default function LibraryVisitSchedulingPage() {
                     )}
 
                     {visit.notes && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300 italic">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                         Notes: {visit.notes}
                       </p>
                     )}
@@ -317,7 +317,7 @@ export default function LibraryVisitSchedulingPage() {
         {view === 'requests' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {requests.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
+              <div className="p-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 No visit requests submitted yet. Submit a request to schedule a visit!
               </div>
             ) : (
@@ -325,22 +325,22 @@ export default function LibraryVisitSchedulingPage() {
                 <table className="w-full">
                   <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Date Requested
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Teacher
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Grade/Students
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Purpose
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Actions
                       </th>
                     </tr>
@@ -348,14 +348,14 @@ export default function LibraryVisitSchedulingPage() {
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {requests.map((request) => (
                       <tr key={request.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.teacherName}</td>
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{request.teacherName}</td>
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream text-sm">
                           {request.gradeLevel} / {request.numberOfStudents} students
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {request.purpose}
                         </td>
                         <td className="px-6 py-4">
@@ -395,13 +395,13 @@ export default function LibraryVisitSchedulingPage() {
         {showRequestModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8 my-8">
-              <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                 Request Library Visit
               </h2>
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Requested Date *
                   </label>
                   <input
@@ -413,7 +413,7 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Teacher Name *
                   </label>
                   <input
@@ -426,7 +426,7 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Grade Level *
                   </label>
                   <input
@@ -439,7 +439,7 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Number of Students *
                   </label>
                   <input
@@ -453,7 +453,7 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Purpose/Goals *
                   </label>
                   <textarea

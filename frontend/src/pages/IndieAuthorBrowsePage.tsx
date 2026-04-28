@@ -64,7 +64,7 @@ export default function IndieAuthorBrowsePage() {
           <Users className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Browse Indie Authors</h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl">
           Discover curated collections of independent authors in our library. Each collection is carefully selected by our librarians to highlight talented voices in indie publishing.
         </p>
       </div>
@@ -89,13 +89,13 @@ export default function IndieAuthorBrowsePage() {
           <div className="inline-block motion-safe:animate-spin">
             <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           </div>
-          <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/80">Loading author collections...</p>
+          <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading author collections...</p>
         </div>
       ) : lists.length === 0 ? (
         <div className="text-center py-16">
           <BookOpen className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Author Collections Yet</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Check back soon for curated indie author collections from our librarians.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Check back soon for curated indie author collections from our librarians.</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -103,7 +103,7 @@ export default function IndieAuthorBrowsePage() {
             <section key={list.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{list.title}</h2>
               {list.description && (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{list.description}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{list.description}</p>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -116,7 +116,7 @@ export default function IndieAuthorBrowsePage() {
 
           {searchQuery && filteredAuthors.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No authors match "{searchQuery}"</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No authors match "{searchQuery}"</p>
             </div>
           )}
         </div>

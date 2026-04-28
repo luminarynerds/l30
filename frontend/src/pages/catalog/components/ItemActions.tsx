@@ -118,7 +118,7 @@ export function ItemActions({
               onKeyDown={onListMenuKeyDown}
             >
               {lists.length === 0 ? (
-                <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
+                <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                   No lists yet.{' '}
                   <a href="/account?tab=lists" className="text-lsc-orange hover:underline">Create one</a>
                 </div>

@@ -179,7 +179,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:bg-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white/50 dark:bg-earth-800/30 hover:bg-lsc-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
             Refresh
@@ -228,7 +228,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   return (
                     <div
                       key={key}
-                      className="flex items-center justify-between p-4 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-border dark:hover:border-earth-700 bg-white/50 dark:bg-earth-800/30 transition-colors"
+                      className="flex items-center justify-between p-4 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-border dark:hover:border-earth-700 bg-lsc-white/50 dark:bg-earth-800/30 transition-colors"
                     >
                       <div className="flex-1">
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -286,7 +286,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
           </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Max Holds per Patron
                 </p>
@@ -294,7 +294,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   {features?.max_holds_per_patron ?? 'N/A'}
                 </p>
               </div>
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Max Checkouts per Patron
                 </p>
@@ -302,7 +302,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   {features?.max_checkouts_per_patron ?? 'N/A'}
                 </p>
               </div>
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Default Daily Goal (minutes)
                 </p>

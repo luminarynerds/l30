@@ -38,7 +38,7 @@ function SourceBreakdown({ breakdown }: { breakdown: Record<string, number> }) {
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${cfg.color}`}>
               {cfg.label}
             </span>
-            <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
               {count} ({pct}%)
             </span>
           </div>
@@ -68,12 +68,12 @@ export function SearchMetaBar({
 
   return (
     <div className="flex flex-col gap-1.5 mt-3">
-      <div className="flex items-center gap-3 text-xs text-earth-600 dark:text-earth-300">
+      <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
           {searchTime < 1 ? '<1' : searchTime.toFixed(0)}ms
         </span>
-        <span className="font-medium text-earth-700 dark:text-earth-300 tabular-nums">
+        <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
           {totalResults.toLocaleString()} result{totalResults !== 1 ? 's' : ''}
         </span>
         <span className="flex items-center gap-1">
@@ -105,16 +105,16 @@ export function HybridWeightSlider({
   return (
     <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium text-earth-600 dark:text-earth-300 flex items-center gap-1">
+        <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           <Settings className="w-3 h-3" />
           Hybrid Blend
         </span>
-        <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
           {Math.round(semanticWeight * 100)}% AI / {Math.round((1 - semanticWeight) * 100)}% Keyword
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-earth-600 dark:text-earth-300">Keyword</span>
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Keyword</span>
         <input
           type="range"
           min={0}
@@ -122,10 +122,10 @@ export function HybridWeightSlider({
           step={0.1}
           value={semanticWeight}
           onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="flex-1 h-1.5 accent-indigo-600"
+          className="flex-1 h-1.5 accent-lsc-orange"
           aria-label={t('semanticSearch.adjustSemanticVsKeywordWeight')}
         />
-        <span className="text-xs text-earth-600 dark:text-earth-300">AI</span>
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">AI</span>
       </div>
     </div>
   )
@@ -145,7 +145,7 @@ export function CollectionFilter({
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-xs text-earth-600 dark:text-earth-300">Collections:</span>
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Collections:</span>
       {COLLECTION_OPTIONS.map(({ id, label, icon: Icon }) => {
         const active = selected.includes(id)
         return (
@@ -155,8 +155,8 @@ export function CollectionFilter({
             className={clsx(
               'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
               active
-                ? 'bg-indigo-600 text-white border-indigo-600'
-                : 'bg-lsc-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-lsc-border dark:border-earth-700 hover:border-indigo-300'
+                ? 'bg-lsc-orange text-white border-lsc-orange'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30'
             )}
             aria-pressed={active}
           >

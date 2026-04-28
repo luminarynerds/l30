@@ -153,7 +153,7 @@ export function HoursTab({
             </div>
           </div>
           {hoursData.logs.length === 0 ? (
-            <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
               <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p>{t('homeDeliveryVolunteers.noHoursLoggedYet')}</p>
             </div>
@@ -257,7 +257,7 @@ export function HoursTab({
               </tbody>
             </table>
             {volunteers.length === 0 && (
-              <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">No volunteers found</div>
+              <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">No volunteers found</div>
             )}
           </div>
         </div>

@@ -338,7 +338,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
         <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
           {event.title}
         </div>
-        <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           <Clock className="w-3 h-3" aria-hidden="true" />
           {time}
         </div>
@@ -355,7 +355,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
       <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
         {event.title}
       </div>
-      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1 text-xs mt-1">
+      <div className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1 text-xs mt-1">
         <Clock className="w-3 h-3" aria-hidden="true" />
         {time}
       </div>
@@ -561,7 +561,7 @@ const MonthView = React.memo(function MonthView({
           {DAYS_OF_WEEK.map((day) => (
             <div
               key={day}
-              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
+              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70"
               role="columnheader"
             >
               {day}
@@ -953,7 +953,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
         )}
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500 rounded" />
             <span>Today</span>

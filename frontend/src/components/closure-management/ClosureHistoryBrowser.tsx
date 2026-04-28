@@ -148,7 +148,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       {/* Search & Filters */}
       <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder={t('placeholder.closure-management.searchClosureReasons')}
@@ -161,7 +161,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Impact Filter
             </label>
             <select
@@ -177,7 +177,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Sort By
             </label>
             <select
@@ -198,9 +198,9 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       <div className="space-y-3">
         {filteredClosures.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg">
-            <History className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
-            <p className="text-earth-600 dark:text-earth-300 font-medium">No closures found</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
+            <History className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">No closures found</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
               Try adjusting your filters or search terms
             </p>
           </div>
@@ -219,7 +219,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-bold text-earth-900 dark:text-earth-50">
+                      <h4 className="font-bold text-lsc-dark dark:text-lsc-cream">
                         {closure.reason}
                       </h4>
                       <span
@@ -233,7 +233,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-300">
+                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
                         {new Date(closure.startDate).toLocaleDateString()} -{' '}
@@ -273,31 +273,31 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
 
               {expandedId === closure.id && closure.notes && (
                 <div className="bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 p-4 text-sm">
-                  <p className="font-medium text-earth-700 dark:text-earth-200 mb-2">Notes:</p>
-                  <p className="text-earth-700 dark:text-earth-200">{closure.notes}</p>
+                  <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Notes:</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{closure.notes}</p>
 
                   <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-3 gap-4 text-xs">
                     <div>
-                      <p className="font-medium text-earth-600 dark:text-earth-300">
+                      <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                         Patrons Notified
                       </p>
-                      <p className="text-earth-900 dark:text-earth-50 font-bold">
+                      <p className="text-lsc-dark dark:text-lsc-cream font-bold">
                         ✓ {closure.patronsAffected}
                       </p>
                     </div>
                     <div>
-                      <p className="font-medium text-earth-600 dark:text-earth-300">
+                      <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                         Events Canceled
                       </p>
-                      <p className="text-earth-900 dark:text-earth-50 font-bold">
+                      <p className="text-lsc-dark dark:text-lsc-cream font-bold">
                         ✓ {closure.eventsAffected}
                       </p>
                     </div>
                     <div>
-                      <p className="font-medium text-earth-600 dark:text-earth-300">
+                      <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                         Success Rating
                       </p>
-                      <p className="text-earth-900 dark:text-earth-50 font-bold">
+                      <p className="text-lsc-dark dark:text-lsc-cream font-bold">
                         ⭐ {closure.successRating}/5
                       </p>
                     </div>

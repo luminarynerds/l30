@@ -124,7 +124,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         <ChevronRight className="w-5 h-5 opacity-50" />
       </div>
       <div className="text-3xl font-bold mb-1">{value}</div>
-      <div className="text-sm text-earth-600 dark:text-earth-300">{title}</div>
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</div>
     </button>
   )
 
@@ -233,7 +233,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={Users}
             title="Active Contact Cascades"
             value={stats.active_cascades}
-            color="bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800"
+            color="bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange/30 dark:border-lsc-orange/30"
             onClick={() => navigate("/emergency-operations/cascades")}
           />
 
@@ -310,10 +310,10 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/insurance")}
-                className="w-full p-3 text-left bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-lsc-orange/10 dark:bg-lsc-orange/20 hover:bg-lsc-orange/10 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-indigo-900 dark:text-indigo-200">Insurance Documentation</div>
-                <div className="text-sm text-indigo-700 dark:text-indigo-300">{t('emergencyOperationsDashboard.manageClaimsAndRecovery')}</div>
+                <div className="font-semibold text-lsc-orange dark:text-lsc-orange-light">Insurance Documentation</div>
+                <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">{t('emergencyOperationsDashboard.manageClaimsAndRecovery')}</div>
               </button>
             </div>
           </div>

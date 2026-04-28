@@ -30,7 +30,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   state_news: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
   general: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   tips_tricks: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  professional_dev: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300',
+  professional_dev: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
 }
 
 function formatDate(dateStr: string): string {
@@ -263,7 +263,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
             <Coffee className="w-8 h-8 text-amber-600" />
             Staff Message Board
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Your virtual break room — share memos, library happenings, state news, and connect with colleagues.
           </p>
         </div>
@@ -289,7 +289,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       type="text"
                       value={formTitle}
                       onChange={e => setFormTitle(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder={t('placeholder.staffMessageBoard.postTitle')}
                       required
                     />
@@ -300,7 +300,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <select
                         value={formCategory}
                         onChange={e => setFormCategory(e.target.value)}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                       >
                         {categories.map(c => (
                           <option key={c.value} value={c.value}>{c.label}</option>
@@ -314,7 +314,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             type="checkbox"
                             checked={formPinned}
                             onChange={e => setFormPinned(e.target.checked)}
-                            className="rounded border-lsc-border dark:border-earth-600 text-lsc-gold focus:ring-lsc-gold"
+                            className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
                           />
                           <Pin className="w-4 h-4 text-amber-600" />
                           <span className="text-sm text-lsc-dark dark:text-lsc-cream">Pin to top</span>
@@ -328,7 +328,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       value={formContent}
                       onChange={e => setFormContent(e.target.value)}
                       rows={6}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder={t('staffMessageBoard.shareSomethingWithYourColleagues')}
                       required
                     />
@@ -337,7 +337,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-4 py-2 bg-lsc-gold text-white rounded-lg hover:bg-lsc-gold/90 disabled:opacity-50 flex items-center gap-2"
+                      className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                     >
                       <Send className="w-4 h-4" />
                       {submitting ? 'Posting...' : editingPost ? 'Save Changes' : 'Post'}
@@ -445,12 +445,12 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       value={replyContent}
                       onChange={e => setReplyContent(e.target.value)}
                       placeholder={t('placeholder.strategicComments.writeAReply')}
-                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
+                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                     <button
                       type="submit"
                       disabled={replySubmitting || !replyContent.trim()}
-                      className="px-4 py-2 bg-lsc-gold text-white rounded-lg hover:bg-lsc-gold/90 disabled:opacity-50 flex items-center gap-2"
+                      className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
                     >
                       <Send className="w-4 h-4" />
                       {replySubmitting ? '...' : 'Reply'}
@@ -468,7 +468,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   <div className="flex gap-3 items-center flex-wrap">
                     <button
                       onClick={openCreateForm}
-                      className="px-4 py-2 bg-lsc-gold text-white rounded-lg hover:bg-lsc-gold/90 flex items-center gap-2 font-medium"
+                      className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2 font-medium"
                     >
                       <Plus className="w-4 h-4" /> New Post
                     </button>
@@ -494,7 +494,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
                         placeholder={t('placeholder.staffMessageBoard.searchPosts')}
-                        className="pl-9 pr-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
+                        className="pl-9 pr-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       />
                     </div>
                     <button type="submit" className="px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600">
@@ -518,7 +518,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <button
                         key={post.id}
                         onClick={() => openPost(post.id)}
-                        className="w-full text-left bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:border-lsc-gold/50 dark:hover:border-lsc-gold/50 transition-colors"
+                        className="w-full text-left bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-colors"
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1 min-w-0">

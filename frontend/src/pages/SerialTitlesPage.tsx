@@ -166,7 +166,7 @@ export default function SerialTitlesPage(): React.ReactElement {
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 text-xs font-medium">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium">
                           Ceased
                         </span>
                       )}

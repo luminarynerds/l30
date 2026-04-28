@@ -24,7 +24,7 @@ interface PathTheme {
 const PATH_KEYWORDS: [string[], PathTheme][] = [
   [['digital', 'tech', 'computer'], { icon: Code, from: 'from-sky-400', to: 'to-blue-600' }],
   [['security', 'safety', 'privacy'], { icon: Shield, from: 'from-red-400', to: 'to-rose-600' }],
-  [['leadership', 'management', 'staff'], { icon: Target, from: 'from-indigo-400', to: 'to-violet-600' }],
+  [['leadership', 'management', 'staff'], { icon: Target, from: 'from-lsc-orange', to: 'to-violet-600' }],
   [['beginner', 'intro', 'getting started', 'essentials'], { icon: Compass, from: 'from-emerald-400', to: 'to-green-600' }],
   [['advanced', 'expert', 'mastery'], { icon: Rocket, from: 'from-orange-400', to: 'to-red-500' }],
   [['creative', 'maker', 'design'], { icon: Lightbulb, from: 'from-amber-400', to: 'to-yellow-600' }],
@@ -98,7 +98,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
 
       <div className="p-5">
         <h3 className="text-xl font-bold mb-2 text-lsc-dark dark:text-lsc-cream line-clamp-2" title={title}>{title}</h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={description || "No description available"}>{description || "No description available"}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={description || "No description available"}>{description || "No description available"}</p>
 
         <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {estimated_hours !== null && estimated_hours > 0 && (
@@ -118,7 +118,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
         {is_enrolled && progress !== undefined && (
           <div>
             <div className="flex items-center justify-between text-sm mb-1">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Progress</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Progress</span>
               <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{progress}%</span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">

@@ -207,13 +207,13 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
       {steps.map((step, i) => (
         <div key={step.label} className="flex items-center gap-1 shrink-0">
           <div className="flex flex-col items-center">
-            <div className={`w-3 h-3 rounded-full ${step.done ? "bg-sage" : "bg-gray-300 dark:bg-earth-600"}`} />
+            <div className={`w-3 h-3 rounded-full ${step.done ? "bg-sage" : "bg-earth-300 dark:bg-earth-600"}`} />
             <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? "text-sage font-medium" : "text-lsc-dark/40 dark:text-lsc-cream/60"}`}>
               {step.label}
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className={`w-6 h-0.5 mt-[-12px] ${step.done ? "bg-sage" : "bg-gray-300 dark:bg-earth-600"}`} />
+            <div className={`w-6 h-0.5 mt-[-12px] ${step.done ? "bg-sage" : "bg-earth-300 dark:bg-earth-600"}`} />
           )}
         </div>
       ))}

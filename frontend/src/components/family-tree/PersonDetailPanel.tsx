@@ -5,7 +5,7 @@ import type { Person, TimelineEvent } from '@/api/genealogy-research-api';
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200 capitalize">{value}</p>
     </div>
   );
@@ -50,11 +50,11 @@ export function PersonDetailPanel({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-start justify-between">
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-earth-900 dark:text-lsc-cream">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {person.given_names} {person.surname || ''}
           </h3>
           {person.maiden_name && (
-            <p className="text-xs text-earth-600 dark:text-earth-300">née {person.maiden_name}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">née {person.maiden_name}</p>
           )}
         </div>
         <div className="flex gap-1 flex-shrink-0">
@@ -64,7 +64,7 @@ export function PersonDetailPanel({
           <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
-          <button onClick={onClose} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
+          <button onClick={onClose} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -94,13 +94,13 @@ export function PersonDetailPanel({
 
         {person.biography && (
           <div className="mt-2">
-            <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</p>
-            <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">{person.biography}</p>
+            <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Biography</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">{person.biography}</p>
           </div>
         )}
 
         <div>
-          <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Data Confidence</p>
+          <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Data Confidence</p>
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
@@ -108,7 +108,7 @@ export function PersonDetailPanel({
                 style={{ width: `${(person.confidence_level / 5) * 100}%` }}
               />
             </div>
-            <span className="text-xs text-earth-600 dark:text-earth-300">{person.confidence_level}/5</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{person.confidence_level}/5</span>
           </div>
         </div>
       </div>
@@ -116,7 +116,7 @@ export function PersonDetailPanel({
       <div className="border-t border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setShowTimeline(!showTimeline)}
-          className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
+          className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
         >
           <span className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-amber-500" />
@@ -128,9 +128,9 @@ export function PersonDetailPanel({
         {showTimeline && (
           <div className="px-4 pb-4">
             {timelineLoading ? (
-              <Loader className="w-4 h-4 motion-safe:animate-spin text-earth-600 dark:text-earth-300 mx-auto my-4" />
+              <Loader className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto my-4" />
             ) : timeline.length === 0 ? (
-              <p className="text-xs text-earth-600 dark:text-earth-300 italic text-center py-2">No events yet</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 italic text-center py-2">No events yet</p>
             ) : (
               <div className="space-y-2 mb-3">
                 {timeline.map(event => (
@@ -138,7 +138,7 @@ export function PersonDetailPanel({
                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${eventColors[event.event_type] || eventColors.other}`} />
                     <div>
                       <p className="text-xs font-medium text-earth-800 dark:text-earth-200">{event.title}</p>
-                      <p className="text-[10px] text-earth-600 dark:text-earth-300">
+                      <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70">
                         {event.event_date || 'Unknown date'}
                         {event.location ? ` · ${event.location}` : ''}
                       </p>

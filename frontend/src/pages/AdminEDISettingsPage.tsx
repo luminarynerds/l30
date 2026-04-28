@@ -221,7 +221,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       case "retry":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -255,7 +255,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 EDI Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Configure Electronic Data Interchange with vendors
               </p>
             </div>
@@ -367,7 +367,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
                   <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -382,7 +382,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                               profile.is_enabled
                                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                             }`}>
                               {profile.is_enabled ? "Enabled" : "Disabled"}
                             </span>
@@ -479,7 +479,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               {transactions.length === 0 ? (
                 <div className="p-8 text-center">
                   <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No transactions yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No transactions yet</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">

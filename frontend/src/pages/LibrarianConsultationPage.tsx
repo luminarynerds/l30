@@ -109,17 +109,17 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">{monthName}</h3>
+        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{monthName}</h3>
         <div className="flex gap-2">
           <button
             onClick={handlePrevMonth}
-            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
           >
             Prev
           </button>
           <button
             onClick={handleNextMonth}
-            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
           >
             Next
           </button>
@@ -128,7 +128,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
 
       <div className="grid grid-cols-7 gap-1 mb-4">
         {weekDays.map((day) => (
-          <div key={day} className="text-center text-sm font-semibold text-earth-600 dark:text-earth-300 p-2">
+          <div key={day} className="text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 p-2">
             {day}
           </div>
         ))}
@@ -146,8 +146,8 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
                 : isDateHighlighted(day)
                   ? 'bg-green-500 text-white hover:bg-green-600'
                   : isToday(day)
-                    ? 'border-2 border-earth-600 text-earth-900 dark:text-earth-50 dark:border-earth-400'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
+                    ? 'border-2 border-earth-600 text-lsc-dark dark:text-lsc-cream dark:border-earth-400'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             {day || ''}
@@ -182,37 +182,37 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition border-l-4 border-earth-600 dark:border-earth-400">
-      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
+      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">{slot.title}</h3>
 
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
 
       <div className="space-y-2 mb-6">
         <div className="flex justify-between items-start">
-          <span className="text-sm text-earth-600 dark:text-earth-300">Type</span>
-          <span className="font-semibold text-earth-900 dark:text-earth-50 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded text-xs">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Type</span>
+          <span className="font-semibold text-lsc-dark dark:text-lsc-cream bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded text-xs">
             {slot.consultation_type}
           </span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-earth-600 dark:text-earth-300">Date</span>
-          <span className="font-semibold text-earth-900 dark:text-earth-50">{formatDate(slot.scheduled_date)}</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Date</span>
+          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{formatDate(slot.scheduled_date)}</span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-earth-600 dark:text-earth-300">Time</span>
-          <span className="font-semibold text-earth-900 dark:text-earth-50">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Time</span>
+          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {slot.start_time} - {slot.end_time}
           </span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-earth-600 dark:text-earth-300">Duration</span>
-          <span className="font-semibold text-earth-900 dark:text-earth-50">{slot.duration_minutes} min</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Duration</span>
+          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.duration_minutes} min</span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-earth-600 dark:text-earth-300">Availability</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Availability</span>
           <div className="flex items-center gap-2">
             <div className="w-32 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
@@ -233,7 +233,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
         className={`w-full px-4 py-2 rounded-lg font-medium transition ${
           canBook && !isFull
             ? 'bg-earth-600 text-white hover:bg-earth-700'
-            : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+            : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
         }`}
       >
         {isFull ? 'Slot Full' : canBook ? 'Book Consultation' : 'Sign In to Book'}
@@ -281,25 +281,25 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
       <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center mb-3">
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Title</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.title}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Title</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.title}</p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Date & Time</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Date & Time</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
               {formatDate(registration.scheduled_date)} @ {formatTime(registration.start_time)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Type</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.consultation_type}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Type</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.consultation_type}</p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Duration</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.duration_minutes} min</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Duration</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.duration_minutes} min</p>
           </div>
 
           <div className="text-right">
@@ -313,28 +313,28 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
         </div>
 
         {registration.description && (
-          <p className="text-sm text-earth-600 dark:text-earth-300 italic">{registration.description}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">{registration.description}</p>
         )}
       </div>
 
       {showConfirmation && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-            <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Cancel Booking?</h3>
+            <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Cancel Booking?</h3>
 
-            <p className="text-earth-600 dark:text-earth-300 mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               Are you sure you want to cancel this consultation with <strong>{registration.title}</strong> on{' '}
               <strong>{formatDate(registration.scheduled_date)}</strong>?
             </p>
 
-            <p className="text-sm text-earth-600 dark:text-earth-300 mb-6 italic">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 italic">
               You can always book another consultation slot if you change your mind.
             </p>
 
             <div className="flex gap-4">
               <button
                 onClick={() => setShowConfirmation(false)}
-                className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition font-medium"
+                className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition font-medium"
               >
                 Keep Booking
               </button>
@@ -402,34 +402,34 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-        <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">Confirm Booking</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">Confirm Booking</h2>
 
         <div className="space-y-4 mb-6 bg-earth-50 dark:bg-earth-700/50 p-4 rounded-lg">
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Consultation</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.title}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Consultation</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.title}</p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Date & Time</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Date & Time</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
               {formatDate(slot.scheduled_date)} at {formatTime(slot.start_time)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Type</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.consultation_type}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Type</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.consultation_type}</p>
           </div>
 
           <div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Duration</p>
-            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.duration_minutes} minutes</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Duration</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.duration_minutes} minutes</p>
           </div>
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             Notes (optional)
           </label>
           <textarea
@@ -445,7 +445,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
           <button
             onClick={handleClose}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition disabled:opacity-50"
+            className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition disabled:opacity-50"
           >
             Cancel
           </button>
@@ -638,8 +638,8 @@ export default function LibrarianConsultationPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Librarian Consultations</h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Librarian Consultations</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Schedule one-on-one consultations with our expert librarians to discuss reading programs, curriculum integration, and more.
           </p>
         </div>
@@ -647,7 +647,7 @@ export default function LibrarianConsultationPage() {
         {/* School Selector */}
         {schools.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Select Your School
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -658,7 +658,7 @@ export default function LibrarianConsultationPage() {
                   className={`p-4 rounded-lg text-left transition border-2 ${
                     selectedSchool?.id === school.id
                       ? 'bg-earth-600 text-white border-earth-700'
-                      : 'bg-earth-50 dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
+                      : 'bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                   }`}
                 >
                   <p className="font-semibold">{school.name}</p>
@@ -680,7 +680,7 @@ export default function LibrarianConsultationPage() {
                 className={`px-6 py-3 rounded-lg font-medium transition ${
                   view === 'available'
                     ? 'bg-earth-600 text-white shadow-lg'
-                    : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
                 Available Slots ({filteredSlots.length})
@@ -690,7 +690,7 @@ export default function LibrarianConsultationPage() {
                 className={`px-6 py-3 rounded-lg font-medium transition relative ${
                   view === 'booked'
                     ? 'bg-earth-600 text-white shadow-lg'
-                    : 'bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
                 My Bookings
@@ -715,14 +715,14 @@ export default function LibrarianConsultationPage() {
 
                   {consultationTypes.length > 0 && (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Filter by Type</h3>
+                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h3>
                       <div className="space-y-2">
                         <button
                           onClick={() => setFilterType('')}
                           className={`w-full text-left px-4 py-2 rounded-lg transition ${
                             filterType === ''
                               ? 'bg-earth-600 text-white'
-                              : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
+                              : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
                           }`}
                         >
                           All Types
@@ -734,7 +734,7 @@ export default function LibrarianConsultationPage() {
                             className={`w-full text-left px-4 py-2 rounded-lg transition ${
                               filterType === type
                                 ? 'bg-earth-600 text-white'
-                                : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
+                                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
                             }`}
                           >
                             {type}
@@ -748,16 +748,16 @@ export default function LibrarianConsultationPage() {
                 {/* Slots Grid */}
                 <div className="lg:col-span-2">
                   {loading ? (
-                    <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+                    <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <div className="inline-block motion-safe:animate-spin mb-4">Loading...</div>
                       <p>Fetching consultation slots...</p>
                     </div>
                   ) : filteredSlots.length === 0 ? (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                      <p className="text-earth-600 dark:text-earth-300 mb-4">
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                         No available consultations on {selectedDate.toLocaleDateString()}.
                       </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Try selecting a different date or consultation type.
                       </p>
                     </div>
@@ -782,11 +782,11 @@ export default function LibrarianConsultationPage() {
               <div>
                 {!isLoggedIn ? (
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                    <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.pleaseSignInToView')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('librarianConsultation.pleaseSignInToView')}</p>
                   </div>
                 ) : userRegistrations.length === 0 ? (
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                    <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.youHavenTBookedAny')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('librarianConsultation.youHavenTBookedAny')}</p>
                     <button
                       onClick={() => setView('available')}
                       className="px-6 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"

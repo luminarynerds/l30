@@ -28,8 +28,8 @@ function StatCard({ icon, label, value, color }: {
       <div className={`inline-flex p-2 rounded-lg mb-2 ${colorClasses[color]}`}>
         {icon}
       </div>
-      <p className="text-2xl font-bold text-earth-900 dark:text-lsc-cream">{value}</p>
-      <p className="text-sm text-earth-600 dark:text-earth-300">{label}</p>
+      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
     </div>
   )
 }
@@ -73,12 +73,12 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Persons */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Users className="w-4 h-4 text-earth-600" />
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noPeopleAddedYetStart')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noPeopleAddedYetStart')}</p>
           ) : (
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
@@ -87,10 +87,10 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
                     {person.given_names[0]}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {person.birth_date || 'Unknown'} - {person.is_living ? 'Living' : (person.death_date || 'Unknown')}
                     </p>
                   </div>
@@ -102,12 +102,12 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
         {/* Research Guidance */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-amber-500" />
             Research Suggestions
           </h3>
           {dashboard.active_guidance.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsAddMore')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noActiveSuggestionsAddMore')}</p>
           ) : (
             <div className="space-y-3">
               {dashboard.active_guidance.map(suggestion => (
@@ -115,8 +115,8 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
                   <div className="flex items-start gap-2">
                     <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-sm font-medium text-earth-900 dark:text-lsc-cream">{suggestion.title}</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{suggestion.description}</p>
+                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{suggestion.title}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{suggestion.description}</p>
                     </div>
                   </div>
                 </div>
@@ -128,11 +128,11 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
       {/* Collaborators */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
           <Shield className="w-4 h-4 text-green-500" />
           Team ({dashboard.collaborator_count} member{dashboard.collaborator_count !== 1 ? 's' : ''})
         </h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Invite collaborators from the Settings tab to research together.
         </p>
       </div>

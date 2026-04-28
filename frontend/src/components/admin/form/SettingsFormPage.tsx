@@ -52,7 +52,7 @@ export function SettingsFormPage({
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{subtitle}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{subtitle}</p>
             )}
           </div>
         </div>

@@ -32,7 +32,7 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   draft: {
     label: 'Draft',
     bgColor: 'bg-earth-100 dark:bg-earth-700',
-    textColor: 'text-earth-700 dark:text-earth-200',
+    textColor: 'text-lsc-dark/70 dark:text-lsc-cream/70',
     darkBgColor: 'dark:bg-earth-800',
     darkTextColor: 'dark:text-earth-300',
     icon: FileText
@@ -88,7 +88,7 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   cancelled: {
     label: 'Cancelled',
     bgColor: 'bg-earth-200 dark:bg-earth-600',
-    textColor: 'text-earth-600 dark:text-earth-300',
+    textColor: 'text-lsc-dark/70 dark:text-lsc-cream/70',
     darkBgColor: 'dark:bg-earth-700',
     darkTextColor: 'dark:text-earth-300',
     icon: Ban

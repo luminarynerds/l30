@@ -59,12 +59,12 @@ const BookingTab: React.FC<BookingTabProps> = ({
         {resourcesLoading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mr-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading equipment...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading equipment...</p>
           </div>
         ) : availableResources.length === 0 ? (
           <div className="py-8 text-center">
             <AlertCircle className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No equipment currently available for booking. Please try again later.
             </p>
           </div>
@@ -156,7 +156,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
           {/* Booking Rules */}
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4">
             <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2">Booking Guidelines</h4>
-            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
+            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
               <li>{t('makerspace.sessionsAreLimitedToHours')}</li>
               <li>{t('makerspace.cancelAtLeastHoursIn')}</li>
               <li>{t('makerspace.bringYourOwnMaterialsOr')}</li>
@@ -195,7 +195,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
         {reservationsLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading reservations...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading reservations...</p>
           </div>
         ) : myReservationsData?.items && myReservationsData.items.length > 0 ? (
           <div className="space-y-3">
@@ -209,7 +209,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
                     <h4 className="font-medium text-lsc-dark dark:text-earth-50">
                       {reservation.resource_name || 'Equipment'}
                     </h4>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(reservation.start_time).toLocaleDateString('en-US', {
                         weekday: 'short',
                         month: 'short',
@@ -234,7 +234,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No upcoming reservations. Reserve equipment time above!
             </p>
           </div>

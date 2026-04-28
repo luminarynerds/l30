@@ -31,7 +31,7 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
   return (
     <div className="mb-4">
       <p
-        className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/80 ${expanded ? "" : "line-clamp-3"}`}
+        className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${expanded ? "" : "line-clamp-3"}`}
       >
         {text}
       </p>
@@ -41,7 +41,7 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="text-xs text-earth-700 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
+          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
           aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
         >
           {expanded ? "Show less" : "Read more"}
@@ -304,7 +304,7 @@ export default function AskLibrarianPage() {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No librarians are available right now
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Please check back soon, or visit our contact page for other ways to get help.
                 </p>
               </div>
@@ -326,11 +326,11 @@ export default function AskLibrarianPage() {
                           <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             {agent.name}
                           </h3>
-                          <span className="text-earth-700 dark:text-earth-300" aria-hidden="true">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                             {getAgentIcon(agent.emoji || "", "w-5 h-5", false)}
                           </span>
                         </div>
-                        <p className="text-sm text-earth-700 dark:text-earth-300 font-medium mb-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium mb-1">
                           {agent.role}
                         </p>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mb-3">
@@ -348,7 +348,7 @@ export default function AskLibrarianPage() {
                         <button
                           onClick={() => startChat(agent)}
                           aria-label={`Chat with ${agent.name}, ${agent.role}`}
-                          className="text-earth-700 dark:text-earth-300 hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold"
+                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold"
                         >
                           Start Chat &rarr;
                         </button>

@@ -56,7 +56,7 @@ export function HoldsTab({
                     <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 dark:bg-amber-900/30 text-amber dark:text-amber-300' :
-                      'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                      'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
                     }`}>
                       {hold.status}
                     </span>

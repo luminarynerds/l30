@@ -26,7 +26,7 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
           min={new Date().toISOString().split('T')[0]}
-          className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+          className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         />
         {loading ? (
           <div className="animate-pulse space-y-2">
@@ -43,7 +43,7 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
                 onClick={() => onSlotSelect?.(slot.start_time, slot.end_time)}
                 className={`p-2 rounded text-sm text-center ${
                   slot.is_available
-                    ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 cursor-pointer text-earth-900 dark:text-earth-50'
+                    ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 cursor-pointer text-lsc-dark dark:text-lsc-cream'
                     : 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-600 cursor-not-allowed'
                 }`}
               >

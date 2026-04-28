@@ -113,9 +113,9 @@ export default function ProgramPlanningPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('programPlanning.staffOrAdminAccessRequired')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('programPlanning.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -127,12 +127,12 @@ export default function ProgramPlanningPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <ClipboardCheck className="w-8 h-8 text-earth-600 dark:text-earth-300" />
+            <ClipboardCheck className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Program Planning Tools
             </h1>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Your program planning toolkit. Reuse what worked, track what you need, and see what made a difference.
           </p>
         </div>
@@ -304,7 +304,7 @@ function TemplateLibraryTab({
         </select>
         <button
           onClick={() => setShowCopyFromProgramModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
         >
           <Copy className="w-4 h-4" />
           Copy from Program
@@ -395,7 +395,7 @@ function TemplateCard({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start mb-3">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
           {categoryLabel}
         </span>
         <button
@@ -430,7 +430,7 @@ function TemplateCard({
 
       <button
         onClick={onView}
-        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm bg-earth-50 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm bg-earth-50 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors"
       >
         View Details
         <ChevronRight className="w-4 h-4" />
@@ -1925,7 +1925,7 @@ function SuccessMetricsTab() {
           {metricsData?.programs.length ? (
             <button
               onClick={downloadMetricsCSV}
-              className="bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded-lg px-3 py-2 flex items-center gap-1.5 text-sm hover:opacity-80 transition-opacity"
+              className="bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg px-3 py-2 flex items-center gap-1.5 text-sm hover:opacity-80 transition-opacity"
             >
               <Download className="w-4 h-4" />
               Download CSV

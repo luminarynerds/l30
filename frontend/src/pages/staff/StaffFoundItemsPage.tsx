@@ -49,7 +49,7 @@ function DetailRow({ icon: Icon, label, value }: { icon: React.ElementType; labe
     <div className="flex items-start gap-2 text-sm">
       <Icon className="w-4 h-4 mt-0.5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
       <span className="text-earth-500 dark:text-earth-400 min-w-[100px]">{label}:</span>
-      <span className="text-earth-900 dark:text-earth-100">{value}</span>
+      <span className="text-lsc-dark dark:text-lsc-cream">{value}</span>
     </div>
   )
 }
@@ -66,7 +66,7 @@ function FoundItemRow({ item }: { item: FoundItem }) {
       >
         <Package className="w-5 h-5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-x-4 gap-y-1 items-center">
-          <span className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
             {item.description}
           </span>
           <span className="text-xs text-earth-500 dark:text-earth-400 capitalize hidden sm:block">
@@ -181,13 +181,13 @@ const StaffFoundItemsPage: React.FC = () => {
             placeholder="Search items..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="px-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           aria-label="Filter by status"
         >
           {STATUS_OPTIONS.map((opt) => (

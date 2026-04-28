@@ -173,7 +173,7 @@ export default function ParentResourcesPage() {
                               {item.title}
                             </h3>
                             {item.description && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                                 {item.description}
                               </p>
                             )}

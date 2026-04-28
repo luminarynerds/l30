@@ -84,7 +84,7 @@ export default function ExpandableGuideCard({
           </button>
 
           {guide.summary && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2" title={guide.summary}>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={guide.summary}>
               {guide.summary}
             </p>
           )}
@@ -92,7 +92,7 @@ export default function ExpandableGuideCard({
           {/* Quick tags */}
           <div className="flex flex-wrap gap-2">
             {guide.topic_name && (
-              <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+              <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">
                 {guide.topic_name}
               </span>
             )}
@@ -158,7 +158,7 @@ export default function ExpandableGuideCard({
               onToggle={() => toggleSection('timeline')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
             >
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {guide.timeline_description}
               </p>
             </CollapsibleSection>
@@ -176,7 +176,7 @@ export default function ExpandableGuideCard({
               <div className="space-y-2 text-sm">
                 {guide.cost_breakdown.map((item: CostBreakdownItem, idx) => (
                   <div key={idx} className="flex justify-between items-start">
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || String(item)}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{item.name || String(item)}</span>
                     {typeof item === 'object' && item.amount && (
                       <span className="font-medium text-lsc-dark dark:text-earth-50">${item.amount}</span>
                     )}
@@ -196,7 +196,7 @@ export default function ExpandableGuideCard({
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
             >
               <div
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 prose dark:prose-invert prose-sm max-w-none"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 prose dark:prose-invert prose-sm max-w-none"
                 dangerouslySetInnerHTML={{
                   __html: DOMPurify.sanitize(guide.content.substring(0, 500) + '...'),
                 }}
@@ -259,7 +259,7 @@ export default function ExpandableGuideCard({
             <>
               <button
                 onClick={() => handleFeedback(true)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                 aria-label={`Mark ${guide.title} as helpful`}
                 aria-pressed={false}
               >
@@ -268,7 +268,7 @@ export default function ExpandableGuideCard({
               </button>
               <button
                 onClick={() => handleFeedback(false)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                 aria-label={`Mark ${guide.title} as not helpful`}
                 aria-pressed={false}
               >

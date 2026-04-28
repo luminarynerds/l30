@@ -30,11 +30,11 @@ export const RubricCard: React.FC<Props> = ({
             <Scale className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h3 className="font-semibold text-earth-900 dark:text-lsc-cream text-lg line-clamp-2" title={rubric.title}>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg line-clamp-2" title={rubric.title}>
               {rubric.title}
             </h3>
             {rubric.category && (
-              <span className="text-sm text-earth-600 dark:text-earth-300 capitalize">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                 {rubric.category.replace(/_/g, ' ')}
               </span>
             )}
@@ -48,7 +48,7 @@ export const RubricCard: React.FC<Props> = ({
       </div>
 
       {rubric.description && (
-        <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2" title={rubric.description}>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4 line-clamp-2" title={rubric.description}>
           {rubric.description}
         </p>
       )}
@@ -64,13 +64,13 @@ export const RubricCard: React.FC<Props> = ({
             </span>
           ))}
           {rubric.tags.length > 4 && (
-            <span className="text-xs text-earth-600 dark:text-earth-300">+{rubric.tags.length - 4} more</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">+{rubric.tags.length - 4} more</span>
           )}
         </div>
       )}
 
       <div className="flex items-center justify-between pt-3 border-t border-earth-100 dark:border-earth-700">
-        <div className="flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
+        <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-1">
             <ListChecks className="h-4 w-4" />
             {rubric.criteria_count || rubric.criteria?.length || 0} criteria
@@ -87,7 +87,7 @@ export const RubricCard: React.FC<Props> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-earth-600 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange"
+              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
               title="View source"
             >
               <ExternalLink className="h-4 w-4" />

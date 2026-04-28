@@ -5,7 +5,7 @@ import { useRoomBookings } from './useRoomBookings'
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
   confirmed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
-  cancelled: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+  cancelled: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
   rejected: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
   completed: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
 }
@@ -20,15 +20,15 @@ export function MyBookings() {
       <CardHeader><CardTitle>My Room Bookings</CardTitle></CardHeader>
       <CardContent>
         {bookings.length === 0 ? (
-          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No bookings yet</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">No bookings yet</p>
         ) : (
           <div className="space-y-3">
             {bookings.map((booking) => (
               <div key={booking.id} className="p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
                 <div className="flex justify-between items-start">
                   <div>
-                    <div className="font-medium text-earth-900 dark:text-earth-50">Room #{booking.room_id}</div>
-                    <div className="text-sm text-earth-600 dark:text-earth-300">
+                    <div className="font-medium text-lsc-dark dark:text-lsc-cream">Room #{booking.room_id}</div>
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(booking.start_time).toLocaleString()} - {new Date(booking.end_time).toLocaleTimeString()}
                     </div>
                     {booking.purpose && <div className="text-sm text-earth-600 dark:text-earth-400">{booking.purpose}</div>}

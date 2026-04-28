@@ -310,7 +310,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+        return <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -337,7 +337,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Link Health Monitoring
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Monitor and validate external links across the system
             </p>
           </div>

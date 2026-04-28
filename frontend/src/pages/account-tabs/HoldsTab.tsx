@@ -65,7 +65,7 @@ export default function HoldsTab({
                     <span className={`inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                      'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                      'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       {hold.status === 'ready' && <CheckCircle className="w-3 h-3" />}
                       {hold.status === 'pending' && <Hourglass className="w-3 h-3" />}

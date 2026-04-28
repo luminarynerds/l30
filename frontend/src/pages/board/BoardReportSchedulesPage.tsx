@@ -153,8 +153,8 @@ export default function BoardReportSchedulesPage() {
         {/* Schedules List */}
         {schedules.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-            <Clock className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
-            <p className="text-earth-600 dark:text-earth-300 mb-4">No schedules configured</p>
+            <Clock className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">No schedules configured</p>
             <button
               onClick={() => setShowForm(true)}
               className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -174,7 +174,7 @@ export default function BoardReportSchedulesPage() {
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {schedule.name}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {formatScheduleDescription(schedule)}
                     </p>
                   </div>
@@ -191,8 +191,8 @@ export default function BoardReportSchedulesPage() {
 
                 <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                   <div>
-                    <p className="text-earth-600 dark:text-earth-300">Format</p>
-                    <p className="font-medium text-earth-900 dark:text-lsc-cream">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Format</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {schedule.report_format === "both"
                         ? "PowerPoint & PDF"
                         : schedule.report_format === "powerpoint"
@@ -201,8 +201,8 @@ export default function BoardReportSchedulesPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-earth-600 dark:text-earth-300">Recipients</p>
-                    <p className="font-medium text-earth-900 dark:text-lsc-cream">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Recipients</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {(schedule.recipient_emails?.length || 0) +
                         (schedule.recipient_user_ids?.length || 0)}{" "}
                       member{(schedule.recipient_emails?.length || 0) + (schedule.recipient_user_ids?.length || 0) !== 1 ? "s" : ""}
@@ -211,14 +211,14 @@ export default function BoardReportSchedulesPage() {
                 </div>
 
                 {schedule.last_run_at && (
-                  <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
+                  <div className="mb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     Last run: {new Date(schedule.last_run_at).toLocaleDateString()}
                     {schedule.last_status && ` (${schedule.last_status})`}
                   </div>
                 )}
 
                 {schedule.next_run_at && (
-                  <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
+                  <div className="mb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     Next run: {new Date(schedule.next_run_at).toLocaleDateString()}
                   </div>
                 )}
@@ -376,7 +376,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
     >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="schedule-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Schedule Name *
               </label>
               <input
@@ -384,21 +384,21 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 required
                 aria-required="true"
               />
             </div>
 
             <div>
-              <label htmlFor="schedule-frequency" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-frequency" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Frequency *
               </label>
               <select
                 id="schedule-frequency"
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="monthly">Monthly</option>
                 <option value="quarterly">Quarterly</option>
@@ -408,7 +408,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
 
             {(formData.frequency === "monthly" || formData.frequency === "quarterly") && (
               <div>
-                <label htmlFor="schedule-day" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label htmlFor="schedule-day" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Day of Month (1-31)
                 </label>
                 <input
@@ -420,13 +420,13 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   onChange={(e) =>
                     setFormData({ ...formData, day_of_month: parseInt(e.target.value) })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             )}
 
             <div>
-              <label htmlFor="schedule-time" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-time" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Time of Day
               </label>
               <input
@@ -434,19 +434,19 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="time"
                 value={formData.time_of_day}
                 onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
 
             <div>
-              <label htmlFor="schedule-format" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-format" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Report Format
               </label>
               <select
                 id="schedule-format"
                 value={formData.report_format}
                 onChange={(e) => setFormData({ ...formData, report_format: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -455,7 +455,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
             </div>
 
             <div>
-              <label htmlFor="schedule-email" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-email" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Recipient Emails
               </label>
               <div className="flex gap-2 mb-2">
@@ -465,7 +465,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEmail())}
-                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-lsc-cream"
+                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.boardReportSchedules.enterEmailAddress')}
                 />
                 <button
@@ -504,7 +504,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 }
                 className="w-4 h-4"
               />
-              <span className="text-sm text-earth-700 dark:text-earth-300">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Include comparison to previous period
               </span>
             </label>
@@ -516,14 +516,14 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-earth-700 dark:text-earth-300">Active</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
             </label>
 
             <div className="flex gap-2 justify-end pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
               >
                 Cancel
               </button>

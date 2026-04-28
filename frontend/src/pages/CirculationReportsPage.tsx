@@ -622,7 +622,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={item.author}>{item.author}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.author}>{item.author}</p>
                       </div>
                       <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                         {item.checkout_count} checkouts
@@ -695,7 +695,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
                 {Object.entries(inventorySummary.by_condition).map(([condition, count]) => (
                   <div key={condition}>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{condition}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{condition}</p>
                     <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{count}</p>
                   </div>
                 ))}

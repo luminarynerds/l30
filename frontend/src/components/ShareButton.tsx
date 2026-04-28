@@ -117,7 +117,7 @@ const PLATFORM_CONFIG: Record<
   mastodon: {
     label: 'Mastodon',
     icon: <MastodonIcon className="w-4 h-4" />,
-    color: 'bg-indigo-600 hover:bg-indigo-700',
+    color: 'bg-lsc-orange hover:bg-lsc-orange/90',
   },
   reddit: {
     label: 'Reddit',
@@ -260,10 +260,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           aria-expanded={isOpen}
           disabled={isLoading}
         >
-          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <Share2 aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         </button>
         {shouldShowCounts && totalShares > 0 && (
-          <span className="text-xs font-medium text-earth-600 dark:text-earth-300">{totalShares}</span>
+          <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{totalShares}</span>
         )}
 
         {isOpen && (

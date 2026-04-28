@@ -106,7 +106,7 @@ export default function OurStoryPage() {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Our Story
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg">
             The story of {data?.library_name || "our library"} is being written...
           </p>
         </div>
@@ -201,7 +201,7 @@ export default function OurStoryPage() {
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               Our Journey
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center mb-12 max-w-2xl mx-auto">
               From humble beginnings to a community cornerstone, explore the moments that shaped our library.
             </p>
 
@@ -237,7 +237,7 @@ export default function OurStoryPage() {
                           {event.title}
                         </h3>
                         {event.description && (
-                          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             {event.description}
                           </p>
                         )}
@@ -265,7 +265,7 @@ export default function OurStoryPage() {
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               What We're Working On
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center mb-12 max-w-2xl mx-auto">
               Our strategic goals guide everything we do. Here's our progress toward building a better library for you.
             </p>
 
@@ -286,7 +286,7 @@ export default function OurStoryPage() {
                           {goal.title}
                         </h3>
                         {goal.description && (
-                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2">
                             <RichTextDisplay content={goal.description} />
                           </div>
                         )}
@@ -300,11 +300,11 @@ export default function OurStoryPage() {
                             />
                           </div>
                           <div className="flex justify-between mt-1">
-                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               {goal.status === "completed" ? "Complete!" : `${goal.progress}% progress`}
                             </span>
                             {goal.category && (
-                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {goal.category}
                               </span>
                             )}
@@ -327,7 +327,7 @@ export default function OurStoryPage() {
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               Celebrating Our Achievements
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center mb-12 max-w-2xl mx-auto">
               Every milestone is made possible by our community. Here are some moments we're proud of.
             </p>
 
@@ -357,19 +357,19 @@ export default function OurStoryPage() {
                   </h3>
 
                   {milestone.celebration_text && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       {milestone.celebration_text}
                     </p>
                   )}
 
                   {milestone.impact_story && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                       {milestone.impact_story}
                     </p>
                   )}
 
                   {milestone.achieved_date && (
-                    <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Clock className="h-4 w-4" />
                       {new Date(milestone.achieved_date).toLocaleDateString("en-US", {
                         month: "long",

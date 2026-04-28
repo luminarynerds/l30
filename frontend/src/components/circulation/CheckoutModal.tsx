@@ -659,7 +659,7 @@ export default function CheckoutModal({
                   {patronState.fines.map((fine) => (
                     <div
                       key={fine.id}
-                      className="flex items-center justify-between p-2 bg-white/50 dark:bg-earth-800/50 rounded text-sm"
+                      className="flex items-center justify-between p-2 bg-lsc-white/50 dark:bg-earth-800/50 rounded text-sm"
                     >
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={fine.reason}>

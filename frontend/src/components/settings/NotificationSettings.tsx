@@ -57,7 +57,7 @@ export function NotificationSettings() {
 
         {draft.email_digests_enabled && (
           <div className="mt-6 ml-8 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-lsc-border dark:border-earth-700">
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Digest frequency
             </label>
             <select
@@ -123,7 +123,7 @@ export function NotificationSettings() {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Start time
               </label>
               <input
@@ -140,7 +140,7 @@ export function NotificationSettings() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 End time
               </label>
               <input
