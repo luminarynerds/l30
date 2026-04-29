@@ -243,6 +243,12 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchHolds, fetchFines, fetchEvents])
 
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const main = document.getElementById('main-content')
+    if (main) main.scrollTop = 0
+  }, [activeTab])
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
       fetchFavorites()
