@@ -300,12 +300,6 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
-    oauth_accounts = relationship(
-        "OAuthAccount",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
     favorites = relationship(
         "Favorite",
         back_populates="user",

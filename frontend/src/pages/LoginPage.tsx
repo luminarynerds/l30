@@ -10,7 +10,6 @@ import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/a
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation} from '../i18n/I18nContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import GoogleSignInButton from '@/components/GoogleSignInButton'
 
 interface LocationState {
   from?: string
@@ -416,18 +415,6 @@ export default function LoginPage(): React.ReactElement {
           </form>
 
           {/* Separator */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-lsc-border dark:border-earth-700" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-lsc-white dark:bg-earth-900 text-lsc-dark/60 dark:text-lsc-cream/70">
-                {t('common.or')}
-              </span>
-            </div>
-          </div>
-
-          <GoogleSignInButton />
         </div>
 
         {/* Security trust line */}
