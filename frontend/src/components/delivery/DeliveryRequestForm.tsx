@@ -79,9 +79,9 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
     return (
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-3 p-3 bg-rose/10 border border-rose/30 rounded-lg">
-            <AlertCircle className="w-5 h-5 text-rose flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-rose/80">{error}</p>
+          <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
           </div>
         )}
 
@@ -176,11 +176,11 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
-          <div className="flex items-start gap-3 p-4 bg-rose/10 border border-rose/30 rounded-lg">
-            <AlertCircle className="w-5 h-5 text-rose flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-rose mb-1">Error</p>
-              <p className="text-sm text-rose/80">{error}</p>
+              <p className="font-medium text-red-600 dark:text-red-400 mb-1">Error</p>
+              <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
             </div>
           </div>
         )}
