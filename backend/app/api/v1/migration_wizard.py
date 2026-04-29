@@ -108,7 +108,7 @@ async def get_migration_status(
 
     return MigrationProgressResponse(
         job_id=job.id,
-        status=str(job.status),
+        status=job.status.value,
         total_rows=job.total_rows,
         processed_rows=job.processed_rows,
         failed_rows=job.failed_rows,
@@ -132,7 +132,7 @@ async def get_migration_preview(
 
     return {
         "job_id": job.id,
-        "status": str(job.status),
+        "status": job.status.value,
         "analysis_report": job.analysis_report or {},
     }
 
@@ -172,7 +172,7 @@ async def run_dry_run(
 
     return {
         "job_id": job.id,
-        "status": str(job.status),
+        "status": job.status.value,
         "dry_run_report": job.dry_run_report or {},
     }
 
@@ -208,7 +208,7 @@ async def rollback_migration(
 
     return {
         "job_id": job.id,
-        "status": str(job.status),
+        "status": job.status.value,
         "rolled_back": True,
     }
 
@@ -237,9 +237,9 @@ async def get_migration_history(
     items = [
         MigrationHistoryItem(
             id=job.id,
-            source_system=str(job.source_system),
+            source_system=job.source_system.value,
             original_filename=job.original_filename,
-            status=str(job.status),
+            status=job.status.value,
             total_rows=job.total_rows,
             processed_rows=job.processed_rows,
             failed_rows=job.failed_rows,
