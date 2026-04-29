@@ -170,7 +170,7 @@ const EmotionalSupportPanel: React.FC = () => {
     <section className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
       <div className="border-b border-lsc-border dark:border-earth-700 px-6 py-4">
         <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <HeartHandshake className="h-5 w-5 text-rose-500" />
+          <HeartHandshake className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
           Emotional Support & Recovery
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -344,7 +344,7 @@ const EmotionalSupportPanel: React.FC = () => {
             </div>
 
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1.5">
-              <HandHeart className="h-3.5 w-3.5 text-rose-500" />
+              <HandHeart className="h-3.5 w-3.5 text-lsc-rose dark:text-lsc-rose-light" />
               We’re in this together: support without judgement, with colleagues who care about each other.
             </p>
           </div>
@@ -516,7 +516,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
           <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
             <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream font-semibold">
-              <MessageSquareHeart className="h-4 w-4 text-pink-500" /> Anonymous Venting Channel
+              <MessageSquareHeart className="h-4 w-4 text-lsc-rose dark:text-lsc-rose-light" /> Anonymous Venting Channel
             </div>
             <textarea
               rows={3}
@@ -528,7 +528,7 @@ const EmotionalSupportPanel: React.FC = () => {
             <button
               type="button"
               onClick={handleAnonymousVent}
-              className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-sm font-medium"
+              className="px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/80 text-white text-sm font-medium"
             >
               Submit anonymous vent
             </button>
