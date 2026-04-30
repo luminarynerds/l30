@@ -1,0 +1,226 @@
+import { Link } from 'react-router-dom'
+import {
+  AlertCircle,
+  CheckCircle,
+  ExternalLink,
+  Globe,
+  Scale,
+  Shield,
+  Trash2,
+  Users,
+} from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import {
+  DATA_BROKER_OPT_OUTS,
+  GOOGLE_REMOVAL_RESOURCES,
+  OTHER_REMOVAL_RESOURCES,
+  REMOVAL_STEPS,
+} from '../data/privacyResources'
+
+export default function PrivacyTab(): React.ReactElement {
+  const { t } = useTranslation()
+
+  return (
+    <div role="tabpanel" id="tabpanel-privacy" aria-labelledby="tab-privacy" className="space-y-8">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="flex items-start gap-4">
+          <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+            <Globe aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+          </div>
+          <div>
+            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
+              Removing Your Information from Google Search
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              Concerned about personal information appearing in search results? You have options.
+              Google provides tools to request removal of certain types of personal information,
+              and there are steps you can take to reduce your online footprint.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            Step-by-Step Removal Guide
+          </h2>
+        </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {REMOVAL_STEPS.map((item) => (
+            <div
+              key={item.step}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <span className="w-8 h-8 bg-lsc-orange text-white rounded-full flex items-center justify-center font-semibold text-sm">
+                  {item.step}
+                </span>
+                <h3 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h3>
+              </div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            Google's Official Removal Tools
+          </h2>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          {GOOGLE_REMOVAL_RESOURCES.map((resource) => (
+            <div
+              key={resource.name}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
+                      Official
+                    </span>
+                  </div>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                  >
+                    Visit Resource
+                    <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            Data Broker Opt-Out Links
+          </h2>
+        </div>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          People-search websites collect and display personal information. You can request removal from these sites directly.
+        </p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {DATA_BROKER_OPT_OUTS.map((resource) => (
+            <a
+              key={resource.name}
+              href={resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            >
+              <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+                {resource.name}
+              </h3>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{resource.description}</p>
+              <span className="inline-flex items-center gap-1 text-xs text-lsc-orange mt-2">
+                Opt Out <ExternalLink aria-hidden="true" className="w-3 h-3" />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            Privacy Rights & Additional Resources
+          </h2>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          {OTHER_REMOVAL_RESOURCES.map((resource) => (
+            <div
+              key={resource.name}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs font-medium ${
+                        resource.type === 'official'
+                          ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                      }`}
+                    >
+                      {resource.type === 'official' ? 'Official' : 'Tool'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                  >
+                    Visit Resource
+                    <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <AlertCircle aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-serif font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
+            <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-2">
+              <li>
+                <strong>{t('legalResources.removalIsNotGuaranteed')}</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
+              </li>
+              <li>
+                <strong>{t('legalResources.removalFromGoogleDoesnT')}</strong> Content must be removed from the original website to be fully deleted.
+              </li>
+              <li>
+                <strong>{t('legalResources.dataBrokerOptOutsMay')}</strong> Some sites re-add information from public records over time.
+              </li>
+              <li>
+                <strong>Consider your safety.</strong> If you're in danger, contact local authorities. Domestic violence organizations can help with privacy planning.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+              {t('legalResources.needHelpVisitTheLibrary')}
+            </h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              {t('legalResources.needHelpNavigatingRemoval', "Need help navigating the legal resource removal process? Contact us and we'll do our best to guide you through it.")}
+            </p>
+            <Link
+              to="/contact"
+              aria-label={t('legalResources.contactUsAria', 'Contact the library for help with legal resources')}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+            >
+              {t('legalResources.contactUs', 'Contact us')}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
