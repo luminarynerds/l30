@@ -152,44 +152,37 @@ class FoundItemService:
         offset: int = 0,
     ) -> Tuple[List[FoundItem], int]:
         """List found items with optional filtering."""
-        query = select(FoundItem)
+        conditions = []
 
         if status:
-            query = query.where(FoundItem.status == status)
+            conditions.append(FoundItem.status == status)
         if category:
             safe_cat = category.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            query = query.where(FoundItem.category.ilike(f"%{safe_cat}%"))
+            conditions.append(FoundItem.category.ilike(f"%{safe_cat}%"))
         if location_found:
             safe_loc = location_found.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            query = query.where(FoundItem.location_found.ilike(f"%{safe_loc}%"))
+            conditions.append(FoundItem.location_found.ilike(f"%{safe_loc}%"))
         if secure_storage_only:
-            query = query.where(FoundItem.secure_storage_flag == True)
+            conditions.append(FoundItem.secure_storage_flag == True)
 
-        # Get total count
-        count_result = await self.db.execute(
-            select(func.count(FoundItem.id)).where(
-                and_(
-                    *(
-                        [
-                            FoundItem.status == status,
-                            FoundItem.category.ilike(f"%{safe_cat}%"),
-                            FoundItem.location_found.ilike(f"%{safe_loc}%"),
-                            FoundItem.secure_storage_flag == True,
-                        ]
-                        if all([status, category, location_found, secure_storage_only])
-                        else []
-                    )
-                )
-            )
-        )
+        where_clause = and_(*conditions) if conditions else None
+
+        count_query = select(func.count(FoundItem.id))
+        if where_clause is not None:
+            count_query = count_query.where(where_clause)
+        count_result = await self.db.execute(count_query)
         total = count_result.scalar() or 0
 
-        # Get paginated results
+        query = select(FoundItem)
+        if where_clause is not None:
+            query = query.where(where_clause)
+
         query = (
             query.options(
                 selectinload(FoundItem.photos),
                 selectinload(FoundItem.matches),
                 selectinload(FoundItem.claim),
+                selectinload(FoundItem.storage_location),
             )
             .order_by(FoundItem.date_found.desc())
             .limit(limit)
@@ -262,6 +255,7 @@ class FoundItemService:
                 selectinload(FoundItem.photos),
                 selectinload(FoundItem.matches),
                 selectinload(FoundItem.claim),
+                selectinload(FoundItem.storage_location),
             )
             .order_by(FoundItem.date_found.desc())
             .limit(limit)
