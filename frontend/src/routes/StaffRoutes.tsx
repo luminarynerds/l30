@@ -6,7 +6,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
-const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
+const StaffCirculationPage = lazy(() => import('../pages/staff/circulation/StaffCirculationPage'))
 const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutPage'))
 const StaffHoldShelfPage = lazy(() => import('../pages/StaffHoldShelfPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
@@ -94,7 +94,7 @@ const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 const StaffBookClubsPage = lazy(() => import('../pages/StaffBookClubsPage'))
 const StaffStorytimePage = lazy(() => import('../pages/StaffStorytimePage'))
 const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
-const ComputersPage = lazy(() => import("../pages/ComputersPage"))
+const StaffComputersPage = lazy(() => import("../pages/StaffComputersPage"))
 const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
 const StaffTeenVolunteersPage = lazy(() => import("../pages/StaffTeenVolunteersPage"))
 const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
@@ -243,7 +243,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
       <Route path="focus-time" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffFocusTimePage /></Auth></RequireFeature>} />
-      <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><ComputersPage /></Auth></RequireFeature>} />
+      <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><StaffComputersPage /></Auth></RequireFeature>} />
       <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
       <Route path="teen-volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffTeenVolunteersPage /></Auth></RequireFeature>} />
       <Route path="transit" element={<Auth><StaffTransitPage /></Auth>} />
