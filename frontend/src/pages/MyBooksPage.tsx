@@ -300,7 +300,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
 // ── Main Page ─────────────────────────────────────────────────
 
 // eslint-disable-next-line complexity
-export default function MyBooksPage(): React.ReactElement {
+export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<'all' | 'metislib' | 'indie'>('all')
@@ -368,7 +368,7 @@ export default function MyBooksPage(): React.ReactElement {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-        <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My Books
         </h1>
         <p className="text-earth-600 dark:text-earth-400 mb-4">
@@ -413,7 +413,7 @@ export default function MyBooksPage(): React.ReactElement {
     : ''
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className={embedded ? undefined : "max-w-3xl mx-auto px-4 py-8"}>
       {/* Rating dialog */}
       {returningBook && (
         <RatingDialog
@@ -423,12 +423,13 @@ export default function MyBooksPage(): React.ReactElement {
         />
       )}
 
-      {/* Header */}
+      {/* Header - hidden when embedded in AccountPage */}
+      {!embedded && (<>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Library className="w-7 h-7 text-lsc-orange" />
           <div>
-            <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               My Books
             </h1>
             {!isLoading && (
@@ -445,6 +446,7 @@ export default function MyBooksPage(): React.ReactElement {
           <Link to="/indie" className="text-sm text-lsc-orange hover:underline">Browse indie</Link>
         </div>
       </div>
+      </>)}
 
       {/* Filter tabs */}
       {!isLoading && totalCount > 0 && (metislibCount > 0 && indieCount > 0) && (

@@ -147,7 +147,7 @@ export default function MyEbooksPage(): React.ReactElement {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-        <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My eBooks
         </h1>
         <p className="text-earth-600 dark:text-earth-400 mb-4">
@@ -173,7 +173,7 @@ export default function MyEbooksPage(): React.ReactElement {
           </nav>
           <div className="flex items-center gap-3">
             <Library className="w-7 h-7 text-lsc-orange" />
-            <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               My eBooks
             </h1>
           </div>

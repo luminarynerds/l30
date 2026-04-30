@@ -75,7 +75,7 @@ export function CheckoutsTab({
               <div
                 key={key}
                 className={`p-4 rounded-xl border-2 ${
-                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20' : 'border-lsc-border bg-lsc-cream dark:bg-earth-800'
                 }`}
               >
                 <div className="flex items-start justify-between">

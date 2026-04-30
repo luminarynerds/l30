@@ -50,7 +50,7 @@ export default function StaffDirectoryPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Staff Directory
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -132,7 +132,7 @@ export default function StaffDirectoryPage() {
           <div className="lg:col-span-2">
             {selectedStaff ? (
               <div className="bg-lsc-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 sticky top-8">
-                <h2 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+                <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   {selectedStaff.first_name} {selectedStaff.last_name}
                 </h2>
 

@@ -673,3 +673,68 @@ async def drift_report(current_user: User = Depends(require_admin)) -> Dict[str,
             "message": "No drift report available — check may not have run at startup",
         }
     return json.loads(report_path.read_text())
+
+
+# ---------------------------------------------------------------------------
+# Circulation status drift detection
+# ---------------------------------------------------------------------------
+
+@router.get(
+    "/health/circulation-drift",
+    tags=["health", "admin"],
+    summary="Circulation status drift report",
+)
+async def circulation_drift_report(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+) -> Dict[str, Any]:
+    """
+    Detect mismatches between catalog_items.status and checkouts.status.
+
+    Returns items where an active checkout exists but the catalog item is not
+    marked 'checked_out', and items marked 'checked_out' with no active
+    checkout. Staff-only.
+    """
+    active_not_checked_out = await db.execute(text(
+        "SELECT ci.id, ci.title, ci.status::text AS item_status, "
+        "c.id AS checkout_id, c.user_id, c.due_date "
+        "FROM catalog_items ci "
+        "JOIN checkouts c ON c.item_id = ci.id AND c.status = 'active' "
+        "WHERE ci.status != 'checked_out' "
+        "ORDER BY ci.id"
+    ))
+    forward_drift = [
+        {
+            "item_id": row.id,
+            "title": row.title,
+            "item_status": row.item_status,
+            "checkout_id": row.checkout_id,
+            "user_id": row.user_id,
+            "due_date": row.due_date.isoformat() if row.due_date else None,
+        }
+        for row in active_not_checked_out.fetchall()
+    ]
+
+    orphaned_checked_out = await db.execute(text(
+        "SELECT ci.id, ci.title "
+        "FROM catalog_items ci "
+        "WHERE ci.status = 'checked_out' "
+        "AND NOT EXISTS ("
+        "    SELECT 1 FROM checkouts c "
+        "    WHERE c.item_id = ci.id AND c.status = 'active'"
+        ") "
+        "ORDER BY ci.id"
+    ))
+    reverse_drift = [
+        {"item_id": row.id, "title": row.title}
+        for row in orphaned_checked_out.fetchall()
+    ]
+
+    total = len(forward_drift) + len(reverse_drift)
+    return {
+        "status": "ok" if total == 0 else "drift_detected",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "total_mismatches": total,
+        "active_checkout_wrong_item_status": forward_drift,
+        "checked_out_no_active_checkout": reverse_drift,
+    }
