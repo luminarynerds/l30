@@ -99,7 +99,7 @@ export default function AdminSessionsPage() {
 
   if (loading) return <div className="p-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">Loading...</div>
 
-  const inputClass = "w-full border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+  const inputClass = "w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
 
   return (
     <div className="max-w-4xl mx-auto p-6">

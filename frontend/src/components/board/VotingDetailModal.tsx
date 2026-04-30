@@ -27,10 +27,10 @@ export default function VotingDetailModal({
   return (
     <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true, onDeactivate: onClose }}>
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-detail-title">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 id="vote-detail-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <h2 id="vote-detail-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Vote Details
           </h2>
           <button
@@ -47,7 +47,7 @@ export default function VotingDetailModal({
           {/* Title and Status */}
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {vote.title}
               </h3>
               <span
@@ -89,7 +89,7 @@ export default function VotingDetailModal({
                 <span
                   className={`font-semibold ${
                     noVotes
-                      ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                      ? 'text-earth-600 dark:text-earth-300'
                       : isTie
                       ? 'text-amber-800 dark:text-amber-200'
                       : passed
@@ -119,7 +119,7 @@ export default function VotingDetailModal({
 
           {/* Vote Results */}
           <div className="space-y-4">
-            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Vote Results</h4>
+            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Vote Results</h4>
 
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -172,7 +172,7 @@ export default function VotingDetailModal({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
+            <div className="pt-2 border-t border-earth-200 dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Total Votes: <span className="font-semibold">{totalVotes}</span>
               </p>
@@ -180,7 +180,7 @@ export default function VotingDetailModal({
           </div>
 
           {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Created
@@ -202,11 +202,11 @@ export default function VotingDetailModal({
           </div>
 
           {/* Close Button */}
-          <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
             aria-label="Close vote details"
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>

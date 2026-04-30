@@ -66,7 +66,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
@@ -75,7 +75,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
         <Icon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
         <span className="flex-1 text-left font-semibold text-lsc-dark dark:text-lsc-cream">{title}</span>
         {count !== undefined && (
-          <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
             {count}
           </span>
         )}
@@ -149,14 +149,14 @@ export default function MeetingPrepPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Link
             to="/staff/admin/board"
-            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Board Management
           </Link>
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
-            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading prep packet...</span>
+            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/80">Loading prep packet...</span>
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ export default function MeetingPrepPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Link
             to="/staff/admin/board"
-            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Board Management
@@ -199,7 +199,7 @@ export default function MeetingPrepPage(): React.ReactElement {
         {/* Back Link */}
         <Link
           to="/staff/admin/board"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Board Management
@@ -208,23 +208,23 @@ export default function MeetingPrepPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
               Meeting Prep Packet
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
               {packet.meeting_title || `Meeting #${packet.meeting_id}`}
             </p>
             <div className="flex items-center gap-3 mt-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
                 <Calendar className="w-4 h-4" />
                 {formatDate(packet.meeting_date)}
               </span>
               {packet.location && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
                   {packet.location}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
                 <Clock className="w-4 h-4" />
                 Generated {formatShortDate(packet.generated_at)}
               </span>

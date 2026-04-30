@@ -253,20 +253,14 @@ async def _do_seed(db: AsyncSession):
 
     # ================================================================
     # LEARNING PATH
-    # Get a valid staff user for created_by_id
-    _r = await db.execute(text("SELECT id FROM users WHERE role = 'director' OR role = 'admin' ORDER BY id LIMIT 1"))
-    _creator_id = _r.scalar()
-    if not _creator_id:
-        _r = await db.execute(text("SELECT id FROM users ORDER BY id LIMIT 1"))
-        _creator_id = _r.scalar()
     # ================================================================
     await db.execute(text("""
         INSERT INTO learning_paths (title, description, status, is_public, estimated_hours, difficulty, tags, enforce_prerequisites, created_by_id)
-        VALUES (:t, :d, 'published', true, 18, 'beginner', :tags, true, :creator)
+        VALUES (:t, :d, 'published', true, 18, 'beginner', :tags, true, 3)
     """), {
         "t": "AI Sovereignty for Library Staff",
         "d": "A three-course arc that takes staff from skeptical and overworked to building defensive tools no vendor would sell. Start with the placement survey, then progress through each course at your own pace.",
-        "creator": _creator_id, "tags": json.dumps(["ai", "sovereignty", "intellectual freedom", "staff training"])
+        "tags": json.dumps(["ai", "sovereignty", "intellectual freedom", "staff training"])
     })
     await db.flush()
 

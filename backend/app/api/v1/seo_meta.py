@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.config import get_settings
-from ...core.branding import branding
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
 
@@ -55,23 +54,23 @@ async def _get_index_html() -> str:
         logger.warning("Could not fetch index.html from frontend: %s", e)
 
     # Minimal SEO-only fallback (crawlers only need meta tags)
-    _INDEX_HTML = f"""<!DOCTYPE html>
+    _INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="{branding.library_name}" />
-<title>{branding.library_name}</title>
-<meta property="og:site_name" content="{branding.library_name}">
+<meta name="description" content="L30 Library" />
+<title>L/30 - Community Library</title>
+<meta property="og:site_name" content="L30 Library">
 <meta property="og:type" content="website">
-<meta property="og:url" content="{branding.domain}/">
-<meta property="og:title" content="{branding.library_name}">
+<meta property="og:url" content="https://l30.org/">
+<meta property="og:title" content="L/30 - Community Library">
 <meta property="og:description" content="Search the catalog, reserve a room, check your holds, find events.">
-<meta property="og:image" content="{branding.domain}/og-image.png">
+<meta property="og:image" content="https://l30.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{branding.library_name}">
+<meta name="twitter:title" content="L/30 - Community Library">
 <meta name="twitter:description" content="Search the catalog, reserve a room, check your holds, find events.">
-<meta name="twitter:image" content="{branding.domain}/og-image.png">
+<meta name="twitter:image" content="https://l30.org/og-image.png">
 </head>
 <body><div id="root"></div></body>
 </html>"""
@@ -82,11 +81,11 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
     """Replace generic meta tags in index.html with page-specific ones."""
     html = await _get_index_html()
     html = html.replace(
-        f"<title>{branding.library_name}</title>",
+        "<title>L/30 - Community Library</title>",
         f"<title>{_escape(title)}</title>",
     )
     html = html.replace(
-        f'og:title" content="{branding.library_name}"',
+        'og:title" content="L/30 - Community Library"',
         f'og:title" content="{_escape(title)}"',
     )
     html = html.replace(
@@ -94,7 +93,7 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
         f'og:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        f'twitter:title" content="{branding.library_name}"',
+        'twitter:title" content="L/30 - Community Library"',
         f'twitter:title" content="{_escape(title)}"',
     )
     html = html.replace(
@@ -102,16 +101,16 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
         f'twitter:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        f'name="description" content="{branding.library_name} - Search the catalog, reserve a room, check your holds, find events."',
+        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
         f'name="description" content="{_escape(description)}"',
     )
     if image:
         html = html.replace(
-            f'og:image" content="{branding.domain}/og-image.png"',
+            'og:image" content="https://l30.org/og-image.png"',
             f'og:image" content="{_escape(image)}"',
         )
         html = html.replace(
-            f'twitter:image" content="{branding.domain}/og-image.png"',
+            'twitter:image" content="https://l30.org/og-image.png"',
             f'twitter:image" content="{_escape(image)}"',
         )
     return html
@@ -133,8 +132,8 @@ async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
         try:
             client = get_metislib_client()
             data = await client.get_ebook(ebook_id)
-            title = f"{data.get('title', 'Ebook')} by {data.get('author_name', 'Unknown')} | {branding.library_name}"
-            desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from {branding.library_name}.")[:200]
+            title = f"{data.get('title', 'Ebook')} by {data.get('author_name', 'Unknown')} | L30 Library"
+            desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
             image = data.get("cover_url")
             return HTMLResponse(await _inject_meta(title, desc, image))
         except MetisLibError:
