@@ -24,6 +24,7 @@ import {
   UserPlus,
   UserCheck,
   ChevronDown,
+  Send,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -34,6 +35,8 @@ import {
   getPublicBookRecommendations,
   getBookEmbedUrl,
   generateSlug,
+  getUserBorrowForEbook,
+  submitReview,
   type BookCard,
   type PublicReview,
 } from '@/api/indie-catalog-api'
@@ -69,7 +72,7 @@ function formatGenre(genre: string): string {
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
@@ -77,6 +80,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
             'w-4 h-4',
             star <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-earth-300'
           )}
+          aria-hidden="true"
         />
       ))}
     </div>
@@ -139,6 +143,105 @@ function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
         - {review.reviewer_name}
       </p>
+    </div>
+  )
+}
+
+
+function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onReviewSubmitted: () => void }): React.ReactElement | null {
+  const { user } = useAuth()
+  const [rating, setRating] = useState(0)
+  const [hoverRating, setHoverRating] = useState(0)
+  const [reviewText, setReviewText] = useState('')
+  const [initialized, setInitialized] = useState(false)
+
+  const { data: borrowStatus, isLoading: borrowLoading } = useQuery({
+    queryKey: ['user-borrow-status', bookId],
+    queryFn: () => getUserBorrowForEbook(bookId),
+    enabled: !!user,
+  })
+
+  // Pre-fill from existing review
+  useEffect(() => {
+    if (borrowStatus && !initialized) {
+      if (borrowStatus.rating) setRating(borrowStatus.rating)
+      if (borrowStatus.review_text) setReviewText(borrowStatus.review_text)
+      setInitialized(true)
+    }
+  }, [borrowStatus, initialized])
+
+  const reviewMutation = useMutation({
+    mutationFn: () => submitReview(borrowStatus!.id, rating, reviewText || undefined),
+    onSuccess: () => {
+      toast.success('Review submitted!')
+      onReviewSubmitted()
+    },
+    onError: (err: Error) => toast.error(err.message || 'Failed to submit review'),
+  })
+
+  if (!user || borrowLoading) return null
+  if (!borrowStatus) return null
+  if (borrowStatus.status === 'active') return null
+
+  const alreadyReviewed = !!borrowStatus.review_submitted_at
+
+  return (
+    <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-5">
+      <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+        {alreadyReviewed ? 'Update Your Review' : 'Write a Review'}
+      </h3>
+      <div className="flex items-center gap-1 mb-3">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onMouseEnter={() => setHoverRating(star)}
+            onMouseLeave={() => setHoverRating(0)}
+            onClick={() => setRating(star)}
+            className="p-0.5"
+            aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+          >
+            <Star
+              className={clsx(
+                'w-6 h-6 transition-colors',
+                star <= (hoverRating || rating)
+                  ? 'text-yellow-500 fill-yellow-500'
+                  : 'text-earth-300'
+              )}
+            />
+          </button>
+        ))}
+        {rating > 0 && (
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
+            {rating}/5
+          </span>
+        )}
+      </div>
+      <textarea
+        value={reviewText}
+        onChange={(e) => setReviewText(e.target.value)}
+        placeholder="Share your thoughts about this book (optional)"
+        rows={3}
+        maxLength={2000}
+        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+      />
+      <div className="flex items-center justify-between mt-3">
+        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          {reviewText.length}/2000
+        </span>
+        <button
+          onClick={() => reviewMutation.mutate()}
+          disabled={reviewMutation.isPending || rating === 0}
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+        >
+          {reviewMutation.isPending ? (
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+          ) : (
+            <Send className="w-4 h-4" />
+          )}
+          {alreadyReviewed ? 'Update Review' : 'Submit Review'}
+        </button>
+      </div>
     </div>
   )
 }
@@ -262,8 +365,9 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      <div className="flex items-center justify-center min-h-[50vh]" role="status">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+        <span className="sr-only">Loading book details...</span>
       </div>
     )
   }
@@ -290,7 +394,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
     
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <nav aria-label="Breadcrumb" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
           {book.genre && (
             <>
@@ -317,7 +421,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <BookOpen className="w-24 h-24 text-lsc-orange/30" />
+                  <BookOpen className="w-24 h-24 text-lsc-orange/30" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -331,14 +435,14 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 onClick={handleShare}
                 className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
               >
-                <Share2 className="w-4 h-4" />
+                <Share2 className="w-4 h-4" aria-hidden="true" />
                 Share
               </button>
               <button
                 onClick={handleCopyEmbed}
                 className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
               >
-                <Code className="w-4 h-4" />
+                <Code className="w-4 h-4" aria-hidden="true" />
                 Embed
               </button>
             </div>
@@ -411,7 +515,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
                 className="inline-flex items-center gap-2 text-lg text-lsc-orange hover:underline"
               >
-                <User className="w-5 h-5" />
+                <User className="w-5 h-5" aria-hidden="true" />
                 {book.author_pen_name}
                 {book.author_verified && (
                   <ShieldCheck className="w-4 h-4 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
@@ -432,11 +536,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
               )}
               {!settings.noFOMO && book.total_borrows > 0 && (
                 <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4" aria-hidden="true" />
                   {book.total_borrows} readers
                 </span>
               )}
-              <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)}>
+              <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)} aria-label={ratingInfo.description}>
                 {ratingInfo.label}
               </span>
             </div>
@@ -456,7 +560,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             {book.content_warnings?.length > 0 && (
               <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
                 <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 mb-2">
-                  <AlertCircle className="w-5 h-5" />
+                  <AlertCircle className="w-5 h-5" aria-hidden="true" />
                   <span className="font-medium">Content Warnings</span>
                 </div>
                 <p className="text-sm text-amber-700/80 dark:text-amber-400/80">
@@ -484,7 +588,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                     }}
                     className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors"
                   >
-                    <ShoppingCart className="w-4 h-4" />
+                    <ShoppingCart className="w-4 h-4" aria-hidden="true" />
                     Buy Now — $15
                   </button>
                 </div>
@@ -514,7 +618,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               <div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Language</div>
                 <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
-                  <Globe className="w-3 h-3" />
+                  <Globe className="w-3 h-3" aria-hidden="true" />
                   {book.language.toUpperCase()}
                 </div>
               </div>
@@ -522,7 +626,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Published</div>
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
+                    <Calendar className="w-3 h-3" aria-hidden="true" />
                     {book.publication_year}
                   </div>
                 </div>
@@ -588,24 +692,29 @@ export default function IndieBookDetailPage(): React.ReactElement {
         </div>
 
         {/* Reviews Section */}
-        {(book.rating_count > 0 || (reviews && reviews.length > 0)) && (
-          <section id="reviews">
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              Reader Reviews
-            </h2>
-            {reviews && reviews.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-4">
-                {reviews.slice(0, 4).map((review) => (
-                  <ReviewCard key={review.id} review={review} />
-                ))}
-              </div>
-            ) : (
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 italic">
-                Reviews are loading or not yet available.
-              </p>
-            )}
-          </section>
-        )}
+        <section id="reviews">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            Reader Reviews
+          </h2>
+          <WriteReviewForm
+            bookId={book.id}
+            onReviewSubmitted={() => {
+              queryClient.invalidateQueries({ queryKey: ['indie-book-reviews', slug] })
+              queryClient.invalidateQueries({ queryKey: ['user-borrow-status', book.id] })
+            }}
+          />
+          {reviews && reviews.length > 0 ? (
+            <div className="grid md:grid-cols-2 gap-4 mt-4">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 italic mt-4">
+              No reviews yet. Be the first to share your thoughts!
+            </p>
+          )}
+        </section>
 
         {/* Recommendations */}
         {recommendations && recommendations.length > 0 && (

@@ -185,14 +185,14 @@ export default function Footer() {
           {/* Donate callout */}
           <div className="border-t border-[#2A2A28] pt-6 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Heart aria-hidden="true" className="w-5 h-5 text-rose-400 shrink-0" />
+              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light shrink-0" />
               <p className="text-sm text-[#A8A8A2]">
                 {t('footer.donateMessage')}
               </p>
             </div>
             <Link
               to="/donate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
             >
               {t('footer.donate')}
             </Link>

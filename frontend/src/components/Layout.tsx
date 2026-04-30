@@ -384,7 +384,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {/* Donate CTA */}
                 <Link
                   to="/donate"
-                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 >
                   <Heart aria-hidden="true" className="w-4 h-4" />
                   {t('footer.donate')}

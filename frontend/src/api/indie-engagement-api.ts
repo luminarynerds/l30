@@ -4,6 +4,9 @@
  * Functions return safe defaults so consuming pages don't crash.
  */
 
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '../utils/tokenStore'
+
 // ==================== Types ====================
 
 export interface ReadingListResponse {
@@ -20,6 +23,7 @@ export interface ReadingListResponse {
 export interface AuthorBrief {
   id: number
   pen_name: string
+  slug?: string
   profile_image_url: string | null
 }
 
@@ -27,6 +31,8 @@ export interface UpdateTypeBrief {
   id: number
   name: string
   slug: string
+  icon?: string
+  label?: string
 }
 
 export interface EbookBrief {
@@ -34,11 +40,13 @@ export interface EbookBrief {
   title: string
   slug: string | null
   cover_url: string | null
+  cover_image_url?: string | null
 }
 
 export interface EventBrief {
   id: number
   title: string
+  start_time?: string | null
 }
 
 export interface AuthorUpdateResponse {
@@ -56,6 +64,8 @@ export interface AuthorUpdateResponse {
   user_reacted: boolean
   published_at: string | null
   created_at: string
+  is_draft?: boolean
+  staff_approved?: boolean
 }
 
 export interface EditorialFeatureTypeResponse {
@@ -165,8 +175,19 @@ export async function getEditorialFeatures(_page?: number, _typeSlug?: string): 
   return []
 }
 
-export async function getForYouFeed(_page?: number): Promise<ForYouFeedResponse> {
-  return { items: [], total: 0, page: 1 }
+export async function getForYouFeed(page?: number): Promise<ForYouFeedResponse> {
+  const token = getAccessToken()
+  if (!token) {
+    return { items: [], total: 0, page: 1 }
+  }
+  try {
+    const params = page && page > 1 ? `?page=${page}` : ''
+    return await fetchApi<ForYouFeedResponse>(`/indie/lending/for-you${params}`, {
+      ...(token ? { token } : {}),
+    })
+  } catch {
+    return { items: [], total: 0, page: 1 }
+  }
 }
 
 export async function getHappeningNow(): Promise<HappeningNowResponse> {

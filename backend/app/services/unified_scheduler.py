@@ -74,6 +74,9 @@ class ScheduleType(str, Enum):
     COMMUNITY_METRICS = "community_metrics"
     COMMUNITY_METRICS_SNAPSHOT = "community_metrics_snapshot"
 
+    # Indie ebook lending
+    INDIE_LENDING = "indie_lending"
+
 
 @dataclass
 class ScheduleConfig:

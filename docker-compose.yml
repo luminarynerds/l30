@@ -72,7 +72,9 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - l30_network
+      l30_network:
+        aliases:
+          - l30-db
     deploy:
       resources:
         limits:
@@ -130,7 +132,7 @@ services:
     container_name: l30-backend
     env_file: .env.prod
     environment:
-      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@database:5432/${DB_NAME:-lsc_library}
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@l30-db:5432/${DB_NAME:-lsc_library}
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
       - JWT_SECRET=${JWT_SECRET}

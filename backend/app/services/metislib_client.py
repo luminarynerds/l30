@@ -378,6 +378,11 @@ class MetisLibClient:
 
     # ---- Indie Lending (L30 → MetisLib) ----
 
+    async def get_preview(self, metislib_ebook_id: int) -> dict:
+        """Get book preview/sample from MetisLib."""
+        key = f"metislib:preview:{metislib_ebook_id}"
+        return await self._cached_get(key, f"/content/{metislib_ebook_id}/preview", ttl=CACHE_TTL_LONG)
+
     async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
         """Notify MetisLib about an indie ebook borrow."""
         result = await self._request(

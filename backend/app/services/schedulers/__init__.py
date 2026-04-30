@@ -90,6 +90,11 @@ from .release_ingestion_jobs import process_release_ingestion
 
 from .embedding_jobs import backfill_catalog_embeddings
 
+from .indie_lending_jobs import (
+    expire_overdue_indie_borrows,
+    send_indie_due_soon_notifications,
+)
+
 __all__ = [
     # Main interface
     "init_scheduler",
@@ -140,4 +145,7 @@ __all__ = [
     "process_release_ingestion",
     # Embedding jobs
     "backfill_catalog_embeddings",
+    # Indie lending jobs
+    "expire_overdue_indie_borrows",
+    "send_indie_due_soon_notifications",
 ]

@@ -91,6 +91,7 @@ from .ban_tracker_jobs import (
 from .release_ingestion_jobs import process_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
+from .indie_lending_jobs import expire_overdue_indie_borrows, send_indie_due_soon_notifications
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -631,6 +632,29 @@ def init_scheduler() -> None:
         replace_existing=True,
         misfire_grace_time=3600,
     )
+
+    # === INDIE LENDING JOBS ===
+
+    # Daily indie ebook borrow expiry at 2:30 AM
+    _add_job_to_unified(
+        expire_overdue_indie_borrows,
+        CronTrigger(hour=2, minute=30),
+        "indie_borrow_expiry",
+        ScheduleType.INDIE_LENDING,
+        "Indie Ebook Borrow Expiry",
+        misfire_grace_time=3600,
+    )
+
+    # Daily indie due-soon notifications at 7:30 AM (only if email configured)
+    if settings.resend_api_key or settings.sendgrid_api_key:
+        _add_job_to_unified(
+            send_indie_due_soon_notifications,
+            CronTrigger(hour=7, minute=30),
+            "indie_due_soon_notifications",
+            ScheduleType.INDIE_LENDING,
+            "Indie Ebook Due Soon Notifications",
+            misfire_grace_time=3600,
+        )
 
     # Initialize tech booking scheduled jobs
     from ..tech_booking_scheduler import initialize_tech_booking_jobs

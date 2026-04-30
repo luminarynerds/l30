@@ -51,6 +51,7 @@ class ActiveBorrowResponse(BaseModel):
 
 class ReturnRequest(BaseModel):
     rating: int | None = None
+    review_text: str | None = None
 
 class WaitlistResponse(BaseModel):
     ebook_id: int
@@ -140,7 +141,7 @@ async def return_ebook(
 
     service = get_lending_service()
     try:
-        borrow = await service.return_ebook(borrow, body.rating, db)
+        borrow = await service.return_ebook(borrow, body.rating, db, review_text=body.review_text)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -255,3 +256,421 @@ async def download_ebook(
     await db.commit()
 
     return RedirectResponse(url=download_url, status_code=302)
+
+
+
+# -- Reviews ---------------------------------------------------------------
+
+class ReviewRequest(BaseModel):
+    rating: int
+    review_text: str | None = None
+
+class ReviewResponse(BaseModel):
+    id: int
+    rating: int
+    review_text: str | None
+    reviewer_name: str
+    created_at: str
+
+
+@router.get("/ebooks/{ebook_id}/reviews", response_model=list[ReviewResponse])
+async def get_ebook_reviews(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get public reviews for an ebook."""
+    service = get_lending_service()
+    return await service.get_ebook_reviews(ebook_id, db)
+
+
+@router.get("/borrows/by-ebook/{ebook_id}")
+async def get_user_borrow_for_ebook(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get the user's most recent borrow for a given ebook (for review eligibility)."""
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(
+            IndieEbookBorrow.ebook_id == ebook_id,
+            IndieEbookBorrow.user_id == current_user.id,
+        )
+        .order_by(IndieEbookBorrow.borrowed_at.desc())
+        .limit(1)
+    )
+    borrow = result.scalar_one_or_none()
+    if not borrow:
+        raise HTTPException(status_code=404, detail="No borrow found for this ebook")
+    return {
+        "id": borrow.id,
+        "status": borrow.status.value if isinstance(borrow.status, BorrowStatus) else borrow.status,
+        "rating": borrow.rating,
+        "review_text": borrow.review_text,
+    }
+
+
+@router.post("/borrows/{borrow_id}/review", response_model=ReviewResponse)
+async def submit_review(
+    borrow_id: int,
+    body: ReviewRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit or update a review on a returned borrow."""
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.user))
+        .where(
+            IndieEbookBorrow.id == borrow_id,
+            IndieEbookBorrow.user_id == current_user.id,
+        )
+    )
+    borrow = result.scalar_one_or_none()
+    if not borrow:
+        raise HTTPException(status_code=404, detail="Borrow not found")
+
+    service = get_lending_service()
+    try:
+        borrow = await service.submit_review(borrow, body.rating, body.review_text, db)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    name = "A Reader"
+    if borrow.user:
+        name = getattr(borrow.user, 'display_name', None) or borrow.user.email.split("@")[0]
+    return ReviewResponse(
+        id=borrow.id,
+        rating=borrow.rating,
+        review_text=borrow.review_text,
+        reviewer_name=name,
+        created_at=borrow.review_submitted_at.isoformat(),
+    )
+
+
+# -- Renewal ---------------------------------------------------------------
+
+@router.post("/borrows/{borrow_id}/renew", response_model=ActiveBorrowResponse)
+async def renew_borrow(
+    borrow_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Renew an active borrow for another 21 days (max 1 renewal, blocked if waitlist exists)."""
+    from ...models.indie_ebook_borrow import IndieEbookWaitlist
+
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.ebook))
+        .where(
+            IndieEbookBorrow.id == borrow_id,
+            IndieEbookBorrow.user_id == current_user.id,
+        )
+    )
+    borrow = result.scalar_one_or_none()
+    if not borrow:
+        raise HTTPException(status_code=404, detail="Borrow not found")
+
+    if borrow.status != BorrowStatus.active:
+        raise HTTPException(status_code=400, detail="Only active borrows can be renewed")
+
+    renewal_count = getattr(borrow, 'renewal_count', 0) or 0
+    if renewal_count >= 1:
+        raise HTTPException(status_code=400, detail="This borrow has already been renewed")
+
+    # Check waitlist
+    from sqlalchemy import func as sa_func
+    waitlist_count = await db.execute(
+        select(sa_func.count()).where(IndieEbookWaitlist.ebook_id == borrow.ebook_id)
+    )
+    if waitlist_count.scalar() > 0:
+        raise HTTPException(status_code=400, detail="Cannot renew: others are waiting for this book")
+
+    from datetime import timedelta
+    borrow.due_at = borrow.due_at + timedelta(days=DEFAULT_BORROW_DAYS)
+    if hasattr(borrow, 'renewal_count'):
+        borrow.renewal_count = renewal_count + 1
+    await db.commit()
+    await db.refresh(borrow)
+
+    # Hydrate metadata
+    meta = {}
+    if borrow.ebook and borrow.ebook.metislib_ebook_id:
+        try:
+            from ...services.metislib_client import get_metislib_client
+            client = get_metislib_client()
+            meta = await client.get_ebook(borrow.ebook.metislib_ebook_id)
+        except Exception:
+            pass
+
+    return ActiveBorrowResponse(
+        id=borrow.id,
+        ebook_id=borrow.ebook_id,
+        ebook_title=meta.get("title", "Unavailable"),
+        ebook_cover_url=meta.get("cover_url"),
+        author_pen_name=meta.get("author_name", "Unknown"),
+        borrowed_at=borrow.borrowed_at.isoformat(),
+        due_at=borrow.due_at.isoformat(),
+        access_token=borrow.access_token,
+        status=borrow.status.value if isinstance(borrow.status, BorrowStatus) else borrow.status,
+        download_count=borrow.download_count,
+        max_downloads=borrow.max_downloads,
+    )
+
+
+# -- Borrow History --------------------------------------------------------
+
+class HistoryBorrowResponse(BaseModel):
+    id: int
+    ebook_id: int
+    ebook_title: str
+    ebook_cover_url: str | None
+    author_pen_name: str
+    borrowed_at: str
+    returned_at: str | None
+    due_at: str
+    status: str
+    rating: int | None
+
+class PaginatedHistoryResponse(BaseModel):
+    items: list[HistoryBorrowResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+@router.get("/borrows/history", response_model=PaginatedHistoryResponse)
+async def get_borrow_history(
+    page: int = 1,
+    per_page: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get patron's past borrows (returned/expired) with metadata."""
+    import asyncio
+    from sqlalchemy import func as sa_func
+
+    # Count total
+    count_result = await db.execute(
+        select(sa_func.count()).where(
+            IndieEbookBorrow.user_id == current_user.id,
+            IndieEbookBorrow.status.in_([BorrowStatus.returned, BorrowStatus.expired]),
+        )
+    )
+    total = count_result.scalar() or 0
+
+    # Fetch page
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.ebook))
+        .where(
+            IndieEbookBorrow.user_id == current_user.id,
+            IndieEbookBorrow.status.in_([BorrowStatus.returned, BorrowStatus.expired]),
+        )
+        .order_by(IndieEbookBorrow.returned_at.desc().nullslast())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+    )
+    borrows = result.scalars().all()
+
+    # Batch-fetch metadata
+    metislib_ids = {b.ebook.metislib_ebook_id for b in borrows if b.ebook and b.ebook.metislib_ebook_id}
+    metadata_map: dict[int, dict] = {}
+    if metislib_ids:
+        try:
+            from ...services.metislib_client import get_metislib_client
+            client = get_metislib_client()
+
+            async def _fetch(mid: int) -> tuple[int, dict | None]:
+                try:
+                    return mid, await client.get_ebook(mid)
+                except Exception:
+                    return mid, None
+
+            results = await asyncio.gather(*[_fetch(mid) for mid in metislib_ids])
+            for mid, meta in results:
+                if meta:
+                    metadata_map[mid] = meta
+        except Exception:
+            pass
+
+    items = []
+    for b in borrows:
+        meta = metadata_map.get(b.ebook.metislib_ebook_id, {}) if b.ebook and b.ebook.metislib_ebook_id else {}
+        items.append(HistoryBorrowResponse(
+            id=b.id,
+            ebook_id=b.ebook_id,
+            ebook_title=meta.get("title", "Unavailable"),
+            ebook_cover_url=meta.get("cover_url"),
+            author_pen_name=meta.get("author_name", "Unknown"),
+            borrowed_at=b.borrowed_at.isoformat(),
+            returned_at=b.returned_at.isoformat() if b.returned_at else None,
+            due_at=b.due_at.isoformat(),
+            status=b.status.value if isinstance(b.status, BorrowStatus) else b.status,
+            rating=b.rating,
+        ))
+
+    return PaginatedHistoryResponse(items=items, total=total, page=page, per_page=per_page)
+
+
+# -- For You Recommendations -----------------------------------------------
+
+class ForYouItem(BaseModel):
+    type: str  # 'book'
+    item: dict
+    feed_reason: str
+    feed_reason_detail: str | None = None
+
+class ForYouFeedResponse(BaseModel):
+    items: list[ForYouItem]
+    total: int
+    page: int
+
+
+@router.get("/for-you", response_model=ForYouFeedResponse)
+async def get_for_you_feed(
+    page: int = 1,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Personalized recommendations based on borrow history genres."""
+    import asyncio
+    from collections import Counter
+
+    from ...services.metislib_client import get_metislib_client
+    client = get_metislib_client()
+    per_page = 12
+
+    # 1. Get user's borrow history (all borrows, not just active)
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.ebook))
+        .where(IndieEbookBorrow.user_id == current_user.id)
+        .order_by(IndieEbookBorrow.borrowed_at.desc())
+    )
+    borrows = result.scalars().all()
+
+    borrowed_metislib_ids: set[int] = set()
+    for b in borrows:
+        if b.ebook and b.ebook.metislib_ebook_id:
+            borrowed_metislib_ids.add(b.ebook.metislib_ebook_id)
+
+    # 2. If no borrow history, fall back to popular books
+    if not borrowed_metislib_ids:
+        try:
+            popular = await client.search_catalog(
+                filters={"source_type": "indie"}, per_page=per_page
+            )
+            items = [
+                ForYouItem(
+                    type="book",
+                    item=_to_feed_item(b),
+                    feed_reason="Popular in your library",
+                )
+                for b in (popular.get("items") or [])[:per_page]
+            ]
+            return ForYouFeedResponse(items=items, total=len(items), page=1)
+        except Exception as e:
+            logger.warning("For-you fallback to popular failed: %s", e)
+            return ForYouFeedResponse(items=[], total=0, page=1)
+
+    # 3. Fetch metadata for borrowed books to extract genres
+    async def _fetch_meta(mid: int) -> dict | None:
+        try:
+            return await client.get_ebook(mid)
+        except Exception:
+            return None
+
+    metas = await asyncio.gather(*[_fetch_meta(mid) for mid in borrowed_metislib_ids])
+    meta_map: dict[int, dict] = {}
+    for meta in metas:
+        if meta and isinstance(meta, dict) and "id" in meta:
+            meta_map[meta["id"]] = meta
+
+    # 4. Count genre frequency to find preferences
+    genre_counter: Counter[str] = Counter()
+    genre_exemplar: dict[str, str] = {}  # genre -> title of a book the user read
+    for mid in borrowed_metislib_ids:
+        meta = meta_map.get(mid)
+        if not meta:
+            continue
+        genre = meta.get("genre")
+        if genre:
+            g = genre.strip()
+            genre_counter[g] += 1
+            if g not in genre_exemplar:
+                genre_exemplar[g] = meta.get("title", "a book you read")
+
+    if not genre_counter:
+        # Borrowed books but none have genres -- fall back to popular
+        try:
+            popular = await client.search_catalog(
+                filters={"source_type": "indie"}, per_page=per_page
+            )
+            items = [
+                ForYouItem(
+                    type="book",
+                    item=_to_feed_item(b),
+                    feed_reason="Popular in your library",
+                )
+                for b in (popular.get("items") or [])[:per_page]
+                if b.get("id") not in borrowed_metislib_ids
+            ]
+            return ForYouFeedResponse(items=items, total=len(items), page=1)
+        except Exception:
+            return ForYouFeedResponse(items=[], total=0, page=1)
+
+    # 5. Search for books in the user's top genres (up to 3)
+    top_genres = [g for g, _ in genre_counter.most_common(3)]
+    all_candidates: list[ForYouItem] = []
+    seen_ids: set[int] = set()
+
+    for genre in top_genres:
+        try:
+            results = await client.search_catalog(
+                filters={"source_type": "indie", "genre": genre},
+                per_page=20,
+            )
+            exemplar_title = genre_exemplar.get(genre, "books you have read")
+            for book in results.get("items") or []:
+                bid = book.get("id")
+                if bid in borrowed_metislib_ids or bid in seen_ids:
+                    continue
+                seen_ids.add(bid)
+                reason_detail = "You enjoyed " + repr(exemplar_title) + " -- more " + genre + " for you"
+                all_candidates.append(
+                    ForYouItem(
+                        type="book",
+                        item=_to_feed_item(book),
+                        feed_reason="Because you read " + genre,
+                        feed_reason_detail=reason_detail,
+                    )
+                )
+        except Exception as e:
+            logger.warning("For-you genre search failed for %s: %s", genre, e)
+
+    # 6. Paginate
+    start = (page - 1) * per_page
+    end = start + per_page
+    page_items = all_candidates[start:end]
+
+    return ForYouFeedResponse(
+        items=page_items,
+        total=len(all_candidates),
+        page=page,
+    )
+
+
+def _to_feed_item(book: dict) -> dict:
+    """Convert a MetisLib catalog item to a feed item dict."""
+    title = book.get("title", "Untitled")
+    bid = book.get("id", 0)
+    safe_title = title.lower().replace(" ", "-")[:30] if title else "book"
+    slug = safe_title + "-" + str(bid)
+    return {
+        "id": bid,
+        "slug": slug,
+        "title": title,
+        "cover_url": book.get("cover_url"),
+        "author_pen_name": book.get("author_pen_name") or book.get("author_name", "Unknown"),
+    }
