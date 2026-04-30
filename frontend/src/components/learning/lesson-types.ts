@@ -20,6 +20,7 @@ export interface Lesson {
   content: unknown;
   estimated_minutes: number | null;
   sensory_notes: string | null;
+  facilitator_notes?: string | null;
   variants: LessonVariant[];
   quiz_questions: QuizQuestion[];
 }
