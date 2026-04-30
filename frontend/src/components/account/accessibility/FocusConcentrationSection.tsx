@@ -1,0 +1,47 @@
+import { Check, Focus, Heart } from 'lucide-react'
+import { useUnifiedAccessibility } from '../../../features/accessibility'
+import { CollapsibleSection, SettingToggle } from './controls'
+
+export function FocusConcentrationSection() {
+  const { settings, updateSetting } = useUnifiedAccessibility()
+
+  return (
+    <CollapsibleSection
+      title="Focus & Concentration"
+      description="Reduce distractions and help you stay on task"
+      icon={<Focus className="w-5 h-5" />}
+    >
+      <SettingToggle
+        label="Focus Mode"
+        description="Hide extra elements on the page so you can concentrate on what matters. Only the main content will be shown."
+        checked={settings.focusMode}
+        onChange={(checked) => updateSetting('focusMode', checked)}
+        icon={<Focus className="w-4 h-4" />}
+      />
+
+      <SettingToggle
+        label="Enhanced Focus"
+        description="Highlight the active element and dim the background to help you concentrate on one thing at a time."
+        checked={settings.enhancedFocus}
+        onChange={(checked) => updateSetting('enhancedFocus', checked)}
+        icon={<Focus className="w-4 h-4" />}
+      />
+
+      <SettingToggle
+        label="Break Reminders"
+        description="Get a gentle reminder to take a break every 30 minutes. This helps prevent hyperfocus and eye strain."
+        checked={settings.breakReminders}
+        onChange={(checked) => updateSetting('breakReminders', checked)}
+        icon={<Heart className="w-4 h-4" />}
+      />
+
+      <SettingToggle
+        label="Reduced Cognitive Load"
+        description="Simplify layouts and remove decorative elements to make it easier to process information."
+        checked={settings.reducedCognitiveLoad}
+        onChange={(checked) => updateSetting('reducedCognitiveLoad', checked)}
+        icon={<Check className="w-4 h-4" />}
+      />
+    </CollapsibleSection>
+  )
+}
