@@ -28,10 +28,10 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    ordered: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
+    ordered: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
     declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400',
+    cancelled: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
   }
   const labels: Record<string, string> = {
     pending: 'Pending Review',
@@ -168,23 +168,23 @@ export default function PurchaseRequestPage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BookOpen className="w-8 h-8 text-brand-600" />
           Suggest a Purchase
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           Can't find what you're looking for? Let us know and we'll consider adding it to our collection.
         </p>
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div className="flex border-b border-lsc-border dark:border-earth-700 mb-6">
         <button
           onClick={() => setActiveTab('request')}
           className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'request'
               ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+              : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}
         >
           <Send className="w-4 h-4 inline mr-2" />
@@ -195,7 +195,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
           className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'history'
               ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+              : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}
         >
           <Clock className="w-4 h-4 inline mr-2" />
@@ -205,10 +205,10 @@ export default function PurchaseRequestPage(): React.ReactElement {
 
       {/* New Request Form */}
       {activeTab === 'request' && (
-        <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Title <span className="text-red-500">*</span>
               </label>
               <input
@@ -219,12 +219,12 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 onChange={(e) => { setForm({ ...form, title: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
                 placeholder={t('placeholder.readingLogEntryForm.egTheGreatGatsby')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Author</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
               <input
                 type="text"
                 maxLength={255}
@@ -232,12 +232,12 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 onChange={(e) => { setForm({ ...form, author: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
                 placeholder={t('placeholder.readingLogEntryForm.egFScottFitzgerald')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ISBN</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
               <input
                 type="text"
                 maxLength={20}
@@ -245,16 +245,16 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 onChange={(e) => { setForm({ ...form, isbn: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
                 placeholder={t('placeholder.purchaseRequest.eg9780743273565')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Material Type</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Material Type</label>
               <select
                 value={form.material_type}
                 onChange={(e) => setForm({ ...form, material_type: e.target.value as RequestMaterialType })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               >
                 {MATERIAL_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
@@ -263,19 +263,19 @@ export default function PurchaseRequestPage(): React.ReactElement {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Publisher</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
               <input
                 type="text"
                 maxLength={255}
                 value={form.publisher}
                 onChange={(e) => setForm({ ...form, publisher: e.target.value })}
                 placeholder={t('placeholder.cashDrawer.optional')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Publication Year</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publication Year</label>
               <input
                 type="number"
                 min={1800}
@@ -283,12 +283,12 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 value={form.publication_year || ''}
                 onChange={(e) => setForm({ ...form, ...(e.target.value ? { publication_year: parseInt(e.target.value) } : {}) })}
                 placeholder={t('placeholder.cashDrawer.optional')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Why would you like us to get this?
               </label>
               <textarea
@@ -297,15 +297,15 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 value={form.patron_notes}
                 onChange={(e) => setForm({ ...form, patron_notes: e.target.value })}
                 placeholder={t('purchaseRequest.tellUsWhyYouD')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Duplicate warning */}
           {isCheckingDup && (
-            <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            <div className="flex items-center text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
               Checking our catalog...
             </div>
           )}
@@ -334,7 +334,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
               disabled={isSubmitting || !form.title.trim()}
               className="inline-flex items-center px-6 py-2.5 bg-brand-600 text-white font-medium rounded-lg hover:bg-brand-700 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+              {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
               Submit Request
             </button>
           </div>
@@ -345,14 +345,14 @@ export default function PurchaseRequestPage(): React.ReactElement {
       {activeTab === 'history' && (
         <div className="space-y-4">
           {isLoading ? (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <Loader2 className="w-8 h-8 mx-auto animate-spin mb-2" />
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Loader2 className="w-8 h-8 mx-auto motion-safe:animate-spin mb-2" />
               Loading your requests...
             </div>
           ) : requests.length === 0 ? (
             <div className="text-center py-12">
               <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
-              <p className="text-gray-500 dark:text-gray-400">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
               <button
                 onClick={() => setActiveTab('request')}
                 className="mt-3 text-brand-600 dark:text-brand-400 hover:underline text-sm font-medium"
@@ -363,17 +363,17 @@ export default function PurchaseRequestPage(): React.ReactElement {
           ) : (
             <>
               {requests.map((req) => (
-                <div key={req.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
+                <div key={req.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-1">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{req.title}</h3>
+                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{req.title}</h3>
                         <StatusBadge status={req.status} />
                       </div>
-                      {req.author && <p className="text-sm text-gray-600 dark:text-gray-400">by {req.author}</p>}
-                      {req.isbn && <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">ISBN: {req.isbn}</p>}
+                      {req.author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {req.author}</p>}
+                      {req.isbn && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">ISBN: {req.isbn}</p>}
                       {req.patron_notes && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 italic">"{req.patron_notes}"</p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2 italic">"{req.patron_notes}"</p>
                       )}
                       {req.decline_reason && (
                         <div className="mt-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
@@ -382,14 +382,14 @@ export default function PurchaseRequestPage(): React.ReactElement {
                           </p>
                         </div>
                       )}
-                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                         Submitted {new Date(req.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     {(req.status === 'pending' || req.status === 'under_review') && (
                       <button
                         onClick={() => handleCancelClick(req.id)}
-                        className="text-sm text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 transition-colors"
+                        className="text-sm text-lsc-dark/60 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
                         title="Cancel request"
                       >
                         <X className="w-5 h-5" />
@@ -409,7 +409,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                   >
                     Previous
                   </button>
-                  <span className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  <span className="px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Page {page} of {Math.ceil(totalRequests / 20)}
                   </span>
                   <button

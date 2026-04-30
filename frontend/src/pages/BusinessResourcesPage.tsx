@@ -32,7 +32,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             <BookOpen aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Library Services</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Library Services</h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Free with your library card</p>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <Users aria-hidden="true" className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Local & Regional Resources</h2>
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Local & Regional Resources</h2>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Organizations and programs in your area</p>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 key={category.category}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
               >
-                <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">{category.title}</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">{category.title}</h3>
                 <ul className="space-y-2">
                   {category.links.map((link) => (
                     <li key={link.name}>
@@ -108,7 +108,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             <Monitor aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Federal Resources</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Federal Resources</h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">National programs available to all businesses</p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
 
       {/* CTA */}
       <div className="mt-10 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Have a specific question? A librarian can help you find what you need.
         </p>
         <Link

@@ -15,7 +15,7 @@ interface CampaignViewModalProps {
 export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps): React.ReactElement {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {campaign.name}
@@ -24,7 +24,7 @@ export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps)
             onClick={onClose}
             className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
 
@@ -102,7 +102,7 @@ export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps)
             <div>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Content Preview</p>
               <div
-                className="bg-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg p-4 prose dark:prose-invert max-w-none"
+                className="bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg p-4 prose dark:prose-invert max-w-none"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(campaign.content) }}
               />
             </div>

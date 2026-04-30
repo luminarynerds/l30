@@ -38,7 +38,7 @@ function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) =>
   return (
     <tr className="border-b border-earth-100 dark:border-earth-700">
       <td className="px-4 py-3">
-        <div className="font-medium text-earth-900 dark:text-earth-50">{club.name}</div>
+        <div className="font-medium text-lsc-dark dark:text-lsc-cream">{club.name}</div>
         {club.description && (
           <div className="text-sm text-earth-600 dark:text-earth-400 line-clamp-1">{club.description}</div>
         )}
@@ -67,7 +67,7 @@ function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) =>
       <td className="px-4 py-3">
         <button
           onClick={() => onEdit(club)}
-          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           title="Edit"
           aria-label="Edit book club"
         >
@@ -100,7 +100,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <BookOpen className="w-6 h-6" aria-hidden="true" />
               Book Club Management
             </h1>
@@ -110,7 +110,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
           </div>
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-gold text-white rounded-lg text-sm font-medium hover:bg-lsc-gold/90 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
             aria-label="Create new book club"
           >
             <Plus className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading book clubs">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-gold" />
           </div>
         ) : clubs.length === 0 ? (
           <div className="text-center py-16 text-earth-600 dark:text-earth-400">
@@ -128,7 +128,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
             <p>No book clubs yet.</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
             <table className="w-full text-left">
               <thead className="bg-earth-50 dark:bg-earth-900">
                 <tr>

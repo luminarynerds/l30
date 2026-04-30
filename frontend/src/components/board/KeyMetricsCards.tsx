@@ -42,7 +42,7 @@ export function KeyMetricsCards({ data }: { data: ReportStats }) {
       {metrics.map((metric) => (
         <div
           key={metric.label}
-          className={`${metric.bgColor} rounded-lg p-4 border border-earth-200 dark:border-earth-700`}
+          className={`${metric.bgColor} rounded-lg p-4 border border-lsc-border dark:border-earth-700`}
         >
           <div className="flex items-center justify-between mb-2">
             <metric.icon className={`w-5 h-5 ${metric.color}`} />
@@ -50,8 +50,8 @@ export function KeyMetricsCards({ data }: { data: ReportStats }) {
               <TrendBadge value={metric.trend} />
             )}
           </div>
-          <p className="text-2xl font-bold text-earth-900 dark:text-white">{metric.value}</p>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{metric.label}</p>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{metric.value}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{metric.label}</p>
         </div>
       ))}
     </div>

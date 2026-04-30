@@ -48,11 +48,11 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
         <div className="flex items-start gap-3">
           {getEmergencyIcon(alert.emergency_type)}
           <div>
-            <h4 className="font-semibold capitalize">{alert.emergency_type.replace(/_/g, ' ')}</h4>
+            <h4 className="font-serif font-semibold capitalize">{alert.emergency_type.replace(/_/g, ' ')}</h4>
             <p className="text-sm opacity-75">{alert.location}</p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2 py-1 bg-white dark:bg-earth-800/50 rounded">
+        <span className="text-xs font-semibold px-2 py-1 bg-lsc-white dark:bg-earth-800/50 rounded">
           {new Date(alert.created_at).toLocaleTimeString()}
         </span>
       </div>
@@ -98,7 +98,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
       </div>
 
       {showResolve && (
-        <div className="mt-3 p-3 bg-white dark:bg-earth-800/50 rounded space-y-2">
+        <div className="mt-3 p-3 bg-lsc-white dark:bg-earth-800/50 rounded space-y-2">
           <button
             onClick={() => resolveMutation.mutate('stabilized')}
             className="w-full bg-yellow-600 text-white py-1 rounded hover:bg-yellow-700 text-sm"
@@ -128,7 +128,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
       )}
 
       {showPackage && responsePackage && (
-        <div className="mt-3 space-y-3 text-sm bg-white dark:bg-earth-800/50 p-3 rounded">
+        <div className="mt-3 space-y-3 text-sm bg-lsc-white dark:bg-earth-800/50 p-3 rounded">
           {responsePackage.patron_medical_info && (
             <div className="border-b pb-2">
               <h5 className="font-semibold mb-1">⚠️ Patron Medical Info:</h5>

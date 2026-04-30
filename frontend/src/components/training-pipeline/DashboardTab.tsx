@@ -10,7 +10,7 @@ import { StatCard, ProgressBar } from './training-primitives'
 export function DashboardTab({ training, pipeline, readiness, loading }: {
   training: TrainingStats | null; pipeline: PipelineStats | null; readiness: Record<string, ReadinessResult>; loading: boolean
 }) {
-  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
   if (!training || !pipeline) return null
 
   const domains = Object.keys(training.by_persona)
@@ -31,7 +31,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
       {/* Per-persona breakdown */}
       {domains.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Users className="w-4 h-4" /> Per-Persona Breakdown
           </h3>
           <div className="overflow-x-auto">
@@ -67,7 +67,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
 
       {/* Readiness meters */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Zap className="w-4 h-4" /> Fine-Tuning Readiness
         </h3>
         {Object.keys(readiness).length === 0 ? (
@@ -91,7 +91,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
       {/* Source breakdown */}
       {sources.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
             <BarChart3 className="w-4 h-4" /> Source Breakdown
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

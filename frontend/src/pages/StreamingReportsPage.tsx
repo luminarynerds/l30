@@ -78,7 +78,7 @@ export default function StreamingReportsPage() {
   if (!user || !['staff', 'admin', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.youDonTHavePermission')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('streamingReports.youDonTHavePermission')}</p>
       </div>
     )
   }
@@ -87,13 +87,13 @@ export default function StreamingReportsPage() {
     <AdminShell title="Collection Development Report">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div></div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="text-sm text-earth-600 dark:text-earth-300">From:</label>
+                <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From:</label>
                 <input
                   type="date"
                   value={startDate}
@@ -102,7 +102,7 @@ export default function StreamingReportsPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-sm text-earth-600 dark:text-earth-300">To:</label>
+                <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To:</label>
                 <input
                   type="date"
                   value={endDate}
@@ -174,8 +174,8 @@ export default function StreamingReportsPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Most Watched Titles */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <Film className="w-5 h-5 text-blue-600" />
                   Most Watched Titles
                 </h3>
@@ -186,24 +186,24 @@ export default function StreamingReportsPage() {
                       className="flex items-center justify-between py-2 border-b last:border-0"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-sm text-earth-600 dark:text-earth-300 w-6">#{index + 1}</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-6">#{index + 1}</span>
                         <div>
-                          <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{title.title}</p>
-                          <p className="text-xs text-earth-600 dark:text-earth-300">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{title.title}</p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {title.service && formatServiceName(title.service as StreamingService)} •{' '}
                             {title.content_type && formatContentType(title.content_type as StreamingContentType)}
                           </p>
                         </div>
                       </div>
-                      <span className="font-semibold text-earth-900 dark:text-earth-50">{title.checkouts}</span>
+                      <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{title.checkouts}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Cost by Service */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <PieChart className="w-5 h-5 text-green-600" />
                   Cost Analysis by Service
                 </h3>
@@ -218,10 +218,10 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={service} className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-earth-900 dark:text-earth-50">
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {formatServiceName(service as StreamingService)}
                           </span>
-                          <span className="text-earth-600 dark:text-earth-300">${cost.toLocaleString()}</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">${cost.toLocaleString()}</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -231,7 +231,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-300">
+                        <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span>{percentage.toFixed(1)}% of total</span>
                           <span>${costPerCheckout.toFixed(2)} per checkout</span>
                         </div>
@@ -242,8 +242,8 @@ export default function StreamingReportsPage() {
               </div>
 
               {/* Most Watched Genres */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <Headphones className="w-5 h-5 text-purple-600" />
                   Popular Genres
                 </h3>
@@ -255,8 +255,8 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={index} className="space-y-1">
                         <div className="flex justify-between text-sm">
-                          <span className="font-medium text-earth-900 dark:text-earth-50">{genre.genre}</span>
-                          <span className="text-earth-600 dark:text-earth-300">{genre.checkouts}</span>
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{genre.genre}</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{genre.checkouts}</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -271,8 +271,8 @@ export default function StreamingReportsPage() {
               </div>
 
               {/* Content Type Breakdown */}
-              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-orange-600" />
                   Content Type Distribution
                 </h3>
@@ -289,10 +289,10 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={type.content_type} className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-earth-900 dark:text-earth-50">
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {formatContentType(type.content_type as StreamingContentType)}
                           </span>
-                          <span className="text-earth-600 dark:text-earth-300">{type.checkouts} checkouts</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{type.checkouts} checkouts</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -300,7 +300,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-300">
+                        <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span>{percentage.toFixed(1)}%</span>
                           <span>${cost.toFixed(2)} total</span>
                         </div>
@@ -312,8 +312,8 @@ export default function StreamingReportsPage() {
             </div>
 
             {/* Patron Engagement */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-600" />
                 Patron Engagement by Service
               </h3>
@@ -324,11 +324,11 @@ export default function StreamingReportsPage() {
                     className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 flex items-center justify-between"
                   >
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {formatServiceName(service as StreamingService)}
                       </p>
-                      <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{patrons}</p>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">unique patrons</p>
+                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{patrons}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">unique patrons</p>
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -348,7 +348,7 @@ export default function StreamingReportsPage() {
 
             {/* Insights */}
             <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-              <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
+              <h3 className="font-serif font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-300">
                 <div className="flex items-start gap-2">
                   <TrendingUp className="w-5 h-5 mt-0.5 flex-shrink-0" />
@@ -404,9 +404,9 @@ export default function StreamingReportsPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.noDataAvailableForThe')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('streamingReports.noDataAvailableForThe')}</p>
           </div>
         )}
       </div>
@@ -434,14 +434,14 @@ function SummaryCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{label}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{value}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
         </div>
       </div>
     </div>

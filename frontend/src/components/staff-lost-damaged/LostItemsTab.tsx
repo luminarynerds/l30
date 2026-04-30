@@ -43,7 +43,7 @@ export function LostItemsTab({
         <select
           value={lostStatusFilter}
           onChange={(e) => setLostStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="reported">Reported</option>
@@ -55,7 +55,7 @@ export function LostItemsTab({
         <select
           value={lostTypeFilter}
           onChange={(e) => setLostTypeFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Types</option>
           <option value="lost_by_patron">Lost by Patron</option>
@@ -81,7 +81,7 @@ export function LostItemsTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Patron</th>
                   <th className="px-4 py-3 font-medium">Type</th>
@@ -129,7 +129,7 @@ export function LostItemsTab({
                             </button>
                             <button
                               onClick={() => { setSelectedLostItem(item); setShowWriteOffModal(true) }}
-                              className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
+                              className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
                               title="Write Off"
                             >
                               <Archive className="w-4 h-4" />
@@ -144,14 +144,14 @@ export function LostItemsTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
             <FileX className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.lostItemsTab.noLostItemsFound')}</p>
           </div>
         )}
       </div>
       {lostItemsData && (
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Showing {lostItemsData.items.length} of {lostItemsData.total} items
         </div>
       )}

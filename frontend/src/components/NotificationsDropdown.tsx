@@ -274,11 +274,11 @@ export default function NotificationsDropdown({ className, variant }: Notificati
         <div
           role="menu"
           aria-label={t('aria.notificationsDropdown.notifications')}
-          className="absolute top-full mt-2 right-0 w-[calc(100vw-2rem)] max-w-sm sm:max-w-[384px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
+          className="absolute top-full mt-2 right-0 w-[calc(100vw-2rem)] max-w-sm sm:max-w-[384px] bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('notificationsDropdown.notifications')}</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('notificationsDropdown.notifications')}</h2>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
@@ -322,7 +322,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                         className={clsx(
                           'w-full text-left px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
                           notification.is_read
-                            ? 'bg-white dark:bg-earth-900 hover:bg-lsc-cream/50 dark:hover:bg-earth-800'
+                            ? 'bg-lsc-white dark:bg-earth-900 hover:bg-lsc-cream/50 dark:hover:bg-earth-800'
                             : 'bg-lsc-cream/30 dark:bg-earth-800/50 hover:bg-lsc-cream/60 dark:hover:bg-earth-800'
                         )}
                       >

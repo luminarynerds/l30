@@ -94,7 +94,7 @@ export function FormatPicker({
                 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-earth-500'
-                  : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
+                  : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
               )}
             >
               <Icon aria-hidden="true" className="w-4 h-4" />
@@ -138,7 +138,7 @@ export function FormatPicker({
 
               <Icon className={clsx(
                 'w-6 h-6',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )} />
 
               <span className={clsx(
@@ -150,7 +150,7 @@ export function FormatPicker({
 
               <span className={clsx(
                 'text-xs text-center',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )}>
                 {config.description}
               </span>

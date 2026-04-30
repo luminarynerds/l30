@@ -40,11 +40,11 @@ export function CreateSessionModal({
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
-        role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-lg mx-4 p-6"
+        role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 id="attendance-session-title" className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
+          <h2 id="attendance-session-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">New Attendance Session</h2>
           <button onClick={onClose} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>
@@ -65,30 +65,30 @@ export function CreateSessionModal({
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Session Name *</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Session Name *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={tHook('placeholder.attendanceTracking.egSummerReadingKickoff')}
               required
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date *</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Date *</label>
             <input
               type="date"
               value={sessionDate}
               onChange={(e) => setSessionDate(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Event Cost (for ROI tracking)
             </label>
             <input
@@ -98,12 +98,12 @@ export function CreateSessionModal({
               placeholder={tHook('placeholder.staff.000')}
               min="0"
               step="0.01"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <input
                 type="checkbox"
                 checked={headCountMode}
@@ -112,7 +112,7 @@ export function CreateSessionModal({
               />
               Head count mode (large events)
             </label>
-            <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <input
                 type="checkbox"
                 checked={surveyEnabled}
@@ -125,13 +125,13 @@ export function CreateSessionModal({
 
           {surveyEnabled && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Survey Link</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Survey Link</label>
               <input
                 type="url"
                 value={surveyLink}
                 onChange={(e) => setSurveyLink(e.target.value)}
                 placeholder={tHook('placeholder.attendanceTracking.httpsformsexamplecomsurvey')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           )}
@@ -140,7 +140,7 @@ export function CreateSessionModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
             >
               Cancel
             </button>
@@ -149,7 +149,7 @@ export function CreateSessionModal({
               disabled={!name.trim() || createMutation.isPending}
               className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
             >
-              {createMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+              {createMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Plus size={14} />}
               Create Session
             </button>
           </div>

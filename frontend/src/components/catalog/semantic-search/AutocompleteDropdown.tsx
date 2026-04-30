@@ -22,15 +22,15 @@ export function AutocompleteDropdown({
 
   return (
     <div
-      className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
+      className="absolute z-50 w-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
       role="listbox"
       aria-label={t('aria.headerSearch.searchSuggestions')}
     >
       <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
-        <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           {loading ? (
             <>
-              <Loader2 className="w-3 h-3 animate-spin" />
+              <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
               Finding suggestions...
             </>
           ) : (
@@ -45,12 +45,12 @@ export function AutocompleteDropdown({
           className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
           aria-label={t('aria.semanticSearch.closeSuggestions')}
         >
-          <X className="w-3 h-3 text-earth-600 dark:text-earth-300" />
+          <X className="w-3 h-3 text-lsc-dark/70 dark:text-lsc-cream/70" />
         </button>
       </div>
       {loading && suggestions.length === 0 && (
-        <div className="p-4 text-center text-xs text-earth-600 dark:text-earth-300">
-          <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" />
+        <div className="p-4 text-center text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin inline-block mr-2" />
           Searching catalog for matches...
         </div>
       )}
@@ -65,15 +65,15 @@ export function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+              <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={s.title}>
+            <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={s.title}>
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={s.author}>{s.author}</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={s.author}>{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">

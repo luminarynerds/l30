@@ -30,7 +30,7 @@ const CONFIG: Record<ComplianceStatus, { icon: typeof CheckCircle; label: string
     icon: Info,
     label: 'Informational',
     ariaLabel: 'No action needed, view only',
-    classes: 'bg-earth-50 text-earth-600 border-earth-200 dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
+    classes: 'bg-earth-50 text-earth-600 border-lsc-border dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
   },
 }
 

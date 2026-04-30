@@ -28,7 +28,7 @@ export function SecurityTab({
   return (
     <div className="space-y-6">
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4" />Simulate Security Gate Alert
         </h3>
         <div className="grid md:grid-cols-2 gap-4">
@@ -80,7 +80,7 @@ export function SecurityTab({
 
       {securityAlerts.length > 0 && (
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Simulated Alerts</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Simulated Alerts</h3>
           <div className="space-y-2">
             {securityAlerts.slice(0, 10).map((alert, idx) => (
               <div key={idx} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl p-3">

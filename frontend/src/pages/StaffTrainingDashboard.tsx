@@ -365,7 +365,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     const styles = {
       completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-cream/70',
       in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light',
-      not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/80',
+      not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/70',
       overdue: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
     };
     const labels = { completed: 'Completed', in_progress: 'In Progress', not_started: 'Not Started', overdue: 'Overdue' };
@@ -411,7 +411,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
                 activeTab === 'courses'
                   ? 'text-lsc-orange border-lsc-orange'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
               )}
             >
               <BookOpen aria-hidden="true" className="w-4 h-4" />
@@ -423,7 +423,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
                 activeTab === 'skills'
                   ? 'text-lsc-orange border-lsc-orange'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
               )}
             >
               <Award aria-hidden="true" className="w-4 h-4" />
@@ -504,7 +504,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <p className={clsx('text-3xl font-bold mt-1', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.overdueCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-xl flex items-center justify-center', kpis.overdueCount > 0 ? 'bg-red-100 dark:bg-red-900/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
-                  <AlertTriangle className={clsx('w-5 h-5', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/80')} />
+                  <AlertTriangle className={clsx('w-5 h-5', kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70')} />
                 </div>
               </div>
             </div>
@@ -516,7 +516,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                   <p className={clsx('text-3xl font-bold mt-1', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream')}>{isLoading ? '-' : kpis.dueSoonCount}</p>
                 </div>
                 <div className={clsx('w-10 h-10 rounded-xl flex items-center justify-center', kpis.dueSoonCount > 0 ? 'bg-lsc-cream dark:bg-lsc-dark/30' : 'bg-lsc-cream dark:bg-lsc-brown')}>
-                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/80')} />
+                  <Clock className={clsx('w-5 h-5', kpis.dueSoonCount > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70')} />
                 </div>
               </div>
             </div>
@@ -536,13 +536,13 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
           {alerts.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Action Required
               </h2>
               <div className="space-y-2">
                 {alerts.map(alert => (
-                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-earth-200 dark:border-earth-800')}>
+                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-border dark:border-earth-800')}>
                     <div className="flex items-center gap-3">
                       {alert.type === 'overdue' ? <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" /> : <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
                       <div>
@@ -584,11 +584,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <table className="w-full">
                 <thead>
                   <tr className="bg-lsc-cream dark:bg-lsc-brown/50">
-                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('title')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('title') } }} scope="col" aria-sort={sortField === 'title' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Training <SortIcon field="title" /></th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('status')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('status') } }} scope="col" aria-sort={sortField === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Status <SortIcon field="status" /></th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('progress')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('progress') } }} scope="col" aria-sort={sortField === 'progress' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Progress <SortIcon field="progress" /></th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('enrolled_at')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('enrolled_at') } }} scope="col" aria-sort={sortField === 'enrolled_at' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Enrolled <SortIcon field="enrolled_at" /></th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80" scope="col">Due Date</th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('title')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('title') } }} scope="col" aria-sort={sortField === 'title' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Training <SortIcon field="title" /></th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('status')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('status') } }} scope="col" aria-sort={sortField === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Status <SortIcon field="status" /></th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('progress')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('progress') } }} scope="col" aria-sort={sortField === 'progress' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Progress <SortIcon field="progress" /></th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream" tabIndex={0} role="button" onClick={() => handleSort('enrolled_at')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('enrolled_at') } }} scope="col" aria-sort={sortField === 'enrolled_at' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>Enrolled <SortIcon field="enrolled_at" /></th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70" scope="col">Due Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -621,15 +621,15 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                               <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden max-w-[100px]">
                                 <div className={clsx('h-full rounded-full transition-all', isCompleted ? 'bg-lsc-orange dark:bg-sage-400' : 'bg-lsc-orange dark:bg-lsc-orange-light')} style={{ width: `${course.progress_percentage}%` }} />
                               </div>
-                              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-10">{course.progress_percentage}%</span>
+                              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-10">{course.progress_percentage}%</span>
                             </div>
                           </td>
-                          <td className="px-4 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{new Date(course.enrollment.enrolled_at).toLocaleDateString()}</td>
+                          <td className="px-4 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(course.enrollment.enrolled_at).toLocaleDateString()}</td>
                           <td className="px-4 py-4 text-sm">
                             {isCompleted ? (
                               <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light"><CheckCircle2 className="w-4 h-4" />Done</span>
                             ) : (
-                              <span className={clsx(dueDate < new Date() ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/80')}>{dueDate.toLocaleDateString()}</span>
+                              <span className={clsx(dueDate < new Date() ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70')}>{dueDate.toLocaleDateString()}</span>
                             )}
                           </td>
                         </tr>
@@ -642,7 +642,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Completion Timeline
             </h2>
@@ -653,7 +653,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 {completionTimeline.map((month, index) => (
                   <div key={index} className="flex-1 flex flex-col items-center">
                     <div className="w-full max-w-[40px] bg-lsc-orange dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300" style={{ height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px', minHeight: month.count > 0 ? '20px' : '4px' }} title={`${month.count} completed`} />
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 text-center">{month.label}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center">{month.label}</p>
                     {month.count > 0 && <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">{month.count}</p>}
                   </div>
                 ))}
@@ -670,20 +670,20 @@ export default function StaffTrainingDashboard(): React.ReactElement {
 
           {/* Available Courses */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Available Courses
             </h2>
             {allCoursesLoading ? (
               <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
             ) : availableCourses.length === 0 ? (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">{t('staffTrainingDashboard.youAreEnrolledInAll')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('staffTrainingDashboard.youAreEnrolledInAll')}</p>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {availableCourses.map((course: CourseListItem) => (
                   <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-earth-400 dark:hover:border-lsc-orange transition-colors">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3" title={course.description || "No description"}>{course.description || "No description"}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mb-3" title={course.description || "No description"}>{course.description || "No description"}</p>
                     <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       <span>{course.lesson_count} lessons</span>
                       <span>{course.estimated_minutes || 0} min</span>

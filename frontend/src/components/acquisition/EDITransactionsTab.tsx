@@ -331,7 +331,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             aria-hidden="true"
             className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4"
           />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
             No EDI transactions found
           </p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
@@ -344,25 +344,25 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     PO#
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Direction
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Actions
                   </th>
                 </tr>
@@ -373,13 +373,13 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     key={tx.id}
                     className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30"
                   >
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                       {formatDate(tx.created_at)}
                     </td>
                     <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                       {tx.vendor_name || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                       {tx.po_number || "-"}
                     </td>
                     <td className="px-4 py-3">
@@ -388,7 +388,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <span className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {tx.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-600" />
                         ) : (
@@ -408,7 +408,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleViewDetail(tx.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
                           aria-label={`View transaction ${tx.id}`}
                         >
                           <Eye aria-hidden="true" className="w-3.5 h-3.5" />
@@ -622,7 +622,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "parsed"
                               ? "bg-lsc-orange text-white"
-                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
                           }`}
                         >
                           Parsed Data
@@ -632,7 +632,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "raw"
                               ? "bg-lsc-orange text-white"
-                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
                           }`}
                         >
                           Raw Message
@@ -673,7 +673,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     )}
                     <button
                       onClick={closeDetail}
-                      className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl text-sm font-medium"
+                      className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl text-sm font-medium"
                     >
                       Close
                     </button>

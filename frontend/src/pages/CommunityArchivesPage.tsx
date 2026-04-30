@@ -219,7 +219,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Help preserve our community's history. Share photographs, documents, and memories from local life.
         </p>
       </div>
@@ -264,7 +264,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           How to Submit Your Materials
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           The process is straightforward. Click each step below to learn more.
         </p>
 
@@ -349,7 +349,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Recently Published
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Browse items our community has shared. {stats.published_submissions} items published so far.
           </p>
           {isLoadingSubmissions ? (
@@ -366,7 +366,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
                       <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={submission.title}>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={submission.title}>
                         {submission.title}
                       </h3>
                       <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -427,8 +427,8 @@ export default function CommunityArchivesPage(): React.ReactElement {
       </div>
 
       {/* Contact Info */}
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 space-y-3">
-        <h3 className="font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 space-y-3">
+        <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <AlertCircle className="w-5 h-5" aria-hidden="true" />
           Questions?
         </h3>

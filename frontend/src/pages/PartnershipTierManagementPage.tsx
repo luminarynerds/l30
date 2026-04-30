@@ -32,7 +32,7 @@ interface UpgradeRequest {
 
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
-  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream',
   GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-200',
   PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
@@ -171,10 +171,10 @@ export default function PartnershipTierManagementPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Partnership Tier Management
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage school partnership tiers and benefits
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition ${
               view === 'tiers'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Partnership Tiers
@@ -196,7 +196,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition ${
               view === 'schools'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Schools & Tiers
@@ -206,7 +206,7 @@ export default function PartnershipTierManagementPage() {
             className={`px-6 py-3 rounded-lg font-medium transition relative ${
               view === 'requests'
                 ? 'bg-earth-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             Upgrade Requests
@@ -227,16 +227,16 @@ export default function PartnershipTierManagementPage() {
                   key={tier.name}
                   className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.name]}`}
                 >
-                  <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">{tier.name}</h3>
-                  <p className="text-sm text-earth-700 dark:text-earth-200 mb-4">{tier.description}</p>
+                  <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{tier.name}</h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{tier.description}</p>
                   {tier.pricing && (
-                    <p className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">{tier.pricing}</p>
+                    <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{tier.pricing}</p>
                   )}
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Benefits:</h4>
+                    <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Benefits:</h4>
                     <ul className="space-y-1">
                       {tier.benefits.map((benefit, idx) => (
-                        <li key={idx} className="text-sm text-earth-700 dark:text-earth-200 flex items-start">
+                        <li key={idx} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start">
                           <span className="mr-2">✓</span>
                           <span>{benefit}</span>
                         </li>
@@ -251,27 +251,27 @@ export default function PartnershipTierManagementPage() {
 
         {/* Schools & Tiers View */}
         {view === 'schools' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-300">Loading schools...</div>
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">Loading schools...</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         School Name
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Current Tier
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Joined
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Benefits
                       </th>
-                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Actions
                       </th>
                     </tr>
@@ -282,16 +282,16 @@ export default function PartnershipTierManagementPage() {
                         key={school.schoolId}
                         className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{school.schoolName}</td>
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{school.schoolName}</td>
                         <td className="px-6 py-4">
                           <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[school.currentTier]}`}>
                             {school.currentTier}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {new Date(school.joinedAt).toLocaleDateString()}
                         </td>
-                        <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
+                        <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {school.benefits.length} benefits
                         </td>
                         <td className="px-6 py-4 text-right">
@@ -316,29 +316,29 @@ export default function PartnershipTierManagementPage() {
 
         {/* Upgrade Requests View */}
         {view === 'requests' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {upgradeRequests.length === 0 ? (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 No upgrade requests at this time
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         School
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Requested Tier
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Date
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Actions
                       </th>
                     </tr>
@@ -349,13 +349,13 @@ export default function PartnershipTierManagementPage() {
                         key={request.schoolId}
                         className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.schoolName}</td>
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{request.schoolName}</td>
                         <td className="px-6 py-4">
                           <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[request.requestedTier]}`}>
                             {request.requestedTier}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4">
@@ -401,23 +401,23 @@ export default function PartnershipTierManagementPage() {
         {/* Upgrade Modal */}
         {showUpgradeModal && selectedSchool && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Upgrade Tier for {selectedSchool.schoolName}
               </h2>
 
-              <p className="text-earth-600 dark:text-earth-300 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 Current tier: <span className="font-semibold">{selectedSchool.currentTier}</span>
               </p>
 
               <div className="mb-6">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   Select New Tier
                 </label>
                 <select
                   value={selectedNewTier}
                   onChange={(e) => setSelectedNewTier(e.target.value)}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                 >
                   <option value="">-- Choose a tier --</option>
                   {tiers.map((tier) => (
@@ -435,7 +435,7 @@ export default function PartnershipTierManagementPage() {
                     setSelectedSchool(null)
                     setSelectedNewTier('')
                   }}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Cancel
                 </button>

@@ -131,14 +131,14 @@ export function IssuesTab({ series }: IssuesTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Issues</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Issues</h2>
         <div className="flex gap-2">
           <button onClick={() => { setShowQuickAdd(!showQuickAdd); setShowForm(false) }}
-            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showQuickAdd ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-green-600 text-white hover:bg-green-700"}`}>
+            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showQuickAdd ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-green-600 text-white hover:bg-green-700"}`}>
             <ArrowRight className="w-4 h-4" /> Quick Add
           </button>
           <button onClick={() => { setShowForm(!showForm); setShowQuickAdd(false) }}
-            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showForm ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
+            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-orange text-white hover:bg-lsc-orange/90"}`}>
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showForm ? "Cancel" : "Full Entry"}
           </button>
@@ -147,11 +147,11 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Quick Add Form */}
       {showQuickAdd && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
-          <h3 className="font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
+          <h3 className="font-serif font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
               <select value={quickForm.series_id}
                 onChange={e => setQuickForm(prev => ({ ...prev, series_id: e.target.value ? Number(e.target.value) : "" }))}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
@@ -160,35 +160,35 @@ export function IssuesTab({ series }: IssuesTabProps) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Number *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Issue Number *</label>
               <input type="text" value={quickForm.issue_number}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_number: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.eg11aAnnual')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Catalog Item ID *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Catalog Item ID *</label>
               <input type="number" value={quickForm.catalog_item_id}
                 onChange={e => setQuickForm(prev => ({ ...prev, catalog_item_id: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.catalogItemId')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Title</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Issue Title</label>
               <input type="text" value={quickForm.issue_title}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_title: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.optionalStoryTitle')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">ISBN</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
               <input type="text" value={quickForm.isbn}
                 onChange={e => setQuickForm(prev => ({ ...prev, isbn: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.978')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Count</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Page Count</label>
               <input type="number" value={quickForm.page_count}
                 onChange={e => setQuickForm(prev => ({ ...prev, page_count: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.eg32')}
@@ -197,7 +197,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
           </div>
           <button onClick={handleQuickAdd} disabled={isSaving}
             className="mt-4 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Quick Add Issue
           </button>
         </div>
@@ -205,79 +205,79 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Full Issue Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
-          <h3 className="font-semibold mb-4">Create Issue (Full Entry)</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+          <h3 className="font-serif font-semibold mb-4">Create Issue (Full Entry)</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
               <select value={form.series_id || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { series_id: Number(e.target.value) } : {}) }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
                 <option value="">Select a series...</option>
                 {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Number *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Issue Number *</label>
               <input type="text" value={form.issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, issue_number: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.eg11aAnnual')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Catalog Item ID *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Catalog Item ID *</label>
               <input type="number" value={form.catalog_item_id || ""}
                 onChange={e => setForm(prev => ({ ...prev, catalog_item_id: Number(e.target.value) }))}
                 placeholder={t('placeholder.issuesTab.catalogItemId')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Title</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Issue Title</label>
               <input type="text" value={form.issue_title || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { issue_title: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.storyArcTitle')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Variant Designation</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Variant Designation</label>
               <input type="text" value={form.variant_designation || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { variant_designation: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.egABDirectors')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Cover Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Cover Date</label>
               <input type="text" value={form.cover_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { cover_date: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.egJanuary2024')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">ISBN</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
               <input type="text" value={form.isbn || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { isbn: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.978')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">UPC Code</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">UPC Code</label>
               <input type="text" value={form.upc_code || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { upc_code: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.upcBarcode')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Count</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Page Count</label>
               <input type="number" value={form.page_count || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { page_count: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.issuesTab.eg32')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Rating</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Rating</label>
               <select value={form.rating || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { rating: e.target.value } : {}) }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
                 <option value="">Not Rated</option>
                 <option value="All Ages">All Ages</option>
                 <option value="T">T - Teen</option>
@@ -288,11 +288,11 @@ export function IssuesTab({ series }: IssuesTabProps) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Crossover Event</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Crossover Event</label>
               <input type="text" value={form.crossover_event || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event: e.target.value } : {}) }))}
                 placeholder={t('placeholder.issuesTab.egSecretWarsCivil')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -322,17 +322,17 @@ export function IssuesTab({ series }: IssuesTabProps) {
               </label>
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Story Synopsis</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Story Synopsis</label>
               <textarea value={form.story_synopsis || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { story_synopsis: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.issuesTab.summaryOfTheStory')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
           </div>
           <button onClick={handleCreateIssue} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Issue
           </button>
         </div>
@@ -340,44 +340,44 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Series Filter */}
       <div className="flex gap-3 items-center">
-        <label className="text-sm font-medium text-earth-700 dark:text-earth-200">Filter by Series:</label>
+        <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Filter by Series:</label>
         <select value={selectedSeriesId}
           onChange={e => setSelectedSeriesId(e.target.value ? Number(e.target.value) : "")}
-          className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm">
+          className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm">
           <option value="">All series</option>
           {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
         {selectedSeriesId && (
-          <span className="text-sm text-earth-600 dark:text-earth-300">{issues.length} issues</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{issues.length} issues</span>
         )}
       </div>
 
       {/* Issues List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
       ) : !selectedSeriesId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           Select a series above to view its issues.
         </div>
       ) : issues.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           No issues for this series yet.
         </div>
       ) : (
         <div className="space-y-2">
           {issues.map(issue => (
-            <div key={issue.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
+            <div key={issue.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
               <div className="p-4 flex justify-between items-start">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-sm bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">#{issue.issue_number}</span>
-                    {issue.issue_title && <span className="font-semibold text-earth-900 dark:text-earth-50">{issue.issue_title}</span>}
+                    {issue.issue_title && <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{issue.issue_title}</span>}
                     {issue.is_annual && <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-full">Annual</span>}
                     {issue.is_special && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Special</span>}
                     {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full">Variants</span>}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-1">
+                  <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {issue.cover_date && <span>{issue.cover_date}</span>}
                     {issue.page_count && <span>{issue.page_count} pages</span>}
                     {issue.rating && <span>Rating: {issue.rating}</span>}
@@ -385,7 +385,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
                   </div>
                 </div>
                 <button onClick={() => handleToggleExpand(issue.id)}
-                  className="ml-3 p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+                  className="ml-3 p-1 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300">
                   {expandedIssueId === issue.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
               </div>
@@ -393,19 +393,19 @@ export function IssuesTab({ series }: IssuesTabProps) {
               {expandedIssueId === issue.id && (
                 <div className="border-t px-4 py-3 bg-earth-50 dark:bg-earth-900 space-y-3 text-sm">
                   {issue.story_synopsis && (
-                    <p className="text-earth-600 dark:text-earth-300"><strong>Synopsis:</strong> {issue.story_synopsis}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70"><strong>Synopsis:</strong> {issue.story_synopsis}</p>
                   )}
                   {issue.crossover_event && (
-                    <p className="text-earth-600 dark:text-earth-300"><strong>Crossover Event:</strong> {issue.crossover_event}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70"><strong>Crossover Event:</strong> {issue.crossover_event}</p>
                   )}
                   {issue.writers && issue.writers.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-300"><strong>Writers:</strong> {issue.writers.join(", ")}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70"><strong>Writers:</strong> {issue.writers.join(", ")}</p>
                   )}
                   {issue.artists && issue.artists.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-300"><strong>Artists:</strong> {issue.artists.join(", ")}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70"><strong>Artists:</strong> {issue.artists.join(", ")}</p>
                   )}
                   {issue.content_warnings && issue.content_warnings.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-300">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       <strong>Content Warnings:</strong> {issue.content_warnings.join(", ")}
                     </p>
                   )}
@@ -414,7 +414,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
                       <strong>Variant Covers ({variantCovers[issue.id]!.length}):</strong>
                       <ul className="mt-1 space-y-1">
                         {variantCovers[issue.id]!.map(vc => (
-                          <li key={vc.id} className="text-earth-600 dark:text-earth-300">
+                          <li key={vc.id} className="text-lsc-dark/70 dark:text-lsc-cream/70">
                             {vc.variant_type}{vc.variant_name ? ` - ${vc.variant_name}` : ""}
                             {vc.cover_artist ? ` by ${vc.cover_artist}` : ""}
                           </li>

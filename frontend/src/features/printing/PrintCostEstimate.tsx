@@ -29,7 +29,7 @@ export function PrintCostEstimate({ pages, copies, colorMode, doubleSided }: Pri
   if (!estimate) return null
 
   return (
-    <div className="bg-earth-50 border border-earth-200 rounded-lg p-4">
+    <div className="bg-earth-50 border border-lsc-border rounded-lg p-4">
       <div className="text-sm font-medium text-earth-800">Cost Estimate</div>
       <div className="text-2xl font-bold text-earth-900">${estimate.total.toFixed(2)}</div>
       {estimate.discount > 0 && (

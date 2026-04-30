@@ -12,12 +12,12 @@ export function AccessibilityScene() {
             <Eye className="w-7 h-7 text-teal-600" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.margaretAposSStory')}</h3>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('boardDemo.margaretAposSStory')}</h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Margaret, 74, is legally blind. Before L30, she couldn&apos;t use any library website independently.
               Now she searches the catalog, places holds, and manages her account&mdash;all with a screen reader.
             </p>
-            <blockquote className="mt-3 pl-4 border-l-3 border-teal-400 italic text-earth-700 dark:text-earth-200">
+            <blockquote className="mt-3 pl-4 border-l-3 border-teal-400 italic text-lsc-dark/70 dark:text-lsc-cream/70">
               &ldquo;This is the first library website I can actually use on my own. I don&apos;t need to call and ask someone to look things up for me anymore.&rdquo;
             </blockquote>
           </div>
@@ -32,12 +32,12 @@ export function AccessibilityScene() {
             { title: 'High Contrast Mode', detail: 'Toggle in user preferences, persisted across sessions', icon: Eye, status: 'Built In' },
             { title: 'Reduced Motion', detail: 'Respects prefers-reduced-motion, no forced animations', icon: RefreshCw, status: 'Automatic' },
           ].map((f) => (
-            <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div key={f.title} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
               <div className="flex items-center gap-2 mb-2">
                 <f.icon className="w-4 h-4 text-teal-600" />
-                <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h4>
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">{f.detail}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{f.detail}</p>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-full">
                 <CheckCircle2 className="w-3 h-3" /> {f.status}
               </span>
@@ -46,23 +46,23 @@ export function AccessibilityScene() {
         </StaggeredList>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-green-500" />
           Automated Accessibility Testing
         </h4>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={100} suffix="%" /></div>
-            <div className="text-xs text-earth-600 dark:text-earth-300">Pages passing axe-core</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages passing axe-core</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={247} /></div>
-            <div className="text-xs text-earth-600 dark:text-earth-300">{t('boardDemo.aYTestsPerBuild')}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardDemo.aYTestsPerBuild')}</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={0} /></div>
-            <div className="text-xs text-earth-600 dark:text-earth-300">Critical violations</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Critical violations</div>
           </div>
         </div>
       </div>

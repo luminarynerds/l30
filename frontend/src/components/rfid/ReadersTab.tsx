@@ -27,7 +27,7 @@ export function ReadersTab({
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Simulated Readers</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Simulated Readers</h2>
         <button
           onClick={onShowCreateReader}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
@@ -44,9 +44,9 @@ export function ReadersTab({
             <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3">
-                  {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />}
+                  {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className={`px-2 py-0.5 text-xs font-medium rounded ${rfidSimulatorApi.getStatusColorClass(reader.status as rfidSimulatorApi.RFIDReaderStatus)}`}>{reader.status}</span>
@@ -62,7 +62,7 @@ export function ReadersTab({
       )}
 
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Settings className="w-4 h-4" />Simulate Reader Status Change
         </h3>
         <div className="grid md:grid-cols-3 gap-4">

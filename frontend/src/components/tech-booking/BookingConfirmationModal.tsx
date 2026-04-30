@@ -71,38 +71,38 @@ Skill Level: ${booking.skill_level}
 
         <div className="space-y-6 py-4">
           {/* Booking Details */}
-          <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
-            <h3 className="font-semibold text-earth-900 dark:text-earth-200">Session Details</h3>
+          <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200">Session Details</h3>
 
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 dark:text-earth-300 min-w-24">Topic:</span>
-                <span className="text-earth-900 dark:text-earth-50">{booking.topic.replace(/_/g, ' ').toUpperCase()}</span>
+                <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-24">Topic:</span>
+                <span className="text-lsc-dark dark:text-lsc-cream">{booking.topic.replace(/_/g, ' ').toUpperCase()}</span>
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
-                <div className="text-earth-900 dark:text-earth-50">
+                <Calendar className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5" />
+                <div className="text-lsc-dark dark:text-lsc-cream">
                   {format(startTime, 'EEEE, MMMM d, yyyy')}
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
-                <div className="text-earth-900 dark:text-earth-50">
+                <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5" />
+                <div className="text-lsc-dark dark:text-lsc-cream">
                   {format(startTime, 'h:mm a')} - {format(endTime, 'h:mm a')} ({duration} min)
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <User className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
-                <div className="text-earth-900 dark:text-earth-50">
+                <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5" />
+                <div className="text-lsc-dark dark:text-lsc-cream">
                   Skill Level: <span className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 dark:text-earth-300 min-w-24">Status:</span>
+                <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-24">Status:</span>
                 <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full">
                   {booking.status.replace(/_/g, ' ').toUpperCase()}
                 </span>
@@ -113,7 +113,7 @@ Skill Level: ${booking.skill_level}
           {/* Confirmation Code */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold">Confirmation ID</Label>
-            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-earth-300 dark:border-earth-500">
+            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-700">
               <code className="flex-1 font-mono text-sm">{booking.id}</code>
               <Button
                 size="sm"
@@ -142,9 +142,9 @@ Skill Level: ${booking.skill_level}
           </div>
 
           {/* Next Steps */}
-          <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
-            <h4 className="font-semibold text-sm text-earth-900 dark:text-earth-50">What's Next?</h4>
-            <ol className="space-y-1 text-sm text-earth-700 dark:text-earth-200 list-decimal list-inside">
+          <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
+            <h4 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">What's Next?</h4>
+            <ol className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-decimal list-inside">
               <li>{t('components.techBooking.bookingConfirmation.checkYourEmailForConfirmation')}</li>
               <li>{t('components.techBooking.bookingConfirmation.arriveMinutesEarlyToYour')}</li>
               <li>{t('components.techBooking.bookingConfirmation.ourStaffWillHelpYou')}</li>
@@ -154,11 +154,11 @@ Skill Level: ${booking.skill_level}
 
           {/* Contact Info */}
           {booking.contact_email && (
-            <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 text-sm">
-              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5 flex-shrink-0" />
+            <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 text-sm">
+              <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 flex-shrink-0" />
               <div>
-                <div className="font-medium text-earth-900 dark:text-earth-50">Confirmation sent to:</div>
-                <div className="text-earth-600 dark:text-earth-300">{booking.contact_email}</div>
+                <div className="font-medium text-lsc-dark dark:text-lsc-cream">Confirmation sent to:</div>
+                <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{booking.contact_email}</div>
               </div>
             </div>
           )}

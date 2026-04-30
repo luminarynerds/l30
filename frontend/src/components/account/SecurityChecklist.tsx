@@ -55,7 +55,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
           <Shield className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('accountSecurity.checklist.title')}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -68,7 +68,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
         {items.map((item) => (
           <div
             key={item.section}
-            className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-lsc-brown"
+            className="flex items-center justify-between p-3 rounded-lg bg-lsc-white dark:bg-lsc-brown"
           >
             <div className="flex items-center gap-3">
               {item.done ? (
@@ -76,7 +76,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
                   <Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" aria-hidden="true" />
                 </div>
               ) : (
-                <div className="w-5 h-5 rounded-full border-2 border-sage/30 dark:border-earth-500" />
+                <div className="w-5 h-5 rounded-full border-2 border-sage/30 dark:border-earth-700" />
               )}
               <span className="sr-only">{item.done ? 'Completed' : 'Not completed'}</span>
               <span id={`checklist-${item.section}-label`} className={`text-sm ${item.done ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-lsc-dark dark:text-lsc-cream font-medium'}`}>

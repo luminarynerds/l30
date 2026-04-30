@@ -37,7 +37,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
             href={`tel:${tel}`}
             className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors group"
           >
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
             <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light group-hover:underline">{number}</span>
           </a>
         ))}
@@ -63,7 +63,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
 
       {variant === 'full' && (
         <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Mon-Thu: 9 AM - 8 PM &middot; Fri-Sat: 10 AM - 6 PM &middot; Sun: 9 AM - 8 PM
           </p>
         </div>

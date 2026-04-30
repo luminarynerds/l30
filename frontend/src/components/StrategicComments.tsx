@@ -194,7 +194,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
           {/* Comment Header */}
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown rounded-full flex items-center justify-center shrink-0">
-              <UserIcon className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <UserIcon className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -234,7 +234,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                         setEditingComment(null);
                         setEditContent("");
                       }}
-                      className="px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
+                      className="px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
                     >
                       Cancel
                     </button>
@@ -329,7 +329,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     setReplyingTo(null);
                     setReplyContent("");
                   }}
-                  className="flex items-center gap-1 px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                   Cancel
@@ -352,7 +352,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MessageCircle className="h-5 w-5" />
           <span className="font-medium">Comments</span>
         </div>
@@ -444,7 +444,7 @@ export function CommentCountBadge({ count }: { count: number }) {
   if (count === 0) return null;
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-xs">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-xs">
       <MessageCircle className="h-3 w-3" />
       {count}
     </span>

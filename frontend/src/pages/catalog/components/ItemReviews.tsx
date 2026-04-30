@@ -133,7 +133,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     return (
       <div>
         <div className="flex items-center justify-between mb-4">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {t("catalog.similarItems.noSimilarItems")}
           </p>
           <div className="flex items-center gap-2">

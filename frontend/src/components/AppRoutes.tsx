@@ -16,6 +16,7 @@ const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
 const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
 const IndieRoutes = lazy(() => import('../routes/IndieRoutes'))
 const LearnRoutes = lazy(() => import('../routes/LearnRoutes'))
+const SetupWizardPage = lazy(() => import("../pages/SetupWizardPage"))
 
 function AdminRedirect() {
   const location = useLocation()
@@ -53,6 +54,9 @@ export default function AppRoutes(): React.ReactElement {
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             {publicAuthRoutes}
+
+            {/* Setup wizard: runs outside Layout, no auth required */}
+            <Route path="/setup" element={<SetupWizardPage />} />
 
             {/* Staff shell: full-bleed, sidebar-owned chrome (no site footer/breadcrumbs/mobile-nav). */}
             <Route element={<Layout staffShell />}>

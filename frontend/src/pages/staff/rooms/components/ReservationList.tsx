@@ -49,7 +49,7 @@ export function ReservationList({
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-            <h3 className="font-semibold text-yellow-800 dark:text-yellow-300">
+            <h3 className="font-serif font-semibold text-yellow-800 dark:text-yellow-300">
               {pendingReservations.length} Pending Approval{pendingReservations.length !== 1 ? "s" : ""}
             </h3>
           </div>
@@ -57,7 +57,7 @@ export function ReservationList({
             {pendingReservations.slice(0, 5).map((res) => (
               <div
                 key={res.id}
-                className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-lg p-3 border border-yellow-100 dark:border-yellow-900/30"
+                className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-yellow-100 dark:border-yellow-900/30"
               >
                 <div className="min-w-0">
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
@@ -90,7 +90,7 @@ export function ReservationList({
         <select
           value={reservationStatus}
           onChange={(e) => onStatusFilterChange(e.target.value)}
-          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
         >
           {RESERVATION_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>
@@ -105,7 +105,7 @@ export function ReservationList({
             type="date"
             value={reservationDateFrom}
             onChange={(e) => onDateFromChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           />
         </div>
 
@@ -115,7 +115,7 @@ export function ReservationList({
             type="date"
             value={reservationDateTo}
             onChange={(e) => onDateToChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           />
         </div>
 
@@ -136,7 +136,7 @@ export function ReservationList({
       {/* Reservations Table */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : !reservations || reservations.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -151,7 +151,7 @@ export function ReservationList({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                   <th className="py-3 px-4 font-medium">Room</th>
                   <th className="py-3 px-4 font-medium">Patron</th>
                   <th className="py-3 px-4 font-medium">Date/Time</th>

@@ -15,13 +15,13 @@ export default function DemoBanner() {
             <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
               You're touring a demo library.
             </p>
-            <p className="text-sm text-earth-700 dark:text-earth-300 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               The software is real and production-ready. The community is fictional. Everything you see here works today — catalog, circulation, ebook lending, indie author platform, room booking, staff tools. Fork it, deploy it, you're live.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8B5E5E] hover:text-[#6E4A4A] bg-white dark:bg-earth-800 border border-[#8B5E5E]/30 rounded-lg px-3 py-1.5 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8B5E5E] hover:text-[#6E4A4A] bg-lsc-white dark:bg-earth-800 border border-[#8B5E5E]/30 rounded-lg px-3 py-1.5 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 Explore as a patron

@@ -44,7 +44,7 @@ export function AlgorithmsTab({
         {algorithms.map((algorithm) => (
           <div
             key={algorithm.id}
-            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -59,13 +59,13 @@ export function AlgorithmsTab({
                     className={`h-5 w-5 ${
                       algorithm.enabled
                         ? 'text-green-600 dark:text-green-400'
-                        : 'text-earth-600 dark:text-earth-300'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   />
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900 dark:text-white">{algorithm.name}</h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">{algorithm.description}</p>
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{algorithm.name}</h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{algorithm.description}</p>
                 </div>
               </div>
               <button
@@ -75,7 +75,7 @@ export function AlgorithmsTab({
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${
                     algorithm.enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -83,13 +83,13 @@ export function AlgorithmsTab({
             </div>
 
             {algorithm.enabled && (
-              <div className="space-y-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="space-y-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-sm font-medium text-earth-700 dark:text-earth-300">
+                    <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Weight
                     </label>
-                    <span className="text-sm text-earth-600 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {(algorithm.weight * 100).toFixed(0)}%
                     </span>
                   </div>

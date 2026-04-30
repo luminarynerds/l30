@@ -71,10 +71,10 @@ export default function RubricsPage() {
             <Scale className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Assessment Rubrics
             </h1>
-            <p className="text-earth-600 dark:text-earth-300">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Evaluate AI tools, projects, and systems using structured criteria
             </p>
           </div>
@@ -82,18 +82,18 @@ export default function RubricsPage() {
       </div>
 
       {/* Filters */}
-      <div className="mb-6 p-4 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="mb-6 p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('placeholder.rubrics.searchRubrics')}
                 aria-label={t('aria.rubrics.searchRubrics')}
-                className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-white"
+                className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-lsc-cream"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function RubricsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-white"
+              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-lsc-cream"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -118,7 +118,7 @@ export default function RubricsPage() {
               className={`px-4 py-2 rounded-lg border flex items-center gap-2 transition-colors ${
                 showFeaturedOnly
                   ? 'bg-amber-100 border-amber-300 text-amber-700 dark:bg-amber-900/40 dark:border-amber-700 dark:text-amber-300'
-                  : 'border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700'
+                  : 'border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700'
               }`}
             >
               <Star className={`h-4 w-4 ${showFeaturedOnly ? 'fill-current' : ''}`} />
@@ -139,7 +139,7 @@ export default function RubricsPage() {
       {loading && (
         <div className="text-center py-12">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-earth-600 mx-auto mb-4" aria-hidden="true" />
-          <p className="text-earth-600 dark:text-earth-300">Loading rubrics...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading rubrics...</p>
         </div>
       )}
 
@@ -160,10 +160,10 @@ export default function RubricsPage() {
       {!loading && !error && rubrics.length === 0 && (
         <div className="text-center py-12">
           <Scale className="h-16 w-16 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-earth-900 dark:text-white mb-2">
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No rubrics found
           </h3>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {search || selectedCategory
               ? 'Try adjusting your filters'
               : 'Rubrics will appear here once they are published'}
@@ -177,7 +177,7 @@ export default function RubricsPage() {
           {/* Featured Section */}
           {featuredRubrics.length > 0 && !showFeaturedOnly && (
             <section>
-              <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Star className="h-5 w-5 text-amber-500 fill-current" />
                 Featured Rubrics
               </h2>
@@ -197,7 +197,7 @@ export default function RubricsPage() {
           {/* All Rubrics */}
           <section>
             {featuredRubrics.length > 0 && otherRubrics.length > 0 && !showFeaturedOnly && (
-              <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 All Rubrics
               </h2>
             )}

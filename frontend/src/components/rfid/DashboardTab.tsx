@@ -19,7 +19,7 @@ export function DashboardTab({ dashboardStats }: Props) {
           </div>
           <div className="mt-2 flex gap-2 text-xs">
             <span className="text-green-600">{dashboardStats.readers_online} online</span>
-            <span className="text-earth-600 dark:text-earth-300">{dashboardStats.readers_offline} offline</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.readers_offline} offline</span>
             {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
           </div>
         </div>
@@ -57,7 +57,7 @@ export function DashboardTab({ dashboardStats }: Props) {
 
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Sessions</h3>
           {dashboardStats.recent_sessions.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No recent sessions</p>
           ) : (
@@ -78,7 +78,7 @@ export function DashboardTab({ dashboardStats }: Props) {
           )}
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Open Security Alerts</h3>
           {dashboardStats.recent_alerts.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>
           ) : (

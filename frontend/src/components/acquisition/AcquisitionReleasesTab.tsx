@@ -82,7 +82,7 @@ const getStatusBadge = (status: string) => {
     owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
     on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
   }
-  return styles[status] || "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
+  return styles[status] || "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
 }
 
 const daysUntil = (dateStr: string | null): number | null => {
@@ -309,7 +309,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const SortHeader = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
     <button
       onClick={() => handleToggleSort(field)}
-      className="flex items-center gap-1 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase hover:text-lsc-orange"
+      className="flex items-center gap-1 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase hover:text-lsc-orange"
     >
       {children}
       <ArrowUpDown className={"w-3 h-3 " + (sortField === field ? "text-lsc-orange" : "opacity-40")} />
@@ -420,7 +420,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       ) : filteredAndSorted.length === 0 ? (
         <div className="text-center py-12">
           <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Follow authors in the Release Radar to track their upcoming books, then refresh here.
           </p>
@@ -447,13 +447,13 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   <th className="px-4 py-3 text-left">
                     <SortHeader field="title">Title / Author</SortHeader>
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     ISBN
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Age
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Status
                   </th>
                   <th className="px-4 py-3 text-center">
@@ -490,7 +490,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                         />
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {formatDate(release.book.release_date, release.book.is_date_exact)}
                         </div>
                         {days !== null && days >= 0 && (
@@ -533,7 +533,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                               ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                               : release.book.age_rating === "teen"
                                 ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
-                                : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200")
+                                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70")
                           }
                         >
                           {release.book.age_rating}
@@ -554,7 +554,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                           <span className="text-lsc-dark/40 dark:text-lsc-cream/60">-</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {release.book.list_price ? formatMoney(release.book.list_price) : "-"}
                       </td>
                     </tr>
@@ -651,7 +651,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                           ? "bg-green-100 text-green-700"
                           : detailRelease.book.age_rating === "teen"
                             ? "bg-earth-100 text-lsc-orange"
-                            : "bg-earth-100 text-earth-700 dark:text-earth-200")
+                            : "bg-earth-100 text-lsc-dark/70 dark:text-lsc-cream/70")
                       }
                     >
                       {detailRelease.book.age_rating}
@@ -796,7 +796,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Creating PO from {selectedReleases.length} upcoming release{selectedReleases.length !== 1 ? "s" : ""}
               </p>
               <div>
@@ -833,7 +833,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                 <button
                   type="button"
                   onClick={() => setShowPOModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium"
                 >
                   Cancel
                 </button>

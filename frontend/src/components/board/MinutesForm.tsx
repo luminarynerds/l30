@@ -143,13 +143,13 @@ export default function MinutesForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby={dialogTitleId}
-          className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               {minutes ? 'Edit Meeting Minutes' : 'Create Meeting Minutes'}
             </h2>
@@ -185,8 +185,8 @@ export default function MinutesForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.meeting_id
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-earth-200 dark:border-earth-700'
-                  } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                      : 'border-lsc-border dark:border-earth-700'
+                  } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 >
                   <option value="">Select a meeting...</option>
                   {meetings.map((meeting) => (
@@ -212,7 +212,7 @@ export default function MinutesForm({
                 value={formData.status}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               >
                 <option value="not_started">Not Started</option>
                 <option value="in_progress">In Progress</option>
@@ -248,7 +248,7 @@ export default function MinutesForm({
                   value={formData.quorum_count}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                   placeholder={t('placeholder.board.eg5Of7')}
                 />
               </div>
@@ -265,7 +265,7 @@ export default function MinutesForm({
                 onChange={(e) => setMembersPresentText(e.target.value)}
                 disabled={isLoading}
                 rows={4}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.johnSmithJaneDoeBob')}
               />
             </div>
@@ -281,7 +281,7 @@ export default function MinutesForm({
                 onChange={(e) => setMembersAbsentText(e.target.value)}
                 disabled={isLoading}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.listAnyAbsentMembers')}
               />
             </div>
@@ -297,7 +297,7 @@ export default function MinutesForm({
                 onChange={(e) => setGuestsPresentText(e.target.value)}
                 disabled={isLoading}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder={t('placeholder.board.listAnyGuests')}
               />
             </div>
@@ -314,18 +314,18 @@ export default function MinutesForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={6}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.generalNotesAboutTheMeeting')}
               />
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+            <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>

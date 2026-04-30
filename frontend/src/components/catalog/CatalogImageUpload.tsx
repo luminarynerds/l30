@@ -129,7 +129,7 @@ export default function CatalogImageUpload({
                   <button
                     type="button"
                     onClick={() => handleSetPrimary(img.id)}
-                    className="p-1.5 bg-white/90 rounded-full text-lsc-orange hover:bg-white transition-colors"
+                    className="p-1.5 bg-lsc-white/90 rounded-full text-lsc-orange hover:bg-lsc-white transition-colors"
                     title="Set as primary"
                     aria-label={t('aria.catalog.setAsPrimaryImage')}
                   >
@@ -140,12 +140,12 @@ export default function CatalogImageUpload({
                   type="button"
                   onClick={() => handleDelete(img.id)}
                   disabled={deletingId === img.id}
-                  className="p-1.5 bg-white/90 rounded-full text-red-600 hover:bg-white transition-colors disabled:opacity-50"
+                  className="p-1.5 bg-lsc-white/90 rounded-full text-red-600 hover:bg-lsc-white transition-colors disabled:opacity-50"
                   title="Delete image"
                   aria-label={t('aria.catalog.deleteImage')}
                 >
                   {deletingId === img.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Trash2 className="w-4 h-4" />
                   )}
@@ -182,7 +182,7 @@ export default function CatalogImageUpload({
         />
         {uploading ? (
           <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
             <span className="text-sm">Uploading...</span>
           </div>
         ) : (

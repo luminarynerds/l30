@@ -187,7 +187,7 @@ export function ReadingMask({
 
       {/* Control panel */}
       <div
-        className="fixed right-4 z-[9999] flex flex-col items-center gap-1 bg-white dark:bg-earth-800 rounded-lg shadow-lg p-2"
+        className="fixed right-4 z-[9999] flex flex-col items-center gap-1 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-2"
         style={{ top: `calc(${position}% - 60px)` }}
       >
         {/* Move up button */}
@@ -233,9 +233,9 @@ export function ReadingMask({
         className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] bg-black/80 text-white text-xs px-3 py-2 rounded-full"
         aria-hidden="true"
       >
-        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">↑↓</kbd> Move{' '}
-        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">+/-</kbd> Resize{' '}
-        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">Esc</kbd> Close
+        <kbd className="px-1 bg-lsc-white dark:bg-earth-800/20 rounded">↑↓</kbd> Move{' '}
+        <kbd className="px-1 bg-lsc-white dark:bg-earth-800/20 rounded">+/-</kbd> Resize{' '}
+        <kbd className="px-1 bg-lsc-white dark:bg-earth-800/20 rounded">Esc</kbd> Close
       </div>
     </div>
   );

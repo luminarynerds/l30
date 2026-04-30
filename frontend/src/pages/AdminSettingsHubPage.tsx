@@ -168,7 +168,7 @@ export default function AdminSettingsHubPage() {
           placeholder={t('placeholder.adminSettingsHub.searchSettings')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
         />
         {searchQuery && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
@@ -198,14 +198,14 @@ export default function AdminSettingsHubPage() {
               return (
                 <div
                   key={category.title}
-                  className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+                  className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
                 >
                   <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
                     <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg">
                       <Icon className="w-5 h-5 text-lsc-orange" />
                     </div>
                     <div>
-                      <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {category.title}
                       </h2>
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">

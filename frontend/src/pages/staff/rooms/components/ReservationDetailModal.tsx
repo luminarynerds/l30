@@ -34,7 +34,7 @@ export function ReservationDetailModal({
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       </div>
     )
@@ -47,7 +47,7 @@ export function ReservationDetailModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex justify-between items-start">
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Reservation Details
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -135,7 +135,7 @@ export function ReservationDetailModal({
                   disabled={isApproving}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
-                  {isApproving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Approve
+                  {isApproving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />} Approve
                 </button>
                 <button
                   onClick={onReject}
@@ -154,7 +154,7 @@ export function ReservationDetailModal({
                   disabled={isCheckingIn}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm disabled:opacity-50"
                 >
-                  {isCheckingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
+                  {isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
                 </button>
                 <button
                   onClick={onCancel}

@@ -8,7 +8,7 @@ const ulClass = 'list-disc list-inside space-y-1.5 ml-1'
 const liClass = 'text-sm text-lsc-dark/85 dark:text-lsc-cream/85 leading-relaxed'
 const pClass = 'text-sm text-lsc-dark/85 dark:text-lsc-cream/85 leading-relaxed'
 const badgeClass =
-  'inline-block px-1.5 py-0.5 rounded text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200'
+  'inline-block px-1.5 py-0.5 rounded text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 
 type LineType = 'numbered' | 'bullet' | 'header' | 'blank' | 'text'
 

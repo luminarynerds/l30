@@ -101,17 +101,17 @@ export function PlaceHoldModal({
         <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Place Hold
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Would you like to place a hold on "{item.title}"?
         </p>
         {item.status !== 'available' && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
             This item is currently {item.status.replace('_', ' ')}. You will be notified when it
             becomes available. No pressure - take your time deciding.
           </p>
         )}
         {explicitConfirmations && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
             You can cancel this hold at any time from your account page.
           </p>
         )}
@@ -124,7 +124,7 @@ export function PlaceHoldModal({
               id="hold-format"
               value={selectedItemId}
               onChange={(e) => setSelectedItemId(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               {formats.length > 0 ? (
                 formats.map((f) => (
@@ -145,7 +145,7 @@ export function PlaceHoldModal({
               id="pickup-location"
               value={selectedBranchId ?? ''}
               onChange={(e) => setSelectedBranchId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">Default (home branch)</option>
               {branches?.map((branch) => (

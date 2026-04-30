@@ -134,7 +134,7 @@ export default function ResponseComposerDialog({
           {/* Content */}
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Info */}
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
               <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
                 Your response will be reviewed by library staff before being published.
                 Keep your response professional and constructive.
@@ -157,7 +157,7 @@ export default function ResponseComposerDialog({
                   setError(null)
                 }}
                 placeholder={t('components.responseComposerDialog.shareYourPerspectiveOnThis')}
-                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                 rows={6}
                 maxLength={MAX_CONTENT_LENGTH}
                 disabled={createMutation.isPending}

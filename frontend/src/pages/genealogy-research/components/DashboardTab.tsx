@@ -24,12 +24,12 @@ function StatCard({ icon, label, value, color }: {
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   }
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
       <div className={`inline-flex p-2 rounded-lg mb-2 ${colorClasses[color]}`}>
         {icon}
       </div>
-      <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
-      <p className="text-sm text-earth-600 dark:text-earth-300">{label}</p>
+      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
     </div>
   )
 }
@@ -57,7 +57,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
   }
 
   if (loading || !dashboard) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
@@ -72,13 +72,13 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Persons */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Users className="w-4 h-4 text-earth-600" />
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noPeopleAddedYetStart')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noPeopleAddedYetStart')}</p>
           ) : (
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
@@ -87,10 +87,10 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
                     {person.given_names[0]}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-earth-900 dark:text-white">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {person.birth_date || 'Unknown'} - {person.is_living ? 'Living' : (person.death_date || 'Unknown')}
                     </p>
                   </div>
@@ -101,13 +101,13 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
         </div>
 
         {/* Research Guidance */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-          <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-amber-500" />
             Research Suggestions
           </h3>
           {dashboard.active_guidance.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsAddMore')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noActiveSuggestionsAddMore')}</p>
           ) : (
             <div className="space-y-3">
               {dashboard.active_guidance.map(suggestion => (
@@ -115,8 +115,8 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
                   <div className="flex items-start gap-2">
                     <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-sm font-medium text-earth-900 dark:text-white">{suggestion.title}</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{suggestion.description}</p>
+                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{suggestion.title}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{suggestion.description}</p>
                     </div>
                   </div>
                 </div>
@@ -127,12 +127,12 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
       </div>
 
       {/* Collaborators */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-        <h3 className="font-semibold text-earth-900 dark:text-white mb-2 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
           <Shield className="w-4 h-4 text-green-500" />
           Team ({dashboard.collaborator_count} member{dashboard.collaborator_count !== 1 ? 's' : ''})
         </h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Invite collaborators from the Settings tab to research together.
         </p>
       </div>

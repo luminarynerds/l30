@@ -88,7 +88,7 @@ function StepItem({
       {/* Step content */}
       <div className="flex-1 pt-2 pb-4">
         {/* Action title - verb-first */}
-        <h3 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           {step.actionTitle}
         </h3>
 

@@ -36,7 +36,7 @@ export function OverviewView({
       {/* Quick Actions */}
       {isAdmin && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Bulk Validation</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Bulk Validation</h3>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => onBulkCheck("external")}
@@ -75,7 +75,7 @@ export function OverviewView({
       {/* Platform Status */}
       {platformStatus && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Digital Platform Status</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Digital Platform Status</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {Object.entries(platformStatus.platforms).map(([platform, status]) => (
               <div key={platform} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
@@ -97,7 +97,7 @@ export function OverviewView({
       {/* Recent Broken Links */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Recent Broken Links</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Recent Broken Links</h3>
           <button
             onClick={onViewBroken}
             className="text-sm text-lsc-orange hover:underline"
@@ -124,7 +124,7 @@ export function OverviewView({
                 </div>
                 <button
                   onClick={() => onViewHistory(link.url)}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
                 >
                   <History className="w-4 h-4" />
                 </button>
@@ -137,7 +137,7 @@ export function OverviewView({
       {/* Open Alerts */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Open Alerts</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Open Alerts</h3>
           <button
             onClick={onViewAlerts}
             className="text-sm text-lsc-orange hover:underline"
@@ -165,7 +165,7 @@ export function OverviewView({
                 </div>
                 <button
                   onClick={() => onManageAlert(alert)}
-                  className="px-3 py-1 text-sm bg-white/50 dark:bg-black/20 rounded-lg hover:bg-white/80 dark:hover:bg-black/40"
+                  className="px-3 py-1 text-sm bg-lsc-white/50 dark:bg-black/20 rounded-lg hover:bg-lsc-white/80 dark:hover:bg-black/40"
                 >
                   Manage
                 </button>

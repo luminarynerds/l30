@@ -41,7 +41,7 @@ export default function ZoneCard({ zone, agents, isSelected, onSelect }: ZoneCar
         />
       </div>
 
-      <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">
+      <h3 className="font-serif font-bold text-earth-700 dark:text-lsc-cream mb-1">
         {zone.name}
       </h3>
       <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -58,7 +58,7 @@ export default function ZoneCard({ zone, agents, isSelected, onSelect }: ZoneCar
         </div>
         <div className="flex flex-col ml-1">
           {agents.map(a => (
-            <span key={a.id} className="text-xs text-earth-600 dark:text-earth-300 font-medium leading-tight">
+            <span key={a.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-medium leading-tight">
               {a.name}
             </span>
           ))}

@@ -54,7 +54,7 @@ export function SourceAttribution({
   className,
 }: SourceAttributionProps): React.ReactElement {
   if (!attributions || attributions.length === 0) {
-    return <div className="text-sm text-earth-600 dark:text-earth-300">No source attribution available</div>
+    return <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No source attribution available</div>
   }
 
   const primaryAttribution = attributions.find(attr => attr.isPrimary)! || attributions[0]
@@ -69,7 +69,7 @@ export function SourceAttribution({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
+            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               {formatSourceName(primaryAttribution.source)}
             </span>
             <span
@@ -95,7 +95,7 @@ export function SourceAttribution({
 
           {/* Metadata */}
           {showMetadata && primaryAttribution.sourceMetadata && (
-            <div className="text-xs text-earth-600 dark:text-earth-300 mt-2 space-y-1">
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 space-y-1">
               {Object.entries(primaryAttribution.sourceMetadata).map(([key, value]) => (
                 <div key={key} className="flex">
                   <span className="font-medium mr-2">{key}:</span>
@@ -110,16 +110,16 @@ export function SourceAttribution({
       {/* Secondary Sources */}
       {secondaryAttributions.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-earth-600 dark:text-earth-300 hover:text-earth-800 dark:hover:text-earth-200 flex items-center gap-1">
+          <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800 dark:hover:text-earth-200 flex items-center gap-1">
             <span>Also found in {secondaryAttributions.length} other source(s)</span>
             <span aria-hidden="true">▼</span>
           </summary>
 
-          <div className="mt-2 space-y-2 pl-4 border-l-2 border-earth-300 dark:border-earth-500">
+          <div className="mt-2 space-y-2 pl-4 border-l-2 border-lsc-border dark:border-earth-700">
             {secondaryAttributions.map((attr, index) => (
               <div key={index} className="flex items-center justify-between gap-2">
-                <span className="text-earth-700 dark:text-earth-200">{formatSourceName(attr.source)}</span>
-                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatSourceName(attr.source)}</span>
+                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70">
                   {attr.score}%
                 </span>
               </div>
@@ -129,7 +129,7 @@ export function SourceAttribution({
       )}
 
       {/* Fetched Timestamp */}
-      <div className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
         <time dateTime={primaryAttribution.fetchedAt}>
           Updated {formatRelativeTime(primaryAttribution.fetchedAt)}
         </time>

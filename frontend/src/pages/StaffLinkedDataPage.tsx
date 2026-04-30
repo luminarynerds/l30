@@ -214,7 +214,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Linked Data / BIBFRAME
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage BIBFRAME entities and linked data
               </p>
             </div>
@@ -239,7 +239,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                    ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >
@@ -316,7 +316,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
 
               {/* Quick Actions */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Quick Actions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -367,7 +367,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t('staffLinkedData.searchWorksByTitleContributor')}
                     aria-label={t('staffLinkedData.searchWorksByTitleContributor2')}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <button
@@ -387,7 +387,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 ) : works.length === 0 ? (
                   <div className="p-8 text-center">
                     <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No works found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No works found</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -472,7 +472,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 {instances.length === 0 ? (
                   <div className="p-8 text-center">
                     <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No instances found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No instances found</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -502,7 +502,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
 
           {viewMode === "import" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Import from Library of Congress
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -510,7 +510,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               </p>
               <div className="p-8 border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-lg text-center">
                 <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Use the cataloging interface to search and import records from Library of Congress
                 </p>
                 <button

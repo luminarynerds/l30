@@ -98,7 +98,7 @@ const LibraryDashboardPage: React.FC = () => {
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 flex items-start gap-4">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-red-900 dark:text-red-100">
+              <h3 className="font-serif font-semibold text-red-900 dark:text-red-100">
                 Failed to load dashboard
               </h3>
               <p className="text-red-800 dark:text-red-200 mt-1">
@@ -117,10 +117,10 @@ const LibraryDashboardPage: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Library Operations Dashboard
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-2">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Real-time circulation metrics and operational intelligence
             </p>
           </div>
@@ -130,7 +130,7 @@ const LibraryDashboardPage: React.FC = () => {
             <div className="relative">
               <button
                 onClick={() => setCustomizeOpen(!customizeOpen)}
-                className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-xl font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl font-medium transition-colors"
                 aria-label={t('aria.libraryDashboard.customizeDashboard')}
                 aria-expanded={customizeOpen}
               >
@@ -145,8 +145,8 @@ const LibraryDashboardPage: React.FC = () => {
                     className="fixed inset-0 z-30"
                     onClick={() => setCustomizeOpen(false)}
                   />
-                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 z-40 p-4">
-                    <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-40 p-4">
+                    <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                       Show/Hide Tiles
                     </h3>
                     <div className="space-y-2">
@@ -158,7 +158,7 @@ const LibraryDashboardPage: React.FC = () => {
                             onClick={() => isHidden ? showTile(tile.id as TileId) : hideTile(tile.id as TileId)}
                             className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
                           >
-                            <span className="text-sm text-earth-700 dark:text-earth-200">
+                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {tile.label}
                             </span>
                             {isHidden ? (
@@ -173,7 +173,7 @@ const LibraryDashboardPage: React.FC = () => {
                     {hiddenTiles.length > 0 && (
                       <button
                         onClick={() => { resetToDefaults(); setCustomizeOpen(false); }}
-                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-earth-200 dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         Reset to defaults
@@ -190,7 +190,7 @@ const LibraryDashboardPage: React.FC = () => {
                 className={`h-4 w-4 ${
                   isConnected
                     ? 'text-green-600 dark:text-green-400 animate-pulse'
-                    : 'text-earth-600 dark:text-earth-300'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}
               />
               <span className="text-sm font-medium text-green-700 dark:text-green-300">
@@ -244,7 +244,7 @@ const LibraryDashboardPage: React.FC = () => {
                 >
                   <div className="-m-6">
                     <div className="px-6 py-2">
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {metrics?.overdue_count} items currently overdue
                       </p>
                     </div>
@@ -330,7 +330,7 @@ const LibraryDashboardPage: React.FC = () => {
           )}
 
           {/* Footer info */}
-          <div className="text-center text-sm text-earth-600 dark:text-earth-300">
+          <div className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <p>
               Last updated: {metrics?.timestamp ? new Date(metrics.timestamp).toLocaleString() : 'N/A'}
             </p>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Plus, Trash2, Pencil, X, Check, Eye, EyeOff, Search, ChevronDown, ChevronRight } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
-import { StaffLayout } from '@/components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import toast from 'react-hot-toast'
 
 interface ShelfAdmin {
@@ -119,7 +119,7 @@ export default function AdminCuratedShelvesPage() {
   }
 
   return (
-    <StaffLayout title="Curated Shelves">
+    <AdminShell title="Curated Shelves">
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -140,12 +140,12 @@ export default function AdminCuratedShelvesPage() {
         </div>
 
         {showCreate && (
-          <div className="mb-4 p-4 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 flex gap-2">
+          <div className="mb-4 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 flex gap-2">
             <input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Shelf name..."
-              className="flex-1 px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && newTitle.trim() && createMutation.mutate(newTitle.trim())}
             />
@@ -161,7 +161,7 @@ export default function AdminCuratedShelvesPage() {
         ) : (
           <div className="space-y-2">
             {shelves.map((shelf) => (
-              <div key={shelf.id} className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 overflow-hidden">
+              <div key={shelf.id} className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 overflow-hidden">
                 {/* Shelf header */}
                 <div className="flex items-center gap-3 px-4 py-3">
                   <button onClick={() => setExpandedId(expandedId === shelf.id ? null : shelf.id)} className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300">
@@ -173,7 +173,7 @@ export default function AdminCuratedShelvesPage() {
                       <input
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="flex-1 px-2 py-1 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
                         autoFocus
                       />
                       <button onClick={() => updateMutation.mutate({ id: shelf.id, data: { title: editTitle } })} className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"><Check className="w-4 h-4" /></button>
@@ -203,7 +203,7 @@ export default function AdminCuratedShelvesPage() {
                     {confirmDelete === shelf.id ? (
                       <>
                         <button onClick={() => deleteMutation.mutate(shelf.id)} className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
-                        <button onClick={() => setConfirmDelete(null)} className="px-2 py-1 text-xs bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">Cancel</button>
+                        <button onClick={() => setConfirmDelete(null)} className="px-2 py-1 text-xs bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">Cancel</button>
                       </>
                     ) : (
                       <button onClick={() => setConfirmDelete(shelf.id)} className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -219,7 +219,7 @@ export default function AdminCuratedShelvesPage() {
                     ) : (
                       <div className="space-y-1.5 mb-4">
                         {shelfItems.map((item) => (
-                          <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white dark:bg-earth-800">
+                          <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-lsc-white dark:bg-earth-800">
                             {item.cover_url ? (
                               <img src={item.cover_url} alt="" className="w-8 h-12 object-cover rounded" />
                             ) : (
@@ -253,7 +253,7 @@ export default function AdminCuratedShelvesPage() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && searchCatalog()}
                             placeholder="Search catalog to add items..."
-                            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+                            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
                         <button onClick={searchCatalog} disabled={searching} className="px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50">
@@ -263,7 +263,7 @@ export default function AdminCuratedShelvesPage() {
                       {searchResults.length > 0 && (
                         <div className="mt-2 space-y-1 max-h-48 overflow-y-auto">
                           {searchResults.map((item) => (
-                            <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                            <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50">
                               <div className="flex-1 min-w-0">
                                 <div className="text-sm text-lsc-dark dark:text-lsc-cream truncate">{item.title}</div>
                                 <div className="text-xs text-earth-500">{item.author || 'Unknown'} · {item.item_type}</div>
@@ -286,6 +286,6 @@ export default function AdminCuratedShelvesPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

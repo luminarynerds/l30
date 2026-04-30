@@ -31,10 +31,10 @@ const statusConfigNormal = {
 }
 
 const statusConfigMuted = {
-  success: { icon: CheckCircle2, color: 'text-gray-600 dark:text-gray-400', bg: 'bg-gray-50 dark:bg-gray-800/30' },
-  failed: { icon: XCircle, color: 'text-gray-700 dark:text-gray-300', bg: 'bg-gray-50 dark:bg-gray-800/30' },
-  blocked: { icon: AlertTriangle, color: 'text-gray-700 dark:text-gray-300', bg: 'bg-gray-50 dark:bg-gray-800/30' },
-  change: { icon: ArrowRightLeft, color: 'text-gray-600 dark:text-gray-400', bg: 'bg-gray-50 dark:bg-gray-800/30' },
+  success: { icon: CheckCircle2, color: 'text-lsc-dark/70 dark:text-lsc-cream/70', bg: 'bg-lsc-cream dark:bg-earth-800/30' },
+  failed: { icon: XCircle, color: 'text-lsc-dark/70 dark:text-lsc-cream/70', bg: 'bg-lsc-cream dark:bg-earth-800/30' },
+  blocked: { icon: AlertTriangle, color: 'text-lsc-dark/70 dark:text-lsc-cream/70', bg: 'bg-lsc-cream dark:bg-earth-800/30' },
+  change: { icon: ArrowRightLeft, color: 'text-lsc-dark/70 dark:text-lsc-cream/70', bg: 'bg-lsc-cream dark:bg-earth-800/30' },
 }
 
 export const SecurityActivity: React.FC = () => {

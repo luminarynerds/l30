@@ -146,7 +146,7 @@ export function SearchFilters({
     <aside className={clsx('space-y-4', className)} aria-label={t('aria.federated-search.searchFilters')}>
       {/* Header with Clear Button */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-earth-900 dark:text-white">Filters</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
@@ -169,7 +169,7 @@ export function SearchFilters({
           <div className="space-y-3">
             {/* From Year */}
             <div>
-              <label htmlFor="year-from" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="year-from" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 From: {filters.yearFrom || availableFilters.years.min}
               </label>
               <input
@@ -186,7 +186,7 @@ export function SearchFilters({
 
             {/* To Year */}
             <div>
-              <label htmlFor="year-to" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="year-to" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 To: {filters.yearTo || availableFilters.years.max}
               </label>
               <input
@@ -223,11 +223,11 @@ export function SearchFilters({
                         : current.filter(t => t !== type.value)
                       updateFilter('itemTypes', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
                     aria-label={`Filter by ${type.label}`}
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-300">{type.label}</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-300 ml-auto">({type.count})</span>
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{type.label}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">({type.count})</span>
                 </label>
               ))}
             </div>
@@ -254,11 +254,11 @@ export function SearchFilters({
                         : current.filter(l => l !== lang.value)
                       updateFilter('languages', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
                     aria-label={`Filter by ${lang.label}`}
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-300">{lang.label}</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-300 ml-auto">({lang.count})</span>
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{lang.label}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">({lang.count})</span>
                 </label>
               ))}
             </div>
@@ -284,10 +284,10 @@ export function SearchFilters({
                   value={option.value}
                   checked={filters.availability === option.value}
                   onChange={(e) => updateFilter('availability', e.target.value as unknown)}
-                  className="border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                  className="border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
                   aria-label={`Filter to ${option.label}`}
                 />
-                <span className="text-sm text-earth-700 dark:text-earth-300">{option.label}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{option.label}</span>
               </label>
             ))}
           </div>
@@ -300,7 +300,7 @@ export function SearchFilters({
           onToggle={() => toggleSection('rating')}
         >
           <div>
-            <label htmlFor="min-rating" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-2">
+            <label htmlFor="min-rating" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               {filters.minRating ? `${filters.minRating.toFixed(1)}/5` : 'Any rating'}
             </label>
             <input
@@ -348,9 +348,9 @@ function FilterSection({ title, expanded, onToggle, children }: FilterSectionPro
         }}
         className="cursor-pointer flex items-center justify-between py-2 px-3 rounded-lg hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 transition-colors"
       >
-        <span className="text-sm font-medium text-earth-900 dark:text-white">{title}</span>
+        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
         <ChevronDown
-          className={clsx('w-4 h-4 text-earth-600 dark:text-earth-300 transition-transform', expanded && 'rotate-180')}
+          className={clsx('w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform', expanded && 'rotate-180')}
           aria-hidden="true"
         />
       </summary>

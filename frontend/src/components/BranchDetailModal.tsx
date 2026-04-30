@@ -84,11 +84,11 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
         aria-labelledby={`${modalId}-title`}
       >
         <div className="flex items-start justify-center min-h-screen pt-4 px-4 sm:pt-0">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-2xl w-full my-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-2xl w-full my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-start justify-between">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-start justify-between">
               <div>
-                <h2 id={`${modalId}-title`} className="text-xl font-bold text-earth-900 dark:text-earth-50">
+                <h2 id={`${modalId}-title`} className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {branch.name}
                 </h2>
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -110,7 +110,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               </div>
               <button
                 onClick={onClose}
-                className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label={t('aria.authModals.close')}
               >
                 <X aria-hidden="true" className="w-6 h-6" />
@@ -122,10 +122,10 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               {/* Address */}
               <div>
                 <div className="flex items-start gap-3">
-                  <MapPin aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-1" />
+                  <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-1" />
                   <div>
-                    <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Address</p>
-                    <p className="text-earth-900 dark:text-earth-50 mt-1">{formatBranchAddress(branch)}</p>
+                    <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Address</p>
+                    <p className="text-lsc-dark dark:text-lsc-cream mt-1">{formatBranchAddress(branch)}</p>
                   </div>
                 </div>
               </div>
@@ -134,9 +134,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {branch.phone && (
                   <div className="flex items-start gap-3">
-                    <Phone aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-1" />
+                    <Phone aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-1" />
                     <div>
-                      <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Phone</p>
+                      <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Phone</p>
                       <a
                         href={`tel:${branch.phone}`}
                         className="text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 block"
@@ -149,9 +149,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
 
                 {branch.email && (
                   <div className="flex items-start gap-3">
-                    <Mail aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-1" />
+                    <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-1" />
                     <div>
-                      <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Email</p>
+                      <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Email</p>
                       <a
                         href={`mailto:${branch.email}`}
                         className="text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 block break-all"
@@ -164,9 +164,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
 
                 {branch.website && (
                   <div className="flex items-start gap-3 sm:col-span-2">
-                    <Globe aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-1" />
+                    <Globe aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-1" />
                     <div>
-                      <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Website</p>
+                      <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Website</p>
                       <a
                         href={branch.website}
                         target="_blank"
@@ -184,8 +184,8 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               {hours && hours.length > 0 && (
                 <div>
                   <div className="flex items-center gap-2 mb-3">
-                    <Clock aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300" />
-                    <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Hours</p>
+                    <Clock aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Hours</p>
                     {isCurrentlyOpen && (
                       <span className="px-2 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full">
                         Open Now
@@ -193,9 +193,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                     )}
                   </div>
                   {hoursLoading ? (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm">Loading hours...</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">Loading hours...</p>
                   ) : (
-                    <div className="space-y-1 text-sm text-earth-600 dark:text-earth-300">
+                    <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {hours.map((hour) => (
                         <div key={hour.id} className="flex justify-between">
                           <span className="capitalize">{hour.day_of_week}</span>
@@ -217,46 +217,46 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
 
               {/* Facilities & Amenities */}
               <div>
-                <p className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-3">Facilities & Amenities</p>
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Facilities & Amenities</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {branch.is_ada_accessible && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Accessibility aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">ADA Accessible</span>
                     </div>
                   )}
                   {branch.has_meeting_rooms && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Users aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Meeting Rooms</span>
                     </div>
                   )}
                   {branch.has_makerspace && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Wrench aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Makerspace</span>
                     </div>
                   )}
                   {branch.has_computer_lab && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Computer Lab</span>
                     </div>
                   )}
                   {branch.has_drive_through && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Truck aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Drive-Through</span>
                     </div>
                   )}
                   {branch.has_self_checkout && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Self-Checkout</span>
                     </div>
                   )}
                   {branch.has_book_drop && (
-                    <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Navigation2 aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                       <span className="text-sm">Book Drop</span>
                     </div>
@@ -269,15 +269,15 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                   !branch.has_drive_through &&
                   !branch.has_self_checkout &&
                   !branch.has_book_drop && (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm italic">{t('components.branchDetail.noSpecialAmenitiesListed')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm italic">{t('components.branchDetail.noSpecialAmenitiesListed')}</p>
                   )}
               </div>
 
               {/* Additional Info */}
               {(branch.square_footage || branch.parking_spaces) && (
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-3">Details</p>
-                  <div className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                  <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Details</p>
+                  <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {branch.square_footage && (
                       <p>Square Footage: {branch.square_footage.toLocaleString()}</p>
                     )}
@@ -288,7 +288,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-earth-200 dark:border-earth-700 flex gap-3 flex-wrap">
+            <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex gap-3 flex-wrap">
               <a
                 href={getDirectionsUrl()}
                 target="_blank"
@@ -300,7 +300,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               </a>
               <button
                 onClick={onClose}
-                className="flex items-center justify-center px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"
+                className="flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"
               >
                 Close
               </button>

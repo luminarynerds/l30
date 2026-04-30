@@ -10,7 +10,7 @@ export default function AccessibilityPage(): JSX.Element {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <PersonStanding aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -25,13 +25,13 @@ export default function AccessibilityPage(): JSX.Element {
 
       {/* Statement */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Accessibility Statement
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           We strive to comply with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA and applicable accessibility standards. We are continuously working to improve the accessibility of our website and services.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Our goal is to provide an equitable experience for all patrons, regardless of ability.
         </p>
       </section>
@@ -44,11 +44,11 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Visual Accessibility
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Large print books and materials
@@ -78,11 +78,11 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Ear aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Hearing Accessibility
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Hearing loop system at service desks
@@ -112,11 +112,11 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Hand aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Physical Accessibility
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Wheelchair accessible entrance and aisles
@@ -146,11 +146,11 @@ export default function AccessibilityPage(): JSX.Element {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Digital Accessibility
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               WCAG 2.1 Level AA compliant website
@@ -177,25 +177,25 @@ export default function AccessibilityPage(): JSX.Element {
 
       {/* Assistive Technology */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Assistive Technology Available
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Screen Readers</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">JAWS, NVDA</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">JAWS, NVDA</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Magnification</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">ZoomText, Built-in</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">ZoomText, Built-in</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Voice Control</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Dragon, Voice Access</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Dragon, Voice Access</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Alternative Input</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('accessibility.switchAccessEyeTracking')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('accessibility.switchAccessEyeTracking')}</p>
           </div>
         </div>
       </section>
@@ -206,11 +206,11 @@ export default function AccessibilityPage(): JSX.Element {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <MessageCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Accessibility Feedback
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           We want to hear from you about accessibility. Please tell us if you encounter barriers such as: website difficult to read, confusing instructions, missing video captions, buttons too small to click, or staff not understanding your accessibility needs. Contact us:
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
@@ -223,7 +223,7 @@ export default function AccessibilityPage(): JSX.Element {
             <span>{branding.contact_email}</span>
           </div>
         </div>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
           We respond to accessibility feedback within 2 business days (Monday through Friday). If we cannot fix the issue immediately, we will explain what we are doing and when you can expect a solution.
         </p>
       </section>

@@ -86,19 +86,19 @@ export default function BrowseSeriesPage(): React.ReactElement {
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
           Explore Comic Series
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg leading-relaxed max-w-3xl mx-auto">
           Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           How to use this page: search by series or publisher, then open results in the main catalog.
         </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -124,7 +124,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
       {/* Results */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" aria-label={t('common.loading')} />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label={t('common.loading')} />
         </div>
       ) : seriesList.length > 0 ? (
         <div className="max-w-6xl mx-auto">
@@ -158,7 +158,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
 
                 {/* Content */}
                 <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
                     <Link
                       to={`/catalog?q=${encodeURIComponent(series.series)}`}
                       className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
@@ -218,7 +218,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
           </div>
         </div>
       ) : (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No series found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>

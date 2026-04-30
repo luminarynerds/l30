@@ -16,7 +16,7 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
     <div className="space-y-6">
       {usageSummary && (
         <SectionCard>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Last {usageSummary.period_days} Days Summary</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Last {usageSummary.period_days} Days Summary</h3>
           <div className="grid md:grid-cols-5 gap-3">
             <AIStatCard value={usageSummary.total_requests} label="Total Requests" color="default" />
             <AIStatCard value={usageSummary.successful} label="Successful" color="green" />
@@ -42,7 +42,7 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
 
       <SectionCard>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Recent AI Usage</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Recent AI Usage</h3>
           <button onClick={onRefresh} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark flex items-center gap-1">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>

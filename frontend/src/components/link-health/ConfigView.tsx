@@ -13,7 +13,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
     <div className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Monitoring Configuration
           </h3>
           <button
@@ -92,14 +92,14 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_broken
                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on broken: {config.notify_on_broken ? "Yes" : "No"}
             </span>
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_recovered
                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on recovery: {config.notify_on_recovered ? "Yes" : "No"}
             </span>

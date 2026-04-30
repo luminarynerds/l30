@@ -46,7 +46,7 @@ export function ConversationsTab({
               'px-3 py-1.5 rounded-lg text-sm transition-colors',
               currentFilter === f.value
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-earth-700'
+                : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-earth-700'
             )}
           >
             {f.label}
@@ -132,7 +132,7 @@ export function ConversationsTab({
               {conv.feedback_note && (
                 <div>
                   <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">{conv.feedback_note}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">{conv.feedback_note}</p>
                 </div>
               )}
             </div>

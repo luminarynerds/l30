@@ -94,14 +94,14 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       </button>
 
       {isPlaying && (
-        <button onClick={stop} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors" aria-label={t('aria.training.stop')}>
+        <button onClick={stop} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors" aria-label={t('aria.training.stop')}>
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       )}
 
       <button
         onClick={() => { stop(); onToggle?.(false); }}
-        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors"
+        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors"
         aria-label={t('aria.training.disableTexttospeech')}
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />

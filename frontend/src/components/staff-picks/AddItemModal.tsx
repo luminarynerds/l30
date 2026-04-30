@@ -39,7 +39,7 @@ export function AddItemModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] flex flex-col">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Add Item to List
           </h3>
           <button
@@ -62,7 +62,7 @@ export function AddItemModal({
                 onKeyDown={(e) => e.key === "Enter" && onSearch()}
                 placeholder={t('staffPicks.searchByTitleAuthorOr')}
                 aria-label={t('staffPicks.searchByTitleAuthorOr2')}
-                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
               <button
                 onClick={onSearch}
@@ -137,7 +137,7 @@ export function AddItemModal({
                 onChange={(e) => onNotesChange(e.target.value)}
                 placeholder={t('staffPicks.whyYouRecommendThisBook')}
                 rows={3}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
           )}

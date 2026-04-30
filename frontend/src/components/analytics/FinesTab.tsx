@@ -151,7 +151,7 @@ export function FinesTab({ token, dateRange }: Props) {
       <div className="grid md:grid-cols-2 gap-6">
         {/* Collection Trends */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             Collection Trends
           </h3>
@@ -187,7 +187,7 @@ export function FinesTab({ token, dateRange }: Props) {
         {/* Fine Aging */}
         {aging && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Outstanding by Age
             </h3>
@@ -211,7 +211,7 @@ export function FinesTab({ token, dateRange }: Props) {
         {/* Payment Methods */}
         {payments && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Payment Methods
             </h3>
@@ -245,7 +245,7 @@ export function FinesTab({ token, dateRange }: Props) {
         {/* Waiver Summary */}
         {waivers && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               Waived Fines Summary
             </h3>

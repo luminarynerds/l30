@@ -50,7 +50,7 @@ export function RequestsTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Item Requests</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Item Requests</h2>
         <button
           onClick={() => setShowForm(!showForm)}
           className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors min-h-[44px] flex items-center gap-2"
@@ -73,7 +73,7 @@ export function RequestsTab() {
       )}
 
       {requests.length === 0 && !showForm ? (
-        <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-8 text-center">
+        <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-8 text-center">
           <ListPlus className="w-12 h-12 text-sage/40 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No item requests yet. Request specific books, authors, or let us surprise you!
@@ -82,7 +82,7 @@ export function RequestsTab() {
       ) : (
         <div className="space-y-3">
           {requests.map(req => (
-            <div key={req.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-4">
+            <div key={req.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-4">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -98,7 +98,7 @@ export function RequestsTab() {
                         ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
                         : req.priority === "medium"
                           ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                          : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream/70"
                     }`}>
                       {req.priority}
                     </span>
@@ -147,7 +147,7 @@ function ItemRequestForm({
   const [reqNotes, setReqNotes] = useState("")
   const [submitting, setSubmitting] = useState(false)
 
-  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
+  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
 
   const detailsPlaceholder: Record<string, string> = {
     specific_title: 'Book title and author (e.g. "The Great Gatsby by F. Scott Fitzgerald")',
@@ -180,8 +180,8 @@ function ItemRequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 space-y-4">
-      <h3 className="text-md font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
+    <form onSubmit={handleSubmit} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 space-y-4">
+      <h3 className="font-serif text-md font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="req-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Request Type</label>

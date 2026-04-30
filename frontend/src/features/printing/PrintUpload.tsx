@@ -94,7 +94,7 @@ export function PrintUpload() {
           className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
             file ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/20' :
             dragOver ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20 cursor-pointer' :
-            'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
+            'border-lsc-border dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
           }`}
         >
           {file ? (
@@ -111,7 +111,7 @@ export function PrintUpload() {
               </button>
             </div>
           ) : (
-            <div className="text-earth-600 dark:text-earth-300">
+            <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
               <p className="text-lg mb-1">Drag & drop your file here</p>
               <p className="text-sm">or click to browse</p>
               <p className="text-xs mt-2">Supported: PDF, PNG, JPG, GIF, WebP (max 25MB)</p>

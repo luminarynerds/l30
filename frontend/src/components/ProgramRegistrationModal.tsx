@@ -85,14 +85,14 @@ export default function ProgramRegistrationModal({
           {success ? (
             <div className="text-center py-6">
               <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 You're all set!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 You've successfully joined <strong>{program.name}</strong>. Start logging your reading to track your
                 progress!
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Thank you for joining! We're here to support you every step of the way.
               </p>
               <button
@@ -110,7 +110,7 @@ export default function ProgramRegistrationModal({
                   {program.name}
                 </h3>
                 {program.description && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     {program.description}
                   </p>
                 )}
@@ -144,7 +144,7 @@ export default function ProgramRegistrationModal({
                       name="goal_target"
                       value={goalTarget}
                       onChange={(e) => setGoalTarget(e.target.value)}
-                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder={program.reading_goal_value?.toString() || '100'}
                       min="1"
                     />
@@ -176,7 +176,7 @@ export default function ProgramRegistrationModal({
                       id="transportation_notes"
                       value={transportationNotes}
                       onChange={(e) => setTransportationNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.preferredPickupWindowsDriverNotes')}
                     />
@@ -189,7 +189,7 @@ export default function ProgramRegistrationModal({
                         id="caregiver_name"
                         value={caregiverName}
                         onChange={(e) => setCaregiverName(e.target.value)}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.programRegistrationModal.caregiverContactManagement')}
                       />
                     </div>
@@ -199,7 +199,7 @@ export default function ProgramRegistrationModal({
                         id="caregiver_phone"
                         value={caregiverPhone}
                         onChange={(e) => setCaregiverPhone(e.target.value)}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -213,7 +213,7 @@ export default function ProgramRegistrationModal({
                     <textarea
                       value={homeDeliveryNotes}
                       onChange={(e) => setHomeDeliveryNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.deliveryOrPorchDropOff')}
                     />
@@ -235,7 +235,7 @@ export default function ProgramRegistrationModal({
                       id="senior_center_partner"
                       value={seniorCenterPartner}
                       onChange={(e) => setSeniorCenterPartner(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('components.programRegistration.partnerSiteOrCoordinator')}
                     />
                   </div>
@@ -246,7 +246,7 @@ export default function ProgramRegistrationModal({
                       id="accessibility_needs"
                       value={accessibilityNeeds}
                       onChange={(e) => setAccessibilityNeeds(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.hearingVisionMobilityOrCommunication')}
                     />
@@ -264,7 +264,7 @@ export default function ProgramRegistrationModal({
                   </div>
                 )}
 
-                <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <p className="mb-2 font-medium">What happens next:</p>
                   <ul className="space-y-1 text-xs list-disc list-inside">
                     <li>{t('components.programRegistration.youLlJoinTheProgram')}</li>

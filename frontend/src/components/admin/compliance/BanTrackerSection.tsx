@@ -68,7 +68,7 @@ function StatCard({
   color: string
 }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-1">
         <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
@@ -191,7 +191,7 @@ function TabContent({
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 animate-pulse"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 animate-pulse"
             >
               <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-1/2 mb-2" />
               <div className="h-8 bg-earth-200 dark:bg-earth-700 rounded w-1/3" />
@@ -295,10 +295,10 @@ function TabContent({
       )}
 
       {isAdmin && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mt-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 mt-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <RefreshCw className="w-5 h-5" />
                 Data Sync
               </h3>

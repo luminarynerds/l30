@@ -172,7 +172,7 @@ export function FormatTabs({
 
         {/* Location info */}
         {activeFormat.location && isPhysical && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1.5">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1.5">
             <MapPin className="w-4 h-4" aria-hidden="true" />
             {activeFormat.location}
           </p>

@@ -241,15 +241,15 @@ export function AdvancedStaffSearchModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
       <div
         ref={modalRef}
-        className="w-full max-w-2xl rounded-lg bg-white dark:bg-earth-800 shadow-lg"
+        className="w-full max-w-2xl rounded-lg bg-lsc-white dark:bg-earth-800 shadow-lg"
       >
         {/* Search Input */}
-        <div className="border-b border-earth-200 dark:border-earth-700 p-4">
+        <div className="border-b border-lsc-border dark:border-earth-700 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-earth-600 dark:text-earth-300" />
+              <Loader2 className="h-5 w-5 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <Search className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+              <Search className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
             <input
               ref={searchInputRef}
@@ -268,7 +268,7 @@ export function AdvancedStaffSearchModal({
                 className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
                 aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
-                <X className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+                <X className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               </button>
             )}
             {isListening ? (
@@ -284,7 +284,7 @@ export function AdvancedStaffSearchModal({
                 className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                 title="Voice search (Accessibility)"
               >
-                <Mic className="h-5 w-5 text-earth-600 dark:text-earth-300" />
+                <Mic className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             )}
           </div>
@@ -298,7 +298,7 @@ export function AdvancedStaffSearchModal({
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   selectedType === type
                     ? 'bg-earth-500 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
@@ -310,7 +310,7 @@ export function AdvancedStaffSearchModal({
         {/* Results or Recent Searches */}
         <div className="max-h-96 overflow-y-auto">
           {filteredResults && filteredResults.results.length > 0 ? (
-            <div ref={resultsListRef} className="divide-y divide-gray-200" role="listbox" id="search-results-listbox">
+            <div ref={resultsListRef} className="divide-y divide-lsc-border" role="listbox" id="search-results-listbox">
               {/* Suggestions */}
               {filteredResults.suggestions && filteredResults.suggestions.length > 0 && (
                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
@@ -341,7 +341,7 @@ export function AdvancedStaffSearchModal({
 
               {/* Pagination */}
               {filteredResults.has_more && (
-                <div className="p-4 text-center border-t border-earth-200 dark:border-earth-700">
+                <div className="p-4 text-center border-t border-lsc-border dark:border-earth-700">
                   <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
                     Load more results
                   </button>
@@ -349,20 +349,20 @@ export function AdvancedStaffSearchModal({
               )}
 
               {/* Result count */}
-              <div className="p-2 text-xs text-earth-600 dark:text-earth-300 text-center border-t border-earth-200 dark:border-earth-700">
+              <div className="p-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center border-t border-lsc-border dark:border-earth-700">
                 {filteredResults.total_results} result
                 {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
                 <span className="font-medium">search</span>
               </div>
             </div>
           ) : query.trim() ? (
-            <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               <p>No results found for "{query}"</p>
               <p className="text-sm mt-1">{t('components.advancedStaffSearch.trySearchingByPatronName')}</p>
             </div>
           ) : recentSearches.length > 0 ? (
             <div className="p-4">
-              <h3 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase mb-3">
+              <h3 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-3">
                 Recent Searches
               </h3>
               <div className="space-y-2">
@@ -370,10 +370,10 @@ export function AdvancedStaffSearchModal({
                   <button
                     key={idx}
                     onClick={() => handleRecentSearchClick(search)}
-                    className="w-full text-left px-3 py-2 rounded hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 transition-colors text-sm text-earth-700 dark:text-earth-200"
+                    className="w-full text-left px-3 py-2 rounded hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
                     <div className="flex items-center gap-2">
-                      <Search className="h-4 w-4 text-earth-600 dark:text-earth-300" />
+                      <Search className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                       {search}
                     </div>
                   </button>
@@ -386,7 +386,7 @@ export function AdvancedStaffSearchModal({
                     staffSearchService.clearRecentSearches();
                     setRecentSearches([]);
                   }}
-                  className="w-full mt-3 text-xs text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200"
+                  className="w-full mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-earth-200"
                 >
                   Clear recent searches
                 </button>
@@ -396,9 +396,9 @@ export function AdvancedStaffSearchModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-300">
+        <div className="border-t border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <div className="flex justify-between items-center">
-            <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Press <kbd className="px-2 py-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded font-mono text-xs">ESC</kbd> to close</span>
             <span>{t('components.advancedStaffSearch.voiceSearchAvailableForAccessibility')}</span>
           </div>
         </div>
@@ -444,15 +444,15 @@ function SearchResultItem({ result, index, isSelected }: SearchResultItemProps) 
     >
       <span className="text-lg">{getIcon(result.entity_type)}</span>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-earth-900 dark:text-earth-50">{result.title}</p>
+        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{result.title}</p>
         {result.subtitle && (
-          <p className="text-sm text-earth-600 dark:text-earth-300 truncate" title={result.subtitle}>{result.subtitle}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={result.subtitle}>{result.subtitle}</p>
         )}
         {result.snippet && (
-          <p className="text-xs text-earth-600 dark:text-earth-300 truncate mt-0.5" title={result.snippet}>{result.snippet}</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-0.5" title={result.snippet}>{result.snippet}</p>
         )}
       </div>
-      <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">
+      <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
         {result.entity_type}
       </span>
     </a>

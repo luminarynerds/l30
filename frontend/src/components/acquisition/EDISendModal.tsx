@@ -109,7 +109,7 @@ export default function EDISendModal({
               <Send className="w-5 h-5 text-lsc-orange" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Send EDI Order
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -130,7 +130,7 @@ export default function EDISendModal({
         <div className="px-6 py-5">
           {loading && (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 text-lsc-orange animate-spin" />
+              <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
               <span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading EDI profile...
               </span>
@@ -184,7 +184,7 @@ export default function EDISendModal({
           {!loading && !error && profile && profile.is_enabled && (
             <div className="space-y-4">
               {profile.is_test_mode && (
-                <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl px-4 py-3 flex items-center gap-2">
+                <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl px-4 py-3 flex items-center gap-2">
                   <Wifi className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                   <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
                     Test Mode Enabled — order will not be transmitted to vendor
@@ -255,7 +255,7 @@ export default function EDISendModal({
             >
               {sending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   Sending...
                 </>
               ) : (

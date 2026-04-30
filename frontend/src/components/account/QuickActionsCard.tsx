@@ -108,7 +108,7 @@ function QuickAction({
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
             {title}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
@@ -122,7 +122,7 @@ function QuickAction({
             className={`
               inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-all
               ${disabled
-                ? 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                ? 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                 : status === 'success'
                 ? 'bg-green-500 text-white'
                 : status === 'error'
@@ -191,7 +191,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Quick Actions
         </h3>
         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

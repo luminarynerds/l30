@@ -21,7 +21,7 @@ export default function ActivityFeed() {
   if (!hasContent && !isLoading) {
     return (
       <section aria-label={t('aria.shelf.readingActivity')} className="mb-8">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Activity className="w-5 h-5" aria-hidden="true" />
           Activity
         </h2>
@@ -42,7 +42,7 @@ export default function ActivityFeed() {
         className="flex items-center gap-2 mb-3 group"
         aria-expanded={!collapsed}
       >
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Activity className="w-5 h-5" aria-hidden="true" />
           Activity & Milestones
         </h2>

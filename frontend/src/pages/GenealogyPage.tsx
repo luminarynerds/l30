@@ -46,7 +46,7 @@ function ServiceCard({ title, description, icon, href, cta, highlights, color }:
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow group">
       {/* Header */}
       <div className={`${color} p-6`}>
-        <div className="w-12 h-12 rounded-xl bg-white dark:bg-earth-800/20 flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-xl bg-lsc-white dark:bg-earth-800/20 flex items-center justify-center mb-3">
           {icon}
         </div>
         <h3 className="text-xl font-serif font-bold text-white">
@@ -235,7 +235,7 @@ export default function GenealogyPage(): React.ReactElement {
         <h1 className="text-3xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Genealogy Services
         </h1>
-        <p className="text-lg md:text-xl text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-lg md:text-xl text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           Discover your family history with expert guidance, community resources,
           and free training programs from our local history specialists.
         </p>
@@ -352,7 +352,7 @@ export default function GenealogyPage(): React.ReactElement {
           </a>
           <a
             href="/genealogy/training"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-white dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium border border-lsc-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-700"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-white dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-700"
           >
             <Book className="w-4 h-4" />
             Browse Free Courses

@@ -53,16 +53,16 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Relationship</h2>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
-          Relating to: <span className="font-medium text-earth-900 dark:text-white">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Add Relationship</h2>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          Relating to: <span className="font-medium text-lsc-dark dark:text-lsc-cream">
             {anchor ? `${anchor.given_names} ${anchor.surname || ''}`.trim() : `Person #${anchorPersonId}`}
           </span>
         </p>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Relationship Type</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Relationship Type</label>
             <div className="space-y-2">
               {relationshipOptions.map(opt => (
                 <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
@@ -70,8 +70,8 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
                   <input type="radio" value={opt.value} checked={relationshipType === opt.value}
                     onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
                   <div>
-                    <p className="text-sm font-medium text-earth-900 dark:text-white">{opt.label}</p>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">{opt.desc}</p>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{opt.label}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{opt.desc}</p>
                   </div>
                 </label>
               ))}
@@ -79,9 +79,9 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Select Person</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Select Person</label>
             <select value={targetPersonId} onChange={e => setTargetPersonId(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
               <option value="">Choose a person...</option>
               {otherPersons.map(p => (
                 <option key={p.id} value={p.id}>
@@ -94,22 +94,22 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
           {relationshipType === 'spouse' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Date</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Marriage Date</label>
                 <input type="text" value={marriageDate} onChange={e => setMarriageDate(e.target.value)}
                   placeholder={t('placeholder.familyTree.eg12Jun1878')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Place</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Marriage Place</label>
                 <input type="text" value={marriagePlace} onChange={e => setMarriagePlace(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
               </div>
             </div>
           )}
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!targetPersonId || saving}
             className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
             {saving ? 'Creating...' : 'Create Relationship'}

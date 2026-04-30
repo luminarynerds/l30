@@ -87,7 +87,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: ToastType;
     )}>
       {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
       {message}
-      <button onClick={onDismiss} className="ml-2 p-0.5 hover:bg-white/20 rounded" aria-label={t('aria.account.dismiss')}>
+      <button onClick={onDismiss} className="ml-2 p-0.5 hover:bg-lsc-white/20 rounded" aria-label={t('aria.account.dismiss')}>
         <X className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -363,7 +363,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
       <div className="text-center py-16">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Error Loading</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Could not load homepage content. Please try again.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Could not load homepage content. Please try again.</p>
       </div>
     )
   }

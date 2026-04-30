@@ -196,7 +196,7 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
             <textarea value={reason} onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
               rows={3}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
           </SettingsCard>
 
           <div className="flex gap-3">

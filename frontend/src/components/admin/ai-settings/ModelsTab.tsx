@@ -26,7 +26,7 @@ export function ModelsTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Model Allowlist</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Model Allowlist</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.controlWhichModelsLibrariansCan')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingModel({ model_name: "", display_name: "", max_tokens_limit: 4000, allowed_temperature_min: 0, allowed_temperature_max: 1.5, enabled: true })}>
@@ -36,7 +36,7 @@ export function ModelsTab({
 
       {editingModel && (
         <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingModel.id ? "Edit Model" : "Add Model to Allowlist"}
           </h4>
           <div className="space-y-4">
@@ -84,7 +84,7 @@ export function ModelsTab({
           <SectionCard key={m.id}>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold font-mono text-lsc-dark dark:text-lsc-cream">{m.model_name}</h4>
+                <h4 className="font-serif font-semibold font-mono text-lsc-dark dark:text-lsc-cream">{m.model_name}</h4>
                 {m.display_name && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{m.display_name}</p>}
               </div>
               <div className="flex items-center gap-1">

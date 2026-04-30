@@ -69,7 +69,7 @@ export default function SessionTimeoutWarning({
         <div className="bg-orange-100 dark:bg-orange-900/30 px-4 py-3 flex items-center justify-between border-b border-orange-200 dark:border-orange-800">
           <div className="flex items-center gap-2">
             <Clock className="w-5 h-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
-            <h2 id="timeout-warning-title" className="font-semibold text-orange-900 dark:text-orange-100">
+            <h2 id="timeout-warning-title" className="font-serif font-semibold text-orange-900 dark:text-orange-100">
               Session Expiring Soon
             </h2>
           </div>
@@ -101,7 +101,7 @@ export default function SessionTimeoutWarning({
             <p>
               For your security, you'll be automatically signed out if you don't take action.
             </p>
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-3">
               <p className="text-earth-900 dark:text-earth-200 font-medium mb-1">
                 Don't worry - your work is safe
               </p>

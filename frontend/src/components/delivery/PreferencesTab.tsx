@@ -36,13 +36,13 @@ export function PreferencesTab({
   const { t } = useTranslation();
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-        <h3 className="text-lg font-semibold mb-2">{t('homeDeliveryManagement.patronReadingPreferencesAmpContact')}</h3>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
+        <h3 className="font-serif text-lg font-semibold mb-2">{t('homeDeliveryManagement.patronReadingPreferencesAmpContact')}</h3>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Select an enrolled patron to view and manage their reading preferences and delivery contact information.
         </p>
         <div className="flex items-center gap-4">
-          <label className="text-sm font-medium text-earth-700 dark:text-earth-200">Select Patron:</label>
+          <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Select Patron:</label>
           <select
             onChange={(e) => {
               const id = Number(e.target.value);
@@ -61,9 +61,9 @@ export function PreferencesTab({
 
       {selectedEnrollment && (
         <div className="grid md:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between mb-4">
-              <h4 className="font-semibold text-earth-900 dark:text-earth-50">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
               {!editingContactInfo ? (
                 <button
                   onClick={onEditContactInfo}
@@ -81,7 +81,7 @@ export function PreferencesTab({
                   </button>
                   <button
                     onClick={onCancelEdit}
-                    className="text-sm text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200"
+                    className="text-sm text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
                   >
                     Cancel
                   </button>
@@ -90,7 +90,7 @@ export function PreferencesTab({
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Phone Number</label>
+                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone Number</label>
                 {editingContactInfo ? (
                   <input
                     type="tel"
@@ -99,11 +99,11 @@ export function PreferencesTab({
                     className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 ) : (
-                  <p className="text-earth-900 dark:text-earth-50">{selectedEnrollment.contact_phone || '—'}</p>
+                  <p className="text-lsc-dark dark:text-lsc-cream">{selectedEnrollment.contact_phone || '—'}</p>
                 )}
               </div>
               <div>
-                <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Delivery Instructions</label>
+                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Delivery Instructions</label>
                 {editingContactInfo ? (
                   <textarea
                     value={editInstructions}
@@ -113,25 +113,25 @@ export function PreferencesTab({
                     placeholder={t('placeholder.homeDeliveryManagement.egLeaveAtBack')}
                   />
                 ) : (
-                  <p className="text-earth-700 dark:text-earth-200 text-sm">{selectedEnrollment.delivery_instructions || 'None specified'}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{selectedEnrollment.delivery_instructions || 'None specified'}</p>
                 )}
               </div>
               <div>
-                <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Delivery Frequency</label>
-                <p className="text-earth-900 dark:text-earth-50 capitalize">{selectedEnrollment.delivery_frequency.replace('_', ' ')}</p>
+                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Delivery Frequency</label>
+                <p className="text-lsc-dark dark:text-lsc-cream capitalize">{selectedEnrollment.delivery_frequency.replace('_', ' ')}</p>
               </div>
               {selectedEnrollment.alternate_contact_name && (
                 <div>
-                  <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Emergency / Alternate Contact</label>
-                  <p className="text-earth-900 dark:text-earth-50">{selectedEnrollment.alternate_contact_name}</p>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">{selectedEnrollment.alternate_contact_phone}</p>
+                  <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Emergency / Alternate Contact</label>
+                  <p className="text-lsc-dark dark:text-lsc-cream">{selectedEnrollment.alternate_contact_name}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedEnrollment.alternate_contact_phone}</p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-            <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Reading Preferences</h4>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reading Preferences</h4>
             {prefsLoading ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin text-amber-600" />
@@ -140,7 +140,7 @@ export function PreferencesTab({
               <div className="space-y-3 text-sm">
                 {readingPrefs.preferred_genres.length > 0 && (
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Preferred Genres</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Preferred Genres</p>
                     <div className="flex flex-wrap gap-1">
                       {readingPrefs.preferred_genres.map((g) => (
                         <span key={g} className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 rounded text-xs">{g}</span>
@@ -150,7 +150,7 @@ export function PreferencesTab({
                 )}
                 {readingPrefs.excluded_genres.length > 0 && (
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Excluded Genres</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Excluded Genres</p>
                     <div className="flex flex-wrap gap-1">
                       {readingPrefs.excluded_genres.map((g) => (
                         <span key={g} className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 rounded text-xs">{g}</span>
@@ -160,18 +160,18 @@ export function PreferencesTab({
                 )}
                 {readingPrefs.favorite_authors.length > 0 && (
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Favorite Authors</p>
-                    <p className="text-earth-700 dark:text-earth-200">{readingPrefs.favorite_authors.join(', ')}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Favorite Authors</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{readingPrefs.favorite_authors.join(', ')}</p>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Format Preferences</p>
-                    <p className="text-earth-700 dark:text-earth-200">{readingPrefs.format_preferences.join(', ') || '—'}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format Preferences</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{readingPrefs.format_preferences.join(', ') || '—'}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Content Rating</p>
-                    <p className="text-earth-700 dark:text-earth-200 capitalize">{readingPrefs.content_rating}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Content Rating</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{readingPrefs.content_rating}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -187,11 +187,11 @@ export function PreferencesTab({
                 </div>
                 {readingPrefs.current_series.length > 0 && (
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Current Series</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Current Series</p>
                     {readingPrefs.current_series.map((s, i) => (
-                      <div key={i} className="text-xs text-earth-700 dark:text-earth-200">
+                      <div key={i} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span className="font-medium">{s.series_name}</span>
-                        {s.last_read_book && <span className="text-earth-600 dark:text-earth-300"> — last read: {s.last_read_book}</span>}
+                        {s.last_read_book && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> — last read: {s.last_read_book}</span>}
                         {s.next_book && <span className="text-green-700 dark:text-green-300"> → next: {s.next_book}</span>}
                       </div>
                     ))}
@@ -199,13 +199,13 @@ export function PreferencesTab({
                 )}
                 {readingPrefs.notes && (
                   <div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Notes</p>
-                    <p className="text-earth-700 dark:text-earth-200 italic">{readingPrefs.notes}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 italic">{readingPrefs.notes}</p>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.noReadingPreferencesSetFor')}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.noReadingPreferencesSetFor')}</p>
             )}
           </div>
         </div>

@@ -31,9 +31,9 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
 
   if (!analytics) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('analyticsTab.noAnalyticsDataAvailable')}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('analyticsTab.noAnalyticsDataAvailable')}</p>
       </div>
     )
   }
@@ -45,7 +45,7 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
         <select
           value={dateRange}
           onChange={(e) => setDateRange(Number(e.target.value))}
-          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
@@ -85,11 +85,11 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Email Performance</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Open Rate</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Open Rate</span>
               <span className="text-xl font-bold text-green-600 dark:text-green-400">
                 {analytics.average_open_rate.toFixed(1)}%
               </span>
@@ -101,7 +101,7 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Click Rate</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Click Rate</span>
               <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
@@ -115,12 +115,12 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
           </div>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Frequency</h3>
           <div className="space-y-3">
             {Object.entries(analytics.subscribers_by_frequency).map(([freq, count]) => (
               <div key={freq} className="flex items-center justify-between">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{freq}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{freq}</span>
                 <div className="flex items-center gap-3">
                   <div className="w-24 bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
                     <div
@@ -141,7 +141,7 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
       </div>
 
       {/* Interest Distribution */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Interest</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {analytics.subscribers_by_interest.map((item) => (
@@ -156,7 +156,7 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
       </div>
 
       {/* Subscriber Trend */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscriber Growth Trend</h3>
         <div className="h-48 flex items-end gap-1">
           {analytics.subscriber_trend.slice(-30).map((point) => {

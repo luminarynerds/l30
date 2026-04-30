@@ -187,7 +187,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           shadow-md
           ${isPressed ? 'scale-95' : 'scale-100'}
           ${isLoading ? 'opacity-50' : 'opacity-100 hover:opacity-100'}
-          bg-earth-200 dark:bg-earth-700 border border-earth-300 dark:border-earth-600
+          bg-earth-200 dark:bg-earth-700 border border-lsc-border dark:border-earth-600
         `}
       >
         {/* Help icon - looks innocent */}

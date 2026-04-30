@@ -175,25 +175,25 @@ export default function TeacherReadingListsPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Shared Reading Lists
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Discover curated reading lists for your classroom
           </p>
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -205,13 +205,13 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Grade Level
               </label>
               <select
                 value={filterGrade}
                 onChange={(e) => setFilterGrade(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Grades --</option>
                 {grades.map((grade) => (
@@ -223,13 +223,13 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Topic
               </label>
               <select
                 value={filterTopic}
                 onChange={(e) => setFilterTopic(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Topics --</option>
                 {topics.map((topic) => (
@@ -241,7 +241,7 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Search
               </label>
               <input
@@ -250,7 +250,7 @@ export default function TeacherReadingListsPage() {
                 aria-label={t('aria.teacherReadingLists.searchLists')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
               />
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function TeacherReadingListsPage() {
               className={`px-6 py-2 rounded-lg font-medium transition ${
                 view === 'browse'
                   ? 'bg-earth-600 text-white'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                  : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
               }`}
             >
               Browse Lists
@@ -271,7 +271,7 @@ export default function TeacherReadingListsPage() {
               className={`px-6 py-2 rounded-lg font-medium transition relative ${
                 view === 'requests'
                   ? 'bg-earth-600 text-white'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                  : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
               }`}
             >
               My Requests
@@ -288,12 +288,12 @@ export default function TeacherReadingListsPage() {
         {view === 'browse' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading reading lists...
               </div>
             ) : filteredLists.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No reading lists found matching your criteria.
                 </p>
               </div>
@@ -302,13 +302,13 @@ export default function TeacherReadingListsPage() {
                 {filteredLists.map((list) => (
                   <div
                     key={list.id}
-                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                   >
                     <div className="mb-4">
-                      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                         {list.title}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                         {list.description}
                       </p>
                     </div>
@@ -326,7 +326,7 @@ export default function TeacherReadingListsPage() {
                     </div>
 
                     <div className="mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
-                      <p className="text-sm text-earth-700 dark:text-earth-300 font-medium">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                         {list.curriculumAlignment}
                       </p>
                     </div>
@@ -334,7 +334,7 @@ export default function TeacherReadingListsPage() {
                     <div className="mb-4">
                       <div className="flex items-center gap-2">
                         <span className="text-yellow-500 dark:text-yellow-400">★</span>
-                        <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                           {list.averageRating.toFixed(1)} / 5
                         </span>
                       </div>
@@ -366,26 +366,26 @@ export default function TeacherReadingListsPage() {
 
         {/* Requests View */}
         {view === 'requests' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {listRequests.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
+              <div className="p-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 No reading list requests yet. Browse and request lists to get started!
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Reading List
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Request Date
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Copies
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Status
                       </th>
                     </tr>
@@ -396,13 +396,13 @@ export default function TeacherReadingListsPage() {
                         key={request.listId}
                         className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream font-medium">
                           {request.listTitle}
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">
                           {request.copies || '--'}
                         </td>
                         <td className="px-6 py-4">
@@ -432,38 +432,38 @@ export default function TeacherReadingListsPage() {
         {/* List Details Modal */}
         {showListModal && selectedList && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
-              <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 {selectedList.title}
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-300 mb-6">{selectedList.description}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{selectedList.description}</p>
 
               <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-earth-50 dark:bg-earth-700 rounded-lg">
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Grade Level</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Grade Level</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     {selectedList.gradeLevel}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Topic</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.topic}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Topic</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedList.topic}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Number of Books</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.itemCount}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Number of Books</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedList.itemCount}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Alignment</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Alignment</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     {selectedList.curriculumAlignment}
                   </p>
                 </div>
               </div>
 
               <div className="mb-6">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   Books in this List
                 </h3>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -472,14 +472,14 @@ export default function TeacherReadingListsPage() {
                       key={item.id}
                       className="p-3 bg-earth-50 dark:bg-earth-700 rounded-lg"
                     >
-                      <p className="font-semibold text-earth-900 dark:text-earth-50">
+                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {item.title} by {item.author}
                       </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Level: {item.readingLevel} • {item.pageCount} pages
                       </p>
                       {item.librarianNotes && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           📝 {item.librarianNotes}
                         </p>
                       )}
@@ -491,7 +491,7 @@ export default function TeacherReadingListsPage() {
               <div className="flex gap-4">
                 <button
                   onClick={() => setShowListModal(false)}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Close
                 </button>
@@ -512,17 +512,17 @@ export default function TeacherReadingListsPage() {
         {/* Request Modal */}
         {showRequestModal && selectedList && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Request Reading List
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 <span className="font-semibold">{selectedList.title}</span>
               </p>
 
               <div className="mb-6">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   Number of Copies
                 </label>
                 <input
@@ -531,7 +531,7 @@ export default function TeacherReadingListsPage() {
                   max="50"
                   value={requestCopies}
                   onChange={(e) => setRequestCopies(parseInt(e.target.value) || 1)}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                 />
               </div>
 
@@ -541,7 +541,7 @@ export default function TeacherReadingListsPage() {
                     setShowRequestModal(false)
                     setRequestCopies(1)
                   }}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Cancel
                 </button>

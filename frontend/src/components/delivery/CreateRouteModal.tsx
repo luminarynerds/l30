@@ -27,13 +27,13 @@ export function CreateRouteModal({
   const { t } = useTranslation();
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
-          <h2 className="text-xl font-bold mb-4">Create Route</h2>
+          <h2 className="font-serif text-xl font-bold mb-4">Create Route</h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Route Name</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Route Name</label>
               <input
                 type="text"
                 value={name}
@@ -43,7 +43,7 @@ export function CreateRouteModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Date</label>
               <input
                 type="date"
                 value={date}
@@ -52,7 +52,7 @@ export function CreateRouteModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Assigned Volunteer (optional)</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Assigned Volunteer (optional)</label>
               <select
                 value={volunteerId || ''}
                 onChange={(e) => onVolunteerChange(Number(e.target.value) || null)}

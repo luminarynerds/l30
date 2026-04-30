@@ -9,10 +9,10 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
   const icon = getBanTypeIcon(report.ban_type)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
+          <h4 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
             {report.title}
           </h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
@@ -38,7 +38,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         </span>
 
         {/* State */}
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin className="w-3 h-3" aria-hidden="true" />
           {US_STATES_MAP[report.state] ?? report.state}
         </span>

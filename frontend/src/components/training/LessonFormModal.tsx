@@ -41,7 +41,7 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
         <div className="p-6">
           <h3
             id="lesson-form-title"
-            className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+            className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
           >
             {editingLesson.lessonIndex !== null ? 'Edit Lesson' : 'Add Lesson'}
           </h3>
@@ -162,7 +162,7 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
               onClick={onClose}
               className="
                 px-4 py-3 rounded-lg font-medium
-                border border-lsc-border dark:border-earth-500
+                border border-lsc-border dark:border-earth-700
                 text-lsc-dark dark:text-lsc-cream
                 hover:bg-lsc-cream dark:hover:bg-earth-700
                 motion-safe:transition-colors

@@ -6,11 +6,11 @@ function getRankStyle(rank: number): string {
     case 1:
       return 'bg-amber-400 dark:bg-amber-500 text-white'
     case 2:
-      return 'bg-gray-300 dark:bg-gray-500 text-white'
+      return 'bg-earth-300 dark:bg-earth-500 text-white'
     case 3:
       return 'bg-amber-600 dark:bg-amber-700 text-white'
     default:
-      return 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+      return 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
   }
 }
 
@@ -23,12 +23,12 @@ export function MostChallengedSection({
 
   return (
     <section aria-labelledby="most-challenged-heading">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center gap-2 mb-5">
           <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
           <h2
             id="most-challenged-heading"
-            className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Most Challenged Books
           </h2>

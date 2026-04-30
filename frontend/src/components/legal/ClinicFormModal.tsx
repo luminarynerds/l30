@@ -32,9 +32,9 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
           <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
         <div className="p-6 space-y-4">

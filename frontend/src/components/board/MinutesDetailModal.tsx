@@ -98,14 +98,14 @@ Generated on: ${new Date().toLocaleDateString()}
           {/* Plain Language Summary */}
           {minutes.plain_language_summary && (
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
-              <h4 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2">What This Means</h4>
-              <p className="text-sm text-earth-600 dark:text-earth-300">{minutes.plain_language_summary}</p>
+              <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">What This Means</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{minutes.plain_language_summary}</p>
             </div>
           )}
 
           {/* Minutes Content */}
           <div>
-            <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+            <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
               Meeting Notes
             </h3>
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
@@ -118,7 +118,7 @@ Generated on: ${new Date().toLocaleDateString()}
           {/* Sections */}
           {minutes.sections && minutes.sections.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
                 Meeting Sections
               </h3>
               <div className="space-y-3">
@@ -137,15 +137,15 @@ Generated on: ${new Date().toLocaleDateString()}
           )}
 
           {/* Document Info */}
-          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
             <p>Created: {new Date(minutes.created_at).toLocaleDateString()}</p>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>

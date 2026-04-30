@@ -210,7 +210,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                 }
                 className="w-full"
               />
-              <div className="text-sm text-earth-600 dark:text-earth-300 text-center">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                 Level {formData.urgency_level}
                 {formData.urgency_level === 5 && ' (CRITICAL)'}
               </div>
@@ -285,7 +285,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             </div>
             <div>
               <span className="font-semibold">Description:</span>
-              <p className="text-earth-700 dark:text-earth-200 mt-1">{formData.description}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{formData.description}</p>
             </div>
             {formData.requires_escalation && (
               <div className="text-red-700 dark:text-red-300 font-semibold">
@@ -295,7 +295,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
           </div>
 
           {/* Notification Info */}
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
             <div className="flex items-start gap-2">
               <Phone className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <div>
@@ -326,7 +326,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             >
               {overrideMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                   Executing Override...
                 </>
               ) : (
@@ -422,7 +422,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
         >
           {resolveMutation.isPending ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
               Resolving...
             </>
           ) : (

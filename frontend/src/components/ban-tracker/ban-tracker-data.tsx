@@ -115,7 +115,7 @@ export function getBanTypeBadge(banType: string): { label: string; className: st
     default:
       return {
         label: banType,
-        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+        className: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
       }
   }
 }
@@ -144,9 +144,9 @@ export function banTypeBadgeClasses(type: string): string {
     case 'challenged':
       return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
     case 'pending':
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+      return 'bg-lsc-cream text-lsc-dark dark:bg-earth-700/50 dark:text-lsc-cream/70'
     default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+      return 'bg-lsc-cream text-lsc-dark dark:bg-earth-700/50 dark:text-lsc-cream/70'
   }
 }
 
@@ -159,7 +159,7 @@ export function targetLevelBadgeClasses(level: string): string {
     case 'local':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+      return 'bg-lsc-cream text-lsc-dark dark:bg-earth-700/50 dark:text-lsc-cream/70'
   }
 }
 

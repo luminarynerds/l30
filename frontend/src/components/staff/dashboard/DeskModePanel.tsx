@@ -24,7 +24,7 @@ const patronActions = (stats?: StaffDashboardStats | null): DeskAction[] => [
 
 const serviceActions: DeskAction[] = [
   { label: "Book a Room", to: "/staff/rooms", icon: DoorOpen, color: "bg-teal-600" },
-  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-indigo-600" },
+  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-lsc-orange" },
   { label: "Cash Drawer", to: "/staff/cash-drawer", icon: Banknote, color: "bg-green-700" },
 ]
 
@@ -38,7 +38,7 @@ export default function DeskModePanel({ stats }: { stats?: StaffDashboardStats |
           key={action.to}
           to={action.to}
           className="relative flex flex-col items-center justify-center gap-2 p-4 min-h-[100px]
-            bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700
+            bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700
             hover:border-lsc-orange dark:hover:border-lsc-orange
             active:scale-95 transition-all rounded-xl shadow-sm"
         >

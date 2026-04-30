@@ -149,7 +149,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       {state === 'menu' && (
         <div
           ref={panelRef}
-          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
+          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
           role="dialog"
           aria-label={t('aria.headerSOSButton.emergencyAlert')}
         >

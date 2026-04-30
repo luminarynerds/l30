@@ -316,7 +316,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Patron Segmentation
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage patron tags and groups for targeted communication
           </p>
         </div>
@@ -346,7 +346,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           onClick={() => setViewMode("tags")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             viewMode === "tags"
-              ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+              ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           }`}
         >
@@ -357,7 +357,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           onClick={() => setViewMode("groups")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             viewMode === "groups"
-              ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+              ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           }`}
         >
@@ -374,7 +374,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
             placeholder={`Search ${viewMode}...`}
             value={viewMode === "tags" ? tagSearch : groupSearch}
             onChange={(e) => viewMode === "tags" ? setTagSearch(e.target.value) : setGroupSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
         <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

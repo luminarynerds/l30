@@ -130,7 +130,7 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
   const renderToggle = (value: boolean, onToggle: () => void, label?: string) => (
     <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={onToggle}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${value ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
-      <span className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
 
@@ -150,10 +150,10 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
           {activeTab === 'roles' && (
             <div className="space-y-4">
               {roles.map((role, idx) => (
-                <div key={role.name} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+                <div key={role.name} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div>
-                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{role.name}</h4>
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{role.name}</h4>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{role.description}</p>
                     </div>
                     <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{role.memberCount} member{role.memberCount !== 1 ? 's' : ''}</span>
@@ -172,10 +172,10 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
           {activeTab === 'departments' && (
             <div className="space-y-4">
               {departments.map((dept, idx) => (
-                <div key={dept.name} className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+                <div key={dept.name} className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                   <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: dept.color }} />
                   <div className="flex-1">
-                    <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{dept.name}</h4>
+                    <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{dept.name}</h4>
                     <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{dept.headCount} staff</span>
                   </div>
                   {renderToggle(dept.active, () => {
@@ -187,69 +187,69 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
           )}
 
           {activeTab === 'policies' && (
-            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center">{renderToggle(policies.require_2fa, () => setPolicies({ ...policies, require_2fa: !policies.require_2fa }), 'Require 2FA')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require two-factor authentication</span></div>
-                <div className="flex items-center">{renderToggle(policies.allow_remote_access, () => setPolicies({ ...policies, allow_remote_access: !policies.allow_remote_access }), 'Allow remote access')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow remote access</span></div>
-                <div className="flex items-center">{renderToggle(policies.require_vpn, () => setPolicies({ ...policies, require_vpn: !policies.require_vpn }), 'Require VPN')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require VPN for remote access</span></div>
-                <div className="flex items-center">{renderToggle(policies.ip_whitelist_enabled, () => setPolicies({ ...policies, ip_whitelist_enabled: !policies.ip_whitelist_enabled }), 'IP whitelist')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Enable IP whitelist</span></div>
+                <div className="flex items-center">{renderToggle(policies.require_2fa, () => setPolicies({ ...policies, require_2fa: !policies.require_2fa }), 'Require 2FA')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require two-factor authentication</span></div>
+                <div className="flex items-center">{renderToggle(policies.allow_remote_access, () => setPolicies({ ...policies, allow_remote_access: !policies.allow_remote_access }), 'Allow remote access')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow remote access</span></div>
+                <div className="flex items-center">{renderToggle(policies.require_vpn, () => setPolicies({ ...policies, require_vpn: !policies.require_vpn }), 'Require VPN')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require VPN for remote access</span></div>
+                <div className="flex items-center">{renderToggle(policies.ip_whitelist_enabled, () => setPolicies({ ...policies, ip_whitelist_enabled: !policies.ip_whitelist_enabled }), 'IP whitelist')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Enable IP whitelist</span></div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Session timeout (minutes)</label>
-                  <input type="number" min="15" max="1440" value={policies.session_timeout} onChange={(e) => setPolicies({ ...policies, session_timeout: safeInt(e.target.value, 480) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Session timeout (minutes)</label>
+                  <input type="number" min="15" max="1440" value={policies.session_timeout} onChange={(e) => setPolicies({ ...policies, session_timeout: safeInt(e.target.value, 480) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Max concurrent sessions</label>
-                  <input type="number" min="1" max="10" value={policies.max_concurrent_sessions} onChange={(e) => setPolicies({ ...policies, max_concurrent_sessions: safeInt(e.target.value, 3) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max concurrent sessions</label>
+                  <input type="number" min="1" max="10" value={policies.max_concurrent_sessions} onChange={(e) => setPolicies({ ...policies, max_concurrent_sessions: safeInt(e.target.value, 3) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Password expiry (days)</label>
-                  <input type="number" min="30" max="365" value={policies.password_expiry_days} onChange={(e) => setPolicies({ ...policies, password_expiry_days: safeInt(e.target.value, 90) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Password expiry (days)</label>
+                  <input type="number" min="30" max="365" value={policies.password_expiry_days} onChange={(e) => setPolicies({ ...policies, password_expiry_days: safeInt(e.target.value, 90) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
             </div>
           )}
 
           {activeTab === 'scheduling' && (
-            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center">{renderToggle(scheduling.allow_shift_swaps, () => setScheduling({ ...scheduling, allow_shift_swaps: !scheduling.allow_shift_swaps }), 'Allow shift swaps')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow shift swaps</span></div>
-                <div className="flex items-center">{renderToggle(scheduling.require_manager_approval, () => setScheduling({ ...scheduling, require_manager_approval: !scheduling.require_manager_approval }), 'Require manager approval')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require manager approval for swaps</span></div>
-                <div className="flex items-center">{renderToggle(scheduling.overtime_tracking, () => setScheduling({ ...scheduling, overtime_tracking: !scheduling.overtime_tracking }), 'Overtime tracking')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Track overtime</span></div>
+                <div className="flex items-center">{renderToggle(scheduling.allow_shift_swaps, () => setScheduling({ ...scheduling, allow_shift_swaps: !scheduling.allow_shift_swaps }), 'Allow shift swaps')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow shift swaps</span></div>
+                <div className="flex items-center">{renderToggle(scheduling.require_manager_approval, () => setScheduling({ ...scheduling, require_manager_approval: !scheduling.require_manager_approval }), 'Require manager approval')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require manager approval for swaps</span></div>
+                <div className="flex items-center">{renderToggle(scheduling.overtime_tracking, () => setScheduling({ ...scheduling, overtime_tracking: !scheduling.overtime_tracking }), 'Overtime tracking')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Track overtime</span></div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Default shift duration (hours)</label>
-                  <input type="number" min="4" max="12" value={scheduling.default_shift_duration} onChange={(e) => setScheduling({ ...scheduling, default_shift_duration: safeInt(e.target.value, 8) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default shift duration (hours)</label>
+                  <input type="number" min="4" max="12" value={scheduling.default_shift_duration} onChange={(e) => setScheduling({ ...scheduling, default_shift_duration: safeInt(e.target.value, 8) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Break duration (minutes)</label>
-                  <input type="number" min="0" max="60" value={scheduling.break_duration} onChange={(e) => setScheduling({ ...scheduling, break_duration: safeInt(e.target.value, 30) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Break duration (minutes)</label>
+                  <input type="number" min="0" max="60" value={scheduling.break_duration} onChange={(e) => setScheduling({ ...scheduling, break_duration: safeInt(e.target.value, 30) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Max hours per week</label>
-                  <input type="number" min="20" max="60" value={scheduling.max_hours_per_week} onChange={(e) => setScheduling({ ...scheduling, max_hours_per_week: safeInt(e.target.value, 40) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max hours per week</label>
+                  <input type="number" min="20" max="60" value={scheduling.max_hours_per_week} onChange={(e) => setScheduling({ ...scheduling, max_hours_per_week: safeInt(e.target.value, 40) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
             </div>
           )}
 
           {activeTab === 'training' && (
-            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 space-y-4">
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center">{renderToggle(training.require_onboarding, () => setTraining({ ...training, require_onboarding: !training.require_onboarding }), 'Require onboarding')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require onboarding training</span></div>
-                <div className="flex items-center">{renderToggle(training.track_certifications, () => setTraining({ ...training, track_certifications: !training.track_certifications }), 'Track certifications')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Track certifications</span></div>
-                <div className="flex items-center">{renderToggle(training.allow_self_paced, () => setTraining({ ...training, allow_self_paced: !training.allow_self_paced }), 'Allow self-paced')}<span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow self-paced training</span></div>
+                <div className="flex items-center">{renderToggle(training.require_onboarding, () => setTraining({ ...training, require_onboarding: !training.require_onboarding }), 'Require onboarding')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require onboarding training</span></div>
+                <div className="flex items-center">{renderToggle(training.track_certifications, () => setTraining({ ...training, track_certifications: !training.track_certifications }), 'Track certifications')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Track certifications</span></div>
+                <div className="flex items-center">{renderToggle(training.allow_self_paced, () => setTraining({ ...training, allow_self_paced: !training.allow_self_paced }), 'Allow self-paced')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow self-paced training</span></div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Training deadline (days)</label>
-                  <input type="number" min="7" max="180" value={training.training_deadline_days} onChange={(e) => setTraining({ ...training, training_deadline_days: safeInt(e.target.value, 30) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Training deadline (days)</label>
+                  <input type="number" min="7" max="180" value={training.training_deadline_days} onChange={(e) => setTraining({ ...training, training_deadline_days: safeInt(e.target.value, 30) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Annual CE hours required</label>
-                  <input type="number" min="0" max="100" value={training.annual_ce_hours} onChange={(e) => setTraining({ ...training, annual_ce_hours: safeInt(e.target.value, 20) })} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Annual CE hours required</label>
+                  <input type="number" min="0" max="100" value={training.annual_ce_hours} onChange={(e) => setTraining({ ...training, annual_ce_hours: safeInt(e.target.value, 20) })} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
             </div>

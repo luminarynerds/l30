@@ -76,7 +76,7 @@ export default function ParentMentorsPage(): React.ReactElement {
           <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream mb-6">
             You Get a Real Friend, Not Just Advice
           </h2>
-          <div className="max-w-3xl space-y-4 text-earth-700 dark:text-earth-300 leading-relaxed">
+          <div className="max-w-3xl space-y-4 text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
             <p>
               Becoming a parent is one of life&apos;s biggest changes. Doing it alone in a
               new place? That&apos;s overwhelming. That&apos;s why we created Parent
@@ -108,7 +108,7 @@ export default function ParentMentorsPage(): React.ReactElement {
             {steps.map((step, i) => (
               <div
                 key={step.title}
-                className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30"
+                className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30"
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
@@ -169,7 +169,7 @@ export default function ParentMentorsPage(): React.ReactElement {
             {faqs.map((faq, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-earth-200 dark:border-earth-700/50 overflow-hidden"
+                className="rounded-xl border border-lsc-border dark:border-earth-700/50 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}

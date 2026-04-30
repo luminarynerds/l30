@@ -92,7 +92,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
           {!showRecovery ? (
             <form onSubmit={handleVerify} className="space-y-6">
               <div>
@@ -107,7 +107,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   maxLength={6}
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.twoFactorVerify.000000')}
                   autoFocus
                   required
@@ -164,7 +164,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   type="text"
                   value={recoveryCode}
                   onChange={e => setRecoveryCode(e.target.value.toUpperCase())}
-                  className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.twoFactorVerify.xxxxxxxx')}
                   autoFocus
                   required

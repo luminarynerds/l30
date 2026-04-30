@@ -34,7 +34,7 @@ export default function ActiveCommentPeriodBanner() {
       <div className="flex items-start gap-3">
         <MessageSquare className="h-5 w-5 text-lsc-orange flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <h2 className="font-semibold text-lsc-orange dark:text-lsc-orange-light">
+          <h2 className="font-serif font-semibold text-lsc-orange dark:text-lsc-orange-light">
             Public Comment Period Open
           </h2>
           <div className="mt-1 space-y-2">

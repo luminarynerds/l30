@@ -29,7 +29,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
   const [notes, setNotes] = useState(prefs?.notes || "")
   const [saving, setSaving] = useState(false)
 
-  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
+  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
 
   function toggleGenre(genre: string, list: string[], setter: (v: string[]) => void) {
     setter(list.includes(genre) ? list.filter(g => g !== genre) : [...list, genre])
@@ -69,8 +69,8 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {/* Preferred Genres */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Preferred Genres</h2>
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Preferred Genres</h2>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouEnjoyReading")}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
@@ -81,7 +81,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors min-h-[36px] ${
                 selectedGenres.includes(g)
                   ? "bg-sage text-white border-sage"
-                  : "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-sage"
+                  : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-sage"
               }`}
               aria-pressed={selectedGenres.includes(g)}
               aria-label={`${g} genre`}
@@ -93,8 +93,8 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       </div>
 
       {/* Excluded Genres */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Excluded Genres</h2>
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Excluded Genres</h2>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouWantTo")}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
@@ -105,7 +105,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors min-h-[36px] ${
                 excludedGenres.includes(g)
                   ? "bg-red-600 text-white border-red-600"
-                  : "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-red-400"
+                  : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-red-400"
               }`}
               aria-pressed={excludedGenres.includes(g)}
               aria-label={`Exclude ${g}`}
@@ -117,8 +117,8 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       </div>
 
       {/* Favorite Authors */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Favorite Authors</h2>
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Favorite Authors</h2>
         <div className="flex gap-2 mb-3">
           <input
             type="text"
@@ -158,7 +158,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       </div>
 
       {/* Fiction / Nonfiction Slider + Content Rating */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 space-y-5">
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 space-y-5">
         <div>
           <label htmlFor="pref-fiction" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             Fiction vs. Nonfiction Preference
@@ -194,8 +194,8 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       </div>
 
       {/* Format toggles */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Format Preferences</h2>
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Format Preferences</h2>
         <div className="space-y-3">
           {[
             { id: "pref-large", label: "Large print books", checked: largePrint, setter: setLargePrint },
@@ -217,7 +217,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       </div>
 
       {/* Notes */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
         <label htmlFor="pref-notes" className="block text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Additional Notes</label>
         <textarea
           id="pref-notes"

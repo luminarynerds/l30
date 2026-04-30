@@ -220,10 +220,10 @@ export default function SchoolImpactReportingPage() {
               Back to Detail View
             </button>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
               {loading ? (
                 <div className="text-center py-12">
-                  <p className="text-earth-600 dark:text-earth-300">Loading comparison data...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading comparison data...</p>
                 </div>
               ) : comparisonData ? (
                 <div>
@@ -252,25 +252,25 @@ export default function SchoolImpactReportingPage() {
     <AdminShell title="School Comparison Report">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             School Impact Reporting
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Track and analyze the impact of reading programs across schools
           </p>
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Select School
               </label>
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -282,13 +282,13 @@ export default function SchoolImpactReportingPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Export Format
               </label>
               <select
                 value={exportFormat}
                 onChange={(e) => setExportFormat(e.target.value as 'pdf' | 'csv')}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="pdf">PDF</option>
                 <option value="csv">CSV</option>
@@ -318,61 +318,61 @@ export default function SchoolImpactReportingPage() {
 
         {/* Impact Report */}
         {loading ? (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
-            <p className="text-earth-600 dark:text-earth-300">Loading report...</p>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading report...</p>
           </div>
         ) : impactData ? (
           <div className="space-y-8">
             {/* Key Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Total Reading Minutes
                 </h3>
-                <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {impactData.readingActivityAggregation.totalMinutes.toLocaleString()}
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Books Read
                 </h3>
-                <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {impactData.readingActivityAggregation.totalBooks}
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Active Students
                 </h3>
-                <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {impactData.participationMetrics.activeStudents}
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Badges Earned
                 </h3>
-                <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {impactData.badgeEarnings.totalBadgesEarned}
                 </p>
               </div>
             </div>
 
             {/* Reading Goals Progress */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                 Reading Goals Achievement
               </h2>
               <div className="mb-4">
                 <div className="flex justify-between mb-2">
-                  <span className="text-earth-700 dark:text-earth-300">
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     {impactData.readingGoals.achievedMinutes} / {impactData.readingGoals.goalMinutes} minutes
                   </span>
-                  <span className="text-earth-600 dark:text-earth-300 font-semibold">
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">
                     {impactData.readingGoals.goalAchievementPercentage.toFixed(1)}%
                   </span>
                 </div>
@@ -389,52 +389,52 @@ export default function SchoolImpactReportingPage() {
 
             {/* Participation Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   Participation Metrics
                 </h2>
                 <div className="space-y-4">
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Total Students</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Students</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.participationMetrics.totalStudents}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Active Students</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active Students</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.participationMetrics.activeStudents}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Participation Rate</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Participation Rate</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.participationMetrics.participationRate.toFixed(1)}%
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   Program Metrics
                 </h2>
                 <div className="space-y-4">
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Active Programs</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active Programs</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.programMetrics.activePrograms}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Total Programs</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Programs</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.programMetrics.totalPrograms}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-earth-700 dark:text-earth-300">Avg. Participation</span>
-                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Avg. Participation</span>
+                    <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                       {impactData.programMetrics.averageProgramParticipation.toFixed(0)} students
                     </span>
                   </div>
@@ -444,8 +444,8 @@ export default function SchoolImpactReportingPage() {
 
             {/* Badge Earnings */}
             {impactData.badgeEarnings.badgesByType.length > 0 && (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   Badge Earnings by Type
                 </h2>
                 <ResponsiveContainer width="100%" height={300}>
@@ -472,8 +472,8 @@ export default function SchoolImpactReportingPage() {
 
             {/* Trend Data */}
             {impactData.trendData && impactData.trendData.length > 0 && (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   Reading Trends Over Time
                 </h2>
                 <ResponsiveContainer width="100%" height={300}>

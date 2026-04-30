@@ -208,7 +208,7 @@ export default function CatalogResultsList({
       {/* Loading state */}
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('catalog.loadingItems')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('catalog.loadingItems')}</p>
           {viewMode === 'grid' ? <CatalogItemSkeletonGrid count={8} /> : <CatalogItemSkeletonList count={5} />}
         </div>
       )}
@@ -217,7 +217,7 @@ export default function CatalogResultsList({
       {error && (
         <div className="text-center py-8" role="alert">
           <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {t('catalog.unableToLoad')}
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -264,7 +264,7 @@ export default function CatalogResultsList({
                 >
                   {t('common.previous')}
                 </button>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {t('catalog.pageOf', { current: currentPage, total: data.pages })}
                 </span>
                 <button
@@ -292,7 +292,7 @@ export default function CatalogResultsList({
 
       {/* Empty state: search / filters active but no results */}
       {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
-        <div role="status" className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div role="status" className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           {!effectiveQuietMode && (
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           )}

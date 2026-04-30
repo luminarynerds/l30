@@ -291,7 +291,7 @@ export default function MotionsSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Motions & Resolutions
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -314,7 +314,7 @@ export default function MotionsSection({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-earth-200 dark:border-earth-700">
+      <div className="flex border-b border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setActiveTab('motions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
@@ -374,7 +374,7 @@ export default function MotionsSection({
           {/* Motions List */}
           <div className="space-y-4">
             {filteredMotions.length === 0 ? (
-              <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+              <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
                 <Gavel className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   {filterStatus !== 'ALL' ? `No ${filterStatus.replace('_', ' ')} motions` : 'No motions on record'}
@@ -384,7 +384,7 @@ export default function MotionsSection({
               filteredMotions.map((motion) => (
                 <div
                   key={motion.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
@@ -392,7 +392,7 @@ export default function MotionsSection({
                         <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                           {motion.motion_number}
                         </span>
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                           {motion.title}
                         </h3>
                         <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(motion.status)}`}>
@@ -418,7 +418,7 @@ export default function MotionsSection({
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
                             <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
-                              <span className="text-earth-600 dark:text-earth-300">Abstain: {motion.votes_abstain}</span>
+                              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Abstain: {motion.votes_abstain}</span>
                             )}
                           </div>
                         )}
@@ -445,7 +445,7 @@ export default function MotionsSection({
                             Actions
                             <ChevronDown className="w-4 h-4" />
                           </button>
-                          <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-10">
+                          <div className="absolute right-0 mt-1 w-40 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-10">
                             <button
                               onClick={() => setActionConfirm({ type: 'table', motion })}
                               className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-t-lg"
@@ -484,7 +484,7 @@ export default function MotionsSection({
       {activeTab === 'resolutions' && (
         <div className="space-y-4">
           {resolutions.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
               <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.motionsSection.noResolutionsOnRecord')}</p>
             </div>
@@ -492,7 +492,7 @@ export default function MotionsSection({
             resolutions.map((resolution) => (
               <div
                 key={resolution.id}
-                className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+                className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
@@ -500,7 +500,7 @@ export default function MotionsSection({
                       <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                         {resolution.resolution_number}
                       </span>
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                         {resolution.title}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getResolutionStatusColor(resolution.status)}`}>

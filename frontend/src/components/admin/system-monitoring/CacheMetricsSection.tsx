@@ -232,7 +232,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-earth-300 dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reset metrics when clearing</span>
@@ -307,7 +307,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Memory</h3>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Memory</h3>
                       <div className="space-y-3">
                         <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Used</span>
@@ -335,7 +335,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       </div>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Eviction</h3>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Eviction</h3>
                       <div className="space-y-3">
                         <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Policy</span>
@@ -356,7 +356,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Cache Health Analysis</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Cache Health Analysis</h3>
                     <div className="space-y-3">
                       {totalStats.hitRate >= 70 ? (
                         <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
@@ -384,10 +384,10 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         </div>
                       ) : (
                         <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-900/20 rounded-lg">
-                          <Database className="w-5 h-5 text-earth-600 dark:text-earth-300 mt-0.5" />
+                          <Database className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5" />
                           <div>
                             <p className="font-medium text-earth-800 dark:text-earth-300">No data yet</p>
-                            <p className="text-sm text-earth-700 dark:text-earth-300">Cache metrics will appear after requests are made.</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Cache metrics will appear after requests are made.</p>
                           </div>
                         </div>
                       )}
@@ -399,11 +399,11 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
               {activeTab === 'prefixes' && stats && (
                 <div className="space-y-6">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Cache Metrics by Prefix</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Cache Metrics by Prefix</h3>
                     {Object.keys(stats.app_metrics.per_prefix).length === 0 ? (
                       <div className="text-center py-8">
                         <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Metrics will appear after cached requests are made</p>
                       </div>
                     ) : (
@@ -444,11 +444,11 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">TTL Distribution</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">TTL Distribution</h3>
                     {Object.keys(stats.app_metrics.ttl_distribution).length === 0 ? (
                       <div className="text-center py-8">
                         <Clock className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No TTL data available</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No TTL data available</p>
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -497,7 +497,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Latency Details</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Latency Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
@@ -523,7 +523,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Latency Health</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Latency Health</h3>
                     {stats.app_metrics.latency.avg_get_seconds < 0.005 ? (
                       <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
                         <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />

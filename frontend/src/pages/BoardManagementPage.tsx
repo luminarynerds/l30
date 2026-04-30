@@ -70,7 +70,7 @@ export default function BoardManagementPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Staff-Only Area
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -97,7 +97,7 @@ export default function BoardManagementPage(): React.ReactElement {
   return (
     <AdminShell title="Board Management">
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-earth-200 dark:border-earth-700 mb-6">
+      <div className="flex flex-wrap gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-lsc-border dark:border-earth-700 mb-6">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -142,10 +142,10 @@ export default function BoardManagementPage(): React.ReactElement {
           <DocumentsSection token={token} userRole={user.role} />
         )}
         {!isLoading && activeTab === 'prep' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-4">
               <ClipboardList className="w-6 h-6 text-lsc-orange" />
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
             </div>
 
             {prepLoading && (

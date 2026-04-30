@@ -55,12 +55,12 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
+          <h3 className="font-serif text-lg font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200"
+            className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
           >
             <X className="w-6 h-6" />
           </button>
@@ -68,7 +68,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
 
         <div className="space-y-4">
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Emergency Type</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Emergency Type</label>
             <select
               value={emergencyType}
               onChange={(e) => setEmergencyType(e.target.value)}
@@ -85,7 +85,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Location</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Location</label>
             <input
               type="text"
               value={location}
@@ -96,7 +96,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">{t('staffMedicalEmergency.patronIdIfKnown')}</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('staffMedicalEmergency.patronIdIfKnown')}</label>
             <input
               type="number"
               value={patronId}
@@ -107,7 +107,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Consciousness Level</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Consciousness Level</label>
             <select
               value={consciousness}
               onChange={(e) => setConsciousness(e.target.value)}
@@ -120,7 +120,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Observed Symptoms</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Observed Symptoms</label>
             <div className="space-y-2">
               {['Chest pain', 'Difficulty breathing', 'Bleeding', 'Severe injury', 'Loss of consciousness'].map(
                 (symptom) => (
@@ -145,7 +145,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Additional Notes</label>
+            <label className="block font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Additional Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

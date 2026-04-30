@@ -83,10 +83,10 @@ export default function TourPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Quick Tour
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Here&apos;s what you can do with your library account.
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function TourPage(): React.ReactElement {
               className={`flex-1 flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 transition-all ${
                 i === activePanel
                   ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
               }`}
               aria-pressed={i === activePanel}
             >
@@ -113,7 +113,7 @@ export default function TourPage(): React.ReactElement {
         </div>
 
         {/* Active panel content */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
               <panel.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -122,7 +122,7 @@ export default function TourPage(): React.ReactElement {
               {panel.headline}
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
             {panel.description}
           </p>
           <button

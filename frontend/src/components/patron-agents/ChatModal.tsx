@@ -150,7 +150,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     <button
                       key={i}
                       onClick={() => void sendMessage(fu)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-lsc-orange hover:text-lsc-orange transition-colors bg-lsc-white dark:bg-earth-800"
+                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange transition-colors bg-lsc-white dark:bg-earth-800"
                     >
                       {fu}
                     </button>
@@ -248,7 +248,7 @@ export default function ChatModal({ agent, token, onClose }: ChatModalProps) {
       <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
         <button
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+          className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
           aria-label={t('aria.libraryAgents.closeChat')}
         >
           <X className="w-4 h-4" aria-hidden="true" />

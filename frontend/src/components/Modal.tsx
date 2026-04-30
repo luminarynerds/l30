@@ -46,13 +46,13 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
         if (e.target === overlayRef.current) onClose()
       }}
     >
-      <div className={`bg-white dark:bg-earth-800 rounded-lg shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-y-auto`}>
-        <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h2>
+      <div className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-y-auto`}>
+        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
           {showCloseButton && (
             <button
               onClick={onClose}
-              className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+              className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
               aria-label={t('aria.authModals.close')}
             >
               <X className="w-5 h-5" />

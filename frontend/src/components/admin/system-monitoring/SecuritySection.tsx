@@ -134,7 +134,7 @@ export function SecuritySection({ onBack }: SecuritySectionProps) {
           </SettingsCard>
 
           <SettingsCard title="Password Policy Summary" icon={Lock}>
-            <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300 space-y-2">
+            <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-2">
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                 <span>Minimum length: <strong>{config.password_min_length}</strong> characters</span>

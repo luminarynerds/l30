@@ -310,7 +310,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+        return <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -337,7 +337,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Link Health Monitoring
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Monitor and validate external links across the system
             </p>
           </div>
@@ -406,7 +406,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Average Uptime</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Average Uptime</h3>
               <div className="flex items-center gap-4">
                 <div className="relative w-20 h-20">
                   <svg className="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
@@ -448,7 +448,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Links by Source</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Links by Source</h3>
               <div className="space-y-2">
                 {Object.entries(stats.by_source).map(([source, count]) => (
                   <div key={source} className="flex items-center justify-between">
@@ -480,7 +480,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               onClick={() => setViewMode(item.id as ViewMode)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                 viewMode === item.id
-                  ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                   : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >

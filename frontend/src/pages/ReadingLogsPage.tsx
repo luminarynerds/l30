@@ -38,9 +38,9 @@ export default function ReadingLogsPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reading Logs</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reading Logs</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Please log in to view and manage your reading logs.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function ReadingLogsPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Logs</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Track your reading activity across all programs
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 </button>
               </div>
             ) : registrations.length === 0 ? (
-              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">Join a reading program to start tracking your progress</p>
                 <a
@@ -150,7 +150,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                     {displayProgress.program.name}
                   </h2>
                   {displayProgress.program.description && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{displayProgress.program.description}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{displayProgress.program.description}</p>
                   )}
                 </div>
 
@@ -294,7 +294,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                               </div>
                             )}
                             {entry.author && (
-                              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {entry.author}</div>
+                              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {entry.author}</div>
                             )}
                           </div>
                           <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -321,7 +321,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                         </div>
 
                         {entry.notes && (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">"{entry.notes}"</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">"{entry.notes}"</p>
                         )}
                       </div>
                     ))}
@@ -342,7 +342,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : (
-            <div className="text-center py-20 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-20 text-lsc-dark/70 dark:text-lsc-cream/70">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
               <p>{t('readingLogs.selectAProgramToView')}</p>
             </div>

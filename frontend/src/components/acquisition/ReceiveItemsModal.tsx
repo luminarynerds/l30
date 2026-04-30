@@ -116,7 +116,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           <div className="flex items-center gap-3">
             <Package className="w-5 h-5 text-lsc-orange" />
             <div>
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Receive Items</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Receive Items</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
             </div>
           </div>
@@ -136,7 +136,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
             </div>
           ) : (
             <>
-              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 <div>
                   <p className="font-medium text-earth-900 dark:text-earth-200">{remainingItems.length} items awaiting delivery</p>
@@ -146,7 +146,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Items to Receive</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Items to Receive</h3>
                   {remainingItems.length > 0 && (
                     <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors">
                       Receive All
@@ -158,12 +158,12 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                   <table className="w-full">
                     <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Title</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Ordered</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Already Recv'd</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Receive Now</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Unit Price</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Line Total</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Ordered</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Already Recv'd</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Receive Now</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Unit Price</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Line Total</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -232,7 +232,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           >
             {isSubmitting ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full motion-safe:animate-spin" />
                 Processing...
               </>
             ) : (

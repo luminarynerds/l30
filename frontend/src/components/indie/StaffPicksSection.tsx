@@ -98,7 +98,7 @@ function StaffPickCard({
 
           {/* Genre badge */}
           {book.genre && (
-            <span className="inline-block text-xs px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+            <span className="inline-block text-xs px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
               {formatGenre(book.genre)}
             </span>
           )}
@@ -152,7 +152,7 @@ export default function StaffPicksSection({
         {canScrollLeft && (
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-lsc-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
             aria-label={t('aria.indie.scrollStaffPicksLeft')}
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -163,7 +163,7 @@ export default function StaffPicksSection({
         {canScrollRight && (
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-lsc-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
             aria-label={t('aria.indie.scrollStaffPicksRight')}
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />

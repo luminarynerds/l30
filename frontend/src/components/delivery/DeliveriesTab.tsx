@@ -29,7 +29,7 @@ export function DeliveriesTab({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder={t('placeholder.homeDeliveryManagement.searchPatrons')}
@@ -61,16 +61,16 @@ export function DeliveriesTab({
         </button>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
         <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
           <thead className="bg-earth-50 dark:bg-earth-900">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Patron</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Scheduled</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Items</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Route</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Actions</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Patron</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Scheduled</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Items</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Route</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -78,8 +78,8 @@ export function DeliveriesTab({
               <tr key={delivery.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                 <td className="px-6 py-4">
                   <div>
-                    <p className="font-medium text-earth-900 dark:text-earth-50">{delivery.patron_name}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{delivery.patron_library_card}</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{delivery.patron_library_card}</p>
                   </div>
                 </td>
                 <td className="px-6 py-4">
@@ -87,11 +87,11 @@ export function DeliveriesTab({
                     {delivery.status.replace(/_/g, ' ')}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date(delivery.scheduled_date).toLocaleDateString()}
                 </td>
-                <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{delivery.items_count}</td>
-                <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{delivery.route_name || '-'}</td>
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{delivery.items_count}</td>
+                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{delivery.route_name || '-'}</td>
                 <td className="px-6 py-4">
                   <div className="flex gap-2">
                     {delivery.status === 'scheduled' && (
@@ -132,7 +132,7 @@ export function DeliveriesTab({
             ))}
             {deliveries.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-earth-600 dark:text-earth-300">
+                <td colSpan={6} className="px-6 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                   No deliveries found
                 </td>
               </tr>

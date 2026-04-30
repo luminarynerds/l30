@@ -177,7 +177,7 @@ export default function AboutPage(): React.ReactElement {
             <li key={link.id}>
               <a
                 href={`#${link.id}`}
-                className="inline-block px-3 py-1.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-lsc-orange/10 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="inline-block px-3 py-1.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
               >
                 {link.label}
               </a>
@@ -187,7 +187,7 @@ export default function AboutPage(): React.ReactElement {
       </nav>
 
       {/* Our Story */}
-      <section aria-labelledby="about-story" className="py-12 bg-white dark:bg-earth-800">
+      <section aria-labelledby="about-story" className="py-12 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="grid md:grid-cols-2 gap-10 items-start">
             <div>
@@ -199,10 +199,10 @@ export default function AboutPage(): React.ReactElement {
                   {t('about.howWeGotHere')}
                 </h2>
               </div>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.storyParagraph1')}
               </p>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.storyParagraph2')}
               </p>
             </div>
@@ -214,7 +214,7 @@ export default function AboutPage(): React.ReactElement {
                   </div>
                   <div className="flex-1 border-l-2 border-sage-200 dark:border-sage-700 pl-4 relative pb-1">
                     <div className="absolute -left-[5px] top-1.5 w-2 h-2 bg-sage-400 dark:bg-sage-500 rounded-full" />
-                    <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed">
                       <span className="font-semibold">{event.title}:</span> {event.description}
                     </p>
                   </div>
@@ -236,10 +236,10 @@ export default function AboutPage(): React.ReactElement {
               <h2 id="about-director" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
                 {t('about.directorNote')}
               </h2>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-3">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
                 {t('about.directorNoteParagraph1')}
               </p>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.directorNoteParagraph2')}
               </p>
             </div>
@@ -252,26 +252,26 @@ export default function AboutPage(): React.ReactElement {
         <div className="container mx-auto px-4 max-w-4xl">
           <h2 id="about-stats" className="sr-only">Library Statistics</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
               <Library className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                 {libraryNumbers ? formatNumber(libraryNumbers.total_items) : overview ? formatNumber(overview.total_items_in_collection) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
               </div>
-              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.totalItems')}</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.totalItems')}</div>
             </div>
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
               <Users className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                 {libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : overview ? formatNumber(overview.total_cardholders) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
               </div>
-              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.cardHolders')}</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.cardHolders')}</div>
             </div>
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center col-span-2 md:col-span-1">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center col-span-2 md:col-span-1">
               <TrendingUp className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                 {overview ? formatNumber(overview.checkouts_this_year) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
               </div>
-              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.checkoutsYear', 'Checkouts This Year')}</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.checkoutsYear', 'Checkouts This Year')}</div>
             </div>
           </div>
           <p className="text-xs text-earth-500 dark:text-earth-400 text-center mt-3">Updated daily</p>
@@ -288,7 +288,7 @@ export default function AboutPage(): React.ReactElement {
 
       {/* Why We Own Our Digital Collection -- only shown when indie platform is enabled */}
       {isFeatureEnabled('indie_platform_enabled') && (
-      <section aria-labelledby="about-digital" className="py-16 bg-white dark:bg-earth-800">
+      <section aria-labelledby="about-digital" className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex-shrink-0 w-10 h-10 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
@@ -299,41 +299,41 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
 
-          <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6 max-w-3xl">
             {t('about.digitalIntro')}
           </p>
 
-          <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
+          <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-6">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
-                <span className="text-earth-600 dark:text-earth-300">{t('about.ebookLicenseCost')}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.ebookLicenseCost')}</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">26 loans</span>
-                <span className="text-earth-600 dark:text-earth-300">{t('about.licenseExpiry')}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.licenseExpiry')}</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">1 copy</span>
-                <span className="text-earth-600 dark:text-earth-300">{t('about.artificialScarcity')}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.artificialScarcity')}</span>
               </div>
             </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.physicalVsEbook')}
               </p>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.platformControl')}
               </p>
             </div>
             <div className="space-y-4">
-              <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-500">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h3>
-                <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+              <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h3>
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
                     <span>{t('about.doInstead1Prefix')} <strong>{t('about.doInstead1Bold')}</strong>{t('about.doInstead1Suffix')}</span>
@@ -357,8 +357,8 @@ export default function AboutPage(): React.ReactElement {
                 </ul>
               </div>
               <div className="bg-sage-50 dark:bg-sage-900/30 rounded-lg p-5 border border-sage-200 dark:border-sage-800">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h3>
-                <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h3>
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex gap-2">
                     <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
                     <span>{t('about.builtByLyrasisANonprofit')}</span>
@@ -381,13 +381,13 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
-            <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {t('about.whyIndieAuthorsText')}
             </p>
           </div>
 
-          <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed mt-6 max-w-3xl">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed mt-6 max-w-3xl">
             {t('about.transitionNote')}
           </p>
         </div>
@@ -405,33 +405,33 @@ export default function AboutPage(): React.ReactElement {
               {t('about.whyBuiltOwnTools')}
             </h2>
           </div>
-          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 ml-[52px]">
             {t('about.whyBuiltOwnToolsSub')}
           </p>
 
           {/* The Problem */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               {t('about.theProblem')}
             </h3>
             <div className="grid md:grid-cols-2 gap-6">
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.problemText')}
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-lg p-5">
                 <div className="space-y-3 text-sm">
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">67%</span>
-                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat67pct')}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stat67pct')}</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">12 min</span>
-                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat12min')}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stat12min')}</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">23%</span>
-                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat23pct')}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stat23pct')}</span>
                   </div>
                 </div>
               </div>
@@ -439,78 +439,78 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           {/* Our Approach */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               {t('about.whatWeDid')}
             </h3>
-            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6">
               {t('about.whatWeDidText')}
             </p>
             <div className="grid md:grid-cols-3 gap-4">
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.communityShaped')}
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.listeningSessionsInformedEveryDecision')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.listeningSessionsInformedEveryDecision')}</p>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.privacyFirst')}
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.sessionsAreWipedWhenYou')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.sessionsAreWipedWhenYou')}</p>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                   {t('about.transparent')}
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.everyFeatureIncludesPlainLanguage')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.everyFeatureIncludesPlainLanguage')}</p>
               </div>
             </div>
           </div>
 
           {/* Results + Honesty */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               {t('about.whatHappened')}
             </h3>
             <div className="grid md:grid-cols-3 gap-4 mb-6 text-center">
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+34%</div>
-                <p className="text-sm text-earth-700 dark:text-earth-300">{t('about.increaseCirculation')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.increaseCirculation')}</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+89%</div>
-                <p className="text-sm text-earth-700 dark:text-earth-300">{t('about.digitalResourceUsage')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.digitalResourceUsage')}</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">3 min</div>
-                <p className="text-sm text-earth-700 dark:text-earth-300">{t('about.avgQuestionResolutionWas')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.avgQuestionResolutionWas')}</p>
               </div>
             </div>
 
-            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
               <strong>{t('about.weHavenTCutA')}</strong> {t('about.noCutsText')}
             </p>
 
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
-              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.whatWeWorryAboutText')}
               </p>
             </div>
 
             <div className="space-y-4">
               <blockquote className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">{t('about.testimonial1Text')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm italic">{t('about.testimonial1Text')}</p>
                 <cite className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mt-1 block not-italic">{t('about.testimonial1Name')}</cite>
               </blockquote>
               <blockquote className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">{t('about.testimonial2Text')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm italic">{t('about.testimonial2Text')}</p>
                 <cite className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mt-1 block not-italic">{t('about.testimonial2Name')}</cite>
               </blockquote>
             </div>
@@ -529,19 +529,19 @@ export default function AboutPage(): React.ReactElement {
               {t('about.builtForEveryone')}
             </h2>
           </div>
-          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 ml-[52px]">
             {t('about.builtForEveryoneSub')}
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.accessibilityPresets')}</h3>
-              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.accessibilityPresets')}</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.accessibilityPresetsText')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {[t('about.presetADHD'), t('about.presetDyslexia'), t('about.presetCalm'), t('about.presetSensory'), t('about.presetScreenReader'), t('about.presetMotor'), t('about.presetLowVision'), t('about.presetLightSensitive')].map((preset) => (
-                  <span key={preset} className="inline-block text-sm px-3 py-1.5 bg-white dark:bg-earth-600 rounded-full text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-500">
+                  <span key={preset} className="inline-block text-sm px-3 py-1.5 bg-lsc-white dark:bg-earth-600 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700">
                     {preset}
                   </span>
                 ))}
@@ -550,12 +550,12 @@ export default function AboutPage(): React.ReactElement {
                 {t('about.enablePresets')}
               </a>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.languageLiteracy')}</h3>
-              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.languageLiteracy')}</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                 {t('about.languageLiteracyText')}
               </p>
-              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.interfaceAdapts')}
               </p>
             </div>
@@ -565,8 +565,8 @@ export default function AboutPage(): React.ReactElement {
             <div className="flex items-start gap-3">
               <Code className="w-5 h-5 text-sage-600 dark:text-sage-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
-                <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                   {t('about.poweredByOpenSourceText')}
                 </p>
               </div>
@@ -576,7 +576,7 @@ export default function AboutPage(): React.ReactElement {
       </section>
 
       {/* When Someone Wants a Book Removed */}
-      <section aria-labelledby="about-challenges" className="py-16 bg-white dark:bg-earth-800">
+      <section aria-labelledby="about-challenges" className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
@@ -587,20 +587,20 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
 
-          <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6 max-w-3xl">
             {t('about.bookRemovalIntro')}
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.ourPosition')}</h3>
-              <p className="text-earth-700 dark:text-earth-300 leading-relaxed text-sm">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.ourPosition')}</h3>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed text-sm">
                 {t('about.ourPositionText')}
               </p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProcess')}</h3>
-              <ol className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProcess')}</h3>
+              <ol className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-2">
                   <span className="text-lsc-orange font-bold flex-shrink-0">1.</span>
                   <span>{t('about.submitAFormalRequestFor')}</span>
@@ -630,30 +630,30 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
                   {totalChallenges ?? '---'}
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.formalChallenges')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.formalChallenges')}</p>
               </div>
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
                   {booksRetained ?? '---'}
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.retainedOnShelfAfterReview')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.retainedOnShelfAfterReview')}</p>
               </div>
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
                   {booksRemoved ?? '---'}
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.booksRemovedDueToA')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.booksRemovedDueToA')}</p>
               </div>
             </div>
           </div>
 
-          <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-3xl">
             {t('about.alaStatement')}{' '}
             <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a>.
           </p>
@@ -671,14 +671,14 @@ export default function AboutPage(): React.ReactElement {
               {t('about.meetTheStaff')}
             </h2>
           </div>
-          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 ml-[52px]">
             {t('about.meetTheStaffSub')}
           </p>
 
           {staffLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="bg-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                <div key={i} className="bg-lsc-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 animate-pulse">
                   <div className="w-14 h-14 bg-earth-200 dark:bg-earth-600 rounded-full mx-auto mb-3" />
                   <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3 mx-auto mb-2" />
                   <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-1/2 mx-auto mb-2" />
@@ -691,7 +691,7 @@ export default function AboutPage(): React.ReactElement {
               {staffBios.map((member: StaffBio, index: number) => (
                 <div
                   key={member.id}
-                  className="bg-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
+                  className="bg-lsc-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-700"
                 >
                   {member.photo_url ? (
                     <img
@@ -709,18 +709,18 @@ export default function AboutPage(): React.ReactElement {
                     {member.staff_name}
                   </h3>
                   <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">{member.role}</p>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">{member.bio}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{member.bio}</p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-center text-earth-600 dark:text-earth-300">{t('about.staffInformationComingSoon')}</p>
+            <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.staffInformationComingSoon')}</p>
           )}
         </div>
       </section>
 
       {/* Our Locations */}
-      <section aria-labelledby="about-locations" className="py-12 bg-white dark:bg-earth-800">
+      <section aria-labelledby="about-locations" className="py-12 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-8">
             <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
@@ -734,7 +734,7 @@ export default function AboutPage(): React.ReactElement {
           {branchesLoading ? (
             <div className="space-y-3" aria-busy="true">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 animate-pulse">
                   <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
                   <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
                 </div>
@@ -745,15 +745,15 @@ export default function AboutPage(): React.ReactElement {
               {branches.map((branch: Branch) => (
                 <div
                   key={branch.id}
-                  className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500"
+                  className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
                 >
                   <div>
-                    <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                    <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {formatAddress(branch)}
                     </p>
                     {branch.phone && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {branch.phone}
                       </p>
                     )}
@@ -762,7 +762,7 @@ export default function AboutPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <p className="text-center text-earth-600 dark:text-earth-300">{t('about.branchInformationComingSoon')}</p>
+            <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.branchInformationComingSoon')}</p>
           )}
         </div>
       </section>
@@ -790,7 +790,7 @@ export default function AboutPage(): React.ReactElement {
                   {item.quarter}
                 </span>
                 <div className={`flex-shrink-0 w-3 h-3 rounded-full ${item.status === 'in-progress' ? 'bg-lsc-orange ring-2 ring-lsc-orange/30' : 'bg-earth-300 dark:bg-earth-600'}`} />
-                <p className="text-earth-700 dark:text-earth-300 text-sm">{item.milestone}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{item.milestone}</p>
               </div>
             ))}
           </div>
@@ -803,7 +803,7 @@ export default function AboutPage(): React.ReactElement {
           <h2 id="about-contact" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             {t('about.thisIsYourLibrary')}
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 mb-8">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
             {t('about.thisIsYourLibrarySub')}
           </p>
 
@@ -817,13 +817,13 @@ export default function AboutPage(): React.ReactElement {
             </a>
             <a
               href="/events"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors"
             >
               {t('about.seeWhatsHappening')}
             </a>
           </div>
 
-          <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
+          <div className="flex items-center justify-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <a href={`mailto:${branding.contact_email}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" aria-hidden="true" />
               {branding.contact_email}

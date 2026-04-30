@@ -166,7 +166,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Social Sharing Settings
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Configure social media sharing options and tracking
             </p>
           </div>
@@ -194,7 +194,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             ) : config ? (
               <div className="space-y-6">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">General Settings</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">General Settings</h3>
                   <ToggleRow
                     label="Social Sharing Enabled"
                     description="Enable or disable all social sharing features"
@@ -216,7 +216,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 </div>
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Platform Settings</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Platform Settings</h3>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       Bluesky Handle
@@ -230,7 +230,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                         value={config.bluesky_handle || ''}
                         onChange={(e) => setConfig({ ...config, bluesky_handle: e.target.value })}
                         placeholder={t('placeholder.adminSocialSharing.yourlibrarybskysocial')}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -247,7 +247,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                         value={config.mastodon_handle || ''}
                         onChange={(e) => setConfig({ ...config, mastodon_handle: e.target.value })}
                         placeholder={t('placeholder.adminSocialSharing.yourlibrarymastodonsocial')}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                           type="checkbox"
                           checked={config[key] as boolean}
                           onChange={(e) => setConfig({ ...config, [key]: e.target.checked })}
-                          className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                          className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
                         />
                         {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
                         {label}
@@ -268,7 +268,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 </div>
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">UTM Tracking</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">UTM Tracking</h3>
                   <ToggleRow
                     label="Enable UTM Tracking"
                     description="Add UTM parameters to shared links"
@@ -333,7 +333,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
               </StatGrid>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Shares by Platform
                 </h3>
                 <div className="space-y-3">
@@ -352,7 +352,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Most Shared Items
                 </h3>
                 {stats.most_shared_items.length === 0 ? (

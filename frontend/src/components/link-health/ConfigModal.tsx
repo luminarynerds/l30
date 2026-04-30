@@ -17,7 +17,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Edit Configuration</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Edit Configuration</h3>
           <button onClick={onClose} className="p-1">
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
@@ -32,7 +32,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.default_check_interval_minutes || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { default_check_interval_minutes: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -43,7 +43,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.default_timeout_seconds || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { default_timeout_seconds: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -54,7 +54,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.max_redirects || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { max_redirects: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -65,7 +65,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.alert_on_consecutive_failures || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { alert_on_consecutive_failures: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -76,7 +76,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.degraded_response_time_ms || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { degraded_response_time_ms: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -87,7 +87,7 @@ export function ConfigModal({ config, configForm, onFormChange, onSave, onClose 
                 type="number"
                 value={configForm.keep_history_days || ""}
                 onChange={(e) => onFormChange({ ...configForm, ...(parseInt(e.target.value) ? { keep_history_days: parseInt(e.target.value) } : {}) })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </div>

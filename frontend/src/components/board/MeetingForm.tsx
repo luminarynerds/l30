@@ -129,13 +129,13 @@ export default function MeetingForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby={dialogTitleId}
-          className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               {meeting ? 'Edit Meeting' : 'Schedule Meeting'}
             </h2>
@@ -171,8 +171,8 @@ export default function MeetingForm({
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                  : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                  : 'border-lsc-border dark:border-earth-700'
+              } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               placeholder={t('placeholder.board.boardMeetingJanuary2026')}
             />
             {errors.title && (
@@ -191,7 +191,7 @@ export default function MeetingForm({
               onChange={handleChange}
               disabled={isLoading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               placeholder={t('components.board.meetingForm.briefDescriptionOfTheMeeting')}
             />
           </div>
@@ -216,8 +216,8 @@ export default function MeetingForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.scheduled_date
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                    : 'border-lsc-border dark:border-earth-700'
+                } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               />
               <p id="meeting-date-hint" className="sr-only">{t('components.board.meetingForm.selectADateForThe')}</p>
               {errors.scheduled_date && (
@@ -240,8 +240,8 @@ export default function MeetingForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.start_time
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                    : 'border-lsc-border dark:border-earth-700'
+                } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               />
               {errors.start_time && (
                 <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.start_time}</p>
@@ -261,8 +261,8 @@ export default function MeetingForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.end_time
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                    : 'border-lsc-border dark:border-earth-700'
+                } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               />
               {errors.end_time && (
                 <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.end_time}</p>
@@ -281,7 +281,7 @@ export default function MeetingForm({
               value={formData.location}
               onChange={handleChange}
               disabled={isLoading}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               placeholder={t('components.board.meetingForm.conferenceRoomVirtualMeetingLink')}
             />
           </div>
@@ -297,7 +297,7 @@ export default function MeetingForm({
               onChange={handleChange}
               disabled={isLoading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               placeholder={t('placeholder.board.1OpeningRemarks102Approval')}
             />
           </div>
@@ -314,7 +314,7 @@ export default function MeetingForm({
                 value={formData.status}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               >
                 <option value="SCHEDULED">Scheduled</option>
                 <option value="IN_PROGRESS">In Progress</option>
@@ -325,12 +325,12 @@ export default function MeetingForm({
           )}
 
           {/* Buttons */}
-          <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
             >
               Cancel
             </button>

@@ -97,7 +97,7 @@ const LibraryStatsOverview: React.FC = () => {
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ const LibraryStatsOverview: React.FC = () => {
       {/* Header with refresh */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Library Status at a Glance
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -120,7 +120,7 @@ const LibraryStatsOverview: React.FC = () => {
           className="flex items-center gap-2 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`}
           />
         </button>
       </div>
@@ -130,7 +130,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Checkouts Comparison */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Checkouts
             </h3>
             <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -163,7 +163,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Returns Comparison */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Returns
             </h3>
             <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -199,7 +199,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Busiest Hour */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Busiest Hour
             </h3>
             <Zap
@@ -236,7 +236,7 @@ const LibraryStatsOverview: React.FC = () => {
         {/* Active Patrons */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Active Patrons
             </h3>
             <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
@@ -270,7 +270,7 @@ const LibraryStatsOverview: React.FC = () => {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Trending Now (This Week)
             </h3>
           </div>

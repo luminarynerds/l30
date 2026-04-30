@@ -35,7 +35,7 @@ export function ClaimsReturnedTab({
         <select
           value={claimStatusFilter}
           onChange={(e) => setClaimStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="filed">Filed</option>
@@ -57,7 +57,7 @@ export function ClaimsReturnedTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Patron</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -116,14 +116,14 @@ export function ClaimsReturnedTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
             <HelpCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.claimsReturnedTab.noClaimsReturnedDisputesFound')}</p>
           </div>
         )}
       </div>
       {claimsData && (
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Showing {claimsData.items.length} of {claimsData.total} claims
         </div>
       )}

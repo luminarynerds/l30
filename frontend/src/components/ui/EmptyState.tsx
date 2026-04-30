@@ -166,7 +166,7 @@ export function EmptyState({
       {/* Description */}
       <p className={clsx(
         config.description,
-        'text-lsc-dark/70 dark:text-lsc-cream/80 max-w-md mx-auto'
+        'text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto'
       )}>
         {description}
       </p>
@@ -294,7 +294,7 @@ export function EmptyStateInline({
       <Icon className="w-8 h-8 text-lsc-orange/30 dark:text-lsc-orange/20 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0">
         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{description}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
       </div>
       {primaryAction && (
         <>

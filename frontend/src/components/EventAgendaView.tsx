@@ -128,7 +128,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
 
   return (
     <div
-      className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow"
       role="article"
       aria-label={`Event: ${event.title}`}
     >
@@ -160,7 +160,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
           </button>
 
           {/* Meta info */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {event.location && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -258,7 +258,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
                 />
                 <div
                   ref={calendarMenuRef}
-                  className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[180px]"
+                  className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[180px]"
                   role="menu"
                   aria-label={t('aria.eventAgendaView.calendarOptions')}
                   onKeyDown={handleCalendarMenuKeyDown}
@@ -341,7 +341,7 @@ const DayHeader = React.memo(function DayHeader({
             'w-12 h-12 rounded-xl flex flex-col items-center justify-center',
             isToday
               ? 'bg-lsc-orange text-white'
-              : 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'
+              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'
           )}
         >
           <span className="text-xs font-medium">
@@ -459,9 +459,9 @@ const EventAgendaView = React.memo(function EventAgendaView({
 
   if (dayGroups.length === 0) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
         <Calendar className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No upcoming events
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -474,7 +474,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
   return (
     <div className="space-y-4">
       {/* Summary header */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Upcoming Events
@@ -507,7 +507,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
           return (
             <div
               key={group.dateKey}
-              className="bg-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
               role="listitem"
             >
               <DayHeader

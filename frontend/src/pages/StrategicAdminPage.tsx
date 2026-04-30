@@ -405,8 +405,8 @@ export default function StrategicAdminPage() {
       <AdminShell title="Strategic Administration">
         <div className="text-center py-12">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Admin access required.</p>
         </div>
       </AdminShell>
     );
@@ -448,7 +448,7 @@ export default function StrategicAdminPage() {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "text-lsc-orange border-b-2 border-earth-600"
-                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border"
             }`}
           >
             <tab.icon className="h-4 w-4" />

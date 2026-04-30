@@ -66,7 +66,7 @@ export function SessionInProgressView({
             <div className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono">
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               of {totalMinutes} minutes
             </p>
           </div>
@@ -82,12 +82,12 @@ export function SessionInProgressView({
 
         {/* Session Info */}
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
-            <div className="text-earth-600 dark:text-earth-300">Skill Level</div>
+          <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700">
+            <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Skill Level</div>
             <div className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</div>
           </div>
-          <div className="p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
-            <div className="text-earth-600 dark:text-earth-300">Patron Name</div>
+          <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700">
+            <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Patron Name</div>
             <div className="font-medium truncate" title={booking.contact_name || 'N/A'}>{booking.contact_name || 'N/A'}</div>
           </div>
         </div>

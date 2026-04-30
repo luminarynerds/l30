@@ -126,7 +126,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               LCSH Subject Heading Lookup
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Search Library of Congress Subject Headings for cataloging
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('staffLCSH.searchSubjectHeadingsEG')}
                 aria-label={t('aria.staffLCSH.searchSubjectHeadings')}
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <button
@@ -159,14 +159,14 @@ export default function StaffLCSHPage(): React.ReactElement {
             {/* Search Results */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Search Results
                 </h3>
               </div>
               {searchResults.length === 0 ? (
                 <div className="p-8 text-center">
                   <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     {isSearching ? "Searching..." : "Search for subject headings to see results"}
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             {/* Subject Details */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Subject Details
                 </h3>
               </div>
@@ -211,7 +211,7 @@ export default function StaffLCSHPage(): React.ReactElement {
               ) : !selectedSubject ? (
                 <div className="p-8 text-center">
                   <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     Select a subject heading to view details
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                   {/* Main Label */}
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         {selectedSubject.label}
                       </h4>
                       <button
@@ -287,7 +287,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                         {selectedSubject.variants.map((variant, index) => (
                           <span
                             key={index}
-                            className="text-sm px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 rounded"
+                            className="text-sm px-2 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded"
                           >
                             {variant}
                           </span>

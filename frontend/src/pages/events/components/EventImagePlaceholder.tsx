@@ -16,7 +16,7 @@ const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   'Book Club': { icon: Coffee, from: 'from-amber-400', to: 'to-orange-500' },
   'Tech Class': { icon: Monitor, from: 'from-cyan-400', to: 'to-blue-600' },
   'Community': { icon: Users, from: 'from-teal-400', to: 'to-cyan-600' },
-  'Reading': { icon: BookOpen, from: 'from-indigo-400', to: 'to-violet-600' },
+  'Reading': { icon: BookOpen, from: 'from-lsc-orange', to: 'to-violet-600' },
   'Music': { icon: Music, from: 'from-fuchsia-400', to: 'to-pink-600' },
   'Art': { icon: Palette, from: 'from-rose-400', to: 'to-red-500' },
   'Discussion': { icon: MessageCircle, from: 'from-slate-400', to: 'to-slate-600' },

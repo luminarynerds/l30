@@ -50,11 +50,11 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     const [charCount, setCharCount] = React.useState(0)
 
     const baseInputClass =
-      'w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors'
+      'w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors'
 
     const errorInputClass = error
       ? 'border-red-500 dark:border-red-400'
-      : 'border-earth-300 dark:border-earth-500'
+      : 'border-lsc-border dark:border-earth-700'
 
     const finalInputClassName = inputClassName
       ? `${baseInputClass} ${errorInputClass} ${inputClassName}`
@@ -103,7 +103,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         />
 
         {showCharCount && maxLength && (
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {charCount}/{maxLength}
           </p>
         )}
@@ -124,7 +124,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         {helperText && !error && (
           <p
             id={helperId}
-            className="text-xs text-earth-600 dark:text-earth-300 mt-1"
+            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1"
           >
             {helperText}
           </p>

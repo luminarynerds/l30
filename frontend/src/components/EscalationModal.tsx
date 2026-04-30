@@ -121,10 +121,10 @@ export default function EscalationModal({
         {/* Header */}
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
-            <h2 id="escalation-modal-heading" className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 id="escalation-modal-heading" className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50">
               Get Support
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               We're here to help with "{guideTitle}"
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function EscalationModal({
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           {/* Support Options */}
           <div className="mb-8">
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">
               How would you like to get help?
             </h3>
             <div className="grid gap-4">

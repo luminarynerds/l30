@@ -73,8 +73,8 @@ export function CommentPeriodsTab({
       </div>
 
       {showPeriodForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingPeriod ? 'Edit Comment Period' : 'Create Comment Period'}
           </h3>
           <form onSubmit={onCreatePeriod} className="space-y-4">
@@ -86,7 +86,7 @@ export function CommentPeriodsTab({
                   value={periodForm.title}
                   onChange={(e) => setPeriodForm({ ...periodForm, title: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                   placeholder={t('placeholder.boardPublicCommentsAdmin.egPremeetingPublicComment')}
                 />
               </div>
@@ -96,7 +96,7 @@ export function CommentPeriodsTab({
                   type="text"
                   value={periodForm.description || ''}
                   onChange={(e) => setPeriodForm({ ...periodForm, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                   placeholder={t('placeholder.boardPublicCommentsAdmin.optionalDescription')}
                 />
               </div>
@@ -107,7 +107,7 @@ export function CommentPeriodsTab({
                   value={periodForm.opens_at}
                   onChange={(e) => setPeriodForm({ ...periodForm, opens_at: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </div>
               <div>
@@ -117,7 +117,7 @@ export function CommentPeriodsTab({
                   value={periodForm.closes_at}
                   onChange={(e) => setPeriodForm({ ...periodForm, closes_at: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                 />
               </div>
               <div>
@@ -130,7 +130,7 @@ export function CommentPeriodsTab({
                     const { max_comments: _max_comments, ...rest } = periodForm
                     setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                   placeholder={t('placeholder.boardPublicCommentsAdmin.noLimit')}
                 />
               </div>
@@ -144,7 +144,7 @@ export function CommentPeriodsTab({
                     const { max_comment_length: _max_comment_length, ...rest } = periodForm
                     setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900"
                   placeholder={t('placeholder.boardPublicCommentsAdmin.2000')}
                 />
               </div>
@@ -198,7 +198,7 @@ export function CommentPeriodsTab({
               <button
                 type="button"
                 onClick={() => setShowPeriodForm(false)}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
               >
                 Cancel
               </button>
@@ -208,7 +208,7 @@ export function CommentPeriodsTab({
       )}
 
       {commentPeriods.length === 0 ? (
-        <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardPublicCommentsAdmin.noCommentPeriodsConfigured')}</p>
         </div>
@@ -225,12 +225,12 @@ export function CommentPeriodsTab({
           return (
             <div
               key={period.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6"
             >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       {period.title}
                     </h3>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${

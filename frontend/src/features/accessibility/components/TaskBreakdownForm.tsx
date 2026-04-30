@@ -336,7 +336,7 @@ export function TaskBreakdownForm({
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
             Step {currentStepIndex + 1} of {steps.length}
           </p>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             {currentStepData.title}
           </h2>
           {currentStepData.description && (

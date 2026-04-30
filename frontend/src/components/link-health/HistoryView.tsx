@@ -23,7 +23,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
             value={searchUrl}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('admin.adminLinkHealth.enterUrlToViewHistory')}
-            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           />
           <button
             onClick={onSearch}
@@ -37,7 +37,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
       {selectedUrl && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               History for: <span className="text-lsc-orange break-all">{selectedUrl}</span>
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -46,8 +46,8 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
           </div>
           {urlHistory.length === 0 ? (
             <div className="p-8 text-center">
-              <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-4" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
+              <History className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
             </div>
           ) : (
             <div className="divide-y divide-lsc-border dark:divide-earth-700">

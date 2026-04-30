@@ -34,7 +34,7 @@ export default function GenealogyResearchPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader className="w-8 h-8 animate-spin text-amber-600" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-600" />
       </div>
     )
   }
@@ -44,10 +44,10 @@ export default function GenealogyResearchPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Genealogy Research Platform
             </h1>
-            <p className="mt-2 text-earth-600 dark:text-earth-300">
+            <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
               Collaborative family history research with document management, record linking, and AI-powered guidance.
             </p>
           </div>
@@ -61,12 +61,12 @@ export default function GenealogyResearchPage() {
         </div>
 
         {projects.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-            <GitBranch className="w-16 h-16 mx-auto text-earth-600 dark:text-earth-300 mb-4" />
-            <h2 className="text-xl font-semibold text-earth-700 dark:text-earth-300 mb-2">
+          <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+            <GitBranch className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               No Research Projects Yet
             </h2>
-            <p className="text-earth-600 dark:text-earth-300 mb-6 max-w-md mx-auto">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
               Create your first genealogy research project to start building family trees,
               managing documents, and collaborating with others.
             </p>
@@ -83,10 +83,10 @@ export default function GenealogyResearchPage() {
               <button
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
-                className="text-left p-6 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 hover:border-amber-400 hover:shadow-lg transition-all"
+                className="text-left p-6 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-amber-400 hover:shadow-lg transition-all"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-semibold text-lg text-earth-900 dark:text-white">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
                     {project.name}
                   </h3>
                   {project.is_public && (
@@ -94,11 +94,11 @@ export default function GenealogyResearchPage() {
                   )}
                 </div>
                 {project.description && (
-                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={project.description}>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={project.description}>
                     {project.description}
                   </p>
                 )}
-                <div className="flex gap-4 text-xs text-earth-600 dark:text-earth-300">
+                <div className="flex gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Users className="w-3 h-3" />
                     {project.person_count} people
@@ -137,14 +137,14 @@ export default function GenealogyResearchPage() {
         >
           All Projects
         </button>
-        <ChevronRight className="w-4 h-4 text-earth-600 dark:text-earth-300" />
-        <h1 className="text-2xl font-bold text-earth-900 dark:text-white">
+        <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {selectedProject.name}
         </h1>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-earth-200 dark:border-earth-700 mb-6 overflow-x-auto">
+      <div className="border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto">
         <nav className="flex gap-1 -mb-px">
           {GENEALOGY_TABS.map(tab => (
             <button
@@ -153,7 +153,7 @@ export default function GenealogyResearchPage() {
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'border-amber-500 text-amber-600 dark:text-amber-400'
-                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
               }`}
             >
               {tab.icon}
@@ -189,13 +189,13 @@ function CreateProjectModal({ onClose, onCreate }: {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6">
-        <h2 className="text-xl font-bold mb-4 text-earth-900 dark:text-white">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6">
+        <h2 className="font-serif text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">
           New Research Project
         </h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Project Name
             </label>
             <input
@@ -203,11 +203,11 @@ function CreateProjectModal({ onClose, onCreate }: {
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder={t('placeholder.genealogyResearchContent.egJohnsonFamilyResearch')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Description
             </label>
             <textarea
@@ -215,7 +215,7 @@ function CreateProjectModal({ onClose, onCreate }: {
               onChange={e => setDescription(e.target.value)}
               rows={3}
               placeholder={t('genealogyResearchPageContent.briefDescriptionOfYourResearch')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -225,7 +225,7 @@ function CreateProjectModal({ onClose, onCreate }: {
               onChange={e => setIsPublic(e.target.checked)}
               className="rounded"
             />
-            <span className="text-earth-700 dark:text-earth-300">
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Make this project publicly viewable
             </span>
           </label>

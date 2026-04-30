@@ -28,9 +28,9 @@ export default function WiFiPage() {
           <div className="p-3 bg-lsc-orange/10 rounded-full">
             <Wifi className="w-8 h-8 text-lsc-orange" />
           </div>
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Free High-Speed WiFi</h1>
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Free High-Speed WiFi</h1>
         </div>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Connect to our library network and enjoy high-speed internet access from anywhere in the building.
         </p>
       </div>
@@ -38,8 +38,8 @@ export default function WiFiPage() {
       {/* Connection Info */}
       <div className="grid gap-6 mb-8">
         {/* Network Name */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Network Name</h2>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Network Name</h2>
           <div className="flex items-center justify-between gap-4 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <code className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">{networkName}</code>
             <button
@@ -56,8 +56,8 @@ export default function WiFiPage() {
         </div>
 
         {/* Password */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Password</h2>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Password</h2>
           <div className="flex items-center justify-between gap-4 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <code className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">
               {showPassword ? password : '•'.repeat(password.length)}
@@ -90,14 +90,14 @@ export default function WiFiPage() {
 
       {/* Connection Guide */}
       <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 mb-8 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6">How to Connect</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">How to Connect</h2>
 
         <div className="space-y-6">
           {/* iPhone/iPad */}
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Smartphone className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">iPhone/iPad</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">iPhone/iPad</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
@@ -111,7 +111,7 @@ export default function WiFiPage() {
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Smartphone className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Android Phone/Tablet</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Android Phone/Tablet</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
@@ -125,7 +125,7 @@ export default function WiFiPage() {
           <div className="border-l-4 border-lsc-orange pl-4">
             <div className="flex items-center gap-2 mb-3">
               <Laptop className="w-5 h-5 text-lsc-orange" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Windows/Mac/Linux</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Windows/Mac/Linux</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Click the WiFi icon in your system tray/menu bar</li>
@@ -138,10 +138,10 @@ export default function WiFiPage() {
       </div>
 
       {/* Troubleshooting */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2 mb-6">
           <AlertCircle className="w-6 h-6 text-lsc-orange" />
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Troubleshooting</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Troubleshooting</h2>
         </div>
 
         <div className="space-y-4">
@@ -187,7 +187,7 @@ export default function WiFiPage() {
       <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-6 border border-lsc-orange/30">
         <div className="flex items-center gap-3 mb-3">
           <HelpCircle className="w-6 h-6 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Still having trouble?</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Still having trouble?</h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Our tech support team is here to help! Visit the tech support desk or ask any staff member for assistance.

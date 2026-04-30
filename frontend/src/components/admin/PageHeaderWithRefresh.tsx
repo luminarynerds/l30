@@ -28,7 +28,7 @@ export function PageHeaderWithRefresh({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream truncate">
+          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream truncate">
             {title}
           </h1>
           {subtitle && (

@@ -189,7 +189,7 @@ export function SessionTimeAwareness({
       {/* Session info toggle button */}
       <button
         onClick={() => setShowSessionInfo(!showSessionInfo)}
-        className="fixed bottom-4 left-4 z-[9990] p-2 bg-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
+        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
         aria-label={`Session time: ${formatTime(session.totalActiveTime)}. Click for details.`}
         aria-expanded={showSessionInfo}
       >
@@ -202,15 +202,15 @@ export function SessionTimeAwareness({
       {/* Session info panel */}
       {showSessionInfo && (
         <div
-          className="fixed bottom-16 left-4 z-[9990] bg-white dark:bg-earth-800 rounded-lg shadow-lg p-4 w-64"
+          className="fixed bottom-16 left-4 z-[9990] bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-4 w-64"
           role="status"
           aria-live="polite"
         >
           <div className="flex justify-between items-start mb-3">
-            <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+              className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
               aria-label={t('aria.accessibility.closeSessionInfo')}
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -219,17 +219,17 @@ export function SessionTimeAwareness({
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Active time:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active time:</span>
               <span className="font-medium">{formatTime(session.totalActiveTime)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Since last break:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Since last break:</span>
               <span className="font-medium">
                 {formatTime(now - session.lastBreakTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-300">Break interval:</span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Break interval:</span>
               <span className="font-medium">{breakInterval / 60000}m</span>
             </div>
           </div>
@@ -280,7 +280,7 @@ export function SessionTimeAwareness({
             </button>
             <button
               onClick={dismissReminder}
-              className="px-3 py-1 bg-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
+              className="px-3 py-1 bg-lsc-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-lsc-white/30 transition-colors"
               aria-label={t('aria.accessibility.remindMeLater')}
             >
               Later
@@ -300,7 +300,7 @@ export function SessionTimeAwareness({
             <div className="w-20 h-20 mx-auto mb-6 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
               <Coffee className="w-10 h-10 text-green-600 dark:text-green-400" aria-hidden="true" />
             </div>
-            <h2 className="text-2xl font-semibold text-green-800 dark:text-green-200 mb-2">
+            <h2 className="font-serif text-2xl font-semibold text-green-800 dark:text-green-200 mb-2">
               Enjoying your break
             </h2>
             <p className="text-green-600 dark:text-green-400 mb-2">{suggestedActivity}</p>

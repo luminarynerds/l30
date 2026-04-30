@@ -25,7 +25,7 @@ const TABS: { key: Tab; label: string; icon: typeof Download }[] = [
 
 function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof Download }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
         <Icon className="h-4 w-4" /> {label}
       </div>
@@ -62,8 +62,8 @@ function DownloadStatsTab() {
         <StatCard label={t('monitoring.periodDays', 'Period (days)')} value={stats?.period_days ?? 0} icon={Eye} />
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
-        <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-3">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+        <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           {t('monitoring.perEbookStats', 'Per-Ebook Stats')}
         </h3>
         <div className="flex gap-2">
@@ -74,11 +74,11 @@ function DownloadStatsTab() {
               placeholder={t('monitoring.enterEbookId', 'Enter ebook ID...')}
               value={ebookId}
               onChange={(e) => setEbookId(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
             />
           </div>
         </div>
-        {ebookLoading && <Loader2 className="h-5 w-5 animate-spin mt-3 text-earth-600" />}
+        {ebookLoading && <Loader2 className="h-5 w-5 motion-safe:animate-spin mt-3 text-earth-600" />}
         {ebookStats && (
           <div className="grid grid-cols-3 gap-4 mt-4">
             <StatCard label={t('monitoring.totalDownloads', 'Total Downloads')} value={ebookStats.total_downloads} icon={Download} />
@@ -128,7 +128,7 @@ function AnomaliesTab() {
   return (
     <div className="space-y-2">
       {anomalies.map((a: DownloadAnomaly) => (
-        <div key={a.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div key={a.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="flex items-center justify-between p-4 cursor-pointer"
@@ -139,7 +139,7 @@ function AnomaliesTab() {
               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ANOMALY_COLORS[a.anomaly_type] || ''}`}>
                 {a.anomaly_type.replace(/_/g, ' ')}
               </span>
-              <span className="text-sm text-earth-600 dark:text-earth-300">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {t('monitoring.ebook', 'Ebook')} #{a.ebook_id}
               </span>
               <span className="text-xs text-earth-600">{new Date(a.created_at).toLocaleDateString()}</span>
@@ -149,7 +149,7 @@ function AnomaliesTab() {
 
           {expanded === a.id && (
             <div className="px-4 pb-4 border-t border-earth-100 dark:border-earth-700 pt-3 space-y-3">
-              <pre className="text-xs bg-earth-50 dark:bg-earth-900 p-3 rounded overflow-x-auto text-earth-600 dark:text-earth-300">
+              <pre className="text-xs bg-earth-50 dark:bg-earth-900 p-3 rounded overflow-x-auto text-lsc-dark/70 dark:text-lsc-cream/70">
                 {JSON.stringify(a.details, null, 2)}
               </pre>
 
@@ -159,7 +159,7 @@ function AnomaliesTab() {
                     placeholder={t('monitoring.reviewNotes', 'Notes...')}
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
-                    className="w-full text-sm p-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
+                    className="w-full text-sm p-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
                     rows={2}
                   />
                   <div className="flex gap-2">
@@ -173,7 +173,7 @@ function AnomaliesTab() {
                     <button
                       onClick={() => reviewMutation.mutate({ id: a.id, status: 'dismissed' })}
                       disabled={reviewMutation.isPending}
-                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300"
+                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-300"
                     >
                       <XCircle className="h-3 w-3" /> {t('monitoring.dismiss', 'Dismiss')}
                     </button>
@@ -188,7 +188,7 @@ function AnomaliesTab() {
               ) : (
                 <button
                   onClick={() => setReviewId(a.id)}
-                  className="text-xs px-3 py-1.5 rounded border border-earth-300 dark:border-earth-600 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700"
                 >
                   {t('monitoring.review', 'Review')}
                 </button>
@@ -234,11 +234,11 @@ function WatermarkTraceTab() {
         className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors ${
           dragOver
             ? 'border-lsc-orange bg-orange-50 dark:bg-orange-900/10'
-            : 'border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800'
+            : 'border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800'
         }`}
       >
         <Upload className="h-8 w-8 mx-auto text-earth-600 mb-3" />
-        <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
         <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-orange text-white hover:bg-orange-600">
@@ -255,8 +255,8 @@ function WatermarkTraceTab() {
       )}
 
       {result && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 flex items-center gap-2">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
             <Shield className="h-4 w-4 text-green-500" /> {t('monitoring.traceResults', 'Trace Results')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -345,7 +345,7 @@ function AccessibilityTab() {
             placeholder={t('monitoring.enterEbookId', 'Enter ebook ID...')}
             value={ebookId}
             onChange={(e) => setEbookId(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
           />
         </div>
       </div>
@@ -355,7 +355,7 @@ function AccessibilityTab() {
       {report && !isFetching && (
         <div className="space-y-4">
           {/* Score gauge */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 flex items-center gap-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 flex items-center gap-6">
             <div className="relative w-24 h-24">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-earth-200 dark:text-earth-700" />
@@ -371,7 +371,7 @@ function AccessibilityTab() {
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">
+              <h3 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">
                 {t('monitoring.accessibilityScore', 'Accessibility Score')}
               </h3>
               <p className="text-xs text-earth-600 mt-1">
@@ -387,7 +387,7 @@ function AccessibilityTab() {
                 </button>
                 <button
                   onClick={() => setShowOverride(!showOverride)}
-                  className="text-xs px-3 py-1.5 rounded border border-earth-300 dark:border-earth-600 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+                  className="text-xs px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700"
                 >
                   {t('monitoring.overrideScore', 'Override Score')}
                 </button>
@@ -397,8 +397,8 @@ function AccessibilityTab() {
 
           {/* Override form */}
           {showOverride && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-3">
-              <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
+              <h4 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                 {t('monitoring.overrideScoreAdmin', 'Override Score (Admin)')}
               </h4>
               <input
@@ -406,13 +406,13 @@ function AccessibilityTab() {
                 placeholder={t('placeholder.staffDownloadMonitor.score0100')}
                 value={overrideScore}
                 onChange={(e) => setOverrideScore(e.target.value)}
-                className="w-32 text-sm p-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
+                className="w-32 text-sm p-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
               />
               <textarea
                 placeholder={t('monitoring.overrideReason', 'Reason for override...')}
                 value={overrideReason}
                 onChange={(e) => setOverrideReason(e.target.value)}
-                className="w-full text-sm p-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
+                className="w-full text-sm p-2 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"
                 rows={2}
               />
               <button
@@ -427,9 +427,9 @@ function AccessibilityTab() {
 
           {/* Violations */}
           {report.violations.length > 0 ? (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
               <div className="p-4 border-b border-earth-100 dark:border-earth-700">
-                <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200">
+                <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   {t('monitoring.violations', 'Violations')} ({report.violations.length})
                 </h3>
               </div>
@@ -461,7 +461,7 @@ function AccessibilityTab() {
 // ── Shared Components ──
 
 function Loading() {
-  return <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-earth-600" /></div>
+  return <div className="text-center py-12"><Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-earth-600" /></div>
 }
 
 function Empty({ message }: { message: string }) {
@@ -482,12 +482,12 @@ export default function StaffDownloadMonitorPage() {
   return (
     <AdminShell title="Download Monitor">
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        <h1 className="text-2xl font-serif font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <Download className="h-6 w-6" /> {t('monitoring.title', 'Download Monitor')}
         </h1>
 
         {/* Tab bar */}
-        <div className="flex gap-1 border-b border-earth-200 dark:border-earth-700">
+        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}

@@ -48,7 +48,7 @@ export default function ModulesSection({
       <div className="flex items-center justify-between mb-6">
         <h2
           id="modules-heading"
-          className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
         >
           Modules & Lessons
         </h2>
@@ -83,7 +83,7 @@ export default function ModulesSection({
               <div
                 key={module.id || `new-${mIndex}`}
                 className="
-                  border border-lsc-border dark:border-earth-500
+                  border border-lsc-border dark:border-earth-700
                   rounded-xl overflow-hidden
                 "
                 role="listitem"
@@ -227,7 +227,7 @@ export default function ModulesSection({
                                 flex items-center justify-between
                                 p-3 rounded-lg
                                 bg-lsc-cream/30 dark:bg-earth-700/30
-                                border border-lsc-border/50 dark:border-earth-500/50
+                                border border-lsc-border/50 dark:border-earth-700/50
                               "
                             >
                               <div className="flex items-center gap-3">
@@ -281,7 +281,7 @@ export default function ModulesSection({
                       className="
                         w-full flex items-center justify-center gap-2
                         p-3 rounded-lg border-2 border-dashed
-                        border-lsc-border dark:border-earth-500
+                        border-lsc-border dark:border-earth-700
                         text-lsc-dark/70 dark:text-lsc-cream/70
                         hover:border-lsc-orange hover:text-lsc-orange
                         motion-safe:transition-colors

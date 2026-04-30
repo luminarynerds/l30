@@ -32,10 +32,10 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    ordered: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
+    ordered: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
     declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400',
+    cancelled: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
   }
   const labels: Record<string, string> = {
     pending: 'Pending',
@@ -267,17 +267,17 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
     <AdminShell title="Purchase Requests">    <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BookOpen className="w-7 h-7 text-brand-600" />
           Purchase Request Review
         </h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Review, approve, or decline patron purchase requests
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 dark:border-gray-700 mb-6 gap-1">
+      <div className="flex border-b border-lsc-border dark:border-earth-700 mb-6 gap-1">
         {[
           { key: 'queue' as const, label: 'Review Queue', icon: <Filter className="w-4 h-4" /> },
           { key: 'stats' as const, label: 'Fulfillment Stats', icon: <BarChart3 className="w-4 h-4" /> },
@@ -289,7 +289,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
             {tab.icon}
@@ -306,20 +306,20 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             <select
               value={statusFilter}
               onChange={e => { setStatusFilter(e.target.value as PurchaseRequestStatus | ''); setPage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             >
               {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <select
               value={dupFilter === undefined ? '' : String(dupFilter)}
               onChange={e => { setDupFilter(e.target.value === '' ? undefined : e.target.value === 'true'); setPage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Items</option>
               <option value="true">Has Catalog Duplicate</option>
               <option value="false">No Duplicate</option>
             </select>
-            <span className="text-sm text-gray-500 dark:text-gray-400 ml-auto">
+            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 ml-auto">
               {totalRequests} request{totalRequests !== 1 ? 's' : ''}
             </span>
           </div>
@@ -346,7 +346,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setSelected(new Set())}
-                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 ml-auto"
+                className="text-sm text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto"
               >
                 Clear selection
               </button>
@@ -355,11 +355,11 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
           {/* Request List */}
           {isLoading ? (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <Loader2 className="w-8 h-8 mx-auto animate-spin mb-2" />
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Loader2 className="w-8 h-8 mx-auto motion-safe:animate-spin mb-2" />
             </div>
           ) : requests.length === 0 ? (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
               <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
               <p>{t('staffPurchaseRequests.noPurchaseRequestsFound')}</p>
             </div>
@@ -379,10 +379,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               {requests.map(req => (
                 <div
                   key={req.id}
-                  className={`bg-white dark:bg-gray-800 rounded-lg border p-4 ${
+                  className={`bg-lsc-white dark:bg-earth-800 rounded-lg border p-4 ${
                     selected.has(req.id)
                       ? 'border-brand-300 dark:border-brand-700 ring-1 ring-brand-200'
-                      : 'border-gray-200 dark:border-gray-700'
+                      : 'border-lsc-border dark:border-earth-700'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -394,7 +394,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     </button>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{req.title}</h3>
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{req.title}</h3>
                         <StatusBadge status={req.status} />
                         {req.duplicate_of_catalog_id && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
@@ -409,15 +409,15 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                           </span>
                         )}
                       </div>
-                      {req.author && <p className="text-sm text-gray-600 dark:text-gray-400">by {req.author}</p>}
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-500 mt-1">
+                      {req.author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {req.author}</p>}
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                         {req.isbn && <span>ISBN: {req.isbn}</span>}
                         <span>Type: {req.material_type}</span>
                         <span>Patron: {req.patron_name || `#${req.patron_id}`}</span>
                         <span>Submitted: {new Date(req.created_at).toLocaleDateString()}</span>
                       </div>
                       {req.patron_notes && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 italic">"{req.patron_notes}"</p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 italic">"{req.patron_notes}"</p>
                       )}
                       {req.staff_notes && (
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">Staff note: {req.staff_notes}</p>
@@ -452,7 +452,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => { setOrderLinkModal({ id: req.id, title: req.title }); setOrderLinkId('') }}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
                           >
                             <Package className="w-3.5 h-3.5 mr-1" /> Link Order
                           </button>
@@ -487,7 +487,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                   >
                     Previous
                   </button>
-                  <span className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  <span className="px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Page {page} of {Math.ceil(totalRequests / 20)}
                   </span>
                   <button
@@ -508,40 +508,40 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {activeTab === 'stats' && (
         <div>
           {!stats ? (
-            <div className="text-center py-12"><Loader2 className="w-8 h-8 mx-auto animate-spin" /></div>
+            <div className="text-center py-12"><Loader2 className="w-8 h-8 mx-auto motion-safe:animate-spin" /></div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'Total Requests', value: stats.total_requests, color: 'text-gray-900' },
+                { label: 'Total Requests', value: stats.total_requests, color: 'text-lsc-dark' },
                 { label: 'Pending', value: stats.pending_count, color: 'text-yellow-600' },
                 { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-orange dark:text-lsc-orange-light' },
                 { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
-                { label: 'Ordered', value: stats.ordered_count, color: 'text-indigo-600' },
+                { label: 'Ordered', value: stats.ordered_count, color: 'text-lsc-orange' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
                 { label: 'Declined', value: stats.declined_count, color: 'text-red-600' },
                 { label: 'Cancelled', value: stats.cancelled_count, color: 'text-earth-600 dark:text-earth-400' },
               ].map(stat => (
-                <div key={stat.label} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color} dark:text-white mt-1`}>{stat.value}</p>
+                <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{stat.label}</p>
+                  <p className={`text-2xl font-bold ${stat.color} dark:text-lsc-cream mt-1`}>{stat.value}</p>
                 </div>
               ))}
-              <div className="md:col-span-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">Fulfillment Rate</p>
+              <div className="md:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Fulfillment Rate</p>
                 <p className="text-3xl font-bold text-brand-600 dark:text-brand-400 mt-1">{stats.fulfillment_rate}%</p>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2 mt-2">
                   <div className="bg-brand-600 h-2 rounded-full" style={{ width: `${Math.min(100, stats.fulfillment_rate)}%` }} />
                 </div>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">{t('staffPurchaseRequests.avgDaysToReview')}</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToReview')}</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                   {stats.avg_days_to_review !== null ? stats.avg_days_to_review : '--'}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">{t('staffPurchaseRequests.avgDaysToFulfill')}</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToFulfill')}</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                   {stats.avg_days_to_fulfill !== null ? stats.avg_days_to_fulfill : '--'}
                 </p>
               </div>
@@ -553,8 +553,8 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {/* ========== Templates Tab ========== */}
       {activeTab === 'templates' && (
         <div className="space-y-6">
-          <form onSubmit={handleCreateTemplate} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5 space-y-4">
-            <h3 className="font-semibold text-gray-900 dark:text-white">New Decline Template</h3>
+          <form onSubmit={handleCreateTemplate} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5 space-y-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">New Decline Template</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <input
                 type="text"
@@ -563,7 +563,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 value={newTemplateLabel}
                 onChange={e => setNewTemplateLabel(e.target.value)}
                 placeholder={t('staffPurchaseRequests.labelEGBudgetConstraints')}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                className="px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
               />
               <input
                 type="text"
@@ -572,7 +572,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 value={newTemplateMessage}
                 onChange={e => setNewTemplateMessage(e.target.value)}
                 placeholder={t('staffPurchaseRequests.messageShownToPatron')}
-                className="md:col-span-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                className="md:col-span-2 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
               />
             </div>
             <button type="submit" className="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700">
@@ -582,13 +582,13 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
           <div className="space-y-3">
             {templates.length === 0 ? (
-              <p className="text-center py-8 text-earth-600 dark:text-earth-300">{t('staffPurchaseRequests.noDeclineTemplatesYetCreate')}</p>
+              <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPurchaseRequests.noDeclineTemplatesYetCreate')}</p>
             ) : (
               templates.map(t => (
-                <div key={t.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex items-start justify-between gap-4">
+                <div key={t.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 flex items-start justify-between gap-4">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">{t.label}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t.message}</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{t.label}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t.message}</p>
                     <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Used {t.usage_count} times</p>
                   </div>
                   <div className="flex gap-2 flex-shrink-0">
@@ -617,9 +617,9 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {/* ========== Decline Modal ========== */}
       {declineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Decline Request</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">"{declineModal.title}"</p>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Decline Request</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">"{declineModal.title}"</p>
 
             {/* Quick templates */}
             {templates.length > 0 && (
@@ -630,7 +630,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     <button
                       key={t.id}
                       onClick={() => setDeclineReason(t.message)}
-                      className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                      className="px-2 py-1 text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded hover:bg-earth-200 dark:hover:bg-earth-600"
                     >
                       {t.label}
                     </button>
@@ -645,10 +645,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               placeholder={t('staffPurchaseRequests.reasonShownToPatron')}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => setDeclineModal(null)} className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800">
+              <button onClick={() => setDeclineModal(null)} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">
                 Cancel
               </button>
               <button
@@ -666,8 +666,8 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {/* ========== Bulk Decline Modal ========== */}
       {showBulkDecline && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Bulk Decline ({actionableSelected.length} requests)
             </h3>
 
@@ -679,7 +679,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     <button
                       key={t.id}
                       onClick={() => setBulkDeclineReason(t.message)}
-                      className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                      className="px-2 py-1 text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded hover:bg-earth-200 dark:hover:bg-earth-600"
                     >
                       {t.label}
                     </button>
@@ -694,10 +694,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               value={bulkDeclineReason}
               onChange={e => setBulkDeclineReason(e.target.value)}
               placeholder={t('staffPurchaseRequests.reasonForAllSelectedShown')}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300">
+              <button onClick={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Cancel
               </button>
               <button
@@ -715,9 +715,9 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {/* ========== Link Order Modal ========== */}
       {orderLinkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('staffPurchaseRequests.linkToPurchaseOrder')}</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">"{orderLinkModal.title}"</p>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffPurchaseRequests.linkToPurchaseOrder')}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">"{orderLinkModal.title}"</p>
             <input
               type="number"
               min={1}
@@ -725,16 +725,16 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               value={orderLinkId}
               onChange={e => setOrderLinkId(e.target.value)}
               placeholder={t('placeholder.staffPurchaseRequests.purchaseOrderId')}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => setOrderLinkModal(null)} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300">
+              <button onClick={() => setOrderLinkModal(null)} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Cancel
               </button>
               <button
                 onClick={handleLinkOrder}
                 disabled={!orderLinkId}
-                className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
               >
                 Link & Notify Patron
               </button>

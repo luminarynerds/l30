@@ -117,7 +117,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             </span>
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={book.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
             {book.description}
           </p>
         </div>
@@ -173,7 +173,7 @@ export default function IndieGenrePage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Genre Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This genre may not exist or has no available books.
         </p>
         <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">
@@ -207,7 +207,7 @@ export default function IndieGenrePage(): React.ReactElement {
                 </h1>
               </div>
               {data.description && (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl">
                   {data.description}
                 </p>
               )}
@@ -284,7 +284,7 @@ export default function IndieGenrePage(): React.ReactElement {
         ) : (
           <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
             <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No books found in this genre yet.
             </p>
           </div>
@@ -300,7 +300,7 @@ export default function IndieGenrePage(): React.ReactElement {
             >
               Previous
             </button>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Page {page} of {data.pages}
             </span>
             <button

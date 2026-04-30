@@ -93,7 +93,7 @@ export function PostSessionImpactForm({
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Patron's Primary Goal */}
-          <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
+          <div className="space-y-3 p-3 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <Label className="font-semibold">{t('components.techBooking.postSessionImpactForm.wasThePrimaryGoalAchieved')}</Label>
             <div className="flex items-center space-x-2">
               <Checkbox
@@ -242,7 +242,7 @@ export function PostSessionImpactForm({
           </div>
 
           {/* Follow-up Interest */}
-          <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
+          <div className="space-y-3 p-3 bg-lsc-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <Label className="font-semibold">Follow-up Interest</Label>
             <div className="flex items-center space-x-2">
               <Checkbox

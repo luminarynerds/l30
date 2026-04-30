@@ -43,7 +43,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   if (authLoading) {
     return (
       <AdminShell title="Comic &amp; Graphic Novel Cataloging">
-        <Loader2 className="w-6 h-6 animate-spin" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
       </AdminShell>
     )
   }
@@ -62,20 +62,20 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
           {/* Header */}
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-1">
-              <BarChart3 className="w-6 h-6 text-indigo-600" />
+              <BarChart3 className="w-6 h-6 text-lsc-orange" />
             </div>
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex space-x-1 bg-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6 overflow-x-auto">
+          <div className="flex space-x-1 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-1 mb-6 overflow-x-auto">
             {tabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   activeTab === tab.key
-                    ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300"
-                    : "text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                    ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 }`}
               >
                 {tab.icon}

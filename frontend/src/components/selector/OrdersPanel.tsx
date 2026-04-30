@@ -49,7 +49,7 @@ export function OrdersPanel() {
   })
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
   }
 
   const allOrders = posData?.items ?? []
@@ -96,7 +96,7 @@ export function OrdersPanel() {
                 {groupOrders.map(po => (
                   <div
                     key={po.id}
-                    className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 hover:shadow-md transition-shadow"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start justify-between mb-3">
                       <div>

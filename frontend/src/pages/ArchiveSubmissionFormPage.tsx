@@ -151,7 +151,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Submit to Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
           Share your historical materials with our community.
         </p>
       </div>
@@ -388,7 +388,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                     onChange={handleChange}
                     placeholder={t('archiveSubmissionForm.describeYourPermissionEmailVerbal')}
                     rows={2}
-                    className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-white dark:bg-amber-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-lsc-white dark:bg-amber-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
                   />
                 )}
               </div>
@@ -406,7 +406,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 name="creativeCommonsLicense"
                 value={formData.creativeCommonsLicense}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="CC-BY-4.0">{t('archiveSubmissionForm.ccByAnyoneCanUse')}</option>
                 <option value="CC-BY-SA-4.0">{t('archiveSubmissionForm.ccBySaAnyoneCan')}</option>

@@ -57,7 +57,7 @@ export default function BetaFeedbackPage() {
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Feedback received!</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Feedback received!</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             We read every piece of feedback. If you included your email, we may follow up with questions.
           </p>
@@ -117,7 +117,7 @@ export default function BetaFeedbackPage() {
             placeholder={t('placeholder.betaFeedback.briefSummary')}
             maxLength={200}
             required
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
 
@@ -134,7 +134,7 @@ export default function BetaFeedbackPage() {
             rows={5}
             required
             minLength={10}
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y"
+            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y"
           />
         </div>
 
@@ -150,7 +150,7 @@ export default function BetaFeedbackPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('placeholder.betaFeedback.youremailcom')}
-              className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
         )}

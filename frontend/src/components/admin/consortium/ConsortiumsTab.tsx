@@ -121,7 +121,7 @@ function ConsortiumsTab({
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Library Consortiums
         </h2>
         <button
@@ -138,7 +138,7 @@ function ConsortiumsTab({
       </div>
 
       {consortiums.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
           <Building2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No consortiums yet
@@ -158,11 +158,11 @@ function ConsortiumsTab({
           {consortiums.map((consortium) => (
             <div
               key={consortium.id}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {consortium.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -173,7 +173,7 @@ function ConsortiumsTab({
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     consortium.is_active
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                      : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'
+                      : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                 >
                   {consortium.is_active ? 'Active' : 'Inactive'}
@@ -207,9 +207,9 @@ function ConsortiumsTab({
       {/* Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Consortium' : 'New Consortium'}
               </h2>
               <button
@@ -230,7 +230,7 @@ function ConsortiumsTab({
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                     disabled={!!editingId}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                     required
                     maxLength={20}
                   />
@@ -243,7 +243,7 @@ function ConsortiumsTab({
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
                 </div>
@@ -256,7 +256,7 @@ function ConsortiumsTab({
                   type="text"
                   value={formData.legal_name || ''}
                   onChange={(e) => setFormData({ ...formData, legal_name: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -268,7 +268,7 @@ function ConsortiumsTab({
                     type="email"
                     value={formData.email || ''}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -279,7 +279,7 @@ function ConsortiumsTab({
                     type="tel"
                     value={formData.phone || ''}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -291,7 +291,7 @@ function ConsortiumsTab({
                   type="url"
                   value={formData.website || ''}
                   onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.admin.https')}
                 />
               </div>
@@ -303,7 +303,7 @@ function ConsortiumsTab({
                   type="text"
                   value={formData.address_line1 || ''}
                   onChange={(e) => setFormData({ ...formData, address_line1: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div className="grid grid-cols-3 gap-4">
@@ -315,7 +315,7 @@ function ConsortiumsTab({
                     type="text"
                     value={formData.city || ''}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -326,7 +326,7 @@ function ConsortiumsTab({
                     type="text"
                     value={formData.state || ''}
                     onChange={(e) => setFormData({ ...formData, state: e.target.value.toUpperCase() })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     maxLength={2}
                   />
                 </div>
@@ -338,11 +338,11 @@ function ConsortiumsTab({
                     type="text"
                     value={formData.zip_code || ''}
                     onChange={(e) => setFormData({ ...formData, zip_code: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}

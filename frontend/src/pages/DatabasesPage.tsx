@@ -99,7 +99,7 @@ export default function DatabasesPage(): React.ReactElement {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center" role="alert">
-          <h2 className="text-lg font-semibold text-red-800 dark:text-red-200">
+          <h2 className="font-serif text-lg font-semibold text-red-800 dark:text-red-200">
             Unable to load databases
           </h2>
           <p className="mt-2 text-red-600 dark:text-red-300">
@@ -114,40 +114,40 @@ export default function DatabasesPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           Research Databases
         </h1>
-        <p className="mt-2 text-earth-600 dark:text-earth-300">
+        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           Access our collection of online databases, journals, and research tools.
           Use your library card to access these resources from home.
         </p>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-4 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder={t('placeholder.databases.searchDatabases')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label={t('aria.databases.searchDatabases')}
-              className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
           {/* Category Filter */}
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label={t('aria.training.filterByCategory')}
-              className="pl-10 pr-8 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
+              className="pl-10 pr-8 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
             >
               <option value="">All Categories</option>
               {data?.categories.map((cat) => (
@@ -156,7 +156,7 @@ export default function DatabasesPage(): React.ReactElement {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600 dark:text-earth-300 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70 pointer-events-none" />
           </div>
 
           {/* Featured Toggle */}
@@ -165,9 +165,9 @@ export default function DatabasesPage(): React.ReactElement {
               type="checkbox"
               checked={showFeaturedOnly}
               onChange={(e) => setShowFeaturedOnly(e.target.checked)}
-              className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+              className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
             />
-            <span className="text-earth-700 dark:text-earth-300 flex items-center gap-1">
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
               <Star className="h-4 w-4 text-yellow-500" />
               Featured Only
             </span>
@@ -203,7 +203,7 @@ export default function DatabasesPage(): React.ReactElement {
       {/* Featured Databases */}
       {!isLoading && featuredDatabases.length > 0 && !showFeaturedOnly && !searchQuery && (
         <div className="mb-8">
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Star className="h-5 w-5 text-yellow-500" />
             Featured Databases
           </h2>
@@ -231,7 +231,7 @@ export default function DatabasesPage(): React.ReactElement {
               className={`w-8 h-8 rounded font-medium text-sm transition-colors ${
                 groupedDatabases[letter]
                   ? 'bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80 hover:bg-earth-200 dark:hover:bg-earth-800'
-                  : 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                  : 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
               }`}
             >
               {letter}
@@ -247,7 +247,7 @@ export default function DatabasesPage(): React.ReactElement {
             .sort()
             .map((letter) => (
               <div key={letter} id={`section-${letter}`}>
-                <h2 className="text-2xl font-bold text-earth-900 dark:text-white border-b border-earth-200 dark:border-earth-700 pb-2 mb-4">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream border-b border-lsc-border dark:border-earth-700 pb-2 mb-4">
                   {letter}
                 </h2>
                 <div className="space-y-3">
@@ -272,10 +272,10 @@ export default function DatabasesPage(): React.ReactElement {
       {!isLoading && data && data.databases.length === 0 && (
         <div className="text-center py-12">
           <Database className="h-16 w-16 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-earth-900 dark:text-white">
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
             No databases found
           </h3>
-          <p className="mt-2 text-earth-600 dark:text-earth-300">
+          <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             Try adjusting your search or filters.
           </p>
         </div>
@@ -283,7 +283,7 @@ export default function DatabasesPage(): React.ReactElement {
 
       {/* Help Section */}
       <div className="mt-12 bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <Info className="h-5 w-5" />
           Need Help?
         </h2>
@@ -331,7 +331,7 @@ function DatabaseCard({
       className={`text-left p-4 rounded-lg border transition-all hover:shadow-md ${
         featured
           ? 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border-yellow-200 dark:border-yellow-800 hover:border-yellow-300'
-          : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:border-earth-300'
+          : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-border'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -347,14 +347,14 @@ function DatabaseCard({
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             {database.name}
-            <ExternalLink className="h-4 w-4 text-earth-600 dark:text-earth-300" />
+            <ExternalLink className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mt-1" title={database.description || 'Click to access this database.'}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-1" title={database.description || 'Click to access this database.'}>
             {database.description || 'Click to access this database.'}
           </p>
-          <span className="inline-block mt-2 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">
+          <span className="inline-block mt-2 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
             {getCategoryDisplayName(database.category)}
           </span>
         </div>
@@ -377,7 +377,7 @@ function DatabaseListItem({
   onToggleExpand,
 }: DatabaseListItemProps): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="flex items-center p-4">
         {/* Logo/Icon */}
         {database.logo_url ? (
@@ -395,7 +395,7 @@ function DatabaseListItem({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-earth-900 dark:text-white">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {database.name}
             </h3>
             {database.is_featured && (
@@ -403,13 +403,13 @@ function DatabaseListItem({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-1">
-            <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded whitespace-nowrap flex-shrink-0">
+            <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded whitespace-nowrap flex-shrink-0">
               {getCategoryDisplayName(database.category)}
             </span>
             {database.subjects.slice(0, 2).map((subject) => (
               <span
                 key={subject}
-                className="text-xs text-earth-600 dark:text-earth-300 whitespace-nowrap flex-shrink-0"
+                className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap flex-shrink-0"
               >
                 {subject}
               </span>
@@ -421,7 +421,7 @@ function DatabaseListItem({
         <div className="flex items-center gap-2 ml-4">
           <button
             onClick={onToggleExpand}
-            className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-200"
+            className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
             aria-label={expanded ? 'Hide details' : 'Show details'}
           >
             <Info className="h-5 w-5" />
@@ -440,11 +440,11 @@ function DatabaseListItem({
       {expanded && (
         <div className="px-4 pb-4 border-t border-earth-100 dark:border-earth-700 pt-3">
           {database.description && (
-            <p className="text-earth-600 dark:text-earth-300 text-sm mb-3">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
               {database.description}
             </p>
           )}
-          <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-300">
+          <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {database.help_url && (
               <a
                 href={database.help_url}

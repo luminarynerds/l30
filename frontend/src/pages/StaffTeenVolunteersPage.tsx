@@ -47,7 +47,7 @@ function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     pending_approval: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    inactive: 'bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400',
+    inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
     on_leave: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     completed: 'bg-earth-100 text-earth-700 dark:bg-earth-800/30 dark:text-earth-300',
@@ -166,7 +166,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5 text-sm"
+            className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5 text-sm"
           >
             <option value="">All</option>
             <option value="pending_approval">Pending</option>
@@ -180,8 +180,8 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
 
         {/* Volunteers Table */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border dark:border-earth-700">
-          <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <GraduationCap className="w-5 h-5" /> Volunteers
             </h2>
           </div>
@@ -241,8 +241,8 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
 
         {/* Advisory Board */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border dark:border-earth-700">
-          <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Award className="w-5 h-5 text-lsc-orange" /> Teen Advisory Board
             </h2>
           </div>
@@ -277,7 +277,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           m.is_active
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                            : 'bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400'
+                            : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70'
                         }`}>
                           {m.is_active ? 'Active' : 'Inactive'}
                         </span>

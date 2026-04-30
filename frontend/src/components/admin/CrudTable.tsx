@@ -38,9 +38,9 @@ const ALIGN_CLASSES: Record<NonNullable<CrudTableColumn<unknown>['align']>, stri
 }
 
 const ACTION_TONE: Record<NonNullable<CrudTableAction<unknown>['tone']>, string> = {
-  default: 'text-earth-600 dark:text-earth-300 hover:text-lsc-orange',
+  default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange',
   primary: 'text-lsc-orange hover:text-lsc-orange/80',
-  danger: 'text-earth-600 dark:text-earth-300 hover:text-red-600',
+  danger: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600',
 }
 
 export function CrudTable<T>({
@@ -55,7 +55,7 @@ export function CrudTable<T>({
 }: CrudTableProps<T>): React.ReactElement {
   if (loading) {
     return (
-      <div className="flex justify-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+      <div className="flex justify-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <RefreshCw
           className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
           aria-hidden="true"
@@ -66,20 +66,20 @@ export function CrudTable<T>({
 
   if (!rows || rows.length === 0) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 py-12 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 py-12 text-center">
         {EmptyIcon && (
           <EmptyIcon
             className="h-12 w-12 mx-auto text-earth-600 dark:text-earth-400 mb-3"
             aria-hidden="true"
           />
         )}
-        <p className="text-earth-600 dark:text-earth-300">{emptyLabel}</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{emptyLabel}</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full" aria-label={ariaLabel}>
           <thead className="bg-earth-50 dark:bg-earth-700">
@@ -90,7 +90,7 @@ export function CrudTable<T>({
                   scope="col"
                   style={col.width ? { width: col.width } : undefined}
                   className={clsx(
-                    'px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider',
+                    'px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider',
                     ALIGN_CLASSES[col.align ?? 'left'],
                     col.className,
                   )}
@@ -101,14 +101,14 @@ export function CrudTable<T>({
               {actions && actions.length > 0 && (
                 <th
                   scope="col"
-                  className="px-4 py-3 text-right text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider"
+                  className="px-4 py-3 text-right text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider"
                 >
                   Actions
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
             {rows.map((row) => (
               <tr
                 key={getRowKey(row)}

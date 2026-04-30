@@ -235,7 +235,7 @@ export default function StaffPrintManagementPage() {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   }`}
                 >
                   {tab.icon}
@@ -251,7 +251,7 @@ export default function StaffPrintManagementPage() {
           {/* Tab Content */}
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : (
             <>
@@ -276,7 +276,7 @@ export default function StaffPrintManagementPage() {
                         >
                           <div className="flex justify-between items-start mb-4">
                             <div>
-                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{printer.name}</h3>
+                              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{printer.name}</h3>
                               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{printer.location}</p>
                             </div>
                             <span
@@ -383,7 +383,7 @@ export default function StaffPrintManagementPage() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Printer</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Printer</h3>
                 <button onClick={() => setShowAddPrinter(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
@@ -392,12 +392,12 @@ export default function StaffPrintManagementPage() {
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Name *</label>
                   <input type="text" required value={printerForm.name} onChange={(e) => setPrinterForm({ ...printerForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Main Floor Laser" />
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Main Floor Laser" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Type *</label>
                   <select required value={printerForm.printer_type} onChange={(e) => setPrinterForm({ ...printerForm, printer_type: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
                     <option value="laser">Laser</option>
                     <option value="inkjet">Inkjet</option>
                     <option value="multifunction">Multifunction</option>
@@ -407,12 +407,12 @@ export default function StaffPrintManagementPage() {
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Location *</label>
                   <input type="text" required value={printerForm.location} onChange={(e) => setPrinterForm({ ...printerForm, location: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Main Floor - Near Circulation" />
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="Main Floor - Near Circulation" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Model</label>
                   <input type="text" value={printerForm.model} onChange={(e) => setPrinterForm({ ...printerForm, model: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="HP LaserJet Pro M404dn" />
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" placeholder="HP LaserJet Pro M404dn" />
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddPrinter(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>

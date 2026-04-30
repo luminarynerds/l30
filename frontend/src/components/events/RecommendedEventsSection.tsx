@@ -42,7 +42,7 @@ export default function RecommendedEventsSection({
         className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="p-3 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+          <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
             <Sparkles
               aria-hidden="true"
               className="w-6 h-6 text-purple-500 dark:text-purple-400"
@@ -90,7 +90,7 @@ export default function RecommendedEventsSection({
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+            <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
               <Sparkles
                 aria-hidden="true"
                 className="w-5 h-5 text-purple-500 dark:text-purple-400"
@@ -110,7 +110,7 @@ export default function RecommendedEventsSection({
           </div>
           <button
             onClick={onOpenPreferences}
-            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label={t('aria.events.editPreferences')}
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
@@ -147,7 +147,7 @@ export default function RecommendedEventsSection({
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-white dark:bg-earth-800 rounded-xl shadow-sm">
+          <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
             <Sparkles
               aria-hidden="true"
               className="w-5 h-5 text-purple-500 dark:text-purple-400"
@@ -167,7 +167,7 @@ export default function RecommendedEventsSection({
         </div>
         <button
           onClick={onOpenPreferences}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label={t('aria.events.editPreferences')}
         >
           <Settings aria-hidden="true" className="w-5 h-5" />
@@ -179,7 +179,7 @@ export default function RecommendedEventsSection({
         {preferenceTags.map(tag => (
           <span
             key={tag}
-            className="text-xs px-2 py-1 bg-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
+            className="text-xs px-2 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
           >
             {tag}
           </span>

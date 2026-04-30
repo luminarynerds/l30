@@ -111,7 +111,7 @@ export default function AdminAboutUsPage() {
       maxWidth="max-w-2xl"
     >
       {/* Tabs */}
-      <div className="flex gap-4 mb-8 border-b border-earth-200 dark:border-earth-700">
+      <div className="flex gap-4 mb-8 border-b border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setActiveTab("cookie")}
           className={`pb-4 px-4 font-semibold flex items-center gap-2 border-b-2 transition-colors ${
@@ -138,8 +138,8 @@ export default function AdminAboutUsPage() {
 
       {/* Cookie Form */}
       {activeTab === "cookie" && (
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('admin.adminAboutUs.setCookieOfTheWeek')}</h2>
+        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('admin.adminAboutUs.setCookieOfTheWeek')}</h2>
           <form onSubmit={handleSetCookie} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -150,7 +150,7 @@ export default function AdminAboutUsPage() {
                 value={cookieForm.flavor}
                 onChange={(e) => setCookieForm({ ...cookieForm, flavor: e.target.value })}
                 placeholder={t('placeholder.adminAboutUs.egDoubleChocolateChip')}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -162,7 +162,7 @@ export default function AdminAboutUsPage() {
                 onChange={(e) => setCookieForm({ ...cookieForm, description: e.target.value })}
                 placeholder={t('placeholder.adminAboutUs.describeTheCookie')}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -174,7 +174,7 @@ export default function AdminAboutUsPage() {
                 value={cookieForm.recipe_url}
                 onChange={(e) => setCookieForm({ ...cookieForm, recipe_url: e.target.value })}
                 placeholder={t('placeholder.admin.https1')}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div className="flex items-center gap-3">
@@ -202,8 +202,8 @@ export default function AdminAboutUsPage() {
 
       {/* Ernie Form */}
       {activeTab === "ernie" && (
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Report Ernie Sighting</h2>
+        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Report Ernie Sighting</h2>
           <form onSubmit={handleReportErnie} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -214,7 +214,7 @@ export default function AdminAboutUsPage() {
                 value={ernieForm.location}
                 onChange={(e) => setErnieForm({ ...ernieForm, location: e.target.value })}
                 placeholder={t('placeholder.adminAboutUs.egMainBranchChildrens')}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -226,7 +226,7 @@ export default function AdminAboutUsPage() {
                 onChange={(e) => setErnieForm({ ...ernieForm, activity: e.target.value })}
                 placeholder={t('placeholder.adminAboutUs.describeTheActivity')}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <button

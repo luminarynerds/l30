@@ -215,7 +215,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Meta Tags / SEO Settings
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Manage page meta tags for search engine optimization
             </p>
           </div>
@@ -250,7 +250,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('admin.adminMetaTags.searchByPageNameOr')}
             aria-label={t('admin.adminMetaTags.searchByPageNameOr2')}
-            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           />
         </div>
 
@@ -268,10 +268,10 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4"
                 aria-hidden="true"
               />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 No Meta Tags Found
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {searchQuery
                   ? 'No meta tags match your search.'
                   : 'Start by adding your first meta tag.'}
@@ -373,7 +373,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               placeholder={t('admin.adminMetaTags.pageTitleLibraryName')}
             />
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Description
               </label>
               <textarea
@@ -381,7 +381,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={2}
                 placeholder={t('admin.adminMetaTags.aBriefDescriptionOfThis')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <TextField
@@ -404,7 +404,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               placeholder={t('admin.adminMetaTags.titleForSocialMediaShares')}
             />
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 OG Description
               </label>
               <textarea
@@ -412,7 +412,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                 onChange={(e) => setFormData({ ...formData, og_description: e.target.value })}
                 rows={2}
                 placeholder={t('admin.adminMetaTags.descriptionForSocialMediaShares')}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <TextField

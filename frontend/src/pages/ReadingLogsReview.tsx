@@ -231,7 +231,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               {/* Pending Logs */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Pending Reading Logs
                   </h2>
                 </div>
@@ -265,7 +265,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                               </p>
                             )}
                             {log.notes && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 italic">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 italic">
                                 "{log.notes}"
                               </p>
                             )}
@@ -365,7 +365,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               {/* Active Programs List */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Active Reading Programs
                   </h2>
                 </div>
@@ -376,7 +376,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                       <div key={program.id} className="p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                               {program.name}
                             </h3>
                             {program.description && (
@@ -430,10 +430,10 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       {showRejectModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-lg">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Reject Reading Log
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Please provide a reason for rejection (optional but helpful):
             </p>
             <textarea

@@ -29,7 +29,7 @@ export default function HoldsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
         <button
           onClick={onRefresh}
           disabled={loading}
@@ -61,11 +61,11 @@ export default function HoldsTab({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                     <span className={`inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                      'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                      'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       {hold.status === 'ready' && <CheckCircle className="w-3 h-3" />}
                       {hold.status === 'pending' && <Hourglass className="w-3 h-3" />}

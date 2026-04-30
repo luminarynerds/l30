@@ -39,16 +39,16 @@ export function UndoConfirmationDialog({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-earth-200 dark:border-earth-700">
+        <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             {isDestructive ? (
               <AlertTriangle className="text-orange-600" size={24} />
             ) : (
               <CheckCircle className="text-lsc-orange dark:text-lsc-orange-light" size={24} />
             )}
-            <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {isDestructive ? 'Confirm Action' : 'Undo Action?'}
             </h2>
           </div>
@@ -58,10 +58,10 @@ export function UndoConfirmationDialog({
         <div className="px-6 py-4 space-y-4">
           {/* Action Description */}
           <div>
-            <p className="text-sm text-earth-700 dark:text-earth-200">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span className="font-medium">Action:</span> {actionDescription}
             </p>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Type: <span className="font-mono">{actionType}</span>
             </p>
           </div>
@@ -81,11 +81,11 @@ export function UndoConfirmationDialog({
           {/* Time Remaining */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-earth-700 dark:text-earth-200">
+              <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Clock size={16} className="inline mr-1" />
                 Time remaining
               </p>
-              <span className="text-sm font-mono text-earth-600 dark:text-earth-300">
+              <span className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                 {Math.ceil(timeRemaining)} {timeRemaining === 1 ? 'second' : 'seconds'}
               </span>
             </div>
@@ -105,7 +105,7 @@ export function UndoConfirmationDialog({
           </div>
 
           {/* Note about learning from mistakes */}
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-3">
             <p className="text-xs text-earth-900 dark:text-lsc-orange-light/80">
               <span className="font-semibold">💡 Learning from mistakes:</span> The
               system helps you recover from accidental actions safely. This undo
@@ -115,11 +115,11 @@ export function UndoConfirmationDialog({
         </div>
 
         {/* Actions */}
-        <div className="px-6 py-4 border-t border-earth-200 dark:border-earth-700 flex gap-3 justify-end">
+        <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex gap-3 justify-end">
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>

@@ -81,7 +81,7 @@ export default function GuidedWalkthrough({
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-8 text-center">
-            <h2 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">Guide Complete</h2>
+            <h2 className="font-serif text-lg font-semibold text-green-800 dark:text-green-200 mb-2">Guide Complete</h2>
             <p className="text-sm text-green-700 dark:text-green-300 mb-6">You've finished all the steps.</p>
             <div className="flex flex-wrap justify-center gap-3">
               <button onClick={() => { setIsComplete(false); setCurrentStepIndex(0); setCompletedSteps(new Set()) }} className="px-4 py-2 text-sm font-medium rounded-lg border border-green-300 dark:border-green-600 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800/30 motion-safe:transition-colors">
@@ -113,10 +113,10 @@ export default function GuidedWalkthrough({
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+              <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Need Extra Help?
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 Our tech support team is here to help you through this process.
               </p>
 
@@ -161,9 +161,9 @@ export default function GuidedWalkthrough({
             </button>
           </div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
           {language !== "en" && (
-            <div className="mt-3 px-3 py-2 rounded-lg bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
+            <div className="mt-3 px-3 py-2 rounded-lg bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
               This guide is currently available in English only.
             </div>
           )}
@@ -220,7 +220,7 @@ export default function GuidedWalkthrough({
 
         {/* Main Content */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             {currentStep.title}
           </h2>
 
@@ -237,7 +237,7 @@ export default function GuidedWalkthrough({
           {/* Tips */}
           {currentStep.tips && currentStep.tips.length > 0 && (
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-lsc-orange" />
                 Helpful Tips
               </h3>
@@ -255,7 +255,7 @@ export default function GuidedWalkthrough({
           {/* Troubleshooting */}
           {currentStep.troubleshooting && (
             <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-900/50 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Troubleshooting
               </h3>

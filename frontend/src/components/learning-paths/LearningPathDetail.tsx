@@ -59,7 +59,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8 mb-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{title}</h1>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{title}</h1>
             {difficulty && (
               <span className={`${colorClass} px-3 py-1 rounded-full text-sm font-semibold capitalize`}>
                 {difficulty}
@@ -86,14 +86,14 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {is_enrolled && (
             <div className="text-center">
               <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{enrollment_progress}%</div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Complete</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Complete</div>
             </div>
           )}
         </div>
 
-        {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{description}</p>}
+        {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{description}</p>}
 
-        <div className="flex items-center gap-6 text-sm text-earth-600 dark:text-earth-300">
+        <div className="flex items-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {estimated_hours !== null && (
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5" />
@@ -116,7 +116,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           <div className="mt-6">
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
-                className="bg-indigo-600 h-3 rounded-full transition-all duration-300"
+                className="bg-lsc-orange h-3 rounded-full transition-all duration-300"
                 style={{ width: `${enrollment_progress}%` }}
               />
             </div>
@@ -125,11 +125,11 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
       </div>
 
       {/* Courses List */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">{t('components.learningPaths.learningPathDetail.coursesInThisPath')}</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('components.learningPaths.learningPathDetail.coursesInThisPath')}</h2>
         <div className="space-y-4">
           {courses.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.learningPaths.learningPathDetail.noCoursesInThisPath')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('components.learningPaths.learningPathDetail.noCoursesInThisPath')}</p>
           ) : (
             courses.map((course) => (
               <CourseInPathCard key={course.id} {...course} />

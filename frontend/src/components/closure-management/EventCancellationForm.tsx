@@ -115,7 +115,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {remainingEvents.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-earth-900 dark:text-earth-50">
+            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
               Events to Cancel ({selectedEvents.length}/{remainingEvents.length})
             </h4>
             <button
@@ -132,20 +132,20 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             {remainingEvents.map((event) => (
               <div
                 key={event.event_id}
-                className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
+                className="border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
               >
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
                     checked={selectedEvents.includes(event.event_id)}
                     onChange={() => handleToggleEvent(event.event_id)}
-                    className="w-5 h-5 rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
+                    className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
                   />
                   <div className="flex-1">
-                    <h4 className="font-medium text-earth-900 dark:text-earth-50">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {event.title}
                     </h4>
-                    <div className="grid grid-cols-2 gap-3 mt-2 text-sm text-earth-600 dark:text-earth-300">
+                    <div className="grid grid-cols-2 gap-3 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {event.start_time && (
                         <div>
                           <span className="font-medium">Time:</span>{' '}
@@ -182,7 +182,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {/* Cancellation Message */}
       {selectedEvents.length > 0 && (
         <div>
-          <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-3">
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
             Cancellation Message
           </h4>
           <div className="space-y-2">
@@ -191,9 +191,9 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
               placeholder={t('components.closureManagement.eventCancellationForm.messageToSendToEvent')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               This message will be sent to all registered attendees via email.
             </p>
           </div>
@@ -202,19 +202,19 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
 
       {/* Notification Options */}
       {selectedEvents.length > 0 && (
-        <div className="border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <div className="border border-lsc-border dark:border-earth-700 rounded-lg p-4">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={notifyAttendees}
               onChange={(e) => setNotifyAttendees(e.target.checked)}
-              className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
             />
-            <span className="font-medium text-earth-700 dark:text-earth-200">
+            <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Notify attendees via email
             </span>
           </label>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 ml-6">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 ml-6">
             {notifyAttendees
               ? `${selectedEvents.length} event(s) - attendees will receive cancellation notice`
               : `${selectedEvents.length} event(s) - no notifications will be sent`}
@@ -225,11 +225,11 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {/* Preview Message */}
       {selectedEvents.length > 0 && notifyAttendees && (
         <div>
-          <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-2">Email Preview</h4>
-          <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded p-4 max-h-40 overflow-y-auto text-sm">
-              <p className="font-medium text-earth-900 dark:text-earth-50 mb-2">Subject: Event Cancelled</p>
-              <p className="text-earth-700 dark:text-earth-200 whitespace-pre-wrap">
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Email Preview</h4>
+          <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded p-4 max-h-40 overflow-y-auto text-sm">
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Subject: Event Cancelled</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-pre-wrap">
                 {`Dear Attendee,\\We regret to inform you that the following event has been cancelled:\\${selectedEvents
                   .map((id) => {
                     const event = remainingEvents.find(

@@ -77,7 +77,7 @@ export default function LegalCollectionCard({
                 </div>
               )}
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   {collection.title}
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -85,7 +85,7 @@ export default function LegalCollectionCard({
                 </p>
               </div>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={collection.description}>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2" title={collection.description}>
               {collection.description}
             </p>
 
@@ -148,7 +148,7 @@ export default function LegalCollectionCard({
         <div id={`collection-panel-${collection.id}`} className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
           {/* Cost detail (Librarian rec - Priority 1) */}
           {collection.cost_description && (
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-earth-900 dark:text-earth-200">
                 <strong>Cost details:</strong> {collection.cost_description}
               </p>
@@ -161,7 +161,7 @@ export default function LegalCollectionCard({
               <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2 text-sm">
                 What you'll accomplish:
               </h4>
-              <ul className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <ul className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {collection.success_outcomes.slice(0, 3).map((outcome, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="text-lsc-orange flex-shrink-0">✓</span>
@@ -257,7 +257,7 @@ export default function LegalCollectionCard({
         <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2">
             {helpfulRatio !== null && (
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Heart className="w-3 h-3 inline mr-1" />
                 {helpfulRatio}% found helpful
               </div>
@@ -269,7 +269,7 @@ export default function LegalCollectionCard({
               <>
                 <button
                   onClick={() => handleFeedback(true)}
-                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                   aria-label={`Mark ${collection.title} as helpful`}
                   aria-pressed={false}
                 >
@@ -278,7 +278,7 @@ export default function LegalCollectionCard({
                 </button>
                 <button
                   onClick={() => handleFeedback(false)}
-                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                   aria-label={`Mark ${collection.title} as not helpful`}
                   aria-pressed={false}
                 >

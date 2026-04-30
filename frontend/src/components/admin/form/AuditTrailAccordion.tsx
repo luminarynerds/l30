@@ -33,12 +33,12 @@ export function AuditTrailAccordion({
   const hasMore = entries.length > maxShown
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 border border-lsc-border dark:border-earth-700">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex items-center gap-2 text-lg font-semibold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+        className="flex items-center gap-2 text-lg font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
       >
         {open ? (
           <ChevronDown className="w-5 h-5" aria-hidden="true" />
@@ -50,28 +50,28 @@ export function AuditTrailAccordion({
       </button>
 
       {open && entries.length > 0 && (
-        <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
+        <div className="mt-4 space-y-3 border-t border-lsc-border dark:border-earth-700 pt-4">
           {visible.map((entry, idx) => (
             <div
               key={`${entry.timestamp}-${idx}`}
               className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg text-sm"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-earth-900 dark:text-white">
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                   {new Date(entry.timestamp).toLocaleString()}
                 </span>
-                <span className="text-xs text-earth-600 dark:text-earth-300">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   By: {entry.updated_by}
                 </span>
               </div>
-              <div className="space-y-1 text-earth-700 dark:text-earth-300">
+              <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 {entry.changes.map((change, cidx) => (
                   <div key={cidx} className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs text-earth-600 dark:text-earth-300">
+                    <span className="font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {fieldLabelMap?.[change.field] ?? change.field}:
                     </span>
                     <span className="text-red-600 dark:text-red-400">{change.before}</span>
-                    <span className="text-earth-600 dark:text-earth-300" aria-hidden="true">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                       →
                     </span>
                     <span className="text-green-600 dark:text-green-400">{change.after}</span>
@@ -81,7 +81,7 @@ export function AuditTrailAccordion({
             </div>
           ))}
           {hasMore && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 pt-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2">
               Showing latest {maxShown} entries. Total entries: {entries.length}
             </p>
           )}
@@ -89,7 +89,7 @@ export function AuditTrailAccordion({
       )}
 
       {open && entries.length === 0 && (
-        <p className="mt-4 text-sm text-earth-600 dark:text-earth-300">No audit history yet.</p>
+        <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No audit history yet.</p>
       )}
     </div>
   )

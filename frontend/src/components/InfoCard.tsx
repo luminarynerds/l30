@@ -21,7 +21,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
 
   if (type === 'hours') {
     return (
-      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 flex flex-col justify-between">
+      <div className="bg-lsc-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock aria-hidden="true" className="w-5 h-5" />
@@ -63,7 +63,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
 
   if (type === 'location') {
     return (
-      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin aria-hidden="true" className="w-5 h-5" />
           <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
@@ -93,7 +93,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
             </a>
           </p>
         </address>
-        <p className="mt-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="mt-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('home.location.parkingNote')}
         </p>
       </div>

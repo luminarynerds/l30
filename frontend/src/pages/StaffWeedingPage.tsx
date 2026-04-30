@@ -48,7 +48,7 @@ const STATUS_COLORS: Record<string, string> = {
   under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
   approved: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   rejected: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-  disposed: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
+  disposed: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
 const DISPOSITION_LABELS: Record<string, { label: string; icon: typeof Gift }> = {
@@ -65,7 +65,7 @@ const CONDITION_COLORS: Record<string, string> = {
   fair: "bg-lsc-cream text-lsc-orange",
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-  withdrawn: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
+  withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
 // ============ Sub-components ============
@@ -93,7 +93,7 @@ function FillRateBar({ rate }: { rate: number }) {
       <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
         <div className={`h-full ${barColor} rounded-full transition-all`} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
-      <span className="text-xs text-earth-600 dark:text-earth-300 w-10 text-right">{pct}%</span>
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-10 text-right">{pct}%</span>
     </div>
   )
 }
@@ -120,17 +120,17 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
   if (!summary) return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Weeding Dashboard</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">Weeding Dashboard</h2>
         <button
           onClick={handleRunAnalysis}
           disabled={analyzing}
           className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
         >
-          {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+          {analyzing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Zap className="h-4 w-4" />}
           Run Smart Analysis
         </button>
       </div>
-      <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         <BarChart3 className="h-12 w-12 mx-auto mb-3 opacity-50" />
         <p className="font-medium mb-1">No weeding data available yet</p>
         <p className="text-sm">Run a Smart Analysis to generate weeding candidates and dashboard metrics.</p>
@@ -142,44 +142,44 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
     <div className="space-y-6">
       {/* Action Bar */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Weeding Dashboard</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">Weeding Dashboard</h2>
         <button
           onClick={handleRunAnalysis}
           disabled={analyzing}
           className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
         >
-          {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+          {analyzing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Zap className="h-4 w-4" />}
           Run Smart Analysis
         </button>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg"><Leaf className="h-5 w-5 text-amber-600" /></div>
-            <span className="text-sm text-earth-600 dark:text-earth-300">Active Candidates</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Candidates</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.total_candidates}</p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg"><AlertTriangle className="h-5 w-5 text-red-600" /></div>
-            <span className="text-sm text-earth-600 dark:text-earth-300">Outdated Content</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outdated Content</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.outdated_items}</p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg"><Copy className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
-            <span className="text-sm text-earth-600 dark:text-earth-300">Excess Duplicates</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Excess Duplicates</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.total_duplicates_excess}</p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Clock className="h-5 w-5 text-purple-600" /></div>
-            <span className="text-sm text-earth-600 dark:text-earth-300">Never Circulated</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Never Circulated</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.never_circulated_items}</p>
         </div>
@@ -187,26 +187,26 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
 
       {/* CREW Score & Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-earth-200 dark:border-earth-700">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-3">Avg CREW Score</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Avg CREW Score</h3>
           <div className="flex items-end gap-3">
             <span className="text-4xl font-bold text-lsc-green">{summary.avg_crew_score !== null ? Math.round(summary.avg_crew_score) : "—"}</span>
-            <span className="text-sm text-earth-600 dark:text-earth-300 mb-1">/ 100</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">/ 100</span>
           </div>
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">{t('staffWeeding.higherScoresIndicateStrongerWeeding')}</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('staffWeeding.higherScoresIndicateStrongerWeeding')}</p>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-earth-200 dark:border-earth-700">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-3">By Reason</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">By Reason</h3>
           <div className="space-y-2">
             {Object.entries(summary.by_reason).map(([reason, count]) => (
               <div key={reason} className="flex items-center justify-between">
-                <span className="text-sm text-earth-600 dark:text-earth-300">{REASON_LABELS[reason] || reason}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{REASON_LABELS[reason] || reason}</span>
                 <span className="text-sm font-medium text-earth-800 dark:text-earth-100">{count}</span>
               </div>
             ))}
             {Object.keys(summary.by_reason).length === 0 && (
-              <p className="text-sm text-earth-600 dark:text-earth-300">{t('staffWeeding.noActiveCandidatesRunAn')}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffWeeding.noActiveCandidatesRunAn')}</p>
             )}
           </div>
         </div>
@@ -330,7 +330,7 @@ function CandidatesTab({ token }: { token: string }) {
           <select
             value={statusFilter}
             onChange={e => { setStatusFilter(e.target.value as WeedingStatus | ""); setPage(1) }}
-            className="text-sm border border-earth-300 dark:border-earth-500 rounded-lg px-2 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+            className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
           >
             <option value="">All Statuses</option>
             <option value="candidate">Candidate</option>
@@ -343,7 +343,7 @@ function CandidatesTab({ token }: { token: string }) {
         <select
           value={reasonFilter}
           onChange={e => { setReasonFilter(e.target.value as WeedingReason | ""); setPage(1) }}
-          className="text-sm border border-earth-300 dark:border-earth-500 rounded-lg px-2 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
         >
           <option value="">All Reasons</option>
           {Object.entries(REASON_LABELS).map(([val, label]) => (
@@ -354,7 +354,7 @@ function CandidatesTab({ token }: { token: string }) {
         {/* Batch actions */}
         {selected.size > 0 && (
           <div className="flex items-center gap-2 ml-auto">
-            <span className="text-xs text-earth-600 dark:text-earth-300">{selected.size} selected</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{selected.size} selected</span>
             <button onClick={handleBatchApprove} className="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
               Approve Selected
             </button>
@@ -370,9 +370,9 @@ function CandidatesTab({ token }: { token: string }) {
 
       {/* Table */}
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" /></div>
       ) : candidates.length === 0 ? (
-        <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           <Leaf className="h-12 w-12 mx-auto mb-3 opacity-50" />
           <p className="mb-4">{t('staffWeeding.noWeedingCandidatesFoundRun')}</p>
           <button
@@ -392,20 +392,20 @@ function CandidatesTab({ token }: { token: string }) {
           </button>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-earth-200 dark:border-earth-700">
+              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
                 <th className="w-8 px-3 py-2">
                   <input type="checkbox" checked={selected.size === candidates.length && candidates.length > 0} onChange={selectAll} className="rounded" />
                 </th>
-                <th className="text-left px-3 py-2 font-medium text-earth-600 dark:text-earth-300">Item</th>
-                <th className="text-left px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden md:table-cell">Reason</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden lg:table-cell">CREW</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden lg:table-cell">Checkouts</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300">Status</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden lg:table-cell">Disposition</th>
-                <th className="w-28 px-3 py-2 font-medium text-earth-600 dark:text-earth-300 text-right">Actions</th>
+                <th className="text-left px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Item</th>
+                <th className="text-left px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">Reason</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">CREW</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">Checkouts</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">Disposition</th>
+                <th className="w-28 px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -430,14 +430,14 @@ function CandidatesTab({ token }: { token: string }) {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-sm text-earth-600 dark:text-earth-300">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Showing {((page - 1) * 25) + 1}-{Math.min(page * 25, total)} of {total}
           </span>
           <div className="flex gap-2">
-            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1 text-sm border rounded-lg disabled:opacity-50 dark:border-earth-500 dark:text-earth-300">
+            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1 text-sm border rounded-lg disabled:opacity-50 dark:border-earth-700 dark:text-earth-300">
               Previous
             </button>
-            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-3 py-1 text-sm border rounded-lg disabled:opacity-50 dark:border-earth-500 dark:text-earth-300">
+            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-3 py-1 text-sm border rounded-lg disabled:opacity-50 dark:border-earth-700 dark:text-earth-300">
               Next
             </button>
           </div>
@@ -480,18 +480,18 @@ function CandidateRow({
             {isExpanded ? <ChevronDown className="h-4 w-4 mt-0.5 text-earth-600 flex-shrink-0" /> : <ChevronRight className="h-4 w-4 mt-0.5 text-earth-600 flex-shrink-0" />}
             <div>
               <p className="font-medium text-earth-800 dark:text-earth-100">{c.item_title || "Unknown"}</p>
-              <p className="text-xs text-earth-600 dark:text-earth-300">{c.item_author} {c.item_barcode ? `· ${c.item_barcode}` : ""}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{c.item_author} {c.item_barcode ? `· ${c.item_barcode}` : ""}</p>
             </div>
           </button>
         </td>
         <td className="px-3 py-2 hidden md:table-cell">
-          <span className="text-xs text-earth-600 dark:text-earth-300">{REASON_LABELS[c.reason] || c.reason}</span>
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{REASON_LABELS[c.reason] || c.reason}</span>
         </td>
         <td className="px-3 py-2 text-center hidden lg:table-cell">
           <CrewScoreBadge score={c.crew_score} />
         </td>
         <td className="px-3 py-2 text-center hidden lg:table-cell">
-          <span className="text-sm text-earth-700 dark:text-earth-200">{c.total_checkouts}</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{c.total_checkouts}</span>
         </td>
         <td className="px-3 py-2 text-center">
           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${STATUS_COLORS[c.status] || ""}`}>
@@ -500,7 +500,7 @@ function CandidateRow({
         </td>
         <td className="px-3 py-2 text-center hidden lg:table-cell">
           {dispInfo && (
-            <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-300">
+            <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               <dispInfo.icon className="h-3 w-3" />
               {dispInfo.label}
             </span>
@@ -535,33 +535,33 @@ function CandidateRow({
           <td colSpan={8} className="px-6 py-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="space-y-1">
-                <p className="font-medium text-earth-700 dark:text-earth-200">Item Details</p>
-                <p className="text-earth-600 dark:text-earth-300">Location: {c.item_location || "N/A"}</p>
-                <p className="text-earth-600 dark:text-earth-300">Type: {c.item_type || "N/A"}</p>
-                <p className="text-earth-600 dark:text-earth-300">Condition: <span className={`inline-flex items-center px-1.5 rounded text-xs ${CONDITION_COLORS[c.item_condition || ""] || ""}`}>{c.item_condition || "N/A"}</span></p>
-                <p className="text-earth-600 dark:text-earth-300">Published: {c.publication_year || "N/A"}</p>
-                {c.isbn && <p className="text-earth-600 dark:text-earth-300">ISBN: {c.isbn}</p>}
+                <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Item Details</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Location: {c.item_location || "N/A"}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Type: {c.item_type || "N/A"}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Condition: <span className={`inline-flex items-center px-1.5 rounded text-xs ${CONDITION_COLORS[c.item_condition || ""] || ""}`}>{c.item_condition || "N/A"}</span></p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Published: {c.publication_year || "N/A"}</p>
+                {c.isbn && <p className="text-lsc-dark/70 dark:text-lsc-cream/70">ISBN: {c.isbn}</p>}
               </div>
               <div className="space-y-1">
-                <p className="font-medium text-earth-700 dark:text-earth-200">Circulation</p>
-                <p className="text-earth-600 dark:text-earth-300">Total Checkouts: {c.total_checkouts}</p>
-                <p className="text-earth-600 dark:text-earth-300">Last Checkout: {c.last_checkout_date || "Never"}</p>
-                <p className="text-earth-600 dark:text-earth-300">Age: {c.years_since_acquisition ? c.years_since_acquisition + " years" : "N/A"}</p>
+                <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Circulation</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts: {c.total_checkouts}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Last Checkout: {c.last_checkout_date || "Never"}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Age: {c.years_since_acquisition ? c.years_since_acquisition + " years" : "N/A"}</p>
                 {c.never_circulated && <p className="text-red-600 dark:text-red-400 font-medium">{t('staffWeeding.neverCirculatedSinceAcquisition')}</p>}
               </div>
               <div className="space-y-1">
-                <p className="font-medium text-earth-700 dark:text-earth-200">Analysis</p>
-                {c.crew_category && <p className="text-earth-600 dark:text-earth-300">CREW Category: {c.crew_category}</p>}
+                <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Analysis</p>
+                {c.crew_category && <p className="text-lsc-dark/70 dark:text-lsc-cream/70">CREW Category: {c.crew_category}</p>}
                 {c.is_outdated_content && <p className="text-amber-600 dark:text-amber-400">Outdated content flagged</p>}
                 {c.is_duplicate && <p className="text-lsc-orange dark:text-lsc-orange-light">Duplicate ({c.duplicate_count} copies)</p>}
                 {c.is_superseded && <p className="text-purple-600 dark:text-purple-400">Newer edition available</p>}
-                {c.disposition_rationale && <p className="text-earth-600 dark:text-earth-300 text-xs mt-1">{c.disposition_rationale}</p>}
+                {c.disposition_rationale && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mt-1">{c.disposition_rationale}</p>}
               </div>
             </div>
             {c.reason_notes && (
-              <div className="mt-3 p-3 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Analysis Notes</p>
-                <p className="text-sm text-earth-700 dark:text-earth-200">{c.reason_notes}</p>
+              <div className="mt-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Analysis Notes</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{c.reason_notes}</p>
               </div>
             )}
           </td>
@@ -587,36 +587,36 @@ function SectionPressureTab({ token }: { token: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" /></div>
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{t('staffWeeding.spacePressureBySection')}</h2>
+      <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">{t('staffWeeding.spacePressureBySection')}</h2>
       {sections.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-300 py-8">{t('staffWeeding.noSectionDataAvailable')}</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">{t('staffWeeding.noSectionDataAvailable')}</p>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-earth-200 dark:border-earth-700">
-                <th className="text-left px-4 py-2 font-medium text-earth-600 dark:text-earth-300">Section</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300">Items</th>
-                <th className="text-left px-3 py-2 font-medium text-earth-600 dark:text-earth-300 w-40">Fill Rate</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden md:table-cell">Avg Age</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden md:table-cell">Avg Checkouts</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden lg:table-cell">Low Circ</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300">Weeding</th>
+              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
+                <th className="text-left px-4 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Section</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Items</th>
+                <th className="text-left px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 w-40">Fill Rate</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">Avg Age</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">Avg Checkouts</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">Low Circ</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Weeding</th>
               </tr>
             </thead>
             <tbody>
               {sections.map(s => (
                 <tr key={s.location} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors">
                   <td className="px-4 py-2 font-medium text-earth-800 dark:text-earth-100">{s.location}</td>
-                  <td className="px-3 py-2 text-center text-earth-600 dark:text-earth-300">{s.total_items}</td>
+                  <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{s.total_items}</td>
                   <td className="px-3 py-2"><FillRateBar rate={s.fill_rate} /></td>
-                  <td className="px-3 py-2 text-center text-earth-600 dark:text-earth-300 hidden md:table-cell">{s.avg_item_age_years} yr</td>
-                  <td className="px-3 py-2 text-center text-earth-600 dark:text-earth-300 hidden md:table-cell">{s.avg_checkouts}</td>
-                  <td className="px-3 py-2 text-center text-earth-600 dark:text-earth-300 hidden lg:table-cell">{s.low_circ_items}</td>
+                  <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">{s.avg_item_age_years} yr</td>
+                  <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">{s.avg_checkouts}</td>
+                  <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">{s.low_circ_items}</td>
                   <td className="px-3 py-2 text-center">
                     <span className={`text-sm font-medium ${s.weeding_candidates_count > 0 ? "text-amber-600 dark:text-amber-400" : "text-earth-600"}`}>
                       {s.weeding_candidates_count}
@@ -650,22 +650,22 @@ function DuplicatesTab({ token }: { token: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" /></div>
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Duplicate Detection</h2>
+        <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">Duplicate Detection</h2>
         {totalExcess > 0 && (
           <span className="text-sm text-amber-600 dark:text-amber-400">{totalExcess} excess copies identified</span>
         )}
       </div>
       {groups.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-300 py-8">{t('staffWeeding.noExcessDuplicatesDetected')}</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">{t('staffWeeding.noExcessDuplicatesDetected')}</p>
       ) : (
         <div className="space-y-3">
           {groups.map(g => (
-            <div key={g.catalog_item_id} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+            <div key={g.catalog_item_id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <button
                 onClick={() => setExpandedId(expandedId === g.catalog_item_id ? null : g.catalog_item_id)}
                 className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors rounded-xl"
@@ -674,11 +674,11 @@ function DuplicatesTab({ token }: { token: string }) {
                   {expandedId === g.catalog_item_id ? <ChevronDown className="h-4 w-4 text-earth-600" /> : <ChevronRight className="h-4 w-4 text-earth-600" />}
                   <div>
                     <p className="font-medium text-earth-800 dark:text-earth-100">{g.title}</p>
-                    <p className="text-xs text-earth-600 dark:text-earth-300">{g.author}{g.isbn ? ` · ISBN: ${g.isbn}` : ""}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{g.author}{g.isbn ? ` · ISBN: ${g.isbn}` : ""}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-earth-600 dark:text-earth-300">{g.total_copies} copies</span>
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{g.total_copies} copies</span>
                   {g.excess_copies > 0 && (
                     <span className="text-xs px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded">
                       {g.excess_copies} excess
@@ -699,7 +699,7 @@ function DuplicatesTab({ token }: { token: string }) {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                     Recommended: keep {g.recommended_copies} copies, consider weeding {g.excess_copies}
                   </p>
                 </div>
@@ -728,23 +728,23 @@ function SupersededTab({ token }: { token: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" /></div>
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Superseded Editions</h2>
+      <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">Superseded Editions</h2>
       {items.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-300 py-8">{t('staffWeeding.noSupersededEditionsDetected')}</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">{t('staffWeeding.noSupersededEditionsDetected')}</p>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-earth-200 dark:border-earth-700">
-                <th className="text-left px-4 py-2 font-medium text-earth-600 dark:text-earth-300">Older Edition</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden md:table-cell">Year</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300"><ArrowUpDown className="h-4 w-4 mx-auto" /></th>
-                <th className="text-left px-4 py-2 font-medium text-earth-600 dark:text-earth-300">Newer Edition</th>
-                <th className="text-center px-3 py-2 font-medium text-earth-600 dark:text-earth-300 hidden md:table-cell">Year</th>
+              <tr className="bg-earth-50 dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
+                <th className="text-left px-4 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Older Edition</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">Year</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70"><ArrowUpDown className="h-4 w-4 mx-auto" /></th>
+                <th className="text-left px-4 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Newer Edition</th>
+                <th className="text-center px-3 py-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">Year</th>
               </tr>
             </thead>
             <tbody>
@@ -804,7 +804,7 @@ export default function StaffWeedingPage(): React.ReactElement {
   if (authLoading || !token) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
       </div>
     )
   }
@@ -821,7 +821,7 @@ export default function StaffWeedingPage(): React.ReactElement {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1 border border-earth-200 dark:border-earth-700 overflow-x-auto">
+        <div className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1 border border-lsc-border dark:border-earth-700 overflow-x-auto">
           {TABS.map(tab => (
             <button
               key={tab.id}
@@ -829,7 +829,7 @@ export default function StaffWeedingPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? "bg-lsc-green text-white"
-                  : "text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700"
               }`}
             >
               <tab.icon className="h-4 w-4" />

@@ -35,7 +35,7 @@ export default function AdminUsersPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Staff-Only Area
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -53,7 +53,7 @@ export default function AdminUsersPage(): React.ReactElement {
       icon={<Users className="w-7 h-7 text-lsc-orange" />}
     >
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1.5 border border-earth-200 dark:border-earth-700 w-fit">
+        <div className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-border dark:border-earth-700 w-fit">
           <button
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${

@@ -14,13 +14,13 @@ export function ReleasesSettingsTab({
   return (
     <div className="max-w-2xl">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Bulk Operations
         </h2>
         <div className="space-y-6">
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
             <div className="flex items-start gap-4">
-              <div className="p-3 bg-white dark:bg-earth-800 rounded-lg">
+              <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
                 <RefreshCw className="w-6 h-6 text-lsc-orange" />
               </div>
               <div className="flex-1">
@@ -60,7 +60,7 @@ export function ReleasesSettingsTab({
 
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
             <div className="flex items-start gap-4">
-              <div className="p-3 bg-white dark:bg-earth-800 rounded-lg">
+              <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
                 <Bell className="w-6 h-6 text-lsc-orange" />
               </div>
               <div className="flex-1">

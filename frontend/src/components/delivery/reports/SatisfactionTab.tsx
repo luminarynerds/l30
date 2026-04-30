@@ -36,7 +36,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
   }
 
   if (!satisfactionData) {
-    return <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noSatisfactionDataAvailable')}</div>
+    return <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryReports.noSatisfactionDataAvailable')}</div>
   }
 
   const metrics = [
@@ -55,7 +55,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
             <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
               {metric.value?.toFixed(1) ?? 'N/A'}
             </p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{metric.label}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{metric.label}</p>
             {metric.value && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">/ 5.0</p>}
           </div>
         ))}
@@ -63,7 +63,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Rating Distribution</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Rating Distribution</h3>
           <div className="space-y-2">
             {[5, 4, 3, 2, 1].map((star) => (
               <RatingBar
@@ -88,7 +88,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
 
         {satisfactionData.monthly_trend.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Monthly Trend</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Monthly Trend</h3>
             <div className="space-y-2">
               {satisfactionData.monthly_trend.map((month) => (
                 <div key={month.period} className="flex items-center gap-3 text-sm">
@@ -111,7 +111,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-yellow-500" />
           Follow-up Status
         </h3>

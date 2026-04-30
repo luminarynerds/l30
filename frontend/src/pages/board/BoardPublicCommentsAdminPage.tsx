@@ -425,7 +425,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Public Comments Management
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -435,7 +435,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       </div>
 
       {/* Meeting Filter */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-2">
             <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
@@ -447,7 +447,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
             id="meeting-filter"
             value={selectedMeetingId || ''}
             onChange={(e) => handleMeetingChange(e.target.value)}
-            className="flex-1 max-w-md px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="flex-1 max-w-md px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">{t('boardPublicCommentsAdmin.allMeetingsPendingOnly')}</option>
             {meetings.map((meeting) => (
@@ -460,7 +460,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-earth-200 dark:border-earth-700 overflow-x-auto mb-6">
+      <div className="flex border-b border-lsc-border dark:border-earth-700 overflow-x-auto mb-6">
         <button
           onClick={() => setActiveTab('pending')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
@@ -631,7 +631,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
                     placeholder={t('boardPublicCommentsAdmin.briefReasonForRejection')}
                   />
                 )}
@@ -640,7 +640,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   value={moderationNotes}
                   onChange={(e) => setModerationNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                   placeholder={t('boardPublicCommentsAdmin.addAnyNotesAboutThis')}
                 />
               </div>
@@ -653,7 +653,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   setRejectionReason('')
                 }}
                 disabled={submitting}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -699,7 +699,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               value={staffResponse}
               onChange={(e) => setStaffResponse(e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
               placeholder={t('placeholder.boardPublicCommentsAdmin.enterYourResponse')}
             />
             <div className="flex gap-2 justify-end">
@@ -709,7 +709,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   setStaffResponse('')
                 }}
                 disabled={submitting}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
               >
                 Cancel
               </button>

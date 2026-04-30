@@ -159,9 +159,9 @@ export default function SerialsDashboardPage(): React.ReactElement {
       <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
         <Link
           to="/staff/admin/serials/issues"
-          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
+          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
         >
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
             Check in issues
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -170,9 +170,9 @@ export default function SerialsDashboardPage(): React.ReactElement {
         </Link>
         <Link
           to="/staff/admin/serials/titles"
-          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
+          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
         >
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
             Manage titles
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -181,9 +181,9 @@ export default function SerialsDashboardPage(): React.ReactElement {
         </Link>
         <Link
           to="/staff/admin/serials/issues?status=late"
-          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
+          className="p-5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange transition-colors group"
         >
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange mb-1">
             Resolve overdue
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -376,7 +376,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Equipment Management
               </h1>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage equipment lending, maintenance, and reservations
               </p>
             </div>
@@ -393,27 +393,27 @@ export default function StaffEquipmentPage(): React.ReactElement {
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summaryData.total_equipment}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Equipment</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Equipment</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">{summaryData.available_count}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Available</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Available</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{summaryData.checked_out_count}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checked Out</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checked Out</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{summaryData.maintenance_count}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Maintenance</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">In Maintenance</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">{summaryData.overdue_checkouts}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{summaryData.active_reservations}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Reservations</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reservations</p>
             </div>
           </div>
         )}
@@ -427,7 +427,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >
                 {tab.icon}
@@ -526,7 +526,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-lsc-cream/50 dark:bg-earth-900/50">
-                      <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <th className="px-4 py-3 font-medium">Equipment</th>
                         <th className="px-4 py-3 font-medium">Type</th>
                         <th className="px-4 py-3 font-medium">Barcode</th>
@@ -622,7 +622,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   </table>
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Laptop className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No equipment found</p>
                   <button
@@ -639,11 +639,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "checkouts" && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Active Checkouts</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Active Checkouts</h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               View and manage equipment checkouts. Use the Circulation page to process returns.
             </p>
-            <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
               <ArrowLeftRight className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>{t('staffEquipment.searchForAPatronTo')}</p>
             </div>
@@ -652,11 +652,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "reservations" && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Equipment Reservations</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Equipment Reservations</h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               View and manage equipment reservations from patrons.
             </p>
-            <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
               <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>{t('staffEquipment.selectAnEquipmentItemTo')}</p>
             </div>
@@ -666,7 +666,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         {activeTab === "maintenance" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Maintenance Schedule</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Maintenance Schedule</h3>
               <button
                 onClick={() => {
                   setMaintenanceForm({
@@ -687,7 +687,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
                 <table className="w-full">
                   <thead className="bg-lsc-cream/50 dark:bg-earth-900/50">
-                    <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <th className="px-4 py-3 font-medium">Equipment</th>
                       <th className="px-4 py-3 font-medium">Type</th>
                       <th className="px-4 py-3 font-medium">Barcode</th>
@@ -712,7 +712,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                               setMaintenanceForm({ ...maintenanceForm, equipment_id: eq.id })
                               setShowMaintenanceForm(true)
                             }}
-                            className="px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm rounded-lg"
+                            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg"
                           >
                             Schedule
                           </button>
@@ -725,7 +725,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
                 <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffEquipment.noEquipmentCurrentlyDueFor')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffEquipment.noEquipmentCurrentlyDueFor')}</p>
               </div>
             )}
           </div>
@@ -734,7 +734,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         {activeTab === "alerts" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Alerts</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Alerts</h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => processOverdueMutation.mutate()}
@@ -767,7 +767,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
                         : alert.priority === "medium"
                         ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
-                        : "bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
+                        : "bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -785,7 +785,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         </div>
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{alert.title}</p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{alert.message}</p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{alert.message}</p>
                           <div className="flex flex-wrap gap-2 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {alert.equipment_name && <span>Equipment: {alert.equipment_name}</span>}
                             {alert.patron_name && <span>Patron: {alert.patron_name}</span>}
@@ -798,7 +798,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           <button
                             onClick={() => acknowledgeAlertMutation.mutate({ alertId: alert.id })}
                             disabled={acknowledgeAlertMutation.isPending}
-                            className="px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm rounded-lg"
+                            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg"
                           >
                             Acknowledge
                           </button>
@@ -826,7 +826,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
                 <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500 opacity-70" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active alerts</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active alerts</p>
               </div>
             )}
           </div>
@@ -834,7 +834,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
         {activeTab === "reports" && (
           <div className="space-y-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Reports</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Reports</h3>
 
             {summaryData && (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

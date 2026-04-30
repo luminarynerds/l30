@@ -25,6 +25,7 @@ def _find_branding_json() -> dict:
     """Load branding.json overrides if the file exists."""
     candidates = [
         Path("/opt/l30/branding.json"),
+        Path("/app/branding.json"),
         Path(__file__).resolve().parents[3] / "branding.json",
     ]
     for path in candidates:

@@ -27,7 +27,7 @@ export function DashboardCard({ id, icon, title, description, statusItems, onCli
           <div className="p-2 bg-lsc-cream dark:bg-earth-700 rounded-lg" aria-hidden="true">
             {icon}
           </div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         </div>
         <ChevronRight
           className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors flex-shrink-0 mt-1"

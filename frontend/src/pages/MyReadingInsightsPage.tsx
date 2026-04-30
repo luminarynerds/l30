@@ -20,8 +20,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
     return (
       <div className="py-12 text-center">
         <BookOpen className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('myReadingInsights.signInToViewYour')}</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.trackYourReadingJourneyWith')}</p>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('myReadingInsights.signInToViewYour')}</h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.trackYourReadingJourneyWith')}</p>
       </div>
     )
   }
@@ -38,10 +38,10 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             My Reading Insights
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Discover patterns and trends in your reading journey, {user?.first_name}.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div className="flex flex-wrap gap-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -67,7 +67,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -82,12 +82,12 @@ export default function MyReadingInsightsPage(): React.ReactElement {
         <div className="space-y-6">
           {/* Summary Stats Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-lsc-orange" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Books This Year</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books This Year</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
               <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
@@ -95,12 +95,12 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Avg / Month</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg / Month</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
               <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
@@ -108,12 +108,12 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <Flame className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Current Streak</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Streak</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
               <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
@@ -121,12 +121,12 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                   <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Unique Authors</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Unique Authors</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
               <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
@@ -136,7 +136,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           </div>
 
           {/* Reading Activity Heatmap Placeholder */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
               Reading Activity
             </h3>
@@ -153,27 +153,27 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           <div className="grid sm:grid-cols-2 gap-4">
             <Link
               to="/reading-challenge"
-              className="flex items-center gap-4 bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
               <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                 <Award className="w-5 h-5 text-lsc-orange" />
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Challenge</h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.trackAchievementsAndEarnBadges')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.trackAchievementsAndEarnBadges')}</p>
               </div>
               <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </Link>
             <Link
               to="/account"
-              className="flex items-center gap-4 bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
             >
               <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
                 <BookOpen className="w-5 h-5 text-lsc-orange" />
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Checkout History</h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.viewYourFullBorrowingHistory')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.viewYourFullBorrowingHistory')}</p>
               </div>
               <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </Link>
@@ -183,7 +183,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
       {/* Trends Tab */}
       {activeTab === 'trends' && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Monthly Reading Velocity
           </h3>
@@ -199,7 +199,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
       {/* Genres Tab */}
       {activeTab === 'genres' && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             Genre Breakdown
           </h3>
@@ -221,7 +221,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
             <h3 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-2">
               {selectedYear - 1} Year in Review
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-md mx-auto mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto mb-6">
               Your personalized reading year in review will be available once you have checkout history.
             </p>
             <div className="flex items-center justify-center gap-3">
@@ -233,7 +233,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 Start Reading
               </Link>
               <button
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
                 disabled
               >
                 <Share2 className="w-5 h-5" />

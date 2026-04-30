@@ -96,9 +96,9 @@ export default function BannedBooksPage() {
       case 'restricted':
         return <AlertTriangle className="w-5 h-5 text-yellow-600" />
       case 'withdrawn':
-        return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+        return <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
       default:
-        return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+        return <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -124,11 +124,11 @@ export default function BannedBooksPage() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <Shield className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Intellectual Freedom & Banned Books
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg max-w-3xl">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg max-w-3xl">
           Libraries are bastions of intellectual freedom. We believe in the right to read,
           the freedom of thought, and access to diverse perspectives. Here you can learn
           about our commitment to these values and how we handle challenges to library materials.
@@ -140,7 +140,7 @@ export default function BannedBooksPage() {
         <div className="flex items-start gap-4">
           <Scale className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Our Commitment
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
@@ -157,7 +157,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Challenge Statistics
           </h2>
           <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
@@ -174,7 +174,7 @@ export default function BannedBooksPage() {
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {stats.total_challenges}
               </div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Total Challenges
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function BannedBooksPage() {
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {stats.pending_challenges}
               </div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Under Review
               </div>
             </div>
@@ -190,7 +190,7 @@ export default function BannedBooksPage() {
               <div className="text-3xl font-bold text-green-600 dark:text-green-400">
                 {stats.resolved_this_year}
               </div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Resolved This Year
               </div>
             </div>
@@ -198,7 +198,7 @@ export default function BannedBooksPage() {
               <div className="text-3xl font-bold text-green-600 dark:text-green-400">
                 {stats.outcomes?.RETAINED || 0}
               </div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Books Retained
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function BannedBooksPage() {
             <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Statistics Not Available
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Challenge statistics will be displayed here as data becomes available.
             </p>
           </div>
@@ -220,7 +220,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Learn About Intellectual Freedom
           </h2>
         </div>
@@ -249,11 +249,11 @@ export default function BannedBooksPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                       {resource.title}
                     </h3>
                     {resource.description && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         {resource.description}
                       </p>
                     )}
@@ -285,7 +285,7 @@ export default function BannedBooksPage() {
                 <ExternalLink className="w-5 h-5 text-lsc-orange" />
                 <div>
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream">ALA Banned Books</div>
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     American Library Association resources
                   </div>
                 </div>
@@ -299,7 +299,7 @@ export default function BannedBooksPage() {
                 <ExternalLink className="w-5 h-5 text-lsc-orange" />
                 <div>
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream">{t('bannedBooks.libraryBillOfRights')}</div>
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Core principles of intellectual freedom
                   </div>
                 </div>
@@ -313,11 +313,11 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <AlertTriangle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Our Challenge Stories
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           Transparency is important to us. Here are some of the challenges our library has faced
           and how we responded. We share these stories to help our community understand our
           commitment to intellectual freedom.
@@ -340,12 +340,12 @@ export default function BannedBooksPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
                       {getOutcomeIcon(challenge.outcome)}
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {challenge.public_title || challenge.title}
                       </h3>
                     </div>
                     {challenge.author && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         by {challenge.author}
                       </p>
                     )}
@@ -353,7 +353,7 @@ export default function BannedBooksPage() {
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getOutcomeColor(challenge.outcome)}`}>
                         {CHALLENGE_OUTCOME_LABELS[challenge.outcome]}
                       </span>
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                         {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] || challenge.primary_reason}
                       </span>
                     </div>
@@ -388,7 +388,7 @@ export default function BannedBooksPage() {
             <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               No Public Challenge Stories Yet
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               We haven't published any challenge stories yet. Check back later to learn
               about how we handle requests to reconsider library materials.
             </p>
@@ -400,7 +400,7 @@ export default function BannedBooksPage() {
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <FileText className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Request for Reconsideration
           </h2>
         </div>
@@ -410,7 +410,7 @@ export default function BannedBooksPage() {
             librarian first. If you would like to submit a formal request for reconsideration,
             you may use the form below or pick up a paper form at the circulation desk.
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             During the review process, the challenged material will remain available to all patrons.
             You will receive a written response within 30 days.
           </p>
@@ -441,7 +441,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.egTheCatcherIn')}
                   />
                 </div>
@@ -454,7 +454,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.author || ''}
                     onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.egJdSalinger')}
                   />
                 </div>
@@ -470,7 +470,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.isbn || ''}
                     onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.eg9780316769480')}
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.primary_reason}
                     onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   >
                     {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
                       ([value, label]) => (
@@ -504,7 +504,7 @@ export default function BannedBooksPage() {
                   rows={4}
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   placeholder={t('bannedBooks.pleaseDescribeYourSpecificConcerns')}
                 />
               </div>
@@ -520,7 +520,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.challenger_name}
                     onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('placeholder.bannedBooks.yourFullName')}
                   />
                 </div>
@@ -533,7 +533,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder={t('bannedBooks.howCanWeReachYou')}
                   />
                 </div>
@@ -559,7 +559,7 @@ export default function BannedBooksPage() {
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
@@ -568,7 +568,7 @@ export default function BannedBooksPage() {
                 <button
                   type="button"
                   onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }) }}
-                  className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                  className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
                 >
                   Cancel
                 </button>
@@ -583,7 +583,7 @@ export default function BannedBooksPage() {
         <div className="bg-gradient-to-r from-lsc-orange/20 to-lsc-brown/20 dark:from-lsc-orange/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-orange/20">
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Banned Books Week
             </h2>
           </div>
@@ -608,19 +608,19 @@ export default function BannedBooksPage() {
 
       {/* Related Pages */}
       <section>
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Explore More
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
           <Link
             to="/ban-tracker"
-            className="group flex items-center gap-4 p-5 bg-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
+            className="group flex items-center gap-4 p-5 bg-lsc-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
           >
             <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
               <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 National Ban Tracker
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -631,13 +631,13 @@ export default function BannedBooksPage() {
           </Link>
           <Link
             to="/advocacy"
-            className="group flex items-center gap-4 p-5 bg-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
+            className="group flex items-center gap-4 p-5 bg-lsc-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
           >
             <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
               <Megaphone className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 Take Action
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">

@@ -182,7 +182,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     <div className="space-y-4">
       {/* Create New Block Button */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Focus Time Management</h2>
+        <h2 className="text-2xl font-serif font-bold">Focus Time Management</h2>
         <Button onClick={() => setShowForm(!showForm)} variant="default">
           <Plus className="w-4 h-4 mr-2" />
           Schedule Focus Time
@@ -287,7 +287,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
 
               {/* Info Messages */}
               {settings && (
-                <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
+                <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-3">
                   <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
                     {settings.requires_manager_approval
                       ? '✓ Your focus time will require manager approval'
@@ -305,7 +305,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                 <Button type="submit" disabled={createMutation.isPending}>
                   {createMutation.isPending ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                       Scheduling...
                     </>
                   ) : (
@@ -335,7 +335,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
         </CardHeader>
         <CardContent>
           {upcomingBlocks.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeScheduler.noUpcomingFocusBlocksScheduled')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.focusTimeScheduler.noUpcomingFocusBlocksScheduled')}</p>
           ) : (
             <div className="space-y-3">
               {upcomingBlocks.map((block) => (
@@ -364,14 +364,14 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                           }
                         </span>
                       </div>
-                      <div className="text-sm text-earth-600 dark:text-earth-300 space-y-1">
+                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4" />
                           {new Date(block.start_time).toLocaleString()} -
                           {new Date(block.end_time).toLocaleTimeString()}
                         </div>
                         {block.description && (
-                          <p className="text-earth-700 dark:text-earth-200">{block.description}</p>
+                          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{block.description}</p>
                         )}
                       </div>
                     </div>

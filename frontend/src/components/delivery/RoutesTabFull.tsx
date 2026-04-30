@@ -68,7 +68,7 @@ export function RoutesTabFull({
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(route.date)}</p>
                 </div>
                 <DeliveryStatusBadge status={route.status} />
@@ -164,7 +164,7 @@ export function RoutesTabFull({
           ))}
         </div>
       ) : (
-        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MapPin className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No routes found</p>
           <button

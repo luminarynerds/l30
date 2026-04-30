@@ -78,7 +78,7 @@ const UserTable: React.FC<UserTableProps> = ({
   // Empty State
   if (users.length === 0) {
     return (
-      <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+      <div className="text-center py-20 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <div className="relative inline-block mb-6">
           <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
             {searchQuery ? (
@@ -93,7 +93,7 @@ const UserTable: React.FC<UserTableProps> = ({
             </div>
           )}
         </div>
-        <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           {searchQuery ? 'No matching users found' : 'No users yet'}
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
@@ -125,12 +125,12 @@ const UserTable: React.FC<UserTableProps> = ({
   return (
     <>
       {/* Table Container */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm">
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[calc(100vh-200px)]">
           <table className="w-full" aria-label={t('aria.userTable.userAccountsManagement')}>
             <thead className="sticky top-0 z-10">
-              <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-earth-200 dark:border-earth-700 shadow-sm">
+              <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-lsc-border dark:border-earth-700 shadow-sm">
                 <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                   User
                 </th>
@@ -152,9 +152,9 @@ const UserTable: React.FC<UserTableProps> = ({
               {users.map((user, idx) => (
                 <tr
                   key={user.id}
-                  className={`border-b border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
+                  className={`border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
                     idx % 2 === 0
-                      ? 'bg-white dark:bg-earth-800'
+                      ? 'bg-lsc-white dark:bg-earth-800'
                       : 'bg-lsc-cream/20 dark:bg-earth-700/30'
                   }`}
                 >
@@ -330,7 +330,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-earth-200 dark:border-earth-700">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-border dark:border-earth-700">
                 <button
                   onClick={() => onEdit(user)}
                   className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
@@ -406,7 +406,7 @@ const UserTable: React.FC<UserTableProps> = ({
       </div>
 
       {/* Pagination */}
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Showing {startItem} to {endItem} of {totalUsers} users
         </p>
@@ -415,7 +415,7 @@ const UserTable: React.FC<UserTableProps> = ({
           <button
             onClick={onPrevPage}
             disabled={!hasPrevPage}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
             <span className="hidden sm:inline">Previous</span>
@@ -430,7 +430,7 @@ const UserTable: React.FC<UserTableProps> = ({
           <button
             onClick={onNextPage}
             disabled={!hasNextPage}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-5 h-5" />

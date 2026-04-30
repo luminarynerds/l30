@@ -79,7 +79,7 @@ export default function RubricDetailPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-600 mx-auto mb-4" />
-          <p className="text-earth-600 dark:text-earth-300">Loading rubric...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading rubric...</p>
         </div>
       </div>
     );
@@ -103,7 +103,7 @@ export default function RubricDetailPage() {
       {/* Back Link */}
       <Link
         to="/rubrics"
-        className="inline-flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white mb-6"
+        className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-white mb-6"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Rubrics
@@ -117,7 +117,7 @@ export default function RubricDetailPage() {
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               activeTab === 'view'
                 ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light'
-                : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
             View Rubric
@@ -127,7 +127,7 @@ export default function RubricDetailPage() {
             className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
               activeTab === 'assessments'
                 ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light'
-                : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -143,7 +143,7 @@ export default function RubricDetailPage() {
         <div className="flex gap-2">
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 flex items-center gap-2"
+            className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -160,21 +160,21 @@ export default function RubricDetailPage() {
 
       {/* Content */}
       {activeTab === 'view' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
           <RubricViewer rubric={rubric} />
         </div>
       )}
 
       {activeTab === 'assessments' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             My Assessments
           </h2>
 
           {assessments.length === 0 ? (
             <div className="text-center py-8">
               <ClipboardList className="h-12 w-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 You haven't completed any assessments with this rubric yet.
               </p>
               <button
@@ -189,16 +189,16 @@ export default function RubricDetailPage() {
               {assessments.map((assessment) => (
                 <div
                   key={assessment.id}
-                  className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 cursor-pointer"
+                  className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 cursor-pointer"
                   onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`))(); } }}
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-medium text-earth-900 dark:text-white">
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {assessment.target_identifier}
                       </h3>
                       {assessment.target_description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {assessment.target_description}
                         </p>
                       )}
@@ -215,12 +215,12 @@ export default function RubricDetailPage() {
                       >
                         {assessment.percentage !== undefined ? `${assessment.percentage}%` : 'In Progress'}
                       </div>
-                      <div className="text-sm text-earth-600 dark:text-earth-300">
+                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {assessment.total_score} / {assessment.max_possible_score}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 mt-3 text-sm text-earth-600 dark:text-earth-300">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>
                       {assessment.is_complete ? (
                         <span className="text-green-600 dark:text-green-400">Completed</span>

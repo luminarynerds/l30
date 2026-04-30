@@ -72,11 +72,11 @@ export function FavoriteActionsSettings() {
 
   return (
     <div className="space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         Favorite Actions
       </h2>
 
-      <div className="bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-600 rounded-lg p-4">
         <p className="text-earth-800 dark:text-earth-200 text-sm">
           Pin your most-used actions to the action menu for quick access
           throughout the app.
@@ -96,16 +96,16 @@ export function FavoriteActionsSettings() {
                 onClick={() => handleToggleFavorite(action)}
                 className={`p-4 rounded-lg border-2 transition-all text-left ${
                   favorited
-                    ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/30'
-                    : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/50 hover:border-earth-300 dark:hover:border-earth-500'
+                    ? 'border-lsc-orange/50 bg-lsc-white dark:bg-earth-800/30'
+                    : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-700/50 hover:border-lsc-border dark:hover:border-earth-500'
                 }`}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h4 className="font-medium text-earth-900 dark:text-white">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {action.label}
                     </h4>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {action.id}
                     </p>
                   </div>
@@ -133,7 +133,7 @@ export function FavoriteActionsSettings() {
               return (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-earth-700 dark:text-earth-300 p-2"
+                  className="flex items-center justify-between text-lsc-dark/70 dark:text-lsc-cream/70 p-2"
                 >
                   <span className="text-sm font-medium">{label}</span>
                   <div className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export function FavoriteActionsSettings() {
                       type="button"
                       onClick={() => moveFavorite(idx, -1)}
                       disabled={idx === 0}
-                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-500 disabled:opacity-50"
+                      className="px-2 py-1 rounded text-xs border border-lsc-border dark:border-earth-700 disabled:opacity-50"
                     >
                       ↑
                     </button>
@@ -149,7 +149,7 @@ export function FavoriteActionsSettings() {
                       type="button"
                       onClick={() => moveFavorite(idx, 1)}
                       disabled={idx === draft.length - 1}
-                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-500 disabled:opacity-50"
+                      className="px-2 py-1 rounded text-xs border border-lsc-border dark:border-earth-700 disabled:opacity-50"
                     >
                       ↓
                     </button>

@@ -42,7 +42,7 @@ export function EnrollmentTab({
   const [pauseReason, setPauseReason] = useState("")
   const [showPauseForm, setShowPauseForm] = useState(false)
 
-  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
+  const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
 
   async function handleSave() {
     setSaving(true)
@@ -97,9 +97,9 @@ export function EnrollmentTab({
   return (
     <div className="space-y-6">
       {/* Status card */}
-      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
+      <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Enrollment Details</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Enrollment Details</h2>
           <span className={statusBadge(enrollment.status)}>{formatStatus(enrollment.status)}</span>
         </div>
 
@@ -234,7 +234,7 @@ export function EnrollmentTab({
                   value={pauseReason}
                   onChange={e => setPauseReason(e.target.value)}
                   placeholder={t('placeholder.enrollmentManagement.reasonOptional')}
-                  className="px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm min-h-[44px]"
+                  className="px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm min-h-[44px]"
                   aria-label={t("patronHomeDelivery.reasonForPausingDeliveries")}
                 />
                 <button

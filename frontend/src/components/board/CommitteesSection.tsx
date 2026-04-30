@@ -186,7 +186,7 @@ export default function CommitteesSection({
       case 'advisory':
         return 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300'
       case 'subcommittee':
-        return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300'
+        return 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
@@ -224,7 +224,7 @@ export default function CommitteesSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Board Committees
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -293,7 +293,7 @@ export default function CommitteesSection({
       {/* Committees List */}
       <div className="space-y-4">
         {filteredCommittees.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+          <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
             <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No committees found matching your filters
@@ -303,13 +303,13 @@ export default function CommitteesSection({
           filteredCommittees.map((committee) => (
             <div
               key={committee.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden"
             >
               <div className="p-6">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                         {committee.name}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(committee.status)}`}>
@@ -393,7 +393,7 @@ export default function CommitteesSection({
 
               {/* Expanded Members Section */}
               {expandedCommittee === committee.id && (
-                <div className="border-t border-earth-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 p-4">
+                <div className="border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Committee Members</h4>
                     {isAdmin && committee.status === 'active' && (
@@ -411,7 +411,7 @@ export default function CommitteesSection({
                       {committee.members.filter((m) => m.is_active).map((member) => (
                         <div
                           key={member.id}
-                          className="flex items-center justify-between p-3 bg-white dark:bg-earth-800 rounded-lg"
+                          className="flex items-center justify-between p-3 bg-lsc-white dark:bg-earth-800 rounded-lg"
                         >
                           <div className="flex items-center gap-3">
                             <span className="text-lsc-dark dark:text-lsc-cream font-medium">

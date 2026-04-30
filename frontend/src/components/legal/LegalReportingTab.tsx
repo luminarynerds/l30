@@ -14,7 +14,7 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
 
   return (
     <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Analytics & Reporting</h2>
+      <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Analytics & Reporting</h2>
 
       <div className="grid md:grid-cols-2 gap-4">
         {[
@@ -51,7 +51,7 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             description: t('admin.adminLegal.monitorUseOfDeadlineFee'),
             metric: '3 calculators active',
             icon: <Calculator className="w-5 h-5" />,
-            color: 'text-indigo-600',
+            color: 'text-lsc-orange',
           },
           {
             title: 'Court Directory Views',
@@ -63,8 +63,8 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
         ].map(report => (
           <div key={report.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
             <div className={`${report.color} mb-3`}>{report.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{report.description}</p>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{report.description}</p>
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
               <button

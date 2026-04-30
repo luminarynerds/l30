@@ -280,7 +280,7 @@ export default function MinutesSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Meeting Minutes
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -324,7 +324,7 @@ export default function MinutesSection({
             onClick={() => setViewMode('list')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               viewMode === 'list'
-                ? 'bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
                 : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
             aria-label="List view"
@@ -336,7 +336,7 @@ export default function MinutesSection({
             onClick={() => setViewMode('timeline')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               viewMode === 'timeline'
-                ? 'bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
                 : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
             aria-label="Timeline view"
@@ -357,7 +357,7 @@ export default function MinutesSection({
 
       {/* Minutes Display */}
       {filteredMinutes.length === 0 ? (
-        <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="p-8 text-center bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {filterStatus !== 'ALL'
@@ -371,12 +371,12 @@ export default function MinutesSection({
           {filteredMinutes.map((minutesItem) => (
             <div
               key={minutesItem.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       Meeting #{minutesItem.meeting_id} Minutes
                     </h3>
                     <span
@@ -484,7 +484,7 @@ export default function MinutesSection({
             })
             return Object.entries(grouped).map(([, { label: monthYear, items }]) => (
               <div key={monthYear}>
-                <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {monthYear}
                 </h3>
                 <div className="relative border-l-2 border-lsc-orange/30 ml-4 space-y-6">
@@ -493,11 +493,11 @@ export default function MinutesSection({
                       {/* Timeline dot */}
                       <div className="absolute left-[-7px] top-3 w-3 h-3 rounded-full bg-lsc-orange" />
                       {/* Card */}
-                      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
+                      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-1">
-                              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                                 {minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`}
                               </h4>
                               <span
@@ -606,8 +606,8 @@ export default function MinutesSection({
       {/* Approve Confirmation */}
       {approveConfirm && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
+            <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Approve Minutes?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -621,7 +621,7 @@ export default function MinutesSection({
                 type="text"
                 value={voteResult}
                 onChange={(e) => setVoteResult(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('placeholder.board.egApproved50')}
               />
             </div>
@@ -632,7 +632,7 @@ export default function MinutesSection({
                   setVoteResult('Approved unanimously')
                 }}
                 disabled={submitting}
-                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

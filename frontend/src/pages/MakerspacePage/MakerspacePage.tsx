@@ -48,7 +48,7 @@ export default function MakerspacePage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 The Workshop
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Explore our makerspace with 3D printers, laser cutters, and sewing machines. Ask at the desk for current equipment availability and usage guidelines.
               </p>
             </div>
@@ -61,7 +61,7 @@ export default function MakerspacePage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Jump Right In
             </h2>
           </div>
@@ -96,7 +96,7 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Queue Status Banner */}
         {queueData && queueData.total_jobs > 0 && (
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <div>
@@ -122,7 +122,7 @@ export default function MakerspacePage(): React.ReactElement {
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}

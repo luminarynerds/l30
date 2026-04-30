@@ -288,7 +288,7 @@ export default function CatalogItemPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           We couldn't find this item
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           It may have moved — try searching the catalog.
         </p>
         <Link
@@ -643,7 +643,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   )}
                 </div>
                 {review.title && (
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{review.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{review.title}</h3>
                 )}
                 {review.body && (
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">{review.body}</p>

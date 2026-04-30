@@ -581,7 +581,7 @@ export default function BulkOperationsPanel<T = unknown>({
               <div className="flex-1">
                 <h3
                   id="confirm-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   Confirm {confirmAction.label}
                 </h3>

@@ -40,7 +40,7 @@ export function BulkActionModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
             <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
@@ -49,13 +49,13 @@ export function BulkActionModal({
           <div className="space-y-4">
             {bulkActionType === "partner_status" && (
               <>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Update status for {selectedPartners.length} partner(s)
                 </p>
                 <select
                   value={newPartnerStatus}
                   onChange={(e) => setNewPartnerStatus(e.target.value as PartnerStatus)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -67,7 +67,7 @@ export function BulkActionModal({
 
             {bulkActionType === "cancel_visits" && (
               <>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Cancel {selectedVisits.length} visit(s)
                 </p>
                 <textarea
@@ -75,14 +75,14 @@ export function BulkActionModal({
                   onChange={(e) => setCancellationReason(e.target.value)}
                   placeholder={t('placeholder.staffOutreach.cancellationReason')}
                   rows={3}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 />
               </>
             )}
 
             {bulkActionType === "extend_due" && (
               <>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Extend due dates for {selectedCheckouts.length} checkout(s)
                 </p>
                 <div>
@@ -95,7 +95,7 @@ export function BulkActionModal({
                     max={90}
                     value={extensionDays}
                     onChange={(e) => setExtensionDays(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </>
@@ -103,7 +103,7 @@ export function BulkActionModal({
 
             {bulkActionType === "forfeit_deposits" && (
               <>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Forfeit {selectedDeposits.length} deposit(s)
                 </p>
                 <textarea
@@ -111,14 +111,14 @@ export function BulkActionModal({
                   onChange={(e) => setForfeitReason(e.target.value)}
                   placeholder={t('placeholder.staffOutreach.reasonForForfeiture')}
                   rows={3}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 />
               </>
             )}
           </div>
 
           <div className="flex justify-end gap-3 mt-6">
-            <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
               Cancel
             </button>
             <button

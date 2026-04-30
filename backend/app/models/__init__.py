@@ -4,7 +4,6 @@ from .known_device import KnownDevice
 
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
-from .oauth_account import OAuthAccount
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
@@ -709,6 +708,7 @@ from .joy_capture import (
     JoyVisibility, MoodType, JoyMomentType,
 )
 from .organization_features import OrganizationFeatures
+from .library_branding import LibraryBranding
 from .recent_search import RecentSearch
 
 # --- Batch registration: 44 previously unregistered model files ---

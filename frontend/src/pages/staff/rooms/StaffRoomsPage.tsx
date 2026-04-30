@@ -64,7 +64,7 @@ function EquipmentFormModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {equipment ? 'Edit Equipment' : 'Add Equipment'}
           </h2>
         </div>
@@ -80,7 +80,7 @@ function EquipmentFormModal({
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('placeholder.staffRooms.egProjectorWhiteboard')}
             />
           </div>
@@ -95,7 +95,7 @@ function EquipmentFormModal({
               value={formData.equipment_code}
               onChange={(e) => setFormData((prev) => ({ ...prev, equipment_code: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('placeholder.staffRooms.egProj001')}
             />
           </div>
@@ -109,7 +109,7 @@ function EquipmentFormModal({
               type="text"
               value={formData.category}
               onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('placeholder.staffRooms.egAvEquipment')}
             />
           </div>
@@ -123,7 +123,7 @@ function EquipmentFormModal({
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
@@ -164,7 +164,7 @@ function EquipmentFormModal({
               disabled={isLoading}
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {equipment ? 'Update' : 'Create'}
             </button>
           </div>
@@ -420,7 +420,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   }`}
                 >
                   {tab.icon}
@@ -507,7 +507,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
               {equipmentLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : equipmentData && equipmentData.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -522,7 +522,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     >
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                             {item.equipment_code}
                           </p>
@@ -613,7 +613,7 @@ export default function StaffRoomsPage(): React.ReactElement {
           {activeTab === 'settings' && (
             <div className="space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                   <Settings className="w-5 h-5 text-lsc-orange" />
                   Room Booking Defaults
                 </h3>
@@ -629,7 +629,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, maxBookingDuration: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={24}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
@@ -642,7 +642,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, advanceBookingDays: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={365}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
@@ -655,7 +655,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, minimumNotice: parseInt(e.target.value) || 0 }))}
                         min={0}
                         max={168}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -670,7 +670,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, noShowWindow: parseInt(e.target.value) || 0 }))}
                         min={5}
                         max={60}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
                         Minutes after start time before marking as no-show
@@ -727,7 +727,7 @@ export default function StaffRoomsPage(): React.ReactElement {
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Operating Hours
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
@@ -741,14 +741,14 @@ export default function StaffRoomsPage(): React.ReactElement {
                         type="time"
                         value={settings.operatingHours[day]?.open ?? '09:00'}
                         onChange={(e) => updateOperatingHours(day, 'open', e.target.value)}
-                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                       />
                       <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
                       <input
                         type="time"
                         value={settings.operatingHours[day]?.close ?? '21:00'}
                         onChange={(e) => updateOperatingHours(day, 'close', e.target.value)}
-                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                       />
                       <label className="flex items-center gap-1 cursor-pointer">
                         <input
@@ -772,7 +772,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {isSavingSettings ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : settingsSaved ? (
                     <CheckCircle className="w-4 h-4" />
                   ) : (

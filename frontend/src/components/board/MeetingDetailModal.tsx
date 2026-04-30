@@ -29,10 +29,10 @@ export default function MeetingDetailModal({
   return (
     <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
     <div role="dialog" aria-modal="true" aria-labelledby="meeting-detail-modal-title" className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 id="meeting-detail-modal-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
+          <h2 id="meeting-detail-modal-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Meeting Details
           </h2>
           <button
@@ -49,7 +49,7 @@ export default function MeetingDetailModal({
           {/* Title and Status */}
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {meeting.title}
               </h3>
               <span
@@ -127,7 +127,7 @@ export default function MeetingDetailModal({
           )}
 
           {/* Additional Info */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
             {meeting.attendees && (
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -151,10 +151,10 @@ export default function MeetingDetailModal({
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>

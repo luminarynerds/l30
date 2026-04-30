@@ -83,13 +83,13 @@ function getStatusBadge(status: AmaSessionStatus) {
       return {
         label: 'Completed',
         className:
-          'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-earth-200 dark:border-earth-600',
+          'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600',
         dot: false,
       }
     default:
       return {
         label: status,
-        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+        className: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
         dot: false,
       }
   }
@@ -109,7 +109,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
   return (
     <Link
       to={`/amas/${session.id}`}
-      className={`group block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-all border border-earth-200 dark:border-earth-700 overflow-hidden ${
+      className={`group block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-all border border-lsc-border dark:border-earth-700 overflow-hidden ${
         isLive ? 'ring-2 ring-red-400/50 dark:ring-red-500/40' : ''
       }`}
       aria-label={`${session.title} with ${authorName} — ${badge.label}`}
@@ -138,7 +138,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
         </div>
 
         {/* Title */}
-        <h3 className="text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors line-clamp-2 mb-2" title={session.title}>
+        <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors line-clamp-2 mb-2" title={session.title}>
           {session.title}
         </h3>
 
@@ -148,7 +148,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
             <img
               src={authorPhoto}
               alt=""
-              className="w-9 h-9 rounded-full object-cover flex-shrink-0 border border-earth-200 dark:border-earth-600"
+              className="w-9 h-9 rounded-full object-cover flex-shrink-0 border border-lsc-border dark:border-earth-600"
               loading="lazy"
             />
           ) : (
@@ -159,7 +159,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
               <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
           )}
-          <span className="text-sm font-medium text-earth-600 dark:text-earth-300 truncate" title={authorName}>
+          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={authorName}>
             {authorName}
           </span>
         </div>
@@ -213,7 +213,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
 
 function AmaSessionCardSkeleton() {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-5 sm:p-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-5 sm:p-6">
       <div className="flex items-center justify-between mb-3">
         <div className="h-6 w-20 bg-earth-200 dark:bg-earth-700 rounded-full motion-safe:animate-pulse" />
         <div className="h-4 w-28 bg-earth-200 dark:bg-earth-700 rounded motion-safe:animate-pulse" />
@@ -295,7 +295,7 @@ function AmasPageContent() {
               className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation ${
                 isActive
                   ? 'bg-lsc-orange text-white shadow-sm'
-                  : 'bg-lsc-cream dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-700 border border-earth-200 dark:border-earth-700'
+                  : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700'
               }`}
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
@@ -338,7 +338,7 @@ function AmasPageContent() {
             className="w-12 h-12 text-red-400 dark:text-red-500 mx-auto mb-4"
             aria-hidden="true"
           />
-          <p className="text-earth-600 dark:text-earth-300 text-lg mb-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg mb-1">
             Unable to load AMA sessions
           </p>
           <p className="text-sm text-earth-600 dark:text-earth-400">

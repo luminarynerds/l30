@@ -21,7 +21,7 @@ export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon 
       {degradedLinks.length === 0 ? (
         <div className="p-8 text-center">
           <Zap className="w-12 h-12 mx-auto text-green-500 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
         </div>
       ) : (
         <div className="divide-y divide-lsc-border dark:divide-earth-700">

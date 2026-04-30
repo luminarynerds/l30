@@ -26,7 +26,7 @@ export function LimitsTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('admin.adminAISettings.usageLimitsByRole')}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('admin.adminAISettings.usageLimitsByRole')}</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setDailyHourlyRequestLimits')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingLimit({ role: "", daily_limit: 50, hourly_limit: 10, max_tokens_per_request: 2000, enabled: true })}>
@@ -36,7 +36,7 @@ export function LimitsTab({
 
       {editingLimit && (
         <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingLimit.id ? "Edit Limit" : "New Usage Limit"}
           </h4>
           <div className="space-y-4">
@@ -90,7 +90,7 @@ export function LimitsTab({
           <SectionCard key={l.id}>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{l.role}</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{l.role}</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {l.daily_limit} requests/day | {l.hourly_limit} requests/hour | {l.max_tokens_per_request} max tokens
                 </p>

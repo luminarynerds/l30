@@ -25,13 +25,13 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-            <h3 className="font-semibold text-red-800 dark:text-red-300">
+            <h3 className="font-serif font-semibold text-red-800 dark:text-red-300">
               Overdue Bulk Checkouts ({overdueSummary.total_overdue_checkouts})
             </h3>
           </div>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {overdueSummary.checkouts.slice(0, 5).map((checkout) => (
-              <div key={checkout.checkout_id} className="flex items-center justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+              <div key={checkout.checkout_id} className="flex items-center justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.checkout_name}</p>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -55,7 +55,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
 
       {engagementAudit && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-lsc-orange" />
             Partner Engagement (Last 12 Months)
           </h3>
@@ -79,10 +79,10 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               <p className="text-sm text-yellow-800 dark:text-yellow-300">Low</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg">
-              <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
+              <p className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">
                 {engagementAudit.engagement_breakdown.none}
               </p>
-              <p className="text-sm text-earth-700 dark:text-earth-300">None</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">None</p>
             </div>
           </div>
           <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -112,13 +112,13 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
         <div className="grid md:grid-cols-2 gap-4">
           {depositSummary.expired_deposits.length > 0 && (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
-              <h4 className="font-semibold text-red-800 dark:text-red-300 mb-3 flex items-center gap-2">
+              <h4 className="font-serif font-semibold text-red-800 dark:text-red-300 mb-3 flex items-center gap-2">
                 <XCircle className="w-4 h-4" />
                 Expired Deposits ({depositSummary.expired_deposits.length})
               </h4>
               <div className="space-y-2">
                 {depositSummary.expired_deposits.slice(0, 3).map((dep) => (
-                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
                     <span className="text-red-600 dark:text-red-400">{formatCurrency(dep.remaining)}</span>
                   </div>
@@ -128,13 +128,13 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
           )}
           {depositSummary.expiring_within_30_days.length > 0 && (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
-              <h4 className="font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
+              <h4 className="font-serif font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Expiring Soon ({depositSummary.expiring_within_30_days.length})
               </h4>
               <div className="space-y-2">
                 {depositSummary.expiring_within_30_days.slice(0, 3).map((dep) => (
-                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded">
+                  <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
                     <span className="text-yellow-600 dark:text-yellow-400">{dep.days_until_expiry} days</span>
                   </div>

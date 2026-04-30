@@ -20,10 +20,10 @@ export function BulkOperationsTab({
       <div className="grid md:grid-cols-3 gap-6">
         {/* Bulk Write-Off */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
             <Archive className="w-5 h-5" /> Bulk Write-Off
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Write off multiple lost items that will not be recovered.
           </p>
           <button
@@ -36,10 +36,10 @@ export function BulkOperationsTab({
 
         {/* Bulk Mending Assignment */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
             <Wrench className="w-5 h-5" /> Bulk Mending Assign
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Assign multiple mending queue items to a staff member.
           </p>
           <button
@@ -52,10 +52,10 @@ export function BulkOperationsTab({
 
         {/* Auto-Convert Overdue */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
             <Clock className="w-5 h-5" /> Auto-Convert Overdue
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Automatically mark overdue items as lost after threshold.
           </p>
           <button

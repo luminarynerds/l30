@@ -479,7 +479,7 @@ export default function BulkItemOperations({
               <div>
                 <h3
                   id="mark-lost-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   Mark Items as Lost
                 </h3>
@@ -603,7 +603,7 @@ export default function BulkItemOperations({
               <div>
                 <h3
                   id="assign-mending-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   {itemType === 'mending' ? 'Reassign Items' : 'Assign to Mending'}
                 </h3>
@@ -715,7 +715,7 @@ export default function BulkItemOperations({
               <div>
                 <h3
                   id="priority-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
                 >
                   Update Priority
                 </h3>

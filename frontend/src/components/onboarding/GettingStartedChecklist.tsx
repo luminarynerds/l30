@@ -94,7 +94,7 @@ export default function GettingStartedChecklist({
   return (
     <div
       className={clsx(
-        'bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden',
+        'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden',
         className
       )}
     >
@@ -122,7 +122,7 @@ export default function GettingStartedChecklist({
             </div>
           )}
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {isComplete ? 'All done!' : 'Getting Started'}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

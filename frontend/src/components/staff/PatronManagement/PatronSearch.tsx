@@ -290,7 +290,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
             <button
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
               Prev
@@ -301,7 +301,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
             <button
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
               <ChevronRight className="w-4 h-4" />
@@ -375,7 +375,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
             </p>
             {!patron.is_active && <Ban className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />}
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>
             {patron.email}
           </p>
         </div>

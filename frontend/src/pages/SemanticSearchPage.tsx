@@ -61,7 +61,7 @@ export default function SemanticSearchPage() {
       description: 'AI + keyword. Best for most searches.',
       icon: Zap,
       color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-      activeColor: 'bg-indigo-600 text-white',
+      activeColor: 'bg-lsc-orange text-white',
     },
     {
       id: 'semantic',
@@ -405,14 +405,14 @@ export default function SemanticSearchPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl">
+          <div className="p-2 bg-gradient-to-br from-lsc-orange to-purple-600 rounded-xl">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               AI-Powered Discovery
             </h1>
-            <p className="text-sm text-earth-600 dark:text-earth-300">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Search by meaning, discover hidden gems, and explore author connections
             </p>
           </div>
@@ -429,7 +429,7 @@ export default function SemanticSearchPage() {
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border',
                   ready
                     ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-                    : 'bg-earth-50 text-earth-600 border-earth-200 dark:bg-earth-700 dark:text-earth-300 dark:border-earth-500'
+                    : 'bg-earth-50 text-earth-600 border-lsc-border dark:bg-earth-700 dark:text-earth-300 dark:border-earth-700'
                 )}
               >
                 {ready ? '✓' : '○'} {feature.replace(/_/g, ' ')}
@@ -461,10 +461,10 @@ export default function SemanticSearchPage() {
         })}
       </div>
 
-      <div className="mb-4 px-3 py-2 bg-earth-50 dark:bg-earth-700/30 border-l-2 border-earth-300 dark:border-earth-600 rounded-r-lg flex items-center gap-2">
-        <ModeIcon className="w-4 h-4 text-earth-600 dark:text-earth-300 flex-shrink-0" />
-        <p className="text-sm text-earth-600 dark:text-earth-300">
-          <span className="font-medium text-earth-700 dark:text-earth-200">{currentMode.label}:</span>{' '}
+      <div className="mb-4 px-3 py-2 bg-earth-50 dark:bg-earth-700/30 border-l-2 border-lsc-border dark:border-earth-600 rounded-r-lg flex items-center gap-2">
+        <ModeIcon className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0" />
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{currentMode.label}:</span>{' '}
           {currentMode.description}
         </p>
       </div>
@@ -474,9 +474,9 @@ export default function SemanticSearchPage() {
           <div className="relative flex-1">
             <div className="absolute left-3 top-1/2 -translate-y-1/2">
               {loading ? (
-                <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
+                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
               ) : (
-                <Search className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                <Search className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               )}
             </div>
 
@@ -493,7 +493,7 @@ export default function SemanticSearchPage() {
                     ? 'Search all collections — local catalog and Gutenberg'
                     : 'Search by title, author, topic, or concept...'
                 }
-                className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
                 aria-label={t('aria.federated-search.searchQuery')}
                 aria-autocomplete="list"
                 aria-controls="autocomplete-list"
@@ -508,7 +508,7 @@ export default function SemanticSearchPage() {
                 onChange={(e) => setAuthorQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder='Enter an author name, e.g. "Isaac Asimov" or "Ursula K. Le Guin"'
-                className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
                 aria-label={t('aria.semanticSearch.authorName')}
               />
             )}
@@ -520,7 +520,7 @@ export default function SemanticSearchPage() {
                 onChange={(e) => setGemSubject(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder='Filter by subject, e.g. "science fiction" — or leave blank for all genres'
-                className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
                 aria-label={t('aria.semanticSearch.subjectFilter')}
               />
             )}
@@ -531,14 +531,14 @@ export default function SemanticSearchPage() {
             disabled={loading}
             className={clsx(
               'px-5 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md active:shadow-sm',
-              mode === 'hybrid' ? 'bg-indigo-600 hover:bg-indigo-700'
+              mode === 'hybrid' ? 'bg-lsc-orange hover:bg-lsc-orange/90'
               : mode === 'semantic' ? 'bg-purple-600 hover:bg-purple-700'
               : mode === 'cross-collection' ? 'bg-emerald-600 hover:bg-emerald-700'
               : mode === 'hidden-gems' ? 'bg-amber-600 hover:bg-amber-700'
               : 'bg-rose-600 hover:bg-rose-700'
             )}
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
+            {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Search'}
           </button>
 
           <button
@@ -546,8 +546,8 @@ export default function SemanticSearchPage() {
             className={clsx(
               'relative px-3 py-3 rounded-xl border text-sm font-medium transition-colors',
               showOptions
-                ? 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200'
-                : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-earth-300'
+                ? 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
+                : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-border'
             )}
             aria-expanded={showOptions}
             aria-label={t('aria.semanticSearch.toggleSearchOptions')}
@@ -556,7 +556,7 @@ export default function SemanticSearchPage() {
             <Settings className="w-4 h-4" />
             {hasNonDefaultOptions && (
               <span
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-earth-800"
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-lsc-orange ring-2 ring-white dark:ring-earth-800"
                 aria-hidden="true"
               />
             )}
@@ -573,8 +573,8 @@ export default function SemanticSearchPage() {
       </div>
 
       {showOptions && (
-        <div className="mb-4 p-4 bg-earth-50 dark:bg-earth-700/30 border border-earth-200 dark:border-earth-700 rounded-xl space-y-4">
-          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 flex items-center gap-2">
+        <div className="mb-4 p-4 bg-earth-50 dark:bg-earth-700/30 border border-lsc-border dark:border-earth-700 rounded-xl space-y-4">
+          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
             <Settings className="w-4 h-4" />
             Search Options
             {hasSearched && filtersDirty && (
@@ -600,7 +600,7 @@ export default function SemanticSearchPage() {
 
           {mode === 'semantic' && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-earth-600 dark:text-earth-300 whitespace-nowrap">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                 Min similarity: {Math.round(minSimilarity * 100)}%
               </span>
               <input
@@ -618,7 +618,7 @@ export default function SemanticSearchPage() {
 
           {mode === 'hidden-gems' && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-earth-600 dark:text-earth-300">Source:</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Source:</span>
               {['', 'local', 'gutenberg'].map((src) => (
                 <button
                   key={src || 'all'}
@@ -627,7 +627,7 @@ export default function SemanticSearchPage() {
                     'px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
                     gemSource === src
                       ? 'bg-amber-600 text-white border-amber-600'
-                      : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 border-earth-200 dark:border-earth-500 hover:border-amber-300'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-amber-300'
                   )}
                 >
                   {src === '' ? 'All Sources' : src === 'local' ? 'Library Catalog' : 'Gutenberg'}
@@ -640,15 +640,15 @@ export default function SemanticSearchPage() {
 
       {!hasSearched && (
         <div className="mb-6">
-          <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">Try an example:</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Try an example:</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLE_QUERIES[mode].map((ex) => (
               <button
                 key={ex}
                 onClick={() => handleExampleQuery(ex)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-full text-xs text-earth-600 dark:text-earth-300 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 rounded-full text-xs text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
               >
-                <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-300" />
+                <ArrowRight className="w-3 h-3 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 {ex}
               </button>
             ))}
@@ -687,7 +687,7 @@ export default function SemanticSearchPage() {
         {loading && (
           <div className="space-y-3 animate-pulse">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 flex gap-4">
+              <div key={i} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 flex gap-4">
                 <div className="w-16 h-24 bg-earth-200 dark:bg-earth-700 rounded-lg flex-shrink-0" />
                 <div className="flex-1 space-y-2">
                   <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-3/4" />
@@ -728,9 +728,9 @@ export default function SemanticSearchPage() {
         ))}
 
         {!loading && hasSearched && !hasResults && !error && (
-          <div className="text-center py-16 text-earth-600 dark:text-earth-300">
+          <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Search className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
-            <p className="text-base font-medium text-earth-600 dark:text-earth-300 mb-1">
+            <p className="text-base font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               {mode === 'hidden-gems'
                 ? 'No hidden gems found for this topic'
                 : mode === 'similar-authors'
@@ -747,13 +747,13 @@ export default function SemanticSearchPage() {
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={() => handleModeChange('hybrid')}
-                className="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+                className="px-4 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-sm hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/30 transition-colors"
               >
                 Try Hybrid Search
               </button>
               <Link
                 to="/catalog"
-                className="px-4 py-2 bg-earth-50 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded-lg text-sm hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors"
+                className="px-4 py-2 bg-earth-50 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg text-sm hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors"
               >
                 Browse Catalog
               </Link>
@@ -762,7 +762,7 @@ export default function SemanticSearchPage() {
         )}
 
         {!loading && !hasSearched && (
-          <div className="text-center py-16 text-earth-600 dark:text-earth-300">
+          <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/70">
             <ModeIcon className="w-12 h-12 mx-auto mb-4 opacity-30" />
             <p className="text-sm">
               {mode === 'hidden-gems'
@@ -777,12 +777,12 @@ export default function SemanticSearchPage() {
 
       <div className="mt-12 pt-6 border-t border-earth-100 dark:border-earth-800">
         <div className="flex items-center justify-between">
-          <p className="text-xs text-earth-600 dark:text-earth-300">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             AI-powered search
           </p>
           <Link
             to="/staff/admin/semantic-search"
-            className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+            className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
           >
             <Settings className="w-3 h-3" />
             Embedding Admin

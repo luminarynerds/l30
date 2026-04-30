@@ -66,16 +66,16 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
   }
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Family Timeline</h2>
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Family Timeline</h2>
       {events.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Clock className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noTimelineEventsYetAdd')}</p>
+        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+          <Clock className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyResearchPageContent.noTimelineEventsYetAdd')}</p>
         </div>
       ) : (
         <div className="relative">
@@ -84,19 +84,19 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
             {events.map((event, i) => (
               <div key={`${event.id}-${i}`} className="relative flex gap-4 pl-4">
                 <div className={`w-5 h-5 rounded-full ${eventTypeColors[event.event_type] || 'bg-earth-400'} flex-shrink-0 z-10 ring-4 ring-white dark:ring-earth-900`} />
-                <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 flex-1">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 flex-1">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
                       {event.event_date || 'Unknown date'}
                     </span>
-                    <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-600 dark:text-earth-300">
+                    <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70">
                       {event.event_type.replace(/_/g, ' ')}
                     </span>
                   </div>
-                  <p className="font-medium text-sm text-earth-900 dark:text-white">{event.title}</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{event.person_name}</p>
+                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{event.title}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{event.person_name}</p>
                   {event.location && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
                       <Globe className="w-3 h-3" /> {event.location}
                     </p>
                   )}

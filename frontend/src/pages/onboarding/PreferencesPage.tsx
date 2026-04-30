@@ -92,10 +92,10 @@ export default function PreferencesPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             What do you enjoy reading?
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Pick at least 3 genres so we can personalize your recommendations.
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function PreferencesPage(): React.ReactElement {
                   className={`relative flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
                     selected
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                   }`}
                   aria-pressed={selected}
                 >
@@ -153,7 +153,7 @@ export default function PreferencesPage(): React.ReactElement {
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                     selected
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                   }`}
                   aria-pressed={selected}
                 >
@@ -182,7 +182,7 @@ export default function PreferencesPage(): React.ReactElement {
                   className={`flex flex-col items-center gap-1 p-4 rounded-xl border-2 transition-all ${
                     selected
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                   }`}
                   aria-pressed={selected}
                 >

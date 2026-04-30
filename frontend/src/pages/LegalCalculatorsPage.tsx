@@ -98,7 +98,7 @@ function DeadlineCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
@@ -117,7 +117,7 @@ function DeadlineCalculator() {
             Select Deadline Rule *
           </label>
           {rulesLoading ? (
-            <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               Loading rules...
             </div>
@@ -146,7 +146,7 @@ function DeadlineCalculator() {
             return (
               <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-sm">
                 <p className="font-medium text-lsc-dark dark:text-earth-50 mb-2">{selectedRule.name}</p>
-                {selectedRule.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{selectedRule.description}</p>}
+                {selectedRule.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{selectedRule.description}</p>}
                 <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   <span>Days: {selectedRule.days}</span>
                   <span>Type: {selectedRule.use_business_days ? 'Business days' : 'Calendar days'}</span>
@@ -227,19 +227,19 @@ function DeadlineCalculator() {
       {/* Result */}
       {result && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
+          <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Start Date</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.start_date)}</p>
             </div>
             <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Deadline</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Deadline</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
             <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-red-50 dark:bg-red-900/20' : result.days_until_deadline <= 7 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Days Until Deadline</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Days Until Deadline</p>
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
                 {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
               </p>
@@ -264,7 +264,7 @@ function DeadlineCalculator() {
               <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Reminder Dates</p>
               <div className="space-y-2">
                 {result.warning_dates.map(date => (
-                  <div key={date} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div key={date} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Calendar className="w-4 h-4 text-amber-500" />
                     {formatDate(date)}
                   </div>
@@ -275,7 +275,7 @@ function DeadlineCalculator() {
 
           {result.user_notes && (
             <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Notes: {result.user_notes}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Notes: {result.user_notes}</p>
             </div>
           )}
         </div>
@@ -382,7 +382,7 @@ function FeeWaiverCalculator() {
               Annual Household Income *
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/80">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70">$</span>
               <input
                 type="number"
                 value={form.annual_income}
@@ -438,10 +438,10 @@ function FeeWaiverCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Qualify for a Fee Waiver' : 'You May Not Qualify for a Full Fee Waiver'}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{result.eligibility_reason}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_reason}</p>
             </div>
           </div>
 
@@ -454,7 +454,7 @@ function FeeWaiverCalculator() {
           )}
 
           {result.partial_waiver_available && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3 mb-4">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-3 mb-4">
               <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
                 A partial fee waiver may be available even if you don't qualify for a full waiver.
               </p>
@@ -466,7 +466,7 @@ function FeeWaiverCalculator() {
               <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Required Documentation</p>
               <ul className="space-y-1">
                 {result.required_documentation.map((doc, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <ChevronRight className="w-4 h-4 text-lsc-orange flex-shrink-0" />
                     {doc}
                   </li>
@@ -480,7 +480,7 @@ function FeeWaiverCalculator() {
               <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Next Steps</p>
               <ul className="space-y-1">
                 {result.next_steps.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="w-5 h-5 bg-lsc-orange text-white rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5">{idx + 1}</span>
                     {step}
                   </li>
@@ -493,7 +493,7 @@ function FeeWaiverCalculator() {
             <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-lsc-orange" />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Applicable form: <span className="font-medium text-lsc-dark dark:text-earth-50">{result.form_title}</span>
                 </span>
               </div>
@@ -658,10 +658,10 @@ function ExpungementCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Be Eligible for Expungement' : 'You May Not Currently Be Eligible'}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{result.eligibility_notes}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_notes}</p>
             </div>
           </div>
 
@@ -678,7 +678,7 @@ function ExpungementCalculator() {
               <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Requirements</p>
               <ul className="space-y-1">
                 {result.requirements.map((req, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                     {req}
                   </li>
@@ -692,7 +692,7 @@ function ExpungementCalculator() {
               <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Potential Exclusions</p>
               <ul className="space-y-1">
                 {result.exclusions.map((excl, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <XCircle className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
                     {excl}
                   </li>
@@ -774,7 +774,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Legal Calculators
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                 Free tools to help you understand deadlines, fees, and eligibility
               </p>
             </div>
@@ -810,7 +810,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
                   : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
               }`}
             >
-              <div className={`mb-2 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+              <div className={`mb-2 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                 {tab.icon}
               </div>
               <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark dark:text-earth-50'}`}>
@@ -830,7 +830,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 border ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white border-lsc-orange'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700'
               }`}
             >
               {tab.icon}

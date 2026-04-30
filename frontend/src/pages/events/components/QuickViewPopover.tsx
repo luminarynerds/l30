@@ -26,7 +26,7 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
         {event.title}
       </h4>
 
-      <div className="space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <div className="space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <p className="flex items-center gap-2">
           <Calendar aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
           {formatFullDate(event.start_time)}

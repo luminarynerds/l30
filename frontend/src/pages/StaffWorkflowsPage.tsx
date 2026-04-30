@@ -117,7 +117,7 @@ const statusColors: Record<string, string> = {
   running: 'text-lsc-orange dark:text-lsc-orange-light',
   completed: 'text-green-600 dark:text-green-400',
   failed: 'text-red-600 dark:text-red-400',
-  cancelled: 'text-earth-600 dark:text-earth-300',
+  cancelled: 'text-lsc-dark/70 dark:text-lsc-cream/70',
 }
 
 const statusIcons: Record<string, typeof CheckCircle2> = {
@@ -129,7 +129,7 @@ const statusIcons: Record<string, typeof CheckCircle2> = {
 
 function StepBadge({ stepType }: { stepType: string }) {
   const Icon = stepTypeIcons[stepType] || Zap
-  const color = stepTypeColors[stepType] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+  const color = stepTypeColors[stepType] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${color}`}>
       <Icon className="w-3 h-3" />
@@ -140,10 +140,10 @@ function StepBadge({ stepType }: { stepType: string }) {
 
 function StatusBadge({ status }: { status: string }) {
   const Icon = statusIcons[status] || AlertTriangle
-  const color = statusColors[status] || 'text-earth-600 dark:text-earth-300'
+  const color = statusColors[status] || 'text-lsc-dark/70 dark:text-lsc-cream/70'
   return (
     <span className={`inline-flex items-center gap-1 text-sm font-medium ${color}`}>
-      <Icon className={`w-4 h-4 ${status === 'running' ? 'animate-spin' : ''}`} />
+      <Icon className={`w-4 h-4 ${status === 'running' ? 'motion-safe:animate-spin' : ''}`} />
       {status}
     </span>
   )
@@ -152,7 +152,7 @@ function StatusBadge({ status }: { status: string }) {
 function TriggerBadge({ trigger }: { trigger: string }) {
   const colors: Record<string, string> = {
     event: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-    schedule: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+    schedule: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
     manual: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
   }
   return (
@@ -175,8 +175,8 @@ const PALETTE_ITEMS = [
 
 function StepPalette({ onAdd }: { onAdd: (stepType: string) => void }) {
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-earth-50 dark:bg-earth-900">
-      <h4 className="text-sm font-semibold text-earth-700 dark:text-earth-300 mb-3">Step Palette</h4>
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-earth-50 dark:bg-earth-900">
+      <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Step Palette</h4>
       <div className="grid grid-cols-2 gap-2">
         {PALETTE_ITEMS.map((item) => {
           const Icon = item.icon
@@ -184,12 +184,12 @@ function StepPalette({ onAdd }: { onAdd: (stepType: string) => void }) {
             <button
               key={item.step_type}
               onClick={() => onAdd(item.step_type)}
-              className="flex items-start gap-2 p-2 rounded-lg border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 transition-colors text-left"
+              className="flex items-start gap-2 p-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 transition-colors text-left"
             >
-              <Icon className="w-4 h-4 mt-0.5 text-earth-600 dark:text-earth-300" />
+              <Icon className="w-4 h-4 mt-0.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <div>
                 <div className="text-xs font-medium text-earth-800 dark:text-earth-200">{item.label}</div>
-                <div className="text-[10px] text-earth-600 dark:text-earth-300">{item.desc}</div>
+                <div className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70">{item.desc}</div>
               </div>
             </button>
           )
@@ -231,14 +231,14 @@ function WorkflowDetail({
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-100">{workflow.name}</h2>
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{workflow.name}</h2>
           {workflow.description && (
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{workflow.description}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{workflow.description}</p>
           )}
           <div className="flex items-center gap-2 mt-2">
             <TriggerBadge trigger={workflow.trigger} />
-            <span className="text-xs text-earth-600 dark:text-earth-300">{workflow.steps?.length || 0} steps</span>
-            <span className="text-xs text-earth-600 dark:text-earth-300">{workflow.run_count} runs</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{workflow.steps?.length || 0} steps</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{workflow.run_count} runs</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -264,7 +264,7 @@ function WorkflowDetail({
 
       {/* Live preview */}
       {previewData && previewData.estimated_affected_items > 0 && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">Live Preview</span>
@@ -279,38 +279,38 @@ function WorkflowDetail({
 
       {/* Steps visual builder */}
       <div>
-        <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-300 mb-3">Workflow Steps</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Workflow Steps</h3>
         <div className="space-y-2">
           {workflow.steps?.map((step, idx) => (
             <div key={step.id} className="flex items-start gap-3">
               <div className="flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-earth-200 dark:bg-earth-700 flex items-center justify-center text-xs font-bold text-earth-600 dark:text-earth-300">
+                <div className="w-8 h-8 rounded-full bg-earth-200 dark:bg-earth-700 flex items-center justify-center text-xs font-bold text-lsc-dark/70 dark:text-lsc-cream/70">
                   {idx + 1}
                 </div>
                 {idx < (workflow.steps?.length || 0) - 1 && (
                   <div className="w-0.5 h-6 bg-earth-200 dark:bg-earth-700" />
                 )}
               </div>
-              <div className="flex-1 border border-earth-200 dark:border-earth-700 rounded-lg p-3 bg-white dark:bg-earth-800">
+              <div className="flex-1 border border-lsc-border dark:border-earth-700 rounded-lg p-3 bg-lsc-white dark:bg-earth-800">
                 <div className="flex items-center gap-2 mb-1">
-                  <GripVertical className="w-3.5 h-3.5 text-earth-600 dark:text-earth-300 cursor-grab" />
+                  <GripVertical className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-grab" />
                   <StepBadge stepType={step.step_type} />
                   <span className="text-sm font-medium text-earth-800 dark:text-earth-200">
                     {step.name || `Step ${idx + 1}`}
                   </span>
                 </div>
                 {step.action_type && (
-                  <p className="text-xs text-earth-600 dark:text-earth-300 ml-6">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-6">
                     Action: {step.action_type.replace(/_/g, ' ')}
                   </p>
                 )}
                 {step.condition && (
-                  <p className="text-xs text-earth-600 dark:text-earth-300 ml-6 font-mono">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-6 font-mono">
                     if {step.condition}
                   </p>
                 )}
                 {step.delay_duration && (
-                  <p className="text-xs text-earth-600 dark:text-earth-300 ml-6">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-6">
                     Wait {step.delay_duration} {step.delay_unit || 'minutes'}
                   </p>
                 )}
@@ -322,42 +322,42 @@ function WorkflowDetail({
 
       {/* Execution history */}
       <div>
-        <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-300 mb-3">Execution History</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Execution History</h3>
         {execData?.executions?.length === 0 && (
-          <p className="text-sm text-earth-600 dark:text-earth-300">No executions yet</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No executions yet</p>
         )}
         <div className="space-y-2">
           {execData?.executions?.map((exec) => (
-            <div key={exec.id} className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
+            <div key={exec.id} className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <button
                 onClick={() => setExpandedExec(expandedExec === exec.id ? null : exec.id)}
                 className="w-full flex items-center justify-between p-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <StatusBadge status={exec.status} />
-                  <span className="text-xs text-earth-600 dark:text-earth-300">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {exec.triggered_at ? new Date(exec.triggered_at).toLocaleString() : 'Unknown'}
                   </span>
                   {exec.step_results && (
-                    <span className="text-xs text-earth-600 dark:text-earth-300">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {exec.step_results.length} steps executed
                     </span>
                   )}
                 </div>
                 {expandedExec === exec.id ? (
-                  <ChevronDown className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+                  <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+                  <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 )}
               </button>
               {expandedExec === exec.id && exec.step_results && (
-                <div className="border-t border-earth-200 dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
+                <div className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
                   {exec.step_results.map((sr, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${
                         sr.status === 'success' ? 'text-green-500' :
                         sr.status === 'failed' ? 'text-red-500' :
-                        sr.status === 'skipped' ? 'text-earth-600 dark:text-earth-300' :
+                        sr.status === 'skipped' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' :
                         'text-earth-600'
                       }`}>
                         {sr.status === 'success' ? <CheckCircle2 className="w-3.5 h-3.5" /> :
@@ -365,10 +365,10 @@ function WorkflowDetail({
                          <ArrowRight className="w-3.5 h-3.5" />}
                       </span>
                       <div>
-                        <span className="font-medium text-earth-700 dark:text-earth-300">
+                        <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                           {sr.step_name || `Step ${i + 1}`}
                         </span>
-                        <span className="text-earth-600 dark:text-earth-300 ml-2">{sr.message}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">{sr.message}</span>
                       </div>
                     </div>
                   ))}
@@ -397,26 +397,26 @@ function TemplatesPanel({ onInstantiate }: { onInstantiate: (key: string) => voi
     queryFn: () => apiFetch<{ templates: WorkflowTemplate[] }>(`${API}/templates/available`),
   })
 
-  if (isLoading) return <div className="text-sm text-earth-600 dark:text-earth-300">Loading templates...</div>
+  if (isLoading) return <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading templates...</div>
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-300">Pre-built Templates</h3>
-      <p className="text-xs text-earth-600 dark:text-earth-300">
+      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Pre-built Templates</h3>
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         Start with a proven workflow and customize it for your library.
       </p>
       {data?.templates?.map((tmpl) => (
         <div
           key={tmpl.key}
-          className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
+          className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-lsc-white dark:bg-earth-800 hover:border-lsc-border dark:hover:border-earth-600 transition-colors"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-earth-800 dark:text-earth-200">{tmpl.name}</h4>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{tmpl.description}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{tmpl.description}</p>
               <div className="flex items-center gap-2 mt-2">
                 <TriggerBadge trigger={tmpl.trigger} />
-                <span className="text-xs text-earth-600 dark:text-earth-300">{tmpl.steps_count} steps</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.steps_count} steps</span>
               </div>
             </div>
             <button
@@ -521,13 +521,13 @@ export default function StaffWorkflowsPage() {
       </div>
 
       {/* Tab bar */}
-      <div className="flex items-center gap-4 border-b border-earth-200 dark:border-earth-700 mb-6">
+      <div className="flex items-center gap-4 border-b border-lsc-border dark:border-earth-700 mb-6">
         <button
           onClick={() => setTab('workflows')}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             tab === 'workflows'
-              ? 'border-earth-800 text-earth-900 dark:border-earth-200 dark:text-earth-100'
-              : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300'
+              ? 'border-earth-800 text-earth-900 dark:border-lsc-border dark:text-earth-100'
+              : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
           }`}
         >
           My Workflows ({workflows.length})
@@ -536,8 +536,8 @@ export default function StaffWorkflowsPage() {
           onClick={() => setTab('templates')}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             tab === 'templates'
-              ? 'border-earth-800 text-earth-900 dark:border-earth-200 dark:text-earth-100'
-              : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300'
+              ? 'border-earth-800 text-earth-900 dark:border-lsc-border dark:text-earth-100'
+              : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
           }`}
         >
           Templates
@@ -551,15 +551,15 @@ export default function StaffWorkflowsPage() {
           {/* Workflow list */}
           <div className="lg:col-span-1 space-y-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-300">Workflows</h3>
+              <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Workflows</h3>
             </div>
 
-            {isLoading && <p className="text-sm text-earth-600 dark:text-earth-300">Loading...</p>}
+            {isLoading && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>}
             {!isLoading && workflows.length === 0 && (
-              <div className="text-center py-8 border border-dashed border-earth-300 dark:border-earth-700 rounded-xl">
-                <Settings2 className="w-8 h-8 mx-auto text-earth-600 dark:text-earth-300 mb-2" />
-                <p className="text-sm text-earth-600 dark:text-earth-300">No workflows yet</p>
-                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+              <div className="text-center py-8 border border-dashed border-lsc-border dark:border-earth-700 rounded-xl">
+                <Settings2 className="w-8 h-8 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-2" />
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No workflows yet</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Start from a template or create a custom workflow
                 </p>
                 <button
@@ -577,8 +577,8 @@ export default function StaffWorkflowsPage() {
                 onClick={() => setSelectedId(w.id)}
                 className={`w-full text-left border rounded-xl p-4 transition-colors ${
                   selectedId === w.id
-                    ? 'border-earth-400 bg-earth-50 dark:border-earth-500 dark:bg-earth-800'
-                    : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                    ? 'border-earth-400 bg-earth-50 dark:border-earth-700 dark:bg-earth-800'
+                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
@@ -589,11 +589,11 @@ export default function StaffWorkflowsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <TriggerBadge trigger={w.trigger} />
-                  <span className="text-xs text-earth-600 dark:text-earth-300">{w.steps_count || 0} steps</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-300">{w.run_count} runs</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{w.steps_count || 0} steps</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{w.run_count} runs</span>
                 </div>
                 {w.last_run && (
-                  <p className="text-[10px] text-earth-600 dark:text-earth-300 mt-1">
+                  <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     Last run: {new Date(w.last_run).toLocaleString()}
                   </p>
                 )}
@@ -612,7 +612,7 @@ export default function StaffWorkflowsPage() {
           {/* Detail pane */}
           <div className="lg:col-span-2">
             {selectedWorkflow ? (
-              <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-6 bg-white dark:bg-earth-800/50">
+              <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 bg-lsc-white dark:bg-earth-800/50">
                 <WorkflowDetail
                   workflow={selectedWorkflow}
                   onClose={() => setSelectedId(null)}
@@ -621,7 +621,7 @@ export default function StaffWorkflowsPage() {
                 />
 
                 {/* Delete button */}
-                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700">
+                <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
                   {confirmDeleteId === selectedWorkflow.id ? (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-red-600 dark:text-red-400">Delete this workflow?</span>
@@ -650,9 +650,9 @@ export default function StaffWorkflowsPage() {
                 </div>
               </div>
             ) : (
-              <div className="border border-dashed border-earth-300 dark:border-earth-700 rounded-xl p-12 flex flex-col items-center justify-center text-center">
+              <div className="border border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-12 flex flex-col items-center justify-center text-center">
                 <GitBranch className="w-12 h-12 text-earth-300 dark:text-earth-300 mb-3" />
-                <p className="text-sm text-earth-600 dark:text-earth-300">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Select a workflow to view its steps and execution history
                 </p>
               </div>

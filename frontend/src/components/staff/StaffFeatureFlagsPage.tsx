@@ -155,7 +155,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4">
-          <Loader className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           <p className="text-lsc-dark dark:text-lsc-cream">Loading feature flags...</p>
         </div>
       </div>
@@ -179,9 +179,9 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:bg-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white/50 dark:bg-earth-800/30 hover:bg-lsc-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
@@ -194,7 +194,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           >
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h2 className="font-semibold text-red-800 dark:text-red-200">Error</h2>
+              <h2 className="font-serif font-semibold text-red-800 dark:text-red-200">Error</h2>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error}</p>
             </div>
           </div>
@@ -215,7 +215,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           {featureGroups.map((group) => (
             <div key={group.title} className="border border-lsc-border dark:border-earth-700 rounded-lg p-6">
               <div className="mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {group.title}
                 </h2>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{group.features.length} features</p>
@@ -228,10 +228,10 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   return (
                     <div
                       key={key}
-                      className="flex items-center justify-between p-4 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-border dark:hover:border-earth-700 bg-white/50 dark:bg-earth-800/30 transition-colors"
+                      className="flex items-center justify-between p-4 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-border dark:hover:border-earth-700 bg-lsc-white/50 dark:bg-earth-800/30 transition-colors"
                     >
                       <div className="flex-1">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                           {label}
                         </h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -254,7 +254,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                       >
                         {isUpdating ? (
                           <>
-                            <Loader className="w-4 h-4 animate-spin" />
+                            <Loader className="w-4 h-4 motion-safe:animate-spin" />
                             <span className="text-sm">Updating...</span>
                           </>
                         ) : isEnabled ? (
@@ -280,13 +280,13 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {/* Configuration Info Card */}
         <div className="border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6">
           <div className="mb-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Configuration Values
             </h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
           </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Max Holds per Patron
                 </p>
@@ -294,7 +294,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   {features?.max_holds_per_patron ?? 'N/A'}
                 </p>
               </div>
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Max Checkouts per Patron
                 </p>
@@ -302,7 +302,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                   {features?.max_checkouts_per_patron ?? 'N/A'}
                 </p>
               </div>
-              <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
+              <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Default Daily Goal (minutes)
                 </p>
@@ -315,7 +315,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
 
         {/* Help Info Card */}
         <div className="border border-lsc-border dark:border-earth-700 rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             About Feature Flags
           </h2>
           <div className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

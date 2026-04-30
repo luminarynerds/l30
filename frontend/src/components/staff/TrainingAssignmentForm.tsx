@@ -171,7 +171,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-900 dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-900 dark:text-earth-50"
                 />
               </div>
             </div>
@@ -189,7 +189,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                 disabled={assignMutation.isPending}
                 className="gap-2"
               >
-                {assignMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {assignMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 Assign Module
               </Button>
             </div>
@@ -211,7 +211,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">
+                        <h3 className="font-serif font-semibold">
                           {assignment.training_module?.title || 'Training Module'}
                         </h3>
                         <Badge
@@ -221,7 +221,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                           {assignment.status}
                         </Badge>
                       </div>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Duration: {assignment.training_module?.duration_minutes} minutes
                       </p>
                     </div>
@@ -247,7 +247,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-earth-600 dark:text-earth-300">
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                         Due: {new Date(assignment.due_date).toLocaleDateString()}
                       </span>
                       {!assignment.completed_at && (
@@ -257,7 +257,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                               ? 'text-red-600'
                               : daysLeft <= 7
                                 ? 'text-orange-600'
-                                : 'text-earth-600 dark:text-earth-300'
+                                : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >
                           {isOverdue
@@ -271,7 +271,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.trainingAssignmentForm.noTrainingModulesAssignedYet')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('components.staff.trainingAssignmentForm.noTrainingModulesAssignedYet')}</p>
           )}
         </div>
       </CardContent>

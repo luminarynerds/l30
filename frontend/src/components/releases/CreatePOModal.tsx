@@ -55,7 +55,7 @@ export function CreatePOModal({
             <select
               value={selectedVendor}
               onChange={(e) => onVendorChange(parseInt(e.target.value))}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             >
               <option value={0}>Select a vendor...</option>
               {vendors.map((v) => (
@@ -72,7 +72,7 @@ export function CreatePOModal({
             <select
               value={selectedFund}
               onChange={(e) => onFundChange(parseInt(e.target.value))}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             >
               <option value={0}>Select a fund...</option>
               {funds.map((f) => (
@@ -96,7 +96,7 @@ export function CreatePOModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50"
             >
               Cancel
             </button>

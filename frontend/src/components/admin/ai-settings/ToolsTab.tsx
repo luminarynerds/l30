@@ -25,13 +25,13 @@ export function ToolsTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">AI Tool Personalities</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">AI Tool Personalities</h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.managePromptsModelsAndAccess')}</p>
       </div>
 
       {editingTool && (
         <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Editing: {editingTool.name}</h4>
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Editing: {editingTool.name}</h4>
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
@@ -95,7 +95,7 @@ export function ToolsTab({
             <div className="flex items-center gap-3">
               <Bot className="h-5 w-5 text-lsc-orange" />
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
                 <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-mono">{tool.tool_id}</p>
               </div>
               <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"}`}>

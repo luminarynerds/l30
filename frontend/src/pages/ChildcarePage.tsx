@@ -119,7 +119,7 @@ export default function ChildcarePage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -141,7 +141,7 @@ export default function ChildcarePage() {
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('Childcare Sessions')}
         </h1>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
@@ -179,7 +179,7 @@ export default function ChildcarePage() {
                   </p>
                 )}
 
-                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex-1">
+                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
                     {formatDate(session.date)}
@@ -236,7 +236,7 @@ export default function ChildcarePage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-lg p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {t('Register for Childcare')}
               </h2>
               <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded" aria-label={t('aria.authModals.close')}>
@@ -329,7 +329,7 @@ export default function ChildcarePage() {
                 disabled={registerMutation.isPending}
                 className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
               >
-                {registerMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {registerMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {t('Register')}
               </button>
             </div>
