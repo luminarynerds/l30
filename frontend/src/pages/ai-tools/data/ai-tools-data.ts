@@ -5,6 +5,7 @@ import {
 export interface AITool {
   name: string
   tagline: string
+  summary?: string
   description: string
   icon: React.ElementType
   status: 'available' | 'in-library' | 'coming-soon'
