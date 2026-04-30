@@ -11485,5 +11485,24 @@
     "failedToLoad": "Failed to load account settings",
     "failedToSave": "Failed to save account settings",
     "endpointNotReady": "Settings endpoint not available yet"
+  },
+  "resetPatronPassword": {
+    "button": "Reset Password",
+    "title": "Reset password for {{name}}",
+    "chooseMethod": "Choose how to deliver the password reset:",
+    "emailMethod": "Send email reset link",
+    "emailMethodDesc": "Email a secure reset link to {{email}} (valid 24 hours)",
+    "tempCodeMethod": "Generate temporary code",
+    "tempCodeMethodDesc": "Create a 6-character code to share in person or by phone (valid 4 hours)",
+    "emailSent": "Reset link emailed to {{email}}",
+    "emailFailed": "Could not send reset email — check email settings or try a temp code",
+    "tempCodeReady": "Share this temporary code with the patron. They can enter it on the reset password page.",
+    "tempCodeExpiry": "This code expires in 4 hours and can only be used once.",
+    "copyCode": "Copy code",
+    "copyFailed": "Failed to copy code",
+    "failed": "Failed to reset password",
+    "confirm": "Reset Password",
+    "cancel": "Cancel",
+    "done": "Done"
   }
 }
