@@ -6,6 +6,7 @@ import type { PatronFamilyResponse } from "../../../../api/staff-api/patrons"
 import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
+import { ResetPasswordButton } from "./ResetPasswordButton"
 
 interface PatronProfileTabProps {
   patron: PatronDetail
@@ -187,13 +188,20 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             {t('patronProfileTab.profileInformation')}
           </h3>
           {!isEditing ? (
-            <button
-              onClick={startEditing}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
-            >
-              <Pencil className="w-4 h-4" />
-              {t('patronProfileTab.edit')}
-            </button>
+            <div className="flex items-center gap-2">
+              <ResetPasswordButton
+                patronId={patron.id}
+                patronName={`${patron.first_name} ${patron.last_name}`}
+                patronEmail={patron.email}
+              />
+              <button
+                onClick={startEditing}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+              >
+                <Pencil className="w-4 h-4" />
+                {t('patronProfileTab.edit')}
+              </button>
+            </div>
           ) : (
             <div className="flex items-center gap-2">
               <button
