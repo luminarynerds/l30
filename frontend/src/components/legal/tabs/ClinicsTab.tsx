@@ -1,0 +1,126 @@
+import { Calendar, Clock, Loader2, MapPin, Phone } from 'lucide-react'
+import type { LegalClinicSummary } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
+
+interface ClinicsTabProps {
+  clinics: LegalClinicSummary[]
+  isLoading: boolean
+}
+
+const formatDate = (dateStr: string): string =>
+  new Date(dateStr).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  })
+
+const formatTime = (timeStr: string): string => {
+  const [hours = '0', minutes] = timeStr.split(':')
+  const hour = parseInt(hours)
+  const ampm = hour >= 12 ? 'PM' : 'AM'
+  const hour12 = hour % 12 || 12
+  return `${hour12}:${minutes} ${ampm}`
+}
+
+export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): React.ReactElement {
+  const { t } = useTranslation()
+
+  return (
+    <div role="tabpanel" id="tabpanel-clinics" aria-labelledby="tab-clinics" className="space-y-6">
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        </div>
+      ) : clinics.length > 0 ? (
+        clinics.map((clinic) => (
+          <div
+            key={clinic.id}
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+          >
+            <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+              <div className="flex-1">
+                <div className="flex items-start gap-3 mb-2">
+                  <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
+                  {clinic.is_virtual && (
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+                      Virtual
+                    </span>
+                  )}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                  <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Calendar aria-hidden="true" className="w-4 h-4" />
+                    {formatDate(clinic.date)}
+                  </p>
+                  <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Clock aria-hidden="true" className="w-4 h-4" />
+                    {formatTime(clinic.start_time)} - {formatTime(clinic.end_time)}
+                  </p>
+                  {clinic.location_name && (
+                    <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <MapPin aria-hidden="true" className="w-4 h-4" />
+                      {clinic.location_name}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-col items-end gap-2">
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    clinic.spots_available > 0
+                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                      : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                  }`}
+                >
+                  {clinic.spots_available > 0
+                    ? `${clinic.spots_available} spots available`
+                    : 'Full'}
+                </span>
+                {clinic.topic_name && (
+                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium">
+                    {clinic.topic_name}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        ))
+      ) : (
+        <div className="text-center py-16">
+          <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No upcoming clinics</h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            Check back soon for scheduled legal clinics.
+          </p>
+        </div>
+      )}
+
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+        <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">
+          {t('legalResources.needImmediateLegalHelp')}
+        </h3>
+        <p className="text-red-700 dark:text-red-300 text-sm mb-4">
+          If you're facing an emergency legal situation, contact these resources:
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+          >
+            <Phone aria-hidden="true" className="w-4 h-4" />
+            Find Legal Aid Near You (LSC)
+          </a>
+          <a
+            href="tel:211"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+          >
+            <Phone aria-hidden="true" className="w-4 h-4" />
+            Dial 211 for local crisis and referral help
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
