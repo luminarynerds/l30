@@ -4,10 +4,9 @@ from .known_device import KnownDevice
 
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
-from .oauth_account import OAuthAccount
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
-from .event_registration import EventRegistration, RegistrationStatus
+from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
 from .review_response import EventReviewResponse
 from .ebook_access_card import (
@@ -39,8 +38,8 @@ from .database_subscription import DatabaseSubscription
 from .edi import VendorEDIProfile
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
-    EquipmentAgreement, AgreementStatus, EquipmentMaintenance, MaintenanceType,
-    MaintenanceStatus, EquipmentReservation, ReservationStatus, EquipmentConditionLog,
+    EquipmentAgreement, AgreementStatus, EquipmentMaintenance, EquipmentMaintenanceType,
+    EquipmentMaintenanceStatus, EquipmentReservation, EquipmentReservationStatus, EquipmentConditionLog,
     EquipmentAlert
 )
 from .patron_account import (
@@ -53,7 +52,7 @@ from .ebook_checkout_log import EbookCheckoutLog
 from .ebook_curation import EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
 from .weeding import WeedingCandidate, WeedingRule
 from .lifecycle import ItemLifecycleEvent
-from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
+from .program import Program, ProgramRegistration, LibraryProgramType, ProgramAudience, ProgramStatus, ProgramRegistrationStatus
 from .multi_branch import Branch, BranchType, BranchStatus
 from .outreach import (
     OutreachPartner, OutreachPartnerContact, OutreachDeposit, DepositApplication,
@@ -118,7 +117,7 @@ from .shift_swap import (
     StaffPreferenceProfile,
     SwapperReliabilityScore,
     ShiftSwapMatch, SwapMatchStatus,
-    ShiftSwapNotification, NotificationType,
+    ShiftSwapNotification, ShiftSwapNotificationType,
     ShiftSwapAudit,
     ShiftType
 )
@@ -158,7 +157,7 @@ from .tech_booking import (
     TechAssistanceStaff, TechAssistanceBooking, TechSessionNote,
     TechFollowUpBooking, TechResourceHandout, TechSkillImpact,
     TechVolunteerTutor,
-    TechTopic, SkillLevel, BookingStatus, FollowUpStatus,
+    TechTopic, SkillLevel, BookingStatus, TechFollowUpStatus,
 )
 from .tech_support import (
     TechHelpResource, TechClass, TechHelpOption, TechQuickLink,
@@ -207,7 +206,7 @@ from .home_delivery import (
     HomeDeliveryApplicationStatus,
     HomeDeliveryEnrollmentStatus,
     DeliveryFrequency,
-    VolunteerStatus,
+    DeliveryVolunteerStatus,
     DeliveryStatus,
     DeliveryItemStatus,
     ReadingFormatPreference,
@@ -296,7 +295,7 @@ from .storytime import (
     CommunicationTemplate,
     RepeatAttendeeStatus,
     SubLeaderStatus,
-    ResourceType,
+    StorytimeResourceType,
 )
 from .user import (
     PasswordHistory,
@@ -343,8 +342,8 @@ from .learning import (
     Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion,
     ExternalResource, ExternalResourceEnrollment, CourseFeedback,
     # Enums
-    AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, ResourceType,
-    SkillCategory, FeedbackType, FeedbackStatus
+    AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, LearningResourceType,
+    SkillCategory, LearningFeedbackType, LearningFeedbackStatus
 )
 from .learning_path import (
     LearningPath, PathCourse, PathEnrollment,
@@ -368,9 +367,9 @@ from .legal_compliance import (
     DocumentReview, DocumentAuditLog, ComplianceDashboardMetric,
     ComplianceAlert, RegulatoryChange, PolicyEnforcementTracking,
     # Enums
-    DocumentType as LegalDocumentType, DocumentCategory, DocumentStatus as LegalDocumentStatus,
+    LegalDocumentType, DocumentCategory, LegalDocumentStatus,
     ComplianceStatus, RequirementType, ReviewFrequency, ReviewStatus,
-    AlertSeverity as LegalAlertSeverity, AlertStatus, ChangeType,
+    LegalAlertSeverity, AlertStatus, LegalChangeType,
     EnforcementAction, AuditEventType
 )
 from .learning_platform_enhanced import (
@@ -385,7 +384,7 @@ from .learning_platform_enhanced import (
     # Phase 5: Analytics & Reporting
     PlatformMetric, CourseAnalytics, UserLearningReport, EngagementEvent,
     # Enums
-    MilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
+    LearningMilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
     BadgeType, BadgeRarity, RecommendationType, RecommendationSource, InterestLevel,
     MetricType, AnalyticsPeriod, EventType
 )
@@ -406,7 +405,7 @@ from .strategic import (
     ExecutiveDashboard, DashboardWidget, ExecutiveReport, ReportSchedule,
     # Enums
     PlanStatus, GoalStatus, InitiativeStatus, RiskLevel, RiskStatus,
-    KPIFrequency, AlertSeverity, BudgetStatus, TransactionType, ReportFrequency
+    KPIFrequency, StrategicAlertSeverity, BudgetStatus, BudgetTransactionType, ReportFrequency
 )
 from .print import (
     # Models
@@ -545,7 +544,7 @@ from .program_planning import (
     TemplateCategory,
     BudgetItemCategory,
     SupplyItemStatus,
-    BookingStatus,
+    VenueBookingStatus,
     MarketingMilestoneType,
     VolunteerAssignmentStatus,
     EvaluationRating,
@@ -565,7 +564,7 @@ from .compliance_tracking import (
     PCICompliance, StateLibraryRequirement, InsurancePolicy, LiabilityIncident,
     SafetyInspection, StaffCertification, PolicyReview,
     AuditReadinessChecklist, ComplianceDeadlineAlert,
-    ComplianceStatus as TrackingComplianceStatus, ADAStatus, CIPAStatus, COPPAStatus,
+    StateComplianceStatus as TrackingComplianceStatus, ADAStatus, CIPAStatus, COPPAStatus,
     PCIStatus, StateComplianceStatus, InsuranceType, SafetyInspectionType,
     CertificationType, PolicyReviewStatus, AuditItemStatus,
 )
@@ -573,7 +572,7 @@ from .teen_volunteer import (
     TeenVolunteer, ParentGuardianConsent, TeenVolunteerHourLog, TeenVolunteerTask,
     SchoolVerificationLetter, MentorshipPairing, CollegeApplicationSupport,
     TeenAdvisoryBoardMember, TeenAchievement, SummerReadingHelperAssignment,
-    TeenVolunteerStatus, ConsentStatus as TeenConsentStatus, TaskDifficulty,
+    TeenVolunteerStatus, TeenConsentStatus, TaskDifficulty,
     TaskType, MentorshipStatus, AchievementType, SchoolVerificationLetterStatus,
 )
 from .state_compliance import (
@@ -590,7 +589,7 @@ from .professional_judgment import (
     OverrideCategory, OverrideStatus, ExceptionOutcome, CommitteeStatus,
     CommitteeMemberRole, MembershipStatus, ProjectStatus, PolicyFeedbackType,
     PolicyFeedbackStatus, ExpertiseLevel, DevelopmentCategory,
-    DevelopmentActivityType, RecognitionType,
+    DevelopmentActivityType, ProfessionalRecognitionType,
 )
 from .comic_cataloging import (
     ComicSeries, ComicIssue, VariantCover, ComicIssueCreator,
@@ -603,7 +602,7 @@ from .emergency_routing import (
     OnCallSchedule, EmergencyNotification, IncidentFollowUp,
     SystemSecurityCheck,
     BuildingStatus, IncidentType, IncidentSeverity, ResponseType, ContactType,
-    FollowUpStatus as IncidentFollowUpStatus,
+    FollowUpStatus as IncidentTechFollowUpStatus,
 )
 from .threat_response import (
     ThreatAlert, StaffCheckIn, EvacuationRoute, RallyPoint,
@@ -627,7 +626,7 @@ from .cipa_compliance import (
 )
 from .embeddings import (
     TextEmbedding, AuthorEmbedding, HiddenGemScore, EmbeddingMetadata, SemanticSearchCache,
-    EntityType, SearchType, EmbeddingStatus,
+    EmbeddingEntityType, SearchType, EmbeddingStatus,
 )
 from .library_document import LibraryDocument, LibraryDocumentChunk, LibraryDocumentType
 from .print_notice import (
@@ -645,7 +644,7 @@ from .link_health import (
 )
 from .monitoring import (
     PrivacyAlert, ModerationAlert, AlertThreshold, SystemHealth,
-    AlertSeverity as MonitoringAlertSeverity, PrivacyChangeType,
+    MonitoringAlertSeverity, PrivacyChangeType,
 )
 from .signage_advanced import (
     SignageWeatherTrigger, SignageWeatherData, SignageOccupancySensor,
@@ -692,8 +691,8 @@ from .reading_goal import ReadingGoal as ReadingGoalModel  # DB model for yearly
 from .generated_content import ContentType, GeneratedContent
 from .collection_alert import (
     CollectionAlert, AlertType,
-    AlertSeverity as CollectionAlertSeverity,
-    AlertStatus as CollectionAlertStatus,
+    CollectionAlertSeverity,
+    CollectionAlertStatus,
 )
 from .cohort import (
     Cohort, CohortMember, CohortTraining,
@@ -731,8 +730,8 @@ from .computer import (
     ComputerWaitlist, GuestPass, SessionExtensionRequest,
     ComputerUsageStats, ComputerSystemLog,
     ComputerType, ComputerStatus,
-    ReservationStatus as ComputerReservationStatus,
-    WaitlistStatus, ExtensionStatus,
+    ComputerReservationStatus,
+    ComputerWaitlistStatus, ExtensionStatus,
 )
 from .content_flag import ContentFlag, FlagAnalysisResult, FlagType, FlagStatus
 from .emergency_alert import (
@@ -807,7 +806,7 @@ from .onboarding import (
     SystemAccess, SystemAccessProvisioning, CheckInMeeting,
     IntroductionAnnouncement, OnboardingFeedback,
     OnboardingStatus,
-    ChecklistItemStatus as OnboardingChecklistItemStatus,
+    OnboardingChecklistItemStatus,
     TrainingModuleStatus, SystemAccessStatus, CheckInPeriod,
     ProbationStatus, FeedbackType as OnboardingFeedbackType,
 )
@@ -856,16 +855,16 @@ from .staff_safety import (
     StaffPanicAlert, StaffIncidentReport, AnonymousIncidentPattern,
     RetaliationPreventionPolicy, StaffProtectionMeasure,
     StaffSupportResource, DataRetentionPolicy,
-    PanicAlertStatus as StaffPanicAlertStatus,
-    IncidentType as SafetyIncidentType,
-    IncidentSeverity as SafetyIncidentSeverity,
+    StaffPanicAlertStatus,
+    SafetyIncidentType,
+    SafetyIncidentSeverity,
     IncidentStatus as SafetyIncidentStatus,
     AnonymityLevel,
 )
 from .staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy,
     PolicyException, ShiftConstraintViolation, ScheduleBalanceMetrics,
-    ShiftType as FairnessShiftType,
+    FairnessShiftType,
     ShiftStatus as FairnessShiftStatus,
     PreferenceType, FairnessPolicyType, ViolationType,
 )
@@ -887,7 +886,7 @@ from .unified_compliance_audit import (
     RegulationType, RequirementStatus as ComplianceRequirementStatus,
     VerificationMethod, ViolationSeverity, ViolationStatus,
     RetentionAction,
-    IncidentSeverity as ComplianceIncidentSeverity,
+    ComplianceIncidentSeverity,
     IncidentStatus as ComplianceIncidentStatus,
     IncidentCategory,
     AccessType, DataCategory,
@@ -942,7 +941,7 @@ from .literacy_matching import (
     LiteracySessionLog, LiteracySessionNotes,
     MatchStatus as LiteracyMatchStatus,
     MatchReason,
-    SessionStatus as LiteracySessionStatus,
+    LiteracySessionStatus,
     AttendanceStatus as LiteracyAttendanceStatus,
 )
 from .literacy_outcomes import (
@@ -953,22 +952,22 @@ from .literacy_outcomes import (
 from .literacy_resources import (
     LiteracyResource, LiteracyResourceRecommendation,
     LiteracyCollection, LiteracyCollectionItem,
-    ResourceType as LiteracyResourceType,
+    ResourceTheme as LiteracyResourceType,
     ResourceFormat, AssessmentLevel, ResourceTheme,
 )
 from .literacy_confidentiality import (
     LiteracyAuditLog, LiteracyConsentRecord,
     LiteracyConfidentialityMask, LiteracyDataAccessPolicy,
     LiteracyAccessRequest,
-    AuditAction as LiteracyAuditAction,
-    ConsentType as LiteracyConsentType,
-    ConsentStatus as LiteracyConsentStatus,
+    LiteracyAuditAction,
+    LiteracyConsentType,
+    LiteracyConsentStatus,
 )
 
 from .ban_tracker import BanReport, BanAlertNotification, AdvocacyLetterTemplate, BanType, BanSource
 from .cash_drawer import (
     CashDrawer, CashDrawerSession, CashTransaction,
-    DrawerMode, SessionStatus as CashSessionStatus,
+    DrawerMode, CashSessionStatus,
     TransactionDirection, TransactionCategory,
 )
 
@@ -1004,7 +1003,7 @@ __all__ = [
     # Catalog
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
-    'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
+    'Event', 'EventRegistration', 'EventRegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # Circulation
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
@@ -1028,8 +1027,8 @@ __all__ = [
     # Equipment
     'Equipment', 'EquipmentType', 'EquipmentStatus', 'EquipmentCondition',
     'EquipmentCheckout', 'EquipmentAgreement', 'AgreementStatus',
-    'EquipmentMaintenance', 'MaintenanceType', 'MaintenanceStatus',
-    'EquipmentReservation', 'ReservationStatus', 'EquipmentConditionLog',
+    'EquipmentMaintenance', 'EquipmentMaintenanceType', 'EquipmentMaintenanceStatus',
+    'EquipmentReservation', 'EquipmentReservationStatus', 'EquipmentConditionLog',
     'EquipmentAlert',
     # Patron Account & Billing
     'PatronAccount', 'PatronTransaction',
@@ -1060,7 +1059,7 @@ __all__ = [
     # Lifecycle
     'ItemLifecycleEvent',
     # Programs
-    'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'RegistrationStatus',
+    'Program', 'ProgramRegistration', 'LibraryProgramType', 'ProgramAudience', 'ProgramStatus', 'ProgramRegistrationStatus',
     # Multi-Branch
     'Branch', 'BranchType', 'BranchStatus',
     # Outreach
@@ -1311,7 +1310,7 @@ __all__ = [
     # Learning Platform Enhanced - Phase 5
     'PlatformMetric', 'CourseAnalytics', 'UserLearningReport', 'EngagementEvent',
     # Learning Platform Enhanced - Enums
-    'MilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
+    'LearningMilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
     'BadgeType', 'BadgeRarity', 'RecommendationType', 'RecommendationSource', 'InterestLevel',
     'MetricType', 'AnalyticsPeriod', 'EventType',
     # Strategic Leadership - Core
@@ -1330,7 +1329,7 @@ __all__ = [
     'ExecutiveDashboard', 'DashboardWidget', 'ExecutiveReport', 'ReportSchedule',
     # Strategic Leadership - Enums
     'PlanStatus', 'GoalStatus', 'InitiativeStatus', 'RiskLevel', 'RiskStatus',
-    'KPIFrequency', 'AlertSeverity', 'BudgetStatus', 'TransactionType', 'ReportFrequency',
+    'KPIFrequency', 'StrategicAlertSeverity', 'BudgetStatus', 'BudgetTransactionType', 'ReportFrequency',
     # Legal Compliance
     'LegalDocument', 'DocumentVersion', 'LegalComplianceRequirement',
     'ComplianceDocumentLink', 'ComplianceChecklistItem', 'DocumentReviewCycle',
@@ -1339,7 +1338,7 @@ __all__ = [
     # Legal Compliance - Enums
     'LegalDocumentType', 'DocumentCategory', 'LegalDocumentStatus',
     'ComplianceStatus', 'RequirementType', 'ReviewFrequency', 'ReviewStatus',
-    'LegalAlertSeverity', 'AlertStatus', 'ChangeType',
+    'LegalAlertSeverity', 'AlertStatus', 'LegalChangeType',
     'EnforcementAction', 'AuditEventType',
     # Print Management - Models
     'PrintJob', 'Printer', 'PrintReleaseStation', 'PrintPricing', 'PrintQuota',
@@ -1415,7 +1414,7 @@ __all__ = [
     'ProgramSupplyItem', 'ProgramRoomBooking', 'ProgramEquipmentBooking',
     'ProgramMarketingMilestone', 'ProgramVolunteerAssignment',
     'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
-    'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
+    'SupplyItemStatus', 'VenueBookingStatus', 'MarketingMilestoneType',
     'VolunteerAssignmentStatus', 'EvaluationRating',
     # Ban Tracker & Advocacy Hub
     'BanReport', 'BanAlertNotification', 'AdvocacyLetterTemplate', 'BanType', 'BanSource',

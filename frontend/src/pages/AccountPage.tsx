@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
+import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useTranslation } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
@@ -72,6 +73,20 @@ export default function AccountPage(): React.ReactElement {
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
   const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'settings', 'notifications', 'security', 'author-dashboard'].includes(initialTab) ? initialTab : 'overview')
+
+  const accountTracker = useJourneyTracker({ journeyType: "account_self_service" })
+  const renewalTracker = useJourneyTracker({ journeyType: "renewal" })
+
+  // Track account_accessed on mount
+  useEffect(() => { accountTracker.trackStage("account_accessed") }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Track section_selected on tab change
+  useEffect(() => {
+    if (activeTab !== "overview") {
+      accountTracker.trackStage("section_selected", { section: activeTab })
+    }
+  }, [activeTab]) // eslint-disable-line react-hooks/exhaustive-deps
+
 
   const [checkouts, setCheckouts] = useState<Checkout[]>([])
   const [holds, setHolds] = useState<Hold[]>([])
@@ -290,8 +305,10 @@ export default function AccountPage(): React.ReactElement {
   const handleRenew = async (checkoutId: number) => {
     if (!token) return
     setRenewingId(checkoutId)
+    renewalTracker.trackStage('renewal_initiated', { checkout_id: checkoutId })
     try {
       await renewCheckout(token, checkoutId)
+      renewalTracker.trackStage('renewal_confirmed', { checkout_id: checkoutId })
       await fetchCheckouts()
     } catch (err) {
       throw err

@@ -475,3 +475,194 @@ async def health_check(
         "real_time_updates": "enabled",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+
+# ============================================================================
+# EVENT INGESTION (Frontend -> Backend)
+# ============================================================================
+
+from fastapi import Request
+from pydantic import BaseModel as IngestBaseModel, Field as PydanticField
+from typing import List as TypingList
+from .auth import get_optional_user
+
+
+class JourneyEventIngest(IngestBaseModel):
+    journey_type: str = PydanticField(..., description="One of: search_to_hold, register, renewal, account_self_service, staff_checkin")
+    session_id: str = PydanticField(..., max_length=255, description="Client-generated session ID for this journey")
+    stage_name: str = PydanticField(..., max_length=100, description="Current stage name")
+    event_sequence: int = PydanticField(..., ge=1, description="Order within journey (1, 2, 3...)")
+    time_since_journey_start_ms: int = PydanticField(..., ge=0, description="Milliseconds since journey began")
+    time_since_previous_event_ms: Optional[int] = PydanticField(None, ge=0)
+    properties: Optional[Dict[str, Any]] = None
+    error_code: Optional[str] = PydanticField(None, max_length=100)
+
+
+class JourneyEventBatchIngest(IngestBaseModel):
+    events: TypingList[JourneyEventIngest] = PydanticField(..., max_length=50)
+
+
+@router.post(
+    "/events",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Ingest journey events from frontend",
+)
+async def ingest_journey_event(
+    event: JourneyEventIngest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, str]:
+    from ...models.journey_instrumentation import JourneyEvent as JourneyEventModel
+
+    if event.journey_type not in JOURNEY_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown journey_type: {event.journey_type}. Valid: {list(JOURNEY_TYPES.keys())}",
+        )
+
+    user_agent = request.headers.get("user-agent", "")
+    device_type = _parse_device_type(user_agent)
+    browser_type = _parse_browser_type(user_agent)
+    os_type = _parse_os_type(user_agent)
+    accessibility_mode = request.headers.get("x-accessibility-mode", "false") == "true"
+
+    if current_user:
+        user_id = str(current_user.id)
+        user_type = "returning"
+    else:
+        user_id = None
+        user_type = "guest"
+
+    if request.headers.get("x-new-user") == "true":
+        user_type = "new"
+
+    db_event = JourneyEventModel(
+        journey_type=event.journey_type,
+        session_id=event.session_id,
+        user_id=user_id,
+        event_sequence=event.event_sequence,
+        stage_name=event.stage_name,
+        event_timestamp=datetime.now(timezone.utc),
+        time_since_journey_start_ms=event.time_since_journey_start_ms,
+        time_since_previous_event_ms=event.time_since_previous_event_ms,
+        device_type=device_type,
+        user_type=user_type,
+        accessibility_mode=accessibility_mode,
+        browser_type=browser_type,
+        os_type=os_type,
+        properties=event.properties,
+        error_code=event.error_code,
+    )
+
+    db.add(db_event)
+    await db.commit()
+
+    logger.debug(
+        f"Journey event ingested: {event.journey_type}/{event.stage_name}",
+        extra={"session_id": event.session_id, "sequence": event.event_sequence},
+    )
+
+    return {"status": "accepted"}
+
+
+@router.post(
+    "/events/batch",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Ingest batch of journey events",
+)
+async def ingest_journey_events_batch(
+    batch: JourneyEventBatchIngest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    from ...models.journey_instrumentation import JourneyEvent as JourneyEventModel
+
+    user_agent = request.headers.get("user-agent", "")
+    device_type = _parse_device_type(user_agent)
+    browser_type = _parse_browser_type(user_agent)
+    os_type = _parse_os_type(user_agent)
+    accessibility_mode = request.headers.get("x-accessibility-mode", "false") == "true"
+
+    if current_user:
+        user_id = str(current_user.id)
+        user_type = "returning"
+    else:
+        user_id = None
+        user_type = "guest"
+
+    if request.headers.get("x-new-user") == "true":
+        user_type = "new"
+
+    accepted = 0
+    for event in batch.events:
+        if event.journey_type not in JOURNEY_TYPES:
+            continue
+
+        db_event = JourneyEventModel(
+            journey_type=event.journey_type,
+            session_id=event.session_id,
+            user_id=user_id,
+            event_sequence=event.event_sequence,
+            stage_name=event.stage_name,
+            event_timestamp=datetime.now(timezone.utc),
+            time_since_journey_start_ms=event.time_since_journey_start_ms,
+            time_since_previous_event_ms=event.time_since_previous_event_ms,
+            device_type=device_type,
+            user_type=user_type,
+            accessibility_mode=accessibility_mode,
+            browser_type=browser_type,
+            os_type=os_type,
+            properties=event.properties,
+            error_code=event.error_code,
+        )
+        db.add(db_event)
+        accepted += 1
+
+    await db.commit()
+
+    logger.debug(f"Batch ingested: {accepted} events")
+
+    return {"status": "accepted", "count": accepted}
+
+
+# ============================================================================
+# HELPERS: User-Agent Parsing
+# ============================================================================
+
+def _parse_device_type(user_agent: str) -> str:
+    ua = user_agent.lower()
+    if any(m in ua for m in ("iphone", "android", "mobile")):
+        return "mobile"
+    if any(t in ua for t in ("ipad", "tablet", "kindle")):
+        return "tablet"
+    return "desktop"
+
+
+def _parse_browser_type(user_agent: str) -> str:
+    ua = user_agent.lower()
+    if "firefox" in ua:
+        return "firefox"
+    if "edg" in ua:
+        return "edge"
+    if "chrome" in ua:
+        return "chrome"
+    if "safari" in ua:
+        return "safari"
+    return "other"
+
+
+def _parse_os_type(user_agent: str) -> str:
+    ua = user_agent.lower()
+    if "iphone" in ua or "ipad" in ua:
+        return "ios"
+    if "android" in ua:
+        return "android"
+    if "windows" in ua:
+        return "windows"
+    if "mac" in ua:
+        return "macos"
+    if "linux" in ua:
+        return "linux"
+    return "other"
