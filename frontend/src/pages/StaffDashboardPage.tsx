@@ -15,7 +15,7 @@ import { useTranslation} from '@/i18n'
 import { usePreferences } from "../contexts/PreferencesContext"
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
-import { EyeOff } from "lucide-react"
+import { EyeOff, MoreVertical } from "lucide-react"
 
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
@@ -285,6 +285,8 @@ export default function StaffDashboardPage(): React.ReactElement {
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
   const [showEnhancedStats, setShowEnhancedStats] = useState(false)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const [showMoreToolbar, setShowMoreToolbar] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement | null>(null)
 
   const { preferences, updatePreferences } = usePreferences()
   const isDeskMode = !!preferences.dashboard_layout?.desk_mode
@@ -516,11 +518,24 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <button onClick={() => setShowEnhancedStats(false)} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors">Back to Standard</button>
               )}
               <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"><RefreshCw aria-hidden="true" className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />Refresh</button>
-              <button onClick={toggleDeskMode} className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${isDeskMode ? "bg-lsc-orange text-white hover:bg-lsc-orange/90" : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"}`} aria-pressed={isDeskMode}><Monitor aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">Desk Mode</span></button>
+              <button onClick={toggleDeskMode} className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${isDeskMode ? "bg-lsc-orange text-white hover:bg-lsc-orange/90" : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"}`} aria-pressed={isDeskMode}><Monitor aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">Desk Mode</span></button>
+              {/* Mobile overflow menu */}
+              <div className="relative md:hidden" ref={moreMenuRef}>
+                <button onClick={() => setShowMoreToolbar(!showMoreToolbar)} className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700" aria-label="More actions"><MoreVertical aria-hidden="true" className="w-4 h-4" /></button>
+                {showMoreToolbar && (
+                  <div className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 z-50 min-w-[180px]">
+                    <button onClick={() => { toggleDeskMode(); setShowMoreToolbar(false) }} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"><Monitor aria-hidden="true" className="w-4 h-4" />Desk Mode</button>
+                    {hiddenSections.length > 0 && (
+                      <button onClick={() => { restoreAllSections(); setShowMoreToolbar(false) }} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"><EyeOff aria-hidden="true" className="w-4 h-4" />{hiddenSections.length} Hidden</button>
+                    )}
+                    <Link to="/staff/end-of-day" className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20" onClick={() => setShowMoreToolbar(false)}><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
+                  </div>
+                )}
+              </div>
               {hiddenSections.length > 0 && (
-                <button onClick={restoreAllSections} className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><EyeOff aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">{hiddenSections.length} Hidden</span><span className="sm:hidden">{hiddenSections.length}</span></button>
+                <button onClick={restoreAllSections} className="hidden md:flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><EyeOff aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">{hiddenSections.length} Hidden</span><span className="sm:hidden">{hiddenSections.length}</span></button>
               )}
-              <Link to="/staff/end-of-day" className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
+              <Link to="/staff/end-of-day" className="hidden md:flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
             </div>
           </div>
           {isDeskMode ? (
