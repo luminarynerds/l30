@@ -1,0 +1,28 @@
+export interface PasswordStrength {
+  score: number
+  label: string
+  color: string
+}
+
+const LABELS = ['Weak', 'Fair', 'Good', 'Strong', 'Excellent']
+const COLORS = [
+  'bg-red-500',
+  'bg-orange-500',
+  'bg-yellow-500',
+  'bg-green-500',
+  'bg-green-600',
+]
+
+export function getPasswordStrength(password: string): PasswordStrength {
+  if (!password) return { score: 0, label: '', color: '' }
+
+  let score = 0
+  if (password.length >= 8) score++
+  if (password.length >= 12) score++
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++
+  if (/\d/.test(password)) score++
+  if (/[^a-zA-Z0-9]/.test(password)) score++
+
+  score = Math.min(score, 4)
+  return { score, label: LABELS[score] ?? '', color: COLORS[score] ?? '' }
+}
