@@ -1,0 +1,137 @@
+import { Loader2 } from "lucide-react"
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
+import { AdminShell } from "@/components/shells/AdminShell"
+import { useHoldShelf } from "./hooks/useHoldShelf"
+import { HoldShelfHeader } from "./components/HoldShelfHeader"
+import { ViewModeTabs } from "./components/ViewModeTabs"
+import { CapacityWarning } from "./components/CapacityWarning"
+import { StatsBar } from "./components/StatsBar"
+import { LocationFilter } from "./components/LocationFilter"
+import { ExpiringHoldsView } from "./components/ExpiringHoldsView"
+import { PullListView } from "./components/PullListView"
+import { EmptyState } from "./components/EmptyState"
+
+export default function StaffHoldShelfPage(): React.ReactElement {
+  const {
+    pullList,
+    isLoading,
+    selectedLocation,
+    capacityStatus,
+    processingHoldId,
+    viewMode,
+    expiringHolds,
+    batchAssigning,
+    pendingNotPickedUp,
+    pendingRequeue,
+    authLoading,
+    onWayCount,
+    noShowCount,
+    setPendingNotPickedUp,
+    setPendingRequeue,
+    handleViewModeChange,
+    handleMarkNotPickedUp,
+    handleRequeue,
+    handleBatchAssignSlots,
+    handlePrintSlip,
+    handlePrintLabels,
+    handleLocationSelect,
+  } = useHoldShelf()
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  return (
+    <AdminShell title="Smart Hold Shelf">
+        <div className="p-8">
+          <HoldShelfHeader
+            batchAssigning={batchAssigning}
+            onBatchAssign={handleBatchAssignSlots}
+          />
+
+          <ViewModeTabs
+            viewMode={viewMode}
+            onViewModeChange={handleViewModeChange}
+          />
+
+          {capacityStatus && (
+            <CapacityWarning capacityStatus={capacityStatus} />
+          )}
+
+          {viewMode === "pull-list" && pullList && (
+            <StatsBar
+              pullList={pullList}
+              onWayCount={onWayCount}
+              noShowCount={noShowCount}
+            />
+          )}
+
+          {viewMode === "pull-list" && pullList && (
+            <LocationFilter
+              pullList={pullList}
+              selectedLocation={selectedLocation}
+              onLocationSelect={handleLocationSelect}
+            />
+          )}
+
+          {/* Main Content */}
+          {isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+            </div>
+          ) : viewMode === "expiring" && expiringHolds ? (
+            <ExpiringHoldsView
+              expiringHolds={expiringHolds}
+              processingHoldId={processingHoldId}
+              onRequeue={handleRequeue}
+              onMarkNotPickedUp={handleMarkNotPickedUp}
+            />
+          ) : pullList ? (
+            <PullListView
+              pullList={pullList}
+              processingHoldId={processingHoldId}
+              onPrintSlip={handlePrintSlip}
+              onPrintLabels={handlePrintLabels}
+              onRequeue={handleRequeue}
+              onMarkNotPickedUp={handleMarkNotPickedUp}
+            />
+          ) : (
+            <EmptyState />
+          )}
+      </div>
+
+      {/* Confirmation: Mark Not Picked Up */}
+      <DestructiveActionDialog
+        isOpen={pendingNotPickedUp !== null}
+        title="Mark as Not Picked Up"
+        message="This hold will be marked as not picked up. The item will be returned to the shelf and the next patron in the queue will be notified."
+        onConfirm={() => {
+          if (pendingNotPickedUp !== null) {
+            handleMarkNotPickedUp(pendingNotPickedUp)
+            setPendingNotPickedUp(null)
+          }
+        }}
+        onCancel={() => setPendingNotPickedUp(null)}
+      />
+
+      {/* Confirmation: Re-queue Hold */}
+      <DestructiveActionDialog
+        isOpen={pendingRequeue !== null}
+        title="Re-queue Hold"
+        message="This will move the hold to the end of the queue. The patron will need to wait for the item again."
+        onConfirm={() => {
+          if (pendingRequeue !== null) {
+            handleRequeue(pendingRequeue)
+            setPendingRequeue(null)
+          }
+        }}
+        onCancel={() => setPendingRequeue(null)}
+      />
+
+    </AdminShell>
+  )
+}
