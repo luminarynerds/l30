@@ -48,7 +48,7 @@ export function HoldsTab({
       ) : (
         <div className="space-y-4">
           {holds.map(hold => (
-            <div key={hold.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+            <div key={hold.id} className="p-4 rounded-xl border-2 border-lsc-border bg-lsc-cream dark:bg-earth-800">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-3">

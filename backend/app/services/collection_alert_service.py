@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict
 
-from sqlalchemy import and_, case, func, select, text
+from sqlalchemy import and_, case, func, literal, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, ItemStatus
@@ -47,7 +47,7 @@ async def get_item_metrics(
             )
         )
         if location
-        else func.literal(0)
+        else literal(0)
     )
 
     copies_sub = (

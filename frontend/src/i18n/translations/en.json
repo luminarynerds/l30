@@ -2024,6 +2024,7 @@
     },
     "featured": {
       "browseFullCatalog": "Browse the full catalog",
+      "noRecentItems": "Check back soon for new additions.",
       "comingUp": "Coming Up",
       "justAdded": "Just Added to the Catalog",
       "noEventsScheduled": "No upcoming events scheduled.",
@@ -6044,7 +6045,8 @@
     "subscribeForAccess": "Subscribe for ongoing access",
     "signInToBorrow": "Sign in to Borrow",
     "borrowSuccess": "Successfully borrowed!",
-    "holdSuccess": "Added to waitlist!"
+    "holdSuccess": "Added to waitlist!",
+    "readSample": "Read Sample"
   },
   "indieBookForm": {
     "suitableForAllAges": "Suitable for all ages",
@@ -9962,6 +9964,7 @@
     },
     "staffCirculation": {
       "itemBarcode": "Item barcode",
+      "patronSearchResults": "Patron search results",
       "showKeyboardShortcuts": "Show keyboard shortcuts"
     },
     "staffEditorialManager": {

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.datetime_utils import utc_now
 
-from ....core.authorization import check_fine_block, get_user_role_settings
+from ....core.authorization import check_fine_block, get_max_renewals, get_user_role_settings
 from ....core.cache import invalidate_catalog_cache
 from ....core.database import get_db
 from ....core.pagination import PaginationParams, calculate_total_pages
@@ -16,7 +16,7 @@ from ....core.service_error_handler import handle_service_errors
 from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem, ItemStatus
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ....models.user import User, UserRole
+from ....models.user import PatronStatus, User, UserRole
 from ....schemas.circulation import (
     CheckoutCreate,
     CheckoutResponse,
@@ -100,6 +100,7 @@ async def get_active_holds(
             item_id=hold.item_id,
             status=hold.status,
             position=hold.position,
+            queue_position=hold.position if hold.status == HoldStatus.pending else None,
             created_at=hold.created_at,
             notified_at=hold.notified_at,
             expires_at=hold.expires_at,
@@ -229,6 +230,7 @@ async def place_hold(
         item_id=hold.item_id,
         status=hold.status,
         position=hold.position,
+        queue_position=hold.position if hold.status == HoldStatus.pending else None,
         pickup_location_id=hold.pickup_location_id,
         created_at=hold.created_at,
         notified_at=hold.notified_at,
@@ -297,6 +299,7 @@ async def get_user_holds(
             item_id=hold.item_id,
             status=hold.status,
             position=hold.position,
+            queue_position=hold.position if hold.status == HoldStatus.pending else None,
             created_at=hold.created_at,
             notified_at=hold.notified_at,
             expires_at=hold.expires_at,
@@ -513,7 +516,12 @@ async def renew_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Renew a checkout, extending the due date."""
-    from ....core.authorization import get_max_renewals
+    # 1. Patron account status check
+    if current_user.patron_status != PatronStatus.ACTIVE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is suspended/blocked. Contact the library to resolve your account status.",
+        )
 
     # Lock the checkout to prevent concurrent modifications
     result = await db.execute(
@@ -526,7 +534,42 @@ async def renew_item(
     if not checkout:
         raise HTTPException(status_code=404, detail="Checkout not found")
 
-    # Check fine balance
+    # 2. Renewal limit check
+    max_renewals = await get_max_renewals(current_user, db)
+    if checkout.renewal_count >= max_renewals:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Maximum renewals reached ({max_renewals}). Please return the item.",
+        )
+
+    # 3. Hold queue check - block renewal if other patrons are waiting
+    holds_result = await db.execute(
+        select(Hold.id).where(
+            Hold.item_id == checkout.item_id,
+            Hold.user_id != current_user.id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+    )
+    if holds_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Item has pending holds from other patrons. Please return it by your due date.",
+        )
+
+    # 4. Overdue grace check - block renewal if item is too far overdue
+    if checkout.due_date:
+        now = utc_now()
+        due_dt = checkout.due_date
+        if due_dt.tzinfo is None:
+            due_dt = due_dt.replace(tzinfo=timezone.utc)
+        overdue_days = (now - due_dt).days
+        if overdue_days > 14:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Item is too overdue to renew ({overdue_days} days past due). Please return it.",
+            )
+
+    # 5. Check fine balance
     can_proceed, balance = await check_fine_block(current_user, db)
     if not can_proceed:
         raise HTTPException(
@@ -534,7 +577,7 @@ async def renew_item(
             detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before renewing.",
         )
 
-    # Delegate to service layer
+    # Delegate to service layer (handles status validation and due date extension)
     await renew_checkout(checkout, current_user, db, create_lifecycle_event)
 
     # Get item for response
@@ -547,7 +590,6 @@ async def renew_item(
     await db.refresh(checkout)
 
     # Calculate renewals remaining
-    max_renewals = await get_max_renewals(current_user, db)
     renewals_remaining = max(0, max_renewals - checkout.renewal_count)
 
     return CheckoutResponse(

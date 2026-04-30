@@ -76,7 +76,7 @@ export default function CompletePage(): React.ReactElement {
           <div className="mx-auto w-16 h-16 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center">
             <PartyPopper className="w-8 h-8 text-sage-600 dark:text-sage-400" aria-hidden="true" />
           </div>
-          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             You&apos;re all set{user?.first_name ? `, ${user.first_name}` : ''}!
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

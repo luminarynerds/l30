@@ -68,7 +68,7 @@ export default function BranchPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Which branch is closest to you?
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">

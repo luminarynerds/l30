@@ -579,7 +579,7 @@ export default function HomePage(): React.ReactElement {
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 col-span-3 text-center py-4">
-                {t('home.featured.browseFullCatalog')}
+                {t('home.featured.noRecentItems')}
               </p>
             )}
           </div>

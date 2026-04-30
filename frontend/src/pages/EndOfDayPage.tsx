@@ -246,6 +246,7 @@ export default function EndOfDayPage(): React.ReactElement {
   const [isExecuting, setIsExecuting] = useState(false)
   const [expandedTask, setExpandedTask] = useState<number | null>(null)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [currentTime, setCurrentTime] = useState(new Date())
 
   // Confirmation dialog state
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
@@ -267,6 +268,15 @@ export default function EndOfDayPage(): React.ReactElement {
       setElapsedSeconds((s) => s + 1)
     }, 1000)
 
+    return () => clearInterval(interval)
+  }, [session])
+
+  // Clock tick for landing state
+  useEffect(() => {
+    if (session) return
+    const interval = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 1000)
     return () => clearInterval(interval)
   }, [session])
 
@@ -481,41 +491,79 @@ export default function EndOfDayPage(): React.ReactElement {
     ? Math.round((session.completed_tasks / session.total_tasks) * 100)
     : 0
 
+  const TASK_PREVIEW = [
+    { type: "process_holds", label: "Process Holds" },
+    { type: "send_overdue_notices", label: "Overdue Notices" },
+    { type: "security_check", label: "Security Check" },
+    { type: "statistics_summary", label: "Statistics" },
+    { type: "tomorrow_events", label: "Tomorrow's Events" },
+    { type: "holds_pull_list", label: "Holds Pull List" },
+    { type: "close_registers", label: "Close Registers" },
+    { type: "backup_confirmation", label: "Backup Check" },
+  ]
+
   if (!session) {
     return (
       <AdminShell title="End of Day">
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-lsc-orange/10 p-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
-            <Clock size={64} className="mx-auto mb-6 text-lsc-orange" />
-            <h1 className="font-serif text-4xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">End-of-Day Closing</h1>
-            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
-              Automate your closing procedures and finish in 5 minutes instead of 20
-            </p>
+      <div className="bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6 md:p-8">
+            {/* Time + branch */}
+            <div className="mb-6">
+              <p className="text-5xl font-bold text-lsc-dark dark:text-lsc-cream tabular-nums">
+                {currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{branchLocation}</p>
+            </div>
 
-            <div className="space-y-4 mb-8">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Ready to start closing for {branchLocation}?</p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                <button
-                  onClick={startSession}
-                  disabled={isLoading}
-                  className="bg-lsc-orange text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
-                >
-                  {isLoading ? <Loader className="motion-safe:animate-spin" size={20} /> : <PlayCircle size={20} />}
-                  <span className="hidden sm:inline">Start Session</span>
-                  <span className="sm:hidden">Start</span>
-                </button>
-
-                <button
-                  onClick={showQuickCloseConfirm}
-                  disabled={isLoading}
-                  className="bg-green-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
-                >
-                  {isLoading ? <Loader className="motion-safe:animate-spin" size={20} /> : <Zap size={20} />}
-                  <span className="hidden sm:inline">Quick Close</span>
-                  <span className="sm:hidden">Close</span>
-                </button>
+            {/* Task preview */}
+            <div className="mb-6">
+              <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-3">
+                Tasks that will run
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {TASK_PREVIEW.map(({ type, label }) => (
+                  <div
+                    key={type}
+                    className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+                  >
+                    <span className="text-lsc-dark/40 dark:text-lsc-cream/40">
+                      <TaskIcon taskType={type} />
+                    </span>
+                    {label}
+                  </div>
+                ))}
               </div>
+            </div>
+
+            {/* Cash drawer status */}
+            <DrawerStatusCard />
+
+            {/* Action buttons */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={startSession}
+                disabled={isLoading}
+                className="flex-1 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 transition flex flex-col items-center justify-center gap-0.5 min-h-[56px]"
+              >
+                <span className="flex items-center gap-2">
+                  {isLoading ? <Loader className="motion-safe:animate-spin" size={18} /> : <PlayCircle size={18} />}
+                  Start Session
+                </span>
+                <span className="text-xs font-normal opacity-80">step through tasks</span>
+              </button>
+
+              <button
+                onClick={showQuickCloseConfirm}
+                disabled={isLoading}
+                className="flex-1 bg-earth-700 dark:bg-earth-600 text-lsc-cream px-6 py-3 rounded-lg font-semibold hover:bg-earth-800 dark:hover:bg-earth-500 disabled:opacity-50 transition flex flex-col items-center justify-center gap-0.5 min-h-[56px]"
+              >
+                <span className="flex items-center gap-2">
+                  {isLoading ? <Loader className="motion-safe:animate-spin" size={18} /> : <Zap size={18} />}
+                  Quick Close
+                </span>
+                <span className="text-xs font-normal opacity-80">run all automatically</span>
+              </button>
             </div>
           </div>
         </div>
@@ -526,7 +574,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
   return (
     <AdminShell title="End of Day">
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <div className="bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-6 md:mb-8">

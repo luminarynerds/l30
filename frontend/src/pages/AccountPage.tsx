@@ -674,7 +674,7 @@ export default function AccountPage(): React.ReactElement {
                     <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
                   </div>
                 }>
-                  <MyBooksPage />
+                  <MyBooksPage embedded />
                 </Suspense>
               )}
 

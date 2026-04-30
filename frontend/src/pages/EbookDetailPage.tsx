@@ -298,7 +298,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <div className="md:col-span-2 space-y-6">
           {/* Title & Author */}
           <div>
-            <h1 className="font-serif text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
               {ebook.title}
             </h1>
             <p className="text-lg text-earth-600 dark:text-earth-400 mt-1">

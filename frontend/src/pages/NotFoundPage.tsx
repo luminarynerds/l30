@@ -69,7 +69,7 @@ export default function NotFoundPage(): React.ReactElement {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('notFound.searchBooksEventsResources')}
               aria-label={t('aria.notFound.searchTheLibrary')}
-              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 border-0 focus:ring-0 focus:outline-none"
+              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 border-0 focus:ring-0 focus:outline-none"
             />
           </div>
           <button

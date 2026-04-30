@@ -149,10 +149,10 @@ The frontend dist is baked into the Docker image, not volume-mounted.
 
 ```bash
 # Frontend: rebuild image, then recreate container
-cd /opt/l30 && docker compose build frontend && docker compose up -d
+cd /opt/l30 && docker compose up -d --build frontend
 
 # Backend: same pattern
-cd /opt/l30 && docker compose build backend && docker compose up -d
+cd /opt/l30 && docker compose up -d --build backend
 
 # Verify
 docker compose ps
