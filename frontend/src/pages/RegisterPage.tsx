@@ -12,6 +12,7 @@ import { resendVerification, saveRegistrationPreferences } from '@/api/auth-api'
 import { suggestEmailCorrection } from '@/utils/emailTypos'
 import { useEmailDuplicateCheck } from '@/hooks/useEmailDuplicateCheck'
 import { useAddressAutocomplete } from '@/hooks/useAddressAutocomplete'
+import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { RegistrationStepIndicator } from '@/components/register/RegistrationStepIndicator'
 import { RegistrationSuccess } from '@/components/register/RegistrationSuccess'
 import { Step1AccountFields } from '@/components/register/Step1AccountFields'
@@ -35,6 +36,7 @@ function validateField(fieldName: string, value: string): string | undefined {
 // eslint-disable-next-line complexity
 export default function RegisterPage(): React.ReactElement {
   usePageTitle('Register for a Library Card')
+  const { trackStage } = useJourneyTracker({ journeyType: 'register', isNewUser: true })
   const navigate = useNavigate()
   const { register } = useAuth()
   const { t } = useTranslation()
@@ -78,6 +80,8 @@ export default function RegisterPage(): React.ReactElement {
     if (error && errorRef.current) errorRef.current.focus()
   }, [error])
 
+  // Journey tracking: registration started
+  useEffect(() => { trackStage('registration_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const { duplicateError, duplicateChecking } = useEmailDuplicateCheck({
     email: formData.email,
     phone: formData.phone,
@@ -174,6 +178,7 @@ export default function RegisterPage(): React.ReactElement {
     }
 
     setRegistrationStep(2)
+    trackStage('personal_info_entered')
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -197,11 +202,13 @@ export default function RegisterPage(): React.ReactElement {
 
     setIsLoading(true)
     try {
+      trackStage('verification_sent')
       const newUser = await register(formData)
       setLibraryCard(newUser.library_card || '')
       sessionStorage.setItem('cardDelivery', cardDelivery || 'print')
       sessionStorage.setItem('registrationData', JSON.stringify({ cardDelivery, licenseData }))
       setSuccess(true)
+      trackStage('registration_completed')
     } catch (err) {
       const authError = normalizeAuthError(err)
       const lower = authError.message.toLowerCase()

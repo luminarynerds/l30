@@ -9,6 +9,8 @@ import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
 import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
 import FilterChip from '@/pages/catalog/components/FilterChip'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
+import { useJourneyTracker } from '@/hooks/useJourneyTracker'
+import { useEffect, useRef } from 'react'
 
 // Re-export for backward compatibility
 export type { CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
@@ -115,6 +117,25 @@ export default function CatalogPage(): React.ReactElement {
     handleDidYouMeanClick,
     handlePageChange,
   } = useCatalogSearch()
+
+  const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
+  const searchTrackedRef = useRef(false)
+
+  // Track search_initiated when user submits a search
+  useEffect(() => {
+    if (activeQuery && !searchTrackedRef.current) {
+      trackStage("search_initiated", { query: activeQuery })
+      searchTrackedRef.current = true
+    }
+    if (!activeQuery) searchTrackedRef.current = false
+  }, [activeQuery]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Track results_displayed when data arrives
+  useEffect(() => {
+    if (data && activeQuery) {
+      trackStage("results_displayed", { results_count: filteredItems.length, query: activeQuery })
+    }
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shelfStatusMap = useShelfStatusMap()
 

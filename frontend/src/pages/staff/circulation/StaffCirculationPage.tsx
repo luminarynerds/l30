@@ -10,6 +10,7 @@ import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
 import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
 import { useTranslation } from "@/i18n"
+import { useJourneyTracker } from "@/hooks/useJourneyTracker"
 import { useState } from "react"
 
 import { usePatronSearch } from "./hooks/usePatronSearch"
@@ -42,9 +43,14 @@ export default function StaffCirculationPage(): React.ReactElement {
   const checkout = useCheckout(token)
   const checkin = useCheckin(token)
   const renewal = useRenewal(token)
+  const { trackStage } = useJourneyTracker({ journeyType: 'staff_checkin' })
 
   // Wire up selectPatron to load checkouts and auto-focus
+  // Journey tracking: checkin_started
+  useEffect(() => { trackStage("checkin_started") }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSelectPatron = useCallback((patron: Parameters<typeof search.selectPatron>[0]) => {
+    trackStage('patron_identified', { patron_id: patron.id })
     search.selectPatron(patron, () => {
       if (patron.is_active) {
         setTimeout(() => checkoutInputRef.current?.focus(), 100)
@@ -66,6 +72,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   // Wire up checkout to refresh checkouts on complete
   const handleCheckoutRefresh = useCallback(async (patronId: number) => {
     if (!token) return
+    trackStage('items_scanned', { patron_id: patronId })
     const checkouts = await getPatronCheckouts(token, patronId)
     renewal.setPatronCheckouts(checkouts)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,6 +80,7 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   // Wire up checkin to refresh checkouts if patron selected
   const handleCheckinComplete = useCallback(async () => {
+    trackStage('checkin_completed')
     if (search.selectedPatron && token) {
       const checkouts = await getPatronCheckouts(token, search.selectedPatron.id)
       renewal.setPatronCheckouts(checkouts)

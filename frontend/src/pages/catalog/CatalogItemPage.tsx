@@ -26,6 +26,7 @@ import { ItemReviews } from './components/ItemReviews'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
 import { t } from '@/i18n'
+import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 
 // Text-to-Speech utilities
 function speakText(text: string, onEnd?: () => void): void {
@@ -63,6 +64,14 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Item loading
   const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
+  const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
+
+  // Track item_selected when item data loads
+  useEffect(() => {
+    if (item) {
+      trackStage("item_selected", { item_id: item.id, title: item.title })
+    }
+  }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Item actions (favorites, lists, holds)
   const itemActions = useItemActions(token, item)

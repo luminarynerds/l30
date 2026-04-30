@@ -11,6 +11,7 @@ import { formatItemType } from './ItemOverview'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { t } from '@/i18n'
 
 interface PlaceHoldModalProps {
@@ -25,6 +26,7 @@ export function PlaceHoldModal({
   onSuccess,
 }: PlaceHoldModalProps): React.ReactElement {
   const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
+  const { trackStage } = useJourneyTracker({ journeyType: 'search_to_hold' })
   const modalRef = useRef<HTMLDivElement>(null)
   const { formats } = useRelatedFormats(item)
   const [selectedItemId, setSelectedItemId] = useState(item.id)
@@ -51,6 +53,7 @@ export function PlaceHoldModal({
     const lastElement = focusableElements[focusableElements.length - 1]
 
     firstElement?.focus()
+    trackStage('hold_initiated', { item_id: item.id, title: item.title })
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -76,12 +79,14 @@ export function PlaceHoldModal({
   const mutation = useMutation({
     mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
     onSuccess: () => {
+      trackStage('hold_placed', { item_id: selectedItemId })
       toast.success(t('toast.indie.holdPlacedSuccessfully'))
       announceToScreenReader('Hold placed successfully')
       onSuccess()
       onClose()
     },
     onError: (error: Error) => {
+      trackStage('hold_initiated', { item_id: selectedItemId }, 'HOLD_FAILED')
       toast.error(friendlyErrorMessage(error))
       announceToScreenReader('Failed to place hold')
     },
