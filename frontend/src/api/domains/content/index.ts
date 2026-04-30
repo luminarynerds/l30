@@ -15,6 +15,7 @@ export * from './collections-api'
 export * from './streaming-api'
 export * from './download-tracking-api'
 export * from './contentFlagService'
+export * from './reviews-api'
 export * from './procurement-api'
 
 // ==================== Conflict Resolutions ====================

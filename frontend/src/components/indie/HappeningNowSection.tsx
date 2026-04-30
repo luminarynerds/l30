@@ -52,7 +52,7 @@ export default function HappeningNowSection({
   if (!hasContent) return null
 
   return (
-    <section role="region" aria-label={t('aria.indie.happeningNow')}>
+    <section role="region" aria-label={t('aria.indie.happeningNow')} aria-live="polite">
       <div className="flex items-center gap-2 mb-4">
         <Radio className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -72,6 +72,7 @@ export default function HappeningNowSection({
               <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
                 Live
               </span>
+              <span className="sr-only">Live event in progress</span>
             </div>
             {data.live_amas.map((ama) => (
               <Link

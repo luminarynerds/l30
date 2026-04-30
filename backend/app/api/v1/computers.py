@@ -817,6 +817,235 @@ async def get_waitlist_position(
     return WaitlistPositionResponse.model_validate(entry)
 
 
+
+# ── Staff dashboard endpoints ────────────────────────────────────────
+
+@router.get("/staff/floor-view")
+async def staff_floor_view(
+    branch_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Get all computers with their current session info for staff floor view."""
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    from sqlalchemy.orm import selectinload
+
+    query = select(Computer).where(Computer.is_active == True)
+    if branch_id:
+        query = query.where(Computer.branch_id == branch_id)
+    query = query.order_by(Computer.name)
+
+    result = await db.execute(query)
+    computers = list(result.scalars())
+
+    # Get all active reservations (in_session status)
+    now = datetime.now(timezone.utc)
+    active_q = (
+        select(ComputerReservation)
+        .where(ComputerReservation.status == ComputerReservationStatus.in_session)
+    )
+    active_result = await db.execute(active_q)
+    active_reservations = {r.computer_id: r for r in active_result.scalars()}
+
+    # Get patron names for active sessions
+    patron_ids = [r.patron_id for r in active_reservations.values() if r.patron_id]
+    patron_names = {}
+    if patron_ids:
+        from ...models.user import User as UserModel
+        patron_q = select(UserModel).where(UserModel.id.in_(patron_ids))
+        patron_result = await db.execute(patron_q)
+        patron_names = {u.id: u.full_name for u in patron_result.scalars()}
+
+    # Get pending extension requests
+    pending_ext_q = (
+        select(SessionExtensionRequest)
+        .where(SessionExtensionRequest.status == ExtensionStatus.pending)
+    )
+    pending_ext_result = await db.execute(pending_ext_q)
+    # Map by reservation_id for lookup
+    pending_extensions = {}
+    for ext in pending_ext_result.scalars():
+        if ext.reservation_id:
+            pending_extensions[ext.reservation_id] = {
+                "id": ext.id,
+                "extension_minutes": ext.extension_minutes,
+                "requested_at": ext.requested_at.isoformat() if ext.requested_at else None,
+            }
+
+    floor = []
+    for comp in computers:
+        entry = {
+            "id": comp.id,
+            "name": comp.name,
+            "computer_number": comp.computer_number,
+            "location": comp.location,
+            "computer_type": comp.computer_type.value if hasattr(comp.computer_type, 'value') else comp.computer_type,
+            "status": comp.status.value if hasattr(comp.status, 'value') else comp.status,
+            "has_internet": comp.has_internet,
+            "has_print_release": comp.has_print_release,
+            "max_session_minutes": comp.max_session_minutes,
+            "active_session": None,
+            "pending_extension": None,
+        }
+
+        reservation = active_reservations.get(comp.id)
+        if reservation:
+            end_time = reservation.extended_until or reservation.reserved_end_time
+            remaining = int((end_time - now).total_seconds() / 60) if end_time else 0
+            patron_name = None
+            if reservation.patron_id:
+                patron_name = patron_names.get(reservation.patron_id)
+            elif reservation.guest_name:
+                patron_name = f"{reservation.guest_name} (Guest)"
+
+            entry["active_session"] = {
+                "reservation_id": reservation.id,
+                "patron_name": patron_name,
+                "started_at": reservation.actual_start_time.isoformat() if reservation.actual_start_time else None,
+                "ends_at": end_time.isoformat() if end_time else None,
+                "minutes_remaining": max(remaining, 0),
+                "extensions_used": reservation.extensions_used,
+                "is_guest": reservation.is_guest_pass,
+                "print_jobs_count": reservation.print_jobs_count,
+            }
+
+            ext = pending_extensions.get(reservation.id)
+            if ext:
+                entry["pending_extension"] = ext
+
+        floor.append(entry)
+
+    return {
+        "computers": floor,
+        "summary": {
+            "total": len(floor),
+            "available": sum(1 for c in floor if c["status"] == "available"),
+            "in_use": sum(1 for c in floor if c["active_session"]),
+            "maintenance": sum(1 for c in floor if c["status"] in ("maintenance", "offline")),
+            "pending_extensions": len(pending_extensions),
+        },
+    }
+
+
+@router.get("/staff/reservations")
+async def staff_list_reservations(
+    status_filter: Optional[str] = Query(None, alias="status"),
+    date_filter: Optional[str] = Query(None, alias="date"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """List all reservations for staff (not just current user's)."""
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    query = select(ComputerReservation)
+
+    if status_filter:
+        query = query.where(ComputerReservation.status == status_filter)
+
+    if date_filter:
+        try:
+            target_date = datetime.strptime(date_filter, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            day_end = target_date + timedelta(days=1)
+            query = query.where(
+                ComputerReservation.reserved_start_time >= target_date,
+                ComputerReservation.reserved_start_time < day_end,
+            )
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+    else:
+        # Default to today
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        tomorrow = today + timedelta(days=1)
+        query = query.where(
+            ComputerReservation.reserved_start_time >= today,
+            ComputerReservation.reserved_start_time < tomorrow,
+        )
+
+    count_q = select(sqlfunc.count()).select_from(query.subquery())
+    total = (await db.execute(count_q)).scalar() or 0
+
+    query = query.order_by(ComputerReservation.reserved_start_time).offset(skip).limit(limit)
+    result = await db.execute(query)
+    reservations = list(result.scalars())
+
+    # Get patron names and computer names
+    patron_ids = [r.patron_id for r in reservations if r.patron_id]
+    computer_ids = list({r.computer_id for r in reservations})
+
+    patron_names = {}
+    if patron_ids:
+        from ...models.user import User as UserModel
+        p_result = await db.execute(select(UserModel).where(UserModel.id.in_(patron_ids)))
+        patron_names = {u.id: u.full_name for u in p_result.scalars()}
+
+    computer_names = {}
+    if computer_ids:
+        c_result = await db.execute(select(Computer).where(Computer.id.in_(computer_ids)))
+        computer_names = {c.id: c.name for c in c_result.scalars()}
+
+    items = []
+    for r in reservations:
+        patron_name = None
+        if r.patron_id:
+            patron_name = patron_names.get(r.patron_id)
+        elif r.guest_name:
+            patron_name = f"{r.guest_name} (Guest)"
+
+        items.append({
+            "id": r.id,
+            "computer_id": r.computer_id,
+            "computer_name": computer_names.get(r.computer_id, "Unknown"),
+            "patron_id": r.patron_id,
+            "patron_name": patron_name,
+            "reserved_start_time": r.reserved_start_time.isoformat() if r.reserved_start_time else None,
+            "reserved_end_time": r.reserved_end_time.isoformat() if r.reserved_end_time else None,
+            "status": r.status.value if hasattr(r.status, 'value') else r.status,
+            "session_duration_minutes": r.session_duration_minutes,
+            "is_guest_pass": r.is_guest_pass,
+            "guest_name": r.guest_name,
+            "checked_in_at": r.checked_in_at.isoformat() if r.checked_in_at else None,
+            "extensions_used": r.extensions_used,
+            "print_jobs_count": r.print_jobs_count,
+        })
+
+    return {"items": items, "total": total}
+
+
+@router.get("/staff/guest-passes")
+async def staff_list_guest_passes(
+    active_only: bool = Query(True),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """List all guest passes for staff."""
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    query = select(GuestPass)
+    if active_only:
+        query = query.where(GuestPass.is_active == True)
+
+    count_q = select(sqlfunc.count()).select_from(query.subquery())
+    total = (await db.execute(count_q)).scalar() or 0
+
+    query = query.order_by(GuestPass.issued_at.desc()).offset(skip).limit(limit)
+    result = await db.execute(query)
+    passes = list(result.scalars())
+
+    return {
+        "items": [GuestPassResponse.model_validate(p) for p in passes],
+        "total": total,
+    }
+
+
+
 # ── Single-computer lookup (must be after all /specific routes) ──────
 
 @router.get("/{computer_id}", response_model=ComputerResponse)

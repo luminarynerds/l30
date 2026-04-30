@@ -29,7 +29,6 @@ import {
   getCollectionList,
   getRssFeedUrl,
   type BookCard,
-  type ContentRating,
 } from '@/api/indie-catalog-api'
 import {
   getHappeningNow,
@@ -39,6 +38,7 @@ import {
   type ForYouFeedResponse,
   type EditorialFeatureResponse,
 } from '@/api/indie-engagement-api'
+import { getRatingInfo } from '@/utils/content-ratings'
 import HappeningNowSection from '@/components/indie/HappeningNowSection'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 
@@ -49,28 +49,10 @@ function formatGenreName(name: string): string {
     .join(" ")
 }
 
-const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  pg: { label: 'PG', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
-  pg13: { label: 'PG-13', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  t: { label: 'Teen', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  r: { label: 'R', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
-  nc17: { label: 'NC-17', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  e: { label: 'Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  e10: { label: '10+', color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  ao: { label: 'Adults Only', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  explicit: { label: 'Explicit', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  clean: { label: 'Clean', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  unrated: { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
-  not_rated: { label: 'Not Rated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
-}
+
 
 function BookCard({ book, featured = false }: { book: BookCard; featured?: boolean }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = getRatingInfo(book.content_rating)
 
   if (featured) {
     return (
@@ -87,7 +69,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-16 h-16 text-lsc-orange/30" />
+              <BookOpen className="w-16 h-16 text-lsc-orange/30" aria-hidden="true" />
             </div>
           )}
         </div>
@@ -99,11 +81,12 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
           <div className="flex items-center gap-2 mt-2">
             {book.average_rating && (
               <span className="flex items-center gap-1 text-xs">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                {book.average_rating.toFixed(1)}
+                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+                <span className="sr-only">{book.average_rating.toFixed(1)} out of 5 stars</span>
+                <span aria-hidden="true">{book.average_rating.toFixed(1)}</span>
               </span>
             )}
-            <span className={clsx('text-xs px-2 py-0.5 rounded', ratingInfo.color)}>
+            <span className={clsx('text-xs px-2 py-0.5 rounded', ratingInfo.color)} aria-label={ratingInfo.description}>
               {ratingInfo.label}
             </span>
           </div>
@@ -121,7 +104,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
         {book.cover_url ? (
           <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/50" />
+          <BookOpen className="w-6 h-6 text-lsc-orange/50" aria-hidden="true" />
         )}
       </div>
       <div className="flex-1 min-w-0">
@@ -132,8 +115,9 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
         <div className="flex items-center gap-2 mt-1">
           {book.average_rating && (
             <span className="flex items-center gap-0.5 text-xs">
-              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-              {book.average_rating.toFixed(1)}
+              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+              <span className="sr-only">{book.average_rating.toFixed(1)} out of 5 stars</span>
+              <span aria-hidden="true">{book.average_rating.toFixed(1)}</span>
             </span>
           )}
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -159,7 +143,7 @@ function SectionHeader({
   return (
     <div className="flex items-center justify-between mb-4">
       <h2 className="flex items-center gap-2 text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-        <Icon className="w-5 h-5 text-lsc-orange" />
+        <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         {title}
       </h2>
       {link && (
@@ -220,8 +204,9 @@ export default function IndieDiscoverPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      <div className="flex items-center justify-center min-h-[50vh]" role="status">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+        <span className="sr-only">Loading indie books...</span>
       </div>
     )
   }
@@ -229,7 +214,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   if (error || !data) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Unable to Load
         </h1>
@@ -245,7 +230,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
     <div className="space-y-10">
         {/* Hero Section */}
         <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-xl">
-          <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-orange" />
+          <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-orange" aria-hidden="true" />
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Discover Local Stories
           </h1>
@@ -258,14 +243,14 @@ export default function IndieDiscoverPage(): React.ReactElement {
               to="/indie"
               className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 flex items-center gap-2"
             >
-              <BookOpen className="w-5 h-5" />
+              <BookOpen className="w-5 h-5" aria-hidden="true" />
               Browse All Books
             </Link>
             <Link
               to="/indie/author/register"
               className="px-6 py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 flex items-center gap-2"
             >
-              <User className="w-5 h-5" />
+              <User className="w-5 h-5" aria-hidden="true" />
               Become an Author
             </Link>
           </div>
@@ -440,7 +425,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
               href={getRssFeedUrl()}
               className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-xl font-medium hover:bg-lsc-cream/50 dark:hover:bg-earth-700 flex items-center gap-2"
             >
-              <Rss className="w-4 h-4 text-orange-500" />
+              <Rss className="w-4 h-4 text-orange-500" aria-hidden="true" />
               RSS Feed
             </a>
           </div>

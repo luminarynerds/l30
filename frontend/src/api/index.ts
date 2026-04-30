@@ -114,7 +114,7 @@ export { type AlertSeverity, ALERT_SEVERITIES, getSeverityColor } from './link-h
 
 export { type FinancialSummary } from './consortium-api'
 
-export { followAuthor, unfollowAuthor, getFollowedAuthors } from './domains/content'
+export { followAuthor, unfollowAuthor, getFollowedAuthors } from './domains/operations'
 
 export { type ModerationQueueItem } from './domains/operations'
 

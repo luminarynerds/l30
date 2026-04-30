@@ -167,6 +167,91 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
     return {"items": output, "total": len(output)}
 
 
+
+
+# ============================================================================
+# Genre and staff-picks discovery (public, no auth)
+# ============================================================================
+
+@router.get("/genres")
+async def get_genre_list():
+    """Aggregate genre counts from MetisLib catalog (indie ebooks only)."""
+    client = _require_metislib()
+    try:
+        genres: dict[str, int] = {}
+        page = 1
+        while True:
+            data = await client.search_catalog(
+                filters={"source_type": "indie"}, page=page, per_page=100,
+            )
+            items = data.get("items", [])
+            if not items:
+                break
+            for item in items:
+                g = item.get("genre")
+                if g:
+                    genres[g] = genres.get(g, 0) + 1
+            total = data.get("total", 0)
+            if page * 100 >= total:
+                break
+            page += 1
+
+        result = sorted(
+            [
+                {
+                    "name": name,
+                    "slug": name.lower().replace(" ", "_").replace("/", "-"),
+                    "count": count,
+                    "description": None,
+                }
+                for name, count in genres.items()
+            ],
+            key=lambda x: -x["count"],
+        )
+        return result
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+    except MetisLibError as e:
+        logger.error(f"MetisLib genre aggregation error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching genres")
+
+
+@router.get("/staff-picks")
+async def get_staff_picks_ebooks(db: AsyncSession = Depends(get_db)):
+    """Get staff-picked ebooks from the 'Staff Picks' collection."""
+    from sqlalchemy import func as sqlfunc
+    stmt = (
+        select(EbookCollection)
+        .where(
+            EbookCollection.status == CollectionStatus.PUBLISHED,
+            sqlfunc.lower(EbookCollection.title).like("%staff pick%"),
+        )
+        .options(selectinload(EbookCollection.items))
+        .limit(1)
+    )
+    result = await db.execute(stmt)
+    collection = result.scalar_one_or_none()
+
+    if not collection or not collection.items:
+        return {"items": [], "total": 0}
+
+    client = _require_metislib()
+
+    async def _fetch(ebook_id: int):
+        try:
+            return await client.get_ebook(ebook_id)
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as exc:
+            logger.warning("Skipping staff pick ebook %s: %s", ebook_id, exc)
+            return None
+
+    fetched = await asyncio.gather(
+        *[_fetch(item.metislib_ebook_id) for item in collection.items]
+    )
+    items = [e for e in fetched if e is not None]
+
+    return {"items": items, "total": len(items)}
+
+
 # ============================================================================
 # Patron actions (auth required) — must come before /{ebook_id} routes
 # ============================================================================

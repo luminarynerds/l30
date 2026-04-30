@@ -2,10 +2,12 @@
  * Smart CTA panel for indie ebook detail page.
  * Renders different actions based on patron type and buy-now status.
  */
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   BookMarked,
+  BookOpen,
   CheckCircle,
   Clock,
   Heart,
@@ -26,6 +28,7 @@ import {
   type IndieEbookPublic,
 } from '@/api/indie-catalog-api'
 import toast from 'react-hot-toast'
+import BookPreviewModal from './BookPreviewModal'
 
 interface EbookActionPanelProps {
   book: IndieEbookPublic
@@ -38,6 +41,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const queryClient = useQueryClient()
 
   const isAvailable = (book.available_copies ?? 0) > 0
+  const [showPreview, setShowPreview] = useState(false)
 
   // Get UTM params from URL
   const searchParams = new URLSearchParams(window.location.search)
@@ -111,12 +115,12 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
       <div className="flex items-center justify-between mb-3">
         {isAvailable ? (
           <span className="flex items-center gap-2 text-green-600 dark:text-green-400 font-medium">
-            <CheckCircle className="w-5 h-5" />
+            <CheckCircle className="w-5 h-5" aria-hidden="true" />
             {t('indieBookDetail.availableNow')}
           </span>
         ) : (
           <span className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-medium">
-            <Clock className="w-5 h-5" />
+            <Clock className="w-5 h-5" aria-hidden="true" />
             {t('indieBookDetail.allCopiesOut')}
           </span>
         )}
@@ -137,7 +141,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                   ? 'text-amber-600 dark:text-amber-400'
                   : 'text-lsc-dark/60 dark:text-lsc-cream/60'
             )}>
-              <TrendingUp className="w-3 h-3" />
+              <TrendingUp className="w-3 h-3" aria-hidden="true" />
               {demandLevel === 'card_available'
                 ? 'Card available'
                 : demandLevel === 'high'
@@ -178,7 +182,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
               ) : (
-                <BookMarked className="w-5 h-5" />
+                <BookMarked className="w-5 h-5" aria-hidden="true" />
               )}
               {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
             </button>
@@ -191,7 +195,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               {holdMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
               ) : (
-                <Clock className="w-5 h-5" />
+                <Clock className="w-5 h-5" aria-hidden="true" />
               )}
               {t('indieBookDetail.placeHold')}
             </button>
@@ -212,7 +216,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               disabled={purchaseMutation.isPending}
               className="w-full mt-3 py-2.5 text-sm border border-green-600/30 text-green-700 dark:text-green-400 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/10 flex items-center justify-center gap-2"
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-4 h-4" aria-hidden="true" />
               {t('indieBookDetail.supportTheAuthor', { price: String(price) })}
             </button>
           )}
@@ -230,7 +234,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
               ) : (
-                <BookMarked className="w-5 h-5" />
+                <BookMarked className="w-5 h-5" aria-hidden="true" />
               )}
               {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
             </button>
@@ -245,7 +249,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                   {holdMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : (
-                    <Clock className="w-5 h-5" />
+                    <Clock className="w-5 h-5" aria-hidden="true" />
                   )}
                   {t('indieBookDetail.placeHold')}
                 </button>
@@ -264,7 +268,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                   disabled={purchaseMutation.isPending}
                   className="w-full mt-3 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  <ShoppingCart className="w-5 h-5" />
+                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
                   {t('indieBookDetail.buyNow', { price: String(price) })}
                 </button>
               )}
@@ -291,7 +295,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                 {purchaseMutation.isPending ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                 ) : (
-                  <ShoppingCart className="w-5 h-5" />
+                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
                 )}
                 {t('indieBookDetail.buyNow', { price: String(price) })}
               </button>
@@ -311,6 +315,19 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             </Link>
           )}
         </>
+      )}
+
+      {/* Read Sample -- always visible */}
+      <button
+        onClick={() => setShowPreview(true)}
+        className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
+      >
+        <BookOpen className="w-4 h-4" />
+        {t('indieBookDetail.readSample')}
+      </button>
+
+      {showPreview && (
+        <BookPreviewModal ebookId={book.id} onClose={() => setShowPreview(false)} />
       )}
     </div>
   )

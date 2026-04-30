@@ -1,7 +1,6 @@
 import { RefObject } from 'react'
 import { Eye, EyeOff, Loader2, Check, AlertCircle } from 'lucide-react'
 import { useTranslation } from '../../i18n/I18nContext'
-import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { getPasswordStrength } from '@/utils/passwordStrength'
 
 export interface Step1FormData {
@@ -318,7 +317,6 @@ export function Step1AccountFields({
         </div>
       </div>
 
-      <GoogleSignInButton />
     </>
   )
 }

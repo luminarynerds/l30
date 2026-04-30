@@ -71,6 +71,28 @@ export interface EbookBorrow {
   status: BorrowStatus
   download_count: number
   max_downloads: number
+  renewal_count: number
+  can_renew: boolean
+}
+
+export interface HistoryBorrow {
+  id: number
+  ebook_id: number
+  ebook_title: string
+  ebook_cover_url: string | null
+  author_pen_name: string
+  borrowed_at: string
+  returned_at: string | null
+  due_at: string
+  status: BorrowStatus
+  rating: number | null
+}
+
+export interface PaginatedHistory {
+  items: HistoryBorrow[]
+  total: number
+  page: number
+  per_page: number
 }
 
 export interface BorrowResponse {
@@ -284,14 +306,26 @@ export async function getActiveBorrows(): Promise<EbookBorrow[]> {
   return Array.isArray(result) ? result : result.items || []
 }
 
-export async function returnEbook(borrowId: number, rating?: number): Promise<EbookBorrow> {
+export async function getBorrowHistory(page: number = 1, perPage: number = 20): Promise<PaginatedHistory> {
   const token = getAccessToken()
-  const params = rating ? `?rating=${rating}` : ''
-  return fetchApi<EbookBorrow>(`/ebooks/${borrowId}/return${params}`, {
-    method: 'POST',
+  return fetchApi<PaginatedHistory>(`/indie/lending/borrows/history?page=${page}&per_page=${perPage}`, {
     ...(token ? { token } : {}),
   })
 }
+
+export async function returnEbook(borrowId: number, rating?: number, reviewText?: string): Promise<EbookBorrow> {
+  const token = getAccessToken()
+  const body: Record<string, unknown> = {}
+  if (rating !== undefined) body.rating = rating
+  if (reviewText !== undefined) body.review_text = reviewText
+  return fetchApi<EbookBorrow>(`/indie/lending/borrows/${borrowId}/return`, {
+    method: 'POST',
+    ...(token ? { token } : {}),
+    body,
+  })
+}
+
+
 
 export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
   const token = getAccessToken()
@@ -308,8 +342,45 @@ export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailP
   return fetchApi<BookDetailPublic>(`/ebooks/${id}?entry_type=indie_ebook`)
 }
 
-export async function getPublicBookReviews(_slugOrId: string, _page: number = 1): Promise<PublicReview[]> {
-  return []
+export async function getPublicBookReviews(slugOrId: string, _page: number = 1): Promise<PublicReview[]> {
+  const id = extractIdFromSlug(slugOrId)
+  try {
+    return await fetchApi<PublicReview[]>(`/indie/lending/ebooks/${id}/reviews`)
+  } catch {
+    return []
+  }
+}
+
+export interface UserBorrowStatus {
+  id: number
+  ebook_id: number
+  status: BorrowStatus
+  rating: number | null
+  review_text: string | null
+  review_submitted_at: string | null
+}
+
+export async function getUserBorrowForEbook(ebookId: number): Promise<UserBorrowStatus | null> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<UserBorrowStatus>(`/indie/lending/borrows/by-ebook/${ebookId}`, {
+      ...(token ? { token } : {}),
+    })
+  } catch {
+    return null
+  }
+}
+
+export async function submitReview(borrowId: number, rating?: number, reviewText?: string): Promise<UserBorrowStatus> {
+  const token = getAccessToken()
+  const body: Record<string, unknown> = {}
+  if (rating !== undefined) body.rating = rating
+  if (reviewText !== undefined) body.review_text = reviewText
+  return fetchApi<UserBorrowStatus>(`/indie/lending/borrows/${borrowId}/review`, {
+    method: 'POST',
+    ...(token ? { token } : {}),
+    body,
+  })
 }
 
 export async function getPublicBookRecommendations(_slugOrId: string, _limit: number = 6): Promise<BookCard[]> {
@@ -328,24 +399,31 @@ export async function getPublicAuthorBooks(slug: string, page: number = 1): Prom
 }
 
 export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
-  const [featured, popular, catalog] = await Promise.allSettled([
+  const [featured, popular, catalog, genres, staffPicks, allForAuthors] = await Promise.allSettled([
     fetchApi<{ items: BookCard[] }>('/ebooks/featured'),
     fetchApi<{ items: BookCard[] }>('/ebooks/popular?limit=12'),
     fetchApi<{ items: BookCard[]; total: number }>('/ebooks?per_page=12&source_type=indie'),
+    fetchApi<{ name: string; count: number }[]>('/ebooks/genres'),
+    fetchApi<{ items: BookCard[] }>('/ebooks/staff-picks'),
+    fetchApi<{ items: { author_name?: string; author_pen_name?: string }[] }>('/ebooks?per_page=100&source_type=indie'),
   ])
 
   const featuredItems = featured.status === 'fulfilled' ? featured.value.items : []
   const trendingItems = popular.status === 'fulfilled' ? popular.value.items : []
   const catalogResult = catalog.status === 'fulfilled' ? catalog.value : { items: [], total: 0 }
+  const genreList = genres.status === 'fulfilled'
+    ? (Array.isArray(genres.value) ? genres.value : [])
+    : []
+  const staffPickItems = staffPicks.status === 'fulfilled' ? staffPicks.value.items : []
 
   return {
     featured: featuredItems as BookCard[],
     trending: trendingItems as BookCard[],
     new_arrivals: catalogResult.items as BookCard[],
-    staff_picks: [],
-    popular_genres: [],
+    staff_picks: staffPickItems as BookCard[],
+    popular_genres: genreList,
     total_books: catalogResult.total,
-    total_authors: 0,
+    total_authors: allForAuthors.status === 'fulfilled' ? new Set(allForAuthors.value.items.map(b => b.author_pen_name || b.author_name).filter(Boolean)).size : 0,
   }
 }
 
@@ -356,8 +434,8 @@ export async function getGenrePage(genre: string, params?: {
 }): Promise<GenrePageData> {
   const result = await browseIndieCatalog({
     genre,
-    page: params?.page,
-    per_page: params?.per_page,
+    ...(params?.page != null ? { page: params.page } : {}),
+    ...(params?.per_page != null ? { per_page: params.per_page } : {}),
   })
   return {
     genre,
@@ -372,7 +450,12 @@ export async function getGenrePage(genre: string, params?: {
 }
 
 export async function getGenreList(): Promise<GenreInfo[]> {
-  return []
+  try {
+    const result = await fetchApi<GenreInfo[]>('/ebooks/genres')
+    return Array.isArray(result) ? result : []
+  } catch {
+    return []
+  }
 }
 
 export async function getCollectionList(): Promise<CollectionSummary[]> {
@@ -488,5 +571,19 @@ export async function purchaseDigitalAccess(
 function extractIdFromSlug(slugOrId: string): string {
   if (/^\d+$/.test(slugOrId)) return slugOrId
   const match = slugOrId.match(/-(\d+)$/)
-  return match ? match[1] : slugOrId
+  return match && match[1] ? match[1] : slugOrId
+}
+
+// ==================== Preview ====================
+
+export interface EbookPreview {
+  ebook_id: number
+  title: string
+  author_name: string
+  preview_html: string
+  preview_pct: number
+}
+
+export async function getEbookPreview(ebookId: number): Promise<EbookPreview> {
+  return fetchApi<EbookPreview>(`/indie/lending/preview/${ebookId}`)
 }

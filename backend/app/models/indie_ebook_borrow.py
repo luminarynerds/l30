@@ -51,6 +51,8 @@ class IndieEbookBorrow(Base):
     rating = Column(Integer, nullable=True)
     review_text = Column(Text, nullable=True)
     review_submitted_at = Column(DateTime(timezone=True), nullable=True)
+    due_soon_notified_at = Column(DateTime(timezone=True), nullable=True)
+    renewal_count = Column(Integer, default=0, nullable=False, server_default="0")
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -60,6 +62,7 @@ class IndieEbookBorrow(Base):
         CheckConstraint("rating IS NULL OR (rating >= 1 AND rating <= 5)", name="ck_indie_ebook_borrow_rating_range"),
         CheckConstraint("download_count >= 0", name="ck_download_count_non_negative"),
         CheckConstraint("max_downloads > 0", name="ck_max_downloads_positive"),
+        CheckConstraint("renewal_count >= 0 AND renewal_count <= 1", name="ck_renewal_count_range"),
     )
 
     ebook = relationship("IndieEbook", foreign_keys=[ebook_id])

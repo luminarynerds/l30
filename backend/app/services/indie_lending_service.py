@@ -87,8 +87,10 @@ class IndieLendingService:
         borrow: IndieEbookBorrow,
         rating: Optional[int],
         db: AsyncSession,
+        *,
+        review_text: Optional[str] = None,
     ) -> IndieEbookBorrow:
-        """Return a borrowed ebook with optional rating."""
+        """Return a borrowed ebook with optional rating and review."""
         if borrow.status != BorrowStatus.active:
             raise ValueError("This borrow is not active")
 
@@ -96,6 +98,9 @@ class IndieLendingService:
         borrow.returned_at = datetime.now(timezone.utc)
         if rating is not None:
             borrow.rating = rating
+        if review_text is not None:
+            borrow.review_text = review_text
+        if rating is not None or review_text is not None:
             borrow.review_submitted_at = datetime.now(timezone.utc)
 
         # Notify MetisLib (fire-and-forget)
@@ -108,6 +113,55 @@ class IndieLendingService:
             except Exception as e:
                 logger.warning("Failed to notify MetisLib of indie return: %s", e)
 
+        await db.commit()
+        await db.refresh(borrow)
+        return borrow
+
+    async def get_ebook_reviews(self, ebook_id: int, db: AsyncSession) -> list[dict]:
+        """Get public reviews for an ebook (aggregated from borrows with ratings)."""
+        result = await db.execute(
+            select(IndieEbookBorrow)
+            .options(selectinload(IndieEbookBorrow.user))
+            .where(
+                IndieEbookBorrow.ebook_id == ebook_id,
+                IndieEbookBorrow.rating.isnot(None),
+                IndieEbookBorrow.review_submitted_at.isnot(None),
+            )
+            .order_by(IndieEbookBorrow.review_submitted_at.desc())
+            .limit(50)
+        )
+        borrows = result.scalars().all()
+        reviews = []
+        for b in borrows:
+            name = "A Reader"
+            if b.user:
+                name = getattr(b.user, 'display_name', None) or b.user.email.split("@")[0]
+            reviews.append({
+                "id": b.id,
+                "rating": b.rating,
+                "review_text": b.review_text,
+                "reviewer_name": name,
+                "created_at": b.review_submitted_at.isoformat(),
+            })
+        return reviews
+
+    async def submit_review(
+        self,
+        borrow: IndieEbookBorrow,
+        rating: int,
+        review_text: Optional[str],
+        db: AsyncSession,
+    ) -> IndieEbookBorrow:
+        """Submit or update a review on a returned borrow."""
+        if borrow.status not in (BorrowStatus.returned, BorrowStatus.expired):
+            raise ValueError("You can only review books you have returned")
+
+        if rating < 1 or rating > 5:
+            raise ValueError("Rating must be between 1 and 5")
+
+        borrow.rating = rating
+        borrow.review_text = review_text
+        borrow.review_submitted_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(borrow)
         return borrow
