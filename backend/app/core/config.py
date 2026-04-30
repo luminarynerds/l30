@@ -52,9 +52,6 @@ class Settings(BaseSettings):
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
 
     # OAuth2 providers
-    google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
-    google_client_secret: str = Field(default="", alias="GOOGLE_CLIENT_SECRET")
-    oauth_redirect_base_url: str = Field(default="", alias="OAUTH_REDIRECT_BASE_URL")
 
     # Temporary card trial
     temporary_card_trial_days: int = Field(default=7, alias="TEMPORARY_CARD_TRIAL_DAYS")

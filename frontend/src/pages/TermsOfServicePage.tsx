@@ -26,7 +26,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <FileText aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -41,13 +41,13 @@ export default function TermsOfServicePage(): React.ReactElement {
 
       {/* Introduction */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Agreement to Terms
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           These Terms of Service govern your use of the L/30 Community Library&apos;s website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
         </p>
       </section>
@@ -60,11 +60,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Library Card Usage
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Library cards are free and open to all community members
@@ -94,11 +94,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Borrowing Policies
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Standard loan period is 21 days for books and 7 days for high-demand items
@@ -128,11 +128,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookHeadphones aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Digital Resources and eBooks
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               eBooks and audiobooks are available for borrowing with a valid library card
@@ -162,11 +162,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Computer and Internet Usage
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Public computers are available on a first-come, first-served basis with a valid library card
@@ -196,11 +196,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               User Conduct Expectations
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Treat all staff, volunteers, and fellow patrons with respect and courtesy
@@ -230,11 +230,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <PenTool aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Indie Author Platform
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Authors retain full copyright of all submitted works
@@ -265,14 +265,14 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <UserX aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Account Termination
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           The library reserves the right to suspend or terminate library privileges for the following reasons:
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             Repeated violation of library policies or these Terms of Service
@@ -294,7 +294,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             Fraudulent use of library cards or services
           </li>
         </ul>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Patrons may appeal suspension decisions by submitting a written request to the Library Director within 30 days.
         </p>
       </section>
@@ -305,14 +305,14 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Flag aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             DMCA and Copyright Notices
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           L/30 Community Library respects the intellectual property rights of others. If you believe that content hosted on our platform infringes your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA).
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             DMCA takedown requests can be submitted through our{' '}
@@ -344,14 +344,14 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Intellectual Property
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           The library&apos;s website content, logos, and original materials are protected by copyright and trademark laws. You may:
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             Use materials for personal, non-commercial purposes
@@ -365,7 +365,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             Print or download materials for educational use with proper attribution
           </li>
         </ul>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           You may not reproduce, distribute, or create derivative works from our content without written permission. Digital resources accessed through the library are subject to their respective licensing agreements.
         </p>
       </section>
@@ -376,14 +376,14 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Limitation of Liability
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           L/30 Community Library provides services and resources in good faith but cannot guarantee:
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             Uninterrupted access to digital resources or website availability
@@ -401,7 +401,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             Content accessed through external links or third-party databases
           </li>
         </ul>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.
         </p>
       </section>
@@ -412,11 +412,11 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Privacy and Your Data
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Your privacy is important to us. We collect and use your personal information in accordance with our{' '}
           <Link
             to="/privacy"
@@ -426,7 +426,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </Link>
           , which explains how we protect your data, what information we collect, and how we use it.
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             Personal information is encrypted at rest and protected by industry-standard security measures
@@ -448,11 +448,11 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Data Retention and Account Deletion
           </h3>
         </div>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             You may request a full export of your personal data at any time through your account settings
@@ -478,14 +478,14 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <RefreshCw aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Changes to Terms
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           We may update these Terms of Service from time to time to reflect changes in our practices, technology, legal requirements, or other factors. When we make changes:
         </p>
-        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
             We will update the &quot;Last updated&quot; date at the top of this page
@@ -499,7 +499,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             Your continued use of library services constitutes acceptance of the updated terms
           </li>
         </ul>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           We encourage you to review these terms periodically. If you have concerns about any changes, please contact us before continuing to use our services.
         </p>
       </section>
@@ -510,11 +510,11 @@ export default function TermsOfServicePage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions About These Terms?
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           If you have questions about these Terms of Service or need clarification on any policies, please contact us:
         </p>
         <div className="flex flex-col sm:flex-row gap-4">

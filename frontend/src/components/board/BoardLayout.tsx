@@ -51,8 +51,8 @@ function StaffBoardLayout() {
       </div>
       <UnifiedStaffSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isMobile={true} />
       <div className="flex-1 min-w-0 overflow-auto">
-        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">Board</h2>
+        <div className="lg:hidden sticky top-0 z-20 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">Board</h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors"
@@ -88,7 +88,7 @@ function PublicBoardLayout() {
             </div>
             <button
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              className="sm:hidden p-1.5 hover:bg-white/10 rounded-lg transition-colors"
+              className="sm:hidden p-1.5 hover:bg-lsc-white/10 rounded-lg transition-colors"
               aria-label={mobileNavOpen ? 'Close board menu' : 'Open board menu'} 
               aria-expanded={mobileNavOpen}>
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -120,7 +120,7 @@ function PublicBoardLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileNavOpen(false)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-orange/20 text-white font-medium' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-orange/20 text-white font-medium' : 'text-white/70 hover:bg-lsc-white/10 hover:text-white'}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   {item.label}
                 </Link>

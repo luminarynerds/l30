@@ -116,7 +116,7 @@ export default function EventPreferencesModal({
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               aria-label={t('aria.events.closePreferences')}
             >
-              <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </button>
           </div>
 
@@ -170,7 +170,7 @@ export default function EventPreferencesModal({
                 <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   Your Preferences
                 </h3>
-                <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {preferences.categories.length > 0 && (
                     <p>
                       <span className="font-medium">Categories:</span>{' '}

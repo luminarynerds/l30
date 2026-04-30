@@ -45,7 +45,7 @@ export function AdminTabs<TId extends string = string>({
               'flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -mb-px',
               isActive
                 ? 'text-lsc-orange border-lsc-orange dark:text-lsc-orange-light dark:border-lsc-orange-light'
-                : 'text-lsc-dark/60 border-transparent hover:text-lsc-dark hover:border-earth-300 dark:text-lsc-cream/60 dark:hover:text-lsc-cream',
+                : 'text-lsc-dark/60 border-transparent hover:text-lsc-dark hover:border-lsc-border dark:text-lsc-cream/60 dark:hover:text-lsc-cream',
               tab.disabled && 'opacity-50 cursor-not-allowed',
             )}
           >

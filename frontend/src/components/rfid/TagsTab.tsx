@@ -38,7 +38,7 @@ export function TagsTab({
   return (
     <div className="space-y-6">
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Tag className="w-4 h-4" />Single Tag Scan
         </h3>
         <div className="grid md:grid-cols-2 gap-4">
@@ -99,7 +99,7 @@ export function TagsTab({
       </div>
 
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <List className="w-4 h-4" />Batch Tag Scan
         </h3>
         <div className="grid md:grid-cols-2 gap-4">
@@ -158,7 +158,7 @@ export function TagsTab({
       </div>
 
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Plus className="w-4 h-4" />Create Test Tags
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('rFIDSimulator.createTestRfidTagsLinked')}</p>

@@ -135,7 +135,7 @@ export default function FaqChatbotPage(): React.ReactElement {
       <div className="flex flex-col max-w-2xl mx-auto">
         {/* Messages */}
         <div
-          className="flex flex-col gap-4 min-h-[300px] max-h-[500px] overflow-y-auto p-4 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800"
+          className="flex flex-col gap-4 min-h-[300px] max-h-[500px] overflow-y-auto p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
           role="log"
           aria-label="Chat messages"
           aria-live="polite"
@@ -149,7 +149,7 @@ export default function FaqChatbotPage(): React.ReactElement {
                 className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "bg-lsc-orange text-white dark:bg-lsc-orange"
-                    : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
+                    : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 }`}
               >
                 {msg.role === "bot" && (
@@ -160,7 +160,7 @@ export default function FaqChatbotPage(): React.ReactElement {
                 )}
                 {msg.text}
                 {msg.role === "bot" && msg.conversationId && !msg.feedbackGiven && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-earth-200 dark:border-earth-600">
+                  <div className="flex gap-2 mt-2 pt-2 border-t border-lsc-border dark:border-earth-600">
                     <span className="text-xs opacity-60 mr-auto self-center">Was this helpful?</span>
                     <button
                       type="button"
@@ -181,7 +181,7 @@ export default function FaqChatbotPage(): React.ReactElement {
                   </div>
                 )}
                 {msg.feedbackGiven && (
-                  <p className="text-xs opacity-60 mt-2 pt-2 border-t border-earth-200 dark:border-earth-600">
+                  <p className="text-xs opacity-60 mt-2 pt-2 border-t border-lsc-border dark:border-earth-600">
                     Thanks for your feedback!
                   </p>
                 )}
@@ -192,7 +192,7 @@ export default function FaqChatbotPage(): React.ReactElement {
           {isLoading && (
             <div className="flex justify-start">
               <div className="bg-earth-100 dark:bg-earth-700 rounded-xl px-4 py-3 text-sm text-earth-500 dark:text-earth-400 flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                 Thinking...
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function FaqChatbotPage(): React.ReactElement {
               type="button"
               onClick={() => sendQuestion(q)}
               disabled={isLoading}
-              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors disabled:opacity-50"
+              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors disabled:opacity-50"
             >
               {q}
             </button>
@@ -230,7 +230,7 @@ export default function FaqChatbotPage(): React.ReactElement {
             placeholder="Type your question..."
             disabled={isLoading}
             maxLength={500}
-            className="flex-1 min-h-[44px] px-4 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            className="flex-1 min-h-[44px] px-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
           />
           <button
             type="submit"

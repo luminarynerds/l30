@@ -104,7 +104,7 @@ export default function AdminAudiobooksPage() {
       {stats && (
         <>
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Overview
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -136,7 +136,7 @@ export default function AdminAudiobooksPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Performance Metrics
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -166,7 +166,7 @@ export default function AdminAudiobooksPage() {
       {/* Audiobooks List */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             All Audiobooks
           </h2>
           <div className="flex gap-2">

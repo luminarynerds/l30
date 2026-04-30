@@ -21,7 +21,7 @@ export function AccountBalance() {
         <CardTitle>Account Balance</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold mb-2 text-earth-900 dark:text-earth-50">
+        <div className="text-3xl font-bold mb-2 text-lsc-dark dark:text-lsc-cream">
           ${account.balance.toFixed(2)}
         </div>
         {isLowBalance && (
@@ -29,7 +29,7 @@ export function AccountBalance() {
             Low balance - consider adding funds
           </div>
         )}
-        <div className="text-sm text-earth-600 dark:text-earth-300 space-y-1">
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
           <div>Total deposited: ${account.total_deposited.toFixed(2)}</div>
           <div>Total spent: ${account.total_spent.toFixed(2)}</div>
         </div>

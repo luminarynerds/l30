@@ -28,7 +28,7 @@ export function TestTab({
 
   return (
     <SectionCard>
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <TestTube className="h-5 w-5 text-purple-500" /> Test Generation
       </h3>
       <div className="space-y-4">

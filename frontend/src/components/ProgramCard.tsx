@@ -91,7 +91,7 @@ export default function ProgramCard({
 
         {/* Description */}
         {program.description && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={program.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={program.description}>
             {program.description}
           </p>
         )}
@@ -100,7 +100,7 @@ export default function ProgramCard({
         {isRegistered && registration && (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 Your Progress
               </span>

@@ -160,7 +160,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
     <>
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
           <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
         </div>
         <AcquisitionErrorBoundary fallbackMessage="Failed to load template suggestions">
@@ -173,12 +173,12 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Shared</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Vendor</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Fund</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Items</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Shared</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -190,14 +190,14 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                         {tmpl.description && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{tmpl.description}</p>}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.vendor_name || "\u2014"}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.fund_name || "\u2014"}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.item_count}</td>
-                    <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded font-medium">No</span>}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.vendor_name || "\u2014"}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.fund_name || "\u2014"}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.item_count}</td>
+                    <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded font-medium">No</span>}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>
-                        <button onClick={() => openEditTemplate(tmpl)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Edit" aria-label={`Edit template ${tmpl.name}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>
+                        <button onClick={() => openEditTemplate(tmpl)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Edit" aria-label={`Edit template ${tmpl.name}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>
                         <button onClick={() => handleDeleteTemplate(tmpl.id)} className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Delete" aria-label={`Delete template ${tmpl.name}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
                       </div>
                     </td>
@@ -258,11 +258,11 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                     <table className="w-full text-sm">
                       <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Title</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Author</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">ISBN</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 w-20">Qty</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 w-24">Price</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">ISBN</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 w-20">Qty</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 w-24">Price</th>
                           <th className="px-3 py-2 w-10"></th>
                         </tr>
                       </thead>
@@ -284,7 +284,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button type="button" onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button>
               </div>
             </form>
@@ -300,7 +300,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               <button onClick={() => setShowCreatePOFromTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.authModals.close')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Creating PO from template "<span className="font-medium">{selectedTemplateForPO.name}</span>" ({selectedTemplateForPO.item_count} items)
               </p>
               <div>
@@ -318,7 +318,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                 </select>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowCreatePOFromTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button type="button" onClick={() => setShowCreatePOFromTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
                 <button onClick={handleConfirmCreatePOFromTemplate} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Copy aria-hidden="true" className="w-4 h-4" />Create PO</button>
               </div>
             </div>
@@ -347,7 +347,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                 <label htmlFor="save-template-shared" className="text-sm font-medium text-lsc-dark dark:text-earth-300">Shared with all staff</label>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowSaveAsTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button type="button" onClick={() => setShowSaveAsTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Save aria-hidden="true" className="w-4 h-4" />Save Template</button>
               </div>
             </form>

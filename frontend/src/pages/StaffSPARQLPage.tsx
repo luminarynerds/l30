@@ -167,7 +167,7 @@ LIMIT 10`)
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 SPARQL Query Interface
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Query linked data using SPARQL
               </p>
             </div>
@@ -183,7 +183,7 @@ LIMIT 10`)
           {/* Examples Panel */}
           {showExamples && examples.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                 Example Queries
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -208,7 +208,7 @@ LIMIT 10`)
           {/* Query Editor */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Code className="w-4 h-4" />
                 Query Editor
               </h3>
@@ -260,7 +260,7 @@ LIMIT 10`)
           {results && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
                   Results ({results.results.bindings.length} rows)
                 </h3>
@@ -275,7 +275,7 @@ LIMIT 10`)
               {results.results.bindings.length === 0 ? (
                 <div className="p-8 text-center">
                   <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No results found</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No results found</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -330,7 +330,7 @@ LIMIT 10`)
           {/* Prefixes Reference */}
           {Object.keys(prefixes).length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4" />
                 Available Prefixes
               </h3>

@@ -81,7 +81,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
               AI-Powered Library Assistants
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-bold text-lsc-cream mb-4 leading-tight motion-safe:animate-fade-in">
+            <h1 className="font-serif text-3xl md:text-5xl font-bold text-lsc-cream mb-4 leading-tight motion-safe:animate-fade-in">
               Your Library Team,{' '}
               <span className="text-lsc-orange-light">Always Here</span>
             </h1>
@@ -133,7 +133,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                 <div className="flex items-center gap-4 flex-shrink-0">
                   <AgentAvatar agent={spotlightAgent} size="xl" />
                   <div className="md:hidden">
-                    <h3 className="text-xl font-bold text-earth-700 dark:text-lsc-cream">
+                    <h3 className="font-serif text-xl font-bold text-earth-700 dark:text-lsc-cream">
                       {spotlightAgent.name}
                     </h3>
                     <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
@@ -144,7 +144,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
                 <div className="flex-1 min-w-0">
                   <div className="hidden md:block mb-2">
-                    <h3 className="text-xl font-bold text-earth-700 dark:text-lsc-cream">
+                    <h3 className="font-serif text-xl font-bold text-earth-700 dark:text-lsc-cream">
                       {spotlightAgent.name}
                     </h3>
                     <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
@@ -152,7 +152,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     </p>
                   </div>
 
-                  <p className="text-earth-600 dark:text-earth-300 leading-relaxed mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                     {spotlightAgent.bio}
                   </p>
 
@@ -160,7 +160,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     {spotlightAgent.specialties.map(s => (
                       <span
                         key={s}
-                        className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                        className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                       >
                         {s}
                       </span>
@@ -198,7 +198,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
         <section>
           <div className="flex items-center gap-2 mb-2">
             <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="text-2xl font-bold text-earth-700 dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-earth-700 dark:text-lsc-cream">
               Explore the Library
             </h2>
           </div>
@@ -257,7 +257,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
         </section>
 
         <section className="bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700 p-6 md:p-8">
-          <h2 className="text-xl font-bold text-earth-700 dark:text-lsc-cream mb-6">
+          <h2 className="font-serif text-xl font-bold text-earth-700 dark:text-lsc-cream mb-6">
             How It Works
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
@@ -283,7 +283,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                   <span className="font-bold text-lsc-orange text-lg">{item.step}</span>
                 </div>
                 <div>
-                  <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
+                  <h3 className="font-serif font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
                   <p className="text-sm text-earth-600 dark:text-earth-400 leading-relaxed">{item.desc}</p>
                 </div>
               </div>

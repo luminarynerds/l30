@@ -46,13 +46,13 @@ export function PatronSessionDetailsCard({
   return (
     <Card className="overflow-hidden">
       {/* Header */}
-      <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 pb-3">
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-lsc-orange/10 dark:from-blue-900/20 dark:to-lsc-orange/20 pb-3">
         <div className="flex items-start justify-between">
           <div>
             <CardTitle className="text-lg">
               {booking.topic.replace(/_/g, ' ')}
             </CardTitle>
-            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600 dark:text-earth-300">
+            <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <Calendar className="w-4 h-4" />
               {format(startTime, 'MMM d, yyyy')}
               <Clock className="w-4 h-4 ml-3" />
@@ -112,10 +112,10 @@ export function PatronSessionDetailsCard({
             <CollapsibleContent className="space-y-3 mt-3">
               {booking.session_notes.map((note) => (
                 <div key={note.id} className="p-3 bg-earth-50 dark:bg-earth-900 rounded border dark:border-earth-700">
-                  <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{note.content}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{note.content}</p>
                   {note.topics_covered && note.topics_covered.length > 0 && (
                     <div className="mb-2">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300 mb-1">
+                      <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         Topics Covered:
                       </div>
                       <div className="flex flex-wrap gap-1">
@@ -128,7 +128,7 @@ export function PatronSessionDetailsCard({
                     </div>
                   )}
                   {note.patron_comprehension_level && (
-                    <div className="text-xs text-earth-600 dark:text-earth-300">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Comprehension Level: {note.patron_comprehension_level}/5
                     </div>
                   )}
@@ -160,14 +160,14 @@ export function PatronSessionDetailsCard({
               {booking.resources.map((resource) => (
                 <div
                   key={resource.id}
-                  className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 flex items-start justify-between gap-3"
+                  className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-3"
                 >
                   <div>
-                    <div className="font-medium text-sm text-earth-900 dark:text-earth-50">
+                    <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                       {resource.title}
                     </div>
                     {resource.description && (
-                      <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {resource.description}
                       </div>
                     )}
@@ -214,7 +214,7 @@ export function PatronSessionDetailsCard({
             <CollapsibleContent className="space-y-3 mt-3">
               {impact.skills_learned && impact.skills_learned.length > 0 && (
                 <div>
-                  <div className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                     <Award className="w-4 h-4" />
                     Skills Learned
                   </div>
@@ -230,26 +230,26 @@ export function PatronSessionDetailsCard({
 
               {impact.patron_feedback && (
                 <div>
-                  <div className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                     <MessageSquare className="w-4 h-4" />
                     Your Feedback
                   </div>
-                  <div className="text-sm text-earth-700 dark:text-earth-200 italic">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                     "{impact.patron_feedback}"
                   </div>
                 </div>
               )}
 
-              <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded border border-indigo-200 dark:border-indigo-800">
+              <div className="p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded border border-lsc-orange/30 dark:border-lsc-orange/30">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-earth-600 dark:text-earth-300">Before</div>
-                    <div className="text-lg font-bold text-indigo-600">
+                    <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Before</div>
+                    <div className="text-lg font-bold text-lsc-orange">
                       {impact.confidence_before || '-'}/5
                     </div>
                   </div>
                   <div>
-                    <div className="text-earth-600 dark:text-earth-300">After</div>
+                    <div className="text-lsc-dark/70 dark:text-lsc-cream/70">After</div>
                     <div className="text-lg font-bold text-green-600">
                       {impact.confidence_after || '-'}/5
                     </div>

@@ -32,7 +32,7 @@ export function ExportTab({
   return (
     <div className="max-w-2xl space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Export Report Data</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Export Report Data</h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           Download home delivery service data in your preferred format for external analysis or record-keeping.
         </p>
@@ -43,7 +43,7 @@ export function ExportTab({
             <select
               value={exportType}
               onChange={(e) => setExportType(e.target.value as typeof exportType)}
-              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               <option value="deliveries">Deliveries</option>
               <option value="patrons">Patron Records</option>
@@ -78,7 +78,7 @@ export function ExportTab({
                 type="date"
                 value={exportStart}
                 onChange={(e) => setExportStart(e.target.value)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
             <div>
@@ -87,12 +87,12 @@ export function ExportTab({
                 type="date"
                 value={exportEnd}
                 onChange={(e) => setExportEnd(e.target.value)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
           </div>
 
-          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-earth-800 dark:text-lsc-orange-light">
+          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-800 dark:text-lsc-orange-light">
             <strong>Privacy Note:</strong> Exported data contains personally identifiable information. Handle securely and in accordance with library privacy policies.
           </div>
 
@@ -101,7 +101,7 @@ export function ExportTab({
             disabled={isPending}
             className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
           >
-            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
             Export {exportType.charAt(0).toUpperCase() + exportType.slice(1)} as {exportFormat.toUpperCase()}
           </button>
         </div>

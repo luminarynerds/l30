@@ -304,7 +304,7 @@ export function EndOfShiftChecklist() {
                     <span className="text-lg">{config.emoji}</span>
                   </div>
                   <div>
-                    <h3 className="font-semibold">{config.label}</h3>
+                    <h3 className="font-serif font-semibold">{config.label}</h3>
                     <p className="text-sm text-muted-foreground">
                       {items?.filter((i: ChecklistItem) => i.status === 'completed').length}/{items?.length} done
                     </p>
@@ -342,7 +342,7 @@ export function EndOfShiftChecklist() {
                           {item.status === 'completed' ? (
                             <CheckCircle2 className="w-6 h-6 text-green-600" />
                           ) : (
-                            <Circle className="w-6 h-6 text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300" />
+                            <Circle className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300" />
                           )}
                         </button>
                       </div>
@@ -475,7 +475,7 @@ export function EndOfShiftChecklist() {
 
       {/* Permission to leave */}
       {session.is_completed && (
-        <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
+        <Alert className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700">
           <Heart className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" />
           <AlertDescription className="text-earth-900 dark:text-lsc-orange-light/80">
             <strong>{t('components.staff.endOfShiftChecklist.permissionToLeaveOnTime')}</strong> You've completed your end-of-shift

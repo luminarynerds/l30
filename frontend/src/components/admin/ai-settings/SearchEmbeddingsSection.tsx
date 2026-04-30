@@ -251,7 +251,7 @@ function ManageTab() {
   if (healthLoading || statsLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -262,14 +262,14 @@ function ManageTab() {
       <div className="flex items-center justify-end gap-2">
         <Link
           to="/catalog/search"
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-xl hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/30 transition-colors"
         >
           <ArrowRight className="w-4 h-4" />
           Go to Search UI
         </Link>
         <button
           onClick={handleRefreshAll}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 rounded-xl hover:border-earth-300 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl hover:border-lsc-border transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -303,23 +303,23 @@ function ManageTab() {
       >
         {health && (
           <div className="space-y-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300">{health.message}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{health.message}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Status</p>
-                <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 capitalize mt-0.5">{health.status}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Status</p>
+                <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream capitalize mt-0.5">{health.status}</p>
               </div>
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Embeddings Available</p>
-                <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 tabular-nums mt-0.5">{health.embeddings_available.toLocaleString()}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Embeddings Available</p>
+                <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream tabular-nums mt-0.5">{health.embeddings_available.toLocaleString()}</p>
               </div>
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Minimum Required</p>
-                <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 tabular-nums mt-0.5">{health.minimum_embeddings_required}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minimum Required</p>
+                <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream tabular-nums mt-0.5">{health.minimum_embeddings_required}</p>
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide mb-2">Feature Readiness</h4>
+              <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">Feature Readiness</h4>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {Object.entries(health.features).map(([feature, ready]) => (
                   <div
@@ -327,7 +327,7 @@ function ManageTab() {
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${
                       ready
                         ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                        : 'bg-earth-50 dark:bg-earth-700/50 text-earth-600 dark:text-earth-300'
+                        : 'bg-earth-50 dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   >
                     {ready ? <CheckCircle className="w-3 h-3 flex-shrink-0" /> : <XCircle className="w-3 h-3 flex-shrink-0" />}
@@ -358,32 +358,32 @@ function ManageTab() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-earth-600 dark:text-earth-300">Coverage</span>
-                <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">{stats.embedding_coverage_percent}%</span>
+                <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Coverage</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">{stats.embedding_coverage_percent}%</span>
               </div>
               <div className="w-full bg-earth-100 dark:bg-earth-700 rounded-full h-3 overflow-hidden">
-                <div className="h-3 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-700" style={{ width: `${stats.embedding_coverage_percent}%` }} />
+                <div className="h-3 rounded-full bg-gradient-to-r from-lsc-orange to-purple-500 transition-all duration-700" style={{ width: `${stats.embedding_coverage_percent}%` }} />
               </div>
             </div>
             <div className="grid md:grid-cols-3 gap-3">
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Author Embeddings</p>
-                <p className="font-semibold text-earth-900 dark:text-earth-100 tabular-nums">{stats.author_embeddings_count.toLocaleString()}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Author Embeddings</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream tabular-nums">{stats.author_embeddings_count.toLocaleString()}</p>
               </div>
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Embedding Model</p>
-                <p className="font-semibold text-earth-900 dark:text-earth-100 font-mono text-sm">{stats.embedding_model}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Embedding Model</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream font-mono text-sm">{stats.embedding_model}</p>
               </div>
               <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Last Generated</p>
-                <p className="font-semibold text-earth-900 dark:text-earth-100 text-sm">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Last Generated</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
                   {stats.last_embedding_generated_at ? new Date(stats.last_embedding_generated_at).toLocaleString() : 'Never'}
                 </p>
               </div>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSemanticSearch.noEmbeddingStatisticsAvailableYet')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminSemanticSearch.noEmbeddingStatisticsAvailableYet')}</p>
         )}
       </AccordionSection>
 
@@ -391,43 +391,43 @@ function ManageTab() {
       <AccordionSection
         id="generation"
         title="Batch Embedding Generation"
-        icon={<Zap className="h-5 w-5 text-indigo-500" />}
+        icon={<Zap className="h-5 w-5 text-lsc-orange" />}
         expanded={expandedSections.includes('generation')}
         onToggle={() => toggleSection('generation')}
       >
         <div className="space-y-5">
-          <p className="text-sm text-earth-600 dark:text-earth-300">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Generate vector embeddings for catalog items. Runs in the background using batched API calls.
             Estimated cost: <span className="font-mono">~$0.02 per 1M tokens</span> (text-embedding-3-small).
           </p>
 
           <div>
-            <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-3">Select Entity Types</h4>
+            <h4 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Select Entity Types</h4>
             <div className="grid gap-3">
               {ENTITY_TYPES.map((et) => (
                 <label
                   key={et.id}
                   className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${
                     selectedEntityTypes.includes(et.id)
-                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-700'
-                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600'
+                      ? 'border-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20 dark:border-lsc-orange/30'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-border dark:hover:border-earth-600'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={selectedEntityTypes.includes(et.id)}
                     onChange={() => toggleEntityType(et.id)}
-                    className="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500 rounded"
+                    className="mt-0.5 w-4 h-4 text-lsc-orange focus:ring-lsc-orange rounded"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-earth-900 dark:text-earth-100">{et.label}</span>
+                      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{et.label}</span>
                       {et.recommended && (
-                        <span className="px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs rounded">Recommended</span>
+                        <span className="px-1.5 py-0.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs rounded">Recommended</span>
                       )}
                     </div>
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{et.description}</p>
-                    <p className="text-xs font-mono text-earth-600 dark:text-earth-300 mt-1">{et.id}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{et.description}</p>
+                    <p className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{et.id}</p>
                   </div>
                 </label>
               ))}
@@ -436,39 +436,39 @@ function ManageTab() {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Batch Size</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Batch Size</label>
               <input
                 type="number"
                 value={batchSize}
                 onChange={(e) => setBatchSize(parseInt(e.target.value) || 100)}
                 min={10}
                 max={500}
-                className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Options</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Options</label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={skipExisting}
                   onChange={(e) => setSkipExisting(e.target.checked)}
-                  className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 rounded"
+                  className="w-4 h-4 text-lsc-orange focus:ring-lsc-orange rounded"
                 />
-                <span className="text-sm text-earth-700 dark:text-earth-200">Skip already-embedded items</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Skip already-embedded items</span>
               </label>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 ml-6">Recommended -- only generates embeddings for new items</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 ml-6">Recommended -- only generates embeddings for new items</p>
             </div>
           </div>
 
           <button
             onClick={handleGenerate}
             disabled={generateMutation.isPending || selectedEntityTypes.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
           >
             {generateMutation.isPending ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Starting...</>
+              <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Starting...</>
             ) : (
               <><Play className="w-4 h-4" /> Start Embedding Generation</>
             )}
@@ -492,7 +492,7 @@ function ManageTab() {
         onToggle={() => toggleSection('progress')}
       >
         <div className="space-y-3">
-          <p className="text-sm text-earth-600 dark:text-earth-300">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Real-time progress for each embedding entity type. Auto-refreshes every 30 seconds (every 3 seconds when running).
           </p>
           {ENTITY_TYPES.map((et) => (
@@ -517,7 +517,7 @@ function ManageTab() {
         onToggle={() => toggleSection('documents')}
       >
         <div className="space-y-6">
-          <p className="text-sm text-earth-600 dark:text-earth-300">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Upload newsletters, annual reports, and other library content for semantic search.
             PDFs are automatically text-extracted and chunked. Embeddings are generated in the background.
           </p>
@@ -532,10 +532,10 @@ function ManageTab() {
             </div>
           )}
 
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 space-y-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <Upload className="w-5 h-5 text-teal-500 flex-shrink-0" />
-              <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Upload Document</h4>
+              <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Upload Document</h4>
             </div>
 
             <div className="flex gap-2">
@@ -544,7 +544,7 @@ function ManageTab() {
                 className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${
                   uploadMode === 'pdf'
                     ? 'bg-teal-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 PDF Upload
@@ -554,7 +554,7 @@ function ManageTab() {
                 className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${
                   uploadMode === 'text'
                     ? 'bg-teal-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 Paste Text
@@ -563,21 +563,21 @@ function ManageTab() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
                 <input
                   type="text"
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
                   placeholder={t('placeholder.adminSemanticSearch.fall2024Newsletter')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Type</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Document Type</label>
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   {DOCUMENT_TYPES.map((dt) => (
                     <option key={dt.value} value={dt.value}>{dt.label}</option>
@@ -588,56 +588,56 @@ function ManageTab() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Publish Date</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publish Date</label>
                 <input
                   type="date"
                   value={docPublishDate}
                   onChange={(e) => setDocPublishDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Tags (comma-separated)</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Tags (comma-separated)</label>
                 <input
                   type="text"
                   value={docTags}
                   onChange={(e) => setDocTags(e.target.value)}
                   placeholder={t('placeholder.adminSemanticSearch.summerReadingStaffPicks')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description (optional)</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description (optional)</label>
               <input
                 type="text"
                 value={docDescription}
                 onChange={(e) => setDocDescription(e.target.value)}
                 placeholder={t('admin.adminSemanticSearch.quarterlyNewsletterWithStaffPicks')}
-                className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
               />
             </div>
 
             {uploadMode === 'pdf' ? (
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">PDF File</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">PDF File</label>
                 <input
                   id="doc-pdf-input"
                   type="file"
                   accept=".pdf"
-                  className="w-full text-sm text-earth-600 dark:text-earth-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-teal-50 dark:file:bg-teal-900/30 file:text-teal-700 dark:file:text-teal-300 hover:file:bg-teal-100"
+                  className="w-full text-sm text-lsc-dark/70 dark:text-lsc-cream/70 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-teal-50 dark:file:bg-teal-900/30 file:text-teal-700 dark:file:text-teal-300 hover:file:bg-teal-100"
                 />
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Text Content</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Text Content</label>
                 <textarea
                   value={docTextContent}
                   onChange={(e) => setDocTextContent(e.target.value)}
                   rows={6}
                   placeholder={t('admin.adminSemanticSearch.pasteTheNewsletterOrReport')}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm font-mono"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
                 />
               </div>
             )}
@@ -648,7 +648,7 @@ function ManageTab() {
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
             >
               {(uploadPdfMutation.isPending || uploadTextMutation.isPending) ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
+                <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Processing...</>
               ) : (
                 <><Upload className="w-4 h-4" /> Upload &amp; Index</>
               )}
@@ -656,9 +656,9 @@ function ManageTab() {
           </div>
 
           {docList && docList.documents.length > 0 && (
-            <div className="border border-earth-200 dark:border-earth-700 rounded-xl overflow-hidden">
-              <div className="px-4 py-3 bg-earth-50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
-                <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Uploaded Documents ({docList.total})</h4>
+            <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+              <div className="px-4 py-3 bg-earth-50 dark:bg-earth-700/50 border-b border-lsc-border dark:border-earth-700">
+                <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Uploaded Documents ({docList.total})</h4>
               </div>
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {docList.documents.map((doc) => (
@@ -666,12 +666,12 @@ function ManageTab() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-teal-500 flex-shrink-0" />
-                        <span className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={doc.title}>{doc.title}</span>
-                        <span className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded">
+                        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={doc.title}>{doc.title}</span>
+                        <span className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs rounded">
                           {doc.document_type.replace(/_/g, ' ')}
                         </span>
                       </div>
-                      <div className="text-xs text-earth-600 dark:text-earth-300 mt-0.5 flex items-center gap-3">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 flex items-center gap-3">
                         <span>{doc.chunk_count} chunks</span>
                         {doc.page_count && <span>{doc.page_count} pages</span>}
                         {doc.publish_date && <span>{new Date(doc.publish_date).toLocaleDateString()}</span>}
@@ -703,26 +703,26 @@ function ManageTab() {
         onToggle={() => toggleSection('discovery')}
       >
         <div className="space-y-6">
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
             <div className="flex items-start gap-3 mb-3">
               <Gem className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Recalculate Hidden Gem Scores</h4>
-                <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+                <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Recalculate Hidden Gem Scores</h4>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                   Updates gem scores based on semantic similarity to popular books and current checkout counts. Run weekly or after new items are cataloged.
                 </p>
-                <p className="text-xs font-mono text-earth-600 dark:text-earth-300 mt-1">
+                <p className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   gem_score = avg_similarity / (1 + log(circulation + 1))
                 </p>
               </div>
             </div>
             <div className="flex items-end gap-3">
               <div className="flex-1">
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Source Collection (optional)</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Source Collection (optional)</label>
                 <select
                   value={gemSource}
                   onChange={(e) => setGemSource(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   <option value="">All Collections</option>
                   <option value="local">Library Catalog</option>
@@ -734,32 +734,32 @@ function ManageTab() {
                 disabled={gemMutation.isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
               >
-                {gemMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {gemMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Recalculate
               </button>
             </div>
           </div>
 
-          <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
             <div className="flex items-start gap-3 mb-3">
               <Users className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Rebuild Author Embeddings</h4>
-                <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+                <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Rebuild Author Embeddings</h4>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                   Rebuilds author vector embeddings from individual book embeddings using centroid aggregation. Run after bulk embedding generation completes.
                 </p>
               </div>
             </div>
             <div className="flex items-end gap-3">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Batch Size</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Batch Size</label>
                 <input
                   type="number"
                   value={authorBatchSize}
                   onChange={(e) => setAuthorBatchSize(parseInt(e.target.value) || 100)}
                   min={10}
                   max={500}
-                  className="w-32 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  className="w-32 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 />
               </div>
               <button
@@ -767,7 +767,7 @@ function ManageTab() {
                 disabled={authorMutation.isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
               >
-                {authorMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {authorMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Rebuild Authors
               </button>
             </div>
@@ -782,9 +782,9 @@ function ManageTab() {
       </AccordionSection>
 
       {/* Footer */}
-      <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
+      <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span>{t('admin.adminSemanticSearch.poweredByPgvectorHnswIndex')}</span>
-        <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+        <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300">
           <ArrowRight className="w-3 h-3" />
           Test in Search UI
         </Link>
@@ -819,7 +819,7 @@ function ConfigTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -857,7 +857,7 @@ function ConfigTab() {
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm"
         >
           {saving ? (
-            <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</>
+            <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Saving...</>
           ) : (
             'Save Configuration'
           )}

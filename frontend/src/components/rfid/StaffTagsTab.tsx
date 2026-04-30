@@ -15,7 +15,7 @@ export function StaffTagsTab({ tags, onProgramNew, onToggleSecurity }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Tags</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Tags</h2>
         <button onClick={onProgramNew} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
           <Plus className="w-4 h-4" />Program New Tag
         </button>
@@ -28,11 +28,11 @@ export function StaffTagsTab({ tags, onProgramNew, onToggleSecurity }: Props) {
           <table className="w-full">
             <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Tag ID</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Item</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Security</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Last Read</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Tag ID</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Item</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Security</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Last Read</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">

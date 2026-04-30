@@ -48,7 +48,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
     <div>
       {/* Submit New Job */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
           Submit a New Print Job
         </h3>
 
@@ -108,7 +108,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
                     {jobFile.name}
                   </span>
                 ) : (
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Click to upload or drag and drop
                   </span>
                 )}
@@ -142,7 +142,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
           >
             {submitJobMutation.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 Submitting...
               </>
             ) : (
@@ -157,13 +157,13 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
 
       {/* My Jobs List */}
       <div>
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
           Your Print Jobs
         </h3>
         {jobsLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading jobs...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading jobs...</p>
           </div>
         ) : myJobsData?.items && myJobsData.items.length > 0 ? (
           <div className="space-y-3">
@@ -177,19 +177,19 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
                     <h4 className="font-medium text-lsc-dark dark:text-earth-50">
                       {job.job_number}
                     </h4>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {job.resource_name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   {getJobStatusBadge(job.status)}
                 </div>
                 {job.notes && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                     Notes: {job.notes}
                   </p>
                 )}
                 {job.estimated_cost && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     Estimated cost: ${Number(job.estimated_cost).toFixed(2)}
                   </p>
                 )}
@@ -207,7 +207,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No print jobs yet. Submit a job above to get started!
             </p>
           </div>

@@ -196,13 +196,13 @@ export default function AdminLegalPage(): React.ReactElement {
           <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className={`${stat.color} mb-2`}>{stat.icon}</div>
             <p className="text-2xl font-bold text-lsc-dark dark:text-earth-50">{stat.value}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stat.label}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
           </div>
         ))}
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
           <button
             onClick={() => { setActiveTab('clinics'); setShowClinicModal(true) }}
@@ -237,7 +237,7 @@ export default function AdminLegalPage(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
+          <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
           <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-orange hover:underline">View all</button>
         </div>
         {clinicsLoading ? (
@@ -250,7 +250,7 @@ export default function AdminLegalPage(): React.ReactElement {
               <div key={clinic.id} className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-900/50 rounded-lg">
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{clinic.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
                   {clinic.is_virtual ? 'Virtual' : 'In-Person'}
@@ -259,7 +259,7 @@ export default function AdminLegalPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4 text-center">{t('admin.adminLegal.noClinicsScheduledYet')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-4 text-center">{t('admin.adminLegal.noClinicsScheduledYet')}</p>
         )}
       </div>
 
@@ -281,7 +281,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderClinics = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
         <button
           onClick={() => setShowClinicModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -305,11 +305,11 @@ export default function AdminLegalPage(): React.ReactElement {
                     {clinic.is_virtual && (
                       <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">Virtual</span>
                     )}
-                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {clinic.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(clinic.date)}</span>
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{clinic.start_time} - {clinic.end_time}</span>
                     {clinic.location_name && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{clinic.location_name}</span>}
@@ -320,7 +320,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => navigate(`/staff/admin/legal/clinics/${clinic.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button onClick={() => navigate(`/staff/admin/legal/clinics/${clinic.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -332,7 +332,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No clinics scheduled</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.scheduleTheFirstLegalAid')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminLegal.scheduleTheFirstLegalAid')}</p>
         </div>
       )}
     </div>
@@ -341,7 +341,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderProviders = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/providers/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -351,7 +351,7 @@ export default function AdminLegalPage(): React.ReactElement {
         </button>
       </div>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <input
           type="text"
           placeholder={t('placeholder.adminLegal.searchProviders')}
@@ -375,14 +375,14 @@ export default function AdminLegalPage(): React.ReactElement {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{provider.name}</h3>
-                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">{provider.provider_type}</span>
+                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">{provider.provider_type}</span>
                     {provider.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {provider.city && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{provider.city}, {provider.state}</span>}
                     {provider.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{provider.phone}</span>}
                     {provider.virtual_services && <span className="flex items-center gap-1"><Globe className="w-3 h-3" />Virtual Services</span>}
@@ -390,7 +390,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => navigate(`/staff/admin/legal/providers/${provider.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button onClick={() => navigate(`/staff/admin/legal/providers/${provider.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -402,7 +402,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <Users className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No providers listed</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addLegalAidOrganizationsTo')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminLegal.addLegalAidOrganizationsTo')}</p>
         </div>
       )}
     </div>
@@ -411,7 +411,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderForms = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/forms/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -421,7 +421,7 @@ export default function AdminLegalPage(): React.ReactElement {
         </button>
       </div>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <input
           type="text"
           placeholder={t('admin.adminLegal.searchFormsByTitleOr')}
@@ -440,12 +440,12 @@ export default function AdminLegalPage(): React.ReactElement {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-lsc-border dark:border-earth-700">
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Form</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Number</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Jurisdiction</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Difficulty</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Status</th>
-                <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Actions</th>
+                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Form</th>
+                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Number</th>
+                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Jurisdiction</th>
+                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Difficulty</th>
+                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+                <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -455,20 +455,20 @@ export default function AdminLegalPage(): React.ReactElement {
                     <p className="font-medium text-lsc-dark dark:text-earth-50">{form.plain_language_title || form.title}</p>
                     {form.topic_name && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{form.topic_name}</p>}
                   </td>
-                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/80 font-mono text-xs">{form.form_number || '-'}</td>
-                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{form.jurisdiction}</td>
+                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{form.form_number || '-'}</td>
+                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{form.jurisdiction}</td>
                   <td className="py-3 px-3">
                     <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'}`}>
                       {form.difficulty_level}
                     </span>
                   </td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {form.status}
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editForm')}>
+                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editForm')}>
                       <Edit className="w-4 h-4" />
                     </button>
                   </td>
@@ -481,7 +481,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noFormsInLibrary')}</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.uploadLegalFormsForPatrons')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminLegal.uploadLegalFormsForPatrons')}</p>
         </div>
       )}
     </div>
@@ -490,7 +490,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderGuides = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
         <button
           onClick={() => setShowGuideModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -517,14 +517,14 @@ export default function AdminLegalPage(): React.ReactElement {
                     {guide.is_published ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Published</span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 rounded text-xs">Draft</span>
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">Draft</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {guide.topic_name && <span>{guide.topic_name}</span>}
                     <span>Level: {guide.reading_level}</span>
                   </div>
-                  {guide.summary && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2" title={guide.summary}>{guide.summary}</p>}
+                  {guide.summary && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={guide.summary}>{guide.summary}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   {!guide.is_published && (
@@ -536,7 +536,7 @@ export default function AdminLegalPage(): React.ReactElement {
                       Publish
                     </button>
                   )}
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editGuide')}>
+                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editGuide')}>
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -548,7 +548,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <BookOpen className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No guides created</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.createPlainLanguageLegalGuides')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminLegal.createPlainLanguageLegalGuides')}</p>
         </div>
       )}
     </div>
@@ -557,7 +557,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderCourts = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
+        <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/courts/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
@@ -578,21 +578,21 @@ export default function AdminLegalPage(): React.ReactElement {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{court.name}</h3>
-                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">{court.court_type}</span>
+                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">{court.court_type}</span>
                     {court.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{court.city}, {court.state}</span>
                     {court.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{court.phone}</span>}
                     {court.has_self_help_center && <span className="text-lsc-orange dark:text-lsc-orange-light">Self-Help Center</span>}
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
-                <button onClick={() => navigate(`/staff/admin/legal/courts/${court.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editCourt')}>
+                <button onClick={() => navigate(`/staff/admin/legal/courts/${court.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editCourt')}>
                   <Edit className="w-4 h-4" />
                 </button>
               </div>
@@ -603,7 +603,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <MapPin className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noCourtsInDirectory')}</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addCourtLocationsToHelp')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('admin.adminLegal.addCourtLocationsToHelp')}</p>
         </div>
       )}
     </div>
@@ -636,7 +636,7 @@ export default function AdminLegalPage(): React.ReactElement {
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
                   activeTab === tab.id
                     ? 'bg-lsc-orange text-white'
-                    : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
                 }`}
               >
                 {tab.icon}
@@ -654,7 +654,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
                     activeTab === tab.id
                       ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700'
                   }`}
                 >
                   {tab.icon}

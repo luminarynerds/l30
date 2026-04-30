@@ -24,10 +24,10 @@ export function ListsView({
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <List className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No Staff Picks Lists
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Create your first curated reading list for patrons
         </p>
         <button
@@ -53,7 +53,7 @@ export function ListsView({
               <div className="flex items-center gap-3 mb-2">
                 {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                 <h3
-                  className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                   onClick={() => onLoadDetail(list.id)}
                 >
                   {list.title}
@@ -70,7 +70,7 @@ export function ListsView({
                     Published
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs font-medium rounded-full">
+                  <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-full">
                     <EyeOff className="w-3 h-3" />
                     Draft
                   </span>

@@ -86,7 +86,7 @@ function RatingDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Return Book
@@ -139,7 +139,7 @@ function RatingDialog({
           </button>
           <button
             onClick={onCancel}
-            className="px-4 py-2.5 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-750"
+            className="px-4 py-2.5 border border-lsc-border dark:border-earth-600 rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-750"
           >
             Cancel
           </button>
@@ -174,7 +174,7 @@ function BookCard({
     : `/indie/book/${book.data.ebook_id}`
 
   return (
-    <div className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       {/* Cover */}
       <div className="w-16 h-24 bg-lsc-cream dark:bg-earth-700 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
         {coverUrl && !coverFailed ? (
@@ -258,7 +258,7 @@ function BookCard({
         <button
           onClick={() => onReturn(book)}
           disabled={isReturning}
-          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
+          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
         >
           <RotateCcw className="w-3 h-3" /> Return
         </button>
@@ -271,7 +271,7 @@ function BookCard({
 
 function VaultCardRow({ card }: { card: VaultCard }) {
   return (
-    <div className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="w-10 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex items-center justify-center flex-shrink-0">
         <CreditCard className="w-5 h-5 text-lsc-orange" />
       </div>
@@ -300,7 +300,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
 // ── Main Page ─────────────────────────────────────────────────
 
 // eslint-disable-next-line complexity
-export default function MyBooksPage(): React.ReactElement {
+export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<'all' | 'metislib' | 'indie'>('all')
@@ -413,7 +413,7 @@ export default function MyBooksPage(): React.ReactElement {
     : ''
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className={embedded ? undefined : "max-w-3xl mx-auto px-4 py-8"}>
       {/* Rating dialog */}
       {returningBook && (
         <RatingDialog
@@ -423,7 +423,8 @@ export default function MyBooksPage(): React.ReactElement {
         />
       )}
 
-      {/* Header */}
+      {/* Header - hidden when embedded in AccountPage */}
+      {!embedded && (<>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Library className="w-7 h-7 text-lsc-orange" />
@@ -445,6 +446,7 @@ export default function MyBooksPage(): React.ReactElement {
           <Link to="/indie" className="text-sm text-lsc-orange hover:underline">Browse indie</Link>
         </div>
       </div>
+      </>)}
 
       {/* Filter tabs */}
       {!isLoading && totalCount > 0 && (metislibCount > 0 && indieCount > 0) && (
@@ -473,7 +475,7 @@ export default function MyBooksPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
         </div>
       )}
 

@@ -31,7 +31,7 @@ export function ComposeResponseModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-lsc-orange" />
             Compose Response
           </h2>
@@ -82,7 +82,7 @@ export function ComposeResponseModal({
               maxLength={2000}
               required
               placeholder={t('staffReviewResponses.writeAThoughtfulResponseTo')}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
               <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">

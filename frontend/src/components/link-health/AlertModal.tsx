@@ -18,7 +18,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
           <button onClick={onClose} className="p-1">
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
@@ -46,7 +46,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
               value={alertNotes}
               onChange={(e) => onNotesChange(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               placeholder={t('admin.adminLinkHealth.addNotesAboutThisAlert')}
             />
           </div>

@@ -99,7 +99,7 @@ export function CollectionTab({ token, dateRange }: Props) {
       <div className="grid md:grid-cols-2 gap-6">
         {/* Usage by Category */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             Usage by Category
           </h3>
@@ -126,7 +126,7 @@ export function CollectionTab({ token, dateRange }: Props) {
 
         {/* Turnover by Category */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             Turnover Rate by Category
           </h3>
@@ -144,7 +144,7 @@ export function CollectionTab({ token, dateRange }: Props) {
 
       {/* Category Details Table */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
           Collection Details by Category
         </h3>

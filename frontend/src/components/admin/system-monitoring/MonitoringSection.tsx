@@ -188,7 +188,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
       case 'healthy': return 'text-green-600 dark:text-green-400'
       case 'degraded': return 'text-amber-600 dark:text-amber-400'
       case 'unhealthy': return 'text-red-600 dark:text-red-400'
-      default: return 'text-earth-600 dark:text-earth-300'
+      default: return 'text-lsc-dark/70 dark:text-lsc-cream/70'
     }
   }
 
@@ -197,7 +197,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
       case 'critical': return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
       case 'high': return 'text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30'
       case 'medium': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
-      default: return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+      default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
 
@@ -317,12 +317,12 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'privacy' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Privacy Alerts (Last 24 Hours)</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Privacy Alerts (Last 24 Hours)</h3>
               </div>
               {privacyAlerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No privacy alerts</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No privacy alerts</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -361,12 +361,12 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'moderation' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Moderation Queue Alerts</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Moderation Queue Alerts</h3>
               </div>
               {moderationAlerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No moderation alerts</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No moderation alerts</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -391,12 +391,12 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           {activeTab === 'settings' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Alert Thresholds</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Alert Thresholds</h3>
               </div>
               {thresholds.length === 0 ? (
                 <div className="p-8 text-center">
                   <Settings className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No thresholds configured</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No thresholds configured</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -410,7 +410,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                         <div className={`px-2 py-1 text-xs font-medium rounded-full ${
                           threshold.enabled
                             ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                            : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                            : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                         }`}>
                           {threshold.enabled ? 'Enabled' : 'Disabled'}
                         </div>

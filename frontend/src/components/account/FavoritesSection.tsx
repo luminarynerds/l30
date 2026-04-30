@@ -45,13 +45,13 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           My Favorites
         </h2>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -72,11 +72,11 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
           {favorites.map((favorite) => (
             <div
               key={favorite.id}
-              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
                     {favorite.catalog_item.title}
                   </h3>
                   {favorite.catalog_item.author && (

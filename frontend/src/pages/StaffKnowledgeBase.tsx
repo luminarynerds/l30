@@ -82,16 +82,16 @@ export default function StaffKnowledgeBase() {
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
               <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
               <div>
-                <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Staff Knowledge Base
                 </h1>
-                <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                   Policies, procedures, how-tos, and answers all in one place
                 </p>
               </div>
@@ -103,7 +103,7 @@ export default function StaffKnowledgeBase() {
                 {stats.unansweredQuestions > 0 && (
                   <button
                     onClick={() => setActiveTab('qa')}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:hover:bg-earth-800/30 transition"
+                    className="flex items-center gap-2 px-3 py-1.5 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:hover:bg-earth-800/30 transition"
                   >
                     <MessageSquare className="w-4 h-4" />
                     {stats.unansweredQuestions} unanswered
@@ -134,7 +134,7 @@ export default function StaffKnowledgeBase() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-10">
+      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4">
           <nav className="flex overflow-x-auto gap-1" aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}>
             {tabs.map(tab => {
@@ -151,7 +151,7 @@ export default function StaffKnowledgeBase() {
                   className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-earth-300 dark:hover:border-earth-600'
+                      : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-lsc-border dark:hover:border-earth-600'
                   }`}
                   aria-current={activeTab === tab.id ? 'page' : undefined}
                 >

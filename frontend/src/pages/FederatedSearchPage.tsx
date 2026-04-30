@@ -75,11 +75,11 @@ export default function FederatedSearchPage() {
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-3 mb-3">
           <Library className="w-8 h-8 text-lsc-orange" />
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('catalog.federatedSearch.title', 'Search Partner Libraries')}
           </h1>
         </div>
-        <p className="text-earth-600 dark:text-earth-300 max-w-2xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           {t(
             'catalog.federatedSearch.subtitle',
             "Search our catalog and partner libraries simultaneously. Can't find it here? Request it via Interlibrary Loan."
@@ -129,7 +129,7 @@ export default function FederatedSearchPage() {
       {state.results.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('catalog.federatedSearch.resultCount', {
                 count: state.total,
                 defaultValue: `${state.total} results found`,
@@ -176,17 +176,17 @@ export default function FederatedSearchPage() {
               <button
                 onClick={() => setPage(state.page - 1)}
                 disabled={state.page <= 1}
-                className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-sm disabled:opacity-50"
+                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
               >
                 Previous
               </button>
-              <span className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300">
+              <span className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Page {state.page}
               </span>
               <button
                 onClick={() => setPage(state.page + 1)}
                 disabled={state.results.length < 20}
-                className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-sm disabled:opacity-50"
+                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
               >
                 Next
               </button>
@@ -199,7 +199,7 @@ export default function FederatedSearchPage() {
       {!isLoading && state.status === 'success' && state.results.length === 0 && (
         <div className="text-center py-12">
           <Search className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-earth-700 dark:text-earth-300 mb-2">
+          <h3 className="text-lg font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {t('catalog.federatedSearch.noResults', 'No results found')}
           </h3>
           <p className="text-earth-600 dark:text-earth-400">
@@ -221,12 +221,12 @@ export default function FederatedSearchPage() {
         >
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
-            className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-lg"
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-semibold mb-2">{selectedResult.title}</h3>
+            <h3 className="font-serif text-lg font-semibold mb-2">{selectedResult.title}</h3>
             {selectedResult.author && (
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 by {selectedResult.author}
               </p>
             )}
@@ -236,7 +236,7 @@ export default function FederatedSearchPage() {
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setSelectedResult(null)}
-                className="px-4 py-2 text-sm rounded-lg border border-earth-300 dark:border-earth-600"
+                className="px-4 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600"
               >
                 Cancel
               </button>

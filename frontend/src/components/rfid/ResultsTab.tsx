@@ -25,7 +25,7 @@ export function ResultsTab({
     <div className="space-y-6">
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Tag className="w-4 h-4" />Scan Results ({scanResults.length})
           </h3>
           <button onClick={onClearScanResults} className="text-sm text-red-600 hover:underline">Clear</button>
@@ -37,11 +37,11 @@ export function ResultsTab({
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Tag ID</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Item</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Signal</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Time</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Tag ID</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Item</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Signal</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Time</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -57,7 +57,7 @@ export function ResultsTab({
                         {result.is_registered ? (
                           <span className="px-1.5 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Registered</span>
                         ) : (
-                          <span className="px-1.5 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded">Unknown</span>
+                          <span className="px-1.5 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">Unknown</span>
                         )}
                         {result.is_misplaced && (
                           <span className="px-1.5 py-0.5 text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded">Misplaced</span>
@@ -76,7 +76,7 @@ export function ResultsTab({
 
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Settings className="w-4 h-4" />Status Changes ({statusChanges.length})
           </h3>
           <button onClick={onClearStatusChanges} className="text-sm text-red-600 hover:underline">Clear</button>
@@ -107,7 +107,7 @@ export function ResultsTab({
       {createdTags.length > 0 && (
         <div>
           <div className="flex justify-between items-center mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Tag className="w-4 h-4" />Created Test Tags ({createdTags.length})
             </h3>
             <button onClick={onClearCreatedTags} className="text-sm text-red-600 hover:underline">Clear</button>

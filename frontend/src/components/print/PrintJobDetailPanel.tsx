@@ -67,7 +67,7 @@ export default function PrintJobDetailPanel({
   if (!job) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`}
       >
         <p className="text-lg font-semibold">No job selected</p>
         <p className="text-sm">{t('components.print.printJobDetailPanel.selectAJobFromThe')}</p>
@@ -84,11 +84,11 @@ export default function PrintJobDetailPanel({
     <div className={`flex flex-col h-full ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Job Details</h2>
+        <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100">Job Details</h2>
         {onClose && (
           <button
             onClick={onClose}
-            className="text-earth-600 dark:text-earth-300 hover:text-earth-800 dark:hover:text-earth-100 text-xl"
+            className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800 dark:hover:text-earth-100 text-xl"
           >
             ✕
           </button>
@@ -113,12 +113,12 @@ export default function PrintJobDetailPanel({
       <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-6 mb-6 flex-1 min-h-0 overflow-y-auto">
         {/* Status */}
         <div className="mb-6">
-          <p className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">Status</p>
+          <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Status</p>
           <PrintJobStatusBadge status={job.status} size="lg" />
         </div>
 
         {/* Release Code */}
-        <div className="mb-6 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <div className="mb-6 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
           <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">Release Code</p>
           <p className="font-mono text-2xl font-bold text-earth-900 dark:text-earth-200 text-center">
             {job.release_code}
@@ -130,36 +130,36 @@ export default function PrintJobDetailPanel({
 
         {/* Job Name */}
         <div className="mb-4">
-          <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Job Name</p>
+          <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Job Name</p>
           <p className="text-lg font-semibold text-earth-800 dark:text-earth-100">{job.job_name}</p>
         </div>
 
         {/* Pages and Copies */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div>
-            <p className="text-sm text-earth-600 dark:text-earth-300">Pages</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pages</p>
             <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{job.pages}</p>
           </div>
           <div>
-            <p className="text-sm text-earth-600 dark:text-earth-300">Copies</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Copies</p>
             <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{job.copies}</p>
           </div>
           <div>
-            <p className="text-sm text-earth-600 dark:text-earth-300">Total</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total</p>
             <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{totalPages}</p>
           </div>
         </div>
 
         {/* Cost */}
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 mb-4">
-          <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Total Cost</p>
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 mb-4">
+          <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Cost</p>
           <p className="text-3xl font-bold text-green-700 dark:text-green-300">
             ${job.cost.toFixed(2)}
           </p>
         </div>
 
         {/* Timestamps */}
-        <div className="text-xs text-earth-600 dark:text-earth-300 space-y-2">
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-2">
           <div>
             <p className="font-medium">Created:</p>
             <p>{new Date(job.created_at).toLocaleString()}</p>
@@ -186,7 +186,7 @@ export default function PrintJobDetailPanel({
         )}
 
         {isAlreadyReleased && (
-          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-center font-semibold">
+          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-center font-semibold">
             Job already released
           </div>
         )}

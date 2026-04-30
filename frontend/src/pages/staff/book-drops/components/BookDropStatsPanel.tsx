@@ -26,7 +26,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
             type="date"
             value={dateRange.start}
             onChange={(e) => onDateRangeChange({ ...dateRange, start: e.target.value })}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -35,7 +35,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
             type="date"
             value={dateRange.end}
             onChange={(e) => onDateRangeChange({ ...dateRange, end: e.target.value })}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
         <button
@@ -98,7 +98,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
 
           {/* Check-in Sources */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Check-in Sources
             </h3>
             <div className="grid grid-cols-3 gap-4">
@@ -125,7 +125,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
 
           {/* Peak Info */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Peak Activity
             </h3>
             <div className="grid grid-cols-2 gap-6">
@@ -153,10 +153,10 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
           <BarChart3 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             No Statistics Available
           </h3>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Select a date range and click Update to view statistics
           </p>
         </div>

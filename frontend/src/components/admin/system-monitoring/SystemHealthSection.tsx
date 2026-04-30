@@ -97,7 +97,7 @@ const formatUptime = (seconds: number): string => {
 }
 
 const latencyColor = (ms: number | undefined): string => {
-  if (ms === undefined) return 'text-earth-600 dark:text-earth-300'
+  if (ms === undefined) return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   if (ms < 50) return 'text-green-600 dark:text-green-400'
   if (ms < 200) return 'text-amber-600 dark:text-amber-400'
   return 'text-red-600 dark:text-red-400'
@@ -127,11 +127,11 @@ function DependencyCard({
   children?: React.ReactNode
 }) {
   return (
-    <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         </div>
         <HealthChip
           status={toHealthStatus(check.status)}
@@ -218,7 +218,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
             <div className="px-4 sm:px-6 py-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-xl font-bold flex items-center gap-3">
+                  <h3 className="font-serif text-xl font-bold flex items-center gap-3">
                     <Activity className="w-6 h-6" aria-hidden="true" />
                     Dependency Health
                   </h3>
@@ -239,7 +239,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={refresh}
                     disabled={loading}
                     aria-label="Refresh health data now"
-                    className="p-2 rounded-lg bg-white/90 dark:bg-earth-800/40 hover:bg-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-white"
+                    className="p-2 rounded-lg bg-lsc-white/90 dark:bg-earth-800/40 hover:bg-lsc-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
                   >
                     <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
                   </button>
@@ -248,7 +248,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     onClick={() => setAutoRefresh(!autoRefresh)}
                     aria-pressed={autoRefresh}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      autoRefresh ? 'bg-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-white' : 'bg-white/20 hover:bg-white/30 text-white'
+                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
                     }`}
                   >
                     {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
@@ -354,11 +354,11 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
               {data.checks.cache && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <HardDrive className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Cache Status
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
                       <HealthChip
                         status={toHealthStatus(data.checks.cache.status)}
@@ -376,11 +376,11 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
               {data.checks.scheduler.jobs && data.checks.scheduler.jobs.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Scheduled Jobs ({data.checks.scheduler.jobs.length})
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
+                  <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm" aria-label={t('aria.adminSystemHealth.scheduledJobs')}>
                         <thead>
@@ -410,13 +410,13 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
               {data.checks.websockets.patron?.channel_subscriptions &&
                 Object.keys(data.checks.websockets.patron.channel_subscriptions).length > 0 && (
                   <div>
-                    <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                    <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                       <Wifi className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                       WebSocket Channel Subscriptions
                     </h2>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {Object.entries(data.checks.websockets.patron.channel_subscriptions).map(([ch, count]) => (
-                        <div key={ch} className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
+                        <div key={ch} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
                           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
                           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{count}</p>
                         </div>

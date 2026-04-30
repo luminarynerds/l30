@@ -101,7 +101,7 @@ export function AllDeliveriesTab({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
                   <th className="px-4 py-3"><span className="sr-only">Select</span></th>
                   <th className="px-4 py-3 font-medium">Patron</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -174,7 +174,7 @@ export function AllDeliveriesTab({
                         {delivery.status === 'items_selected' && (
                           <button
                             onClick={() => onUpdateStatus(delivery.id, 'packed')}
-                            className="px-2 py-1 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded"
+                            className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                           >
                             Pack
                           </button>
@@ -211,7 +211,7 @@ export function AllDeliveriesTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>No deliveries found</p>
           </div>

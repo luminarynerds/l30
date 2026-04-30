@@ -315,7 +315,7 @@ export default function EditPurchaseOrderModal({
       className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
       title="Lookup ISBN"
     >
-      {isbnLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+      {isbnLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
     </button>
   )
 
@@ -340,14 +340,14 @@ export default function EditPurchaseOrderModal({
             onClick={onClose}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
           >
-            <X className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
 
         <div className="p-6 space-y-6">
           {/* PO Metadata Section */}
           <div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="po-vendor-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
@@ -445,7 +445,7 @@ export default function EditPurchaseOrderModal({
           {/* Line Items Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Line Items</h3>
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Line Items</h3>
               <button
                 onClick={() => setShowAddItem(true)}
                 disabled={!isEditable || loading || showAddItem}
@@ -539,13 +539,13 @@ export default function EditPurchaseOrderModal({
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Author</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">ISBN</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Qty</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Price</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Author</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">ISBN</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Qty</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Price</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Total</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -618,10 +618,10 @@ export default function EditPurchaseOrderModal({
                     ) : (
                       <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
                         <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{item.title}</td>
-                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || '-'}</td>
-                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.isbn || '-'}</td>
-                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">{item.quantity}</td>
-                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">${Number(item.unit_price).toFixed(2)}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.author || '-'}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || '-'}</td>
+                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{item.quantity}</td>
+                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">${Number(item.unit_price).toFixed(2)}</td>
                         <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">
                           ${(item.quantity * Number(item.unit_price)).toFixed(2)}
                         </td>
@@ -649,7 +649,7 @@ export default function EditPurchaseOrderModal({
 
                   {purchaseOrder.items.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                         No line items yet. Click "Add Item" to get started.
                       </td>
                     </tr>
@@ -661,7 +661,7 @@ export default function EditPurchaseOrderModal({
             {/* Total */}
             <div className="mt-4 flex justify-end">
               <div className="text-right">
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Amount</div>
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Amount</div>
                 <div className="text-2xl font-bold text-lsc-orange">${Number(purchaseOrder.total_amount).toFixed(2)}</div>
               </div>
             </div>

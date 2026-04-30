@@ -79,9 +79,9 @@ export default function CareersPage(): React.ReactElement {
     >
 
       {/* Why Work Here */}
-      <section className="py-12 bg-white dark:bg-earth-800">
+      <section className="py-12 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Library className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -91,13 +91,13 @@ export default function CareersPage(): React.ReactElement {
                   Why Work at L/30 Community Library?
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                     We're not your grandmother's library — though your grandmother would love it here, and she might be using our genealogy DNA tools to find a cousin she didn't know about.
                   </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                     This is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, and privacy specialists.
                   </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                     We're hiring people who believe a library card is the most powerful tool in a community. People who can teach a teenager to evaluate AI outputs, help a retiree self-publish a memoir, guide a family through bankruptcy resources with dignity, and keep patron data safe while doing it all. If that sounds like you, keep reading.
                   </p>
                 </div>
@@ -113,21 +113,21 @@ export default function CareersPage(): React.ReactElement {
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
             Thinking About Becoming A Librarian?
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center mb-10 max-w-2xl mx-auto">
             The 2030 librarian is part educator, part technologist, part community advocate. Here's what the pathway looks like.
           </p>
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             {/* Education */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <GraduationCap className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 An MLS/MLIS opens doors, but we value demonstrated skill and diverse backgrounds. Library science, social work, IT, education, and community health all prepare you for this work.
               </p>
-              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+              <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
                   <span>{t('careers.typicallyYearsOfFullTime')}</span>
@@ -140,15 +140,15 @@ export default function CareersPage(): React.ReactElement {
             </div>
 
             {/* Career Paths */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <BarChart3 className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Modern library roles span community services, technology, data privacy, creative programming, and specialized reference — far beyond the traditional desk.
               </p>
-              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+              <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
                   <span>{t('careers.publicAcademicOrSpecialLibraries')}</span>
@@ -161,15 +161,15 @@ export default function CareersPage(): React.ReactElement {
             </div>
 
             {/* Professional Growth */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
                 <Lightbulb className="w-6 h-6 text-sage-600 dark:text-sage-400" />
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 The field is evolving fast. We invest in continuous learning — certifications, conferences, and dedicated on-the-clock growth time for every staff member.
               </p>
-              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+              <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
                   <span>Specialized certifications available</span>
@@ -183,28 +183,28 @@ export default function CareersPage(): React.ReactElement {
           </div>
 
           {/* Resources */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <Globe className="w-6 h-6 text-lsc-orange flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Want to explore library science further? Here are some resources to get started:
                 </p>
                 <ul className="space-y-2 text-sm">
-                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
+                  <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
                     <span>{t('careers.americanLibraryAssociationAla')} <a href="https://www.ala.org" target="_blank" rel="noopener noreferrer" className="text-lsc-orange hover:underline">www.ala.org</a></span>
                   </li>
-                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
+                  <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
                     <span>{t('careers.alaAccreditedProgramsSearchFor')}</span>
                   </li>
-                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
+                  <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
                     <span>{t('careers.libraryJobBoardsExploreOpportunities')}</span>
                   </li>
-                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
+                  <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
                     <span>{t('careers.informationalInterviewsConnectWithLibrarians')}</span>
                   </li>
@@ -221,20 +221,20 @@ export default function CareersPage(): React.ReactElement {
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
             What We Value
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center mb-10 max-w-2xl mx-auto">
             Our team is united by these core principles that guide everything we do.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {values.map((value) => (
               <div
                 key={value.title}
-                className="bg-white dark:bg-earth-800 rounded-xl p-6 text-center border border-lsc-border dark:border-earth-500"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 text-center border border-lsc-border dark:border-earth-700"
               >
                 <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mx-auto mb-4">
                   <value.icon className="w-6 h-6 text-sage-600 dark:text-sage-400" />
                 </div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">{value.title}</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{value.description}</p>
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{value.title}</h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{value.description}</p>
               </div>
             ))}
           </div>
@@ -242,9 +242,9 @@ export default function CareersPage(): React.ReactElement {
       </section>
 
       {/* Current Openings */}
-      <section className="py-16 bg-white dark:bg-earth-800">
+      <section className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Briefcase className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -253,7 +253,7 @@ export default function CareersPage(): React.ReactElement {
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {t('careers.noOpeningsTitle', 'Current Openings')}
                 </h2>
-                <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6">
                   {t(
                     'careers.noOpeningsBody',
                     "We're not actively hiring right now, but we're always interested in meeting people who care about libraries. If you want to introduce yourself or be considered for future openings, drop us a line."
@@ -276,7 +276,7 @@ export default function CareersPage(): React.ReactElement {
       {/* Email Notification Signup */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-lsc-orange" />
@@ -285,13 +285,13 @@ export default function CareersPage(): React.ReactElement {
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                   Get notified when positions open
                 </h2>
-                <p className="text-earth-600 dark:text-earth-300 mb-6">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                   Leave your email and we will reach out when we have openings that match your interests.
                 </p>
                 {notifySubmitted ? (
                   <div className="flex items-center gap-3 bg-sage-50 dark:bg-sage-900/30 rounded-lg p-4 motion-safe:animate-fade-in">
                     <CheckCircle2 className="w-5 h-5 text-sage-600 dark:text-sage-400 flex-shrink-0" />
-                    <p className="text-earth-700 dark:text-earth-300 font-medium">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                       We will be in touch. Thank you for your interest.
                     </p>
                   </div>
@@ -304,7 +304,7 @@ export default function CareersPage(): React.ReactElement {
                       onChange={(e) => setNotifyEmail(e.target.value)}
                       placeholder="your@email.com"
                       aria-label="Email address for job notifications"
-                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
+                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
                     />
                     <button
                       type="submit"
@@ -329,10 +329,10 @@ export default function CareersPage(): React.ReactElement {
           <div className="grid md:grid-cols-2 gap-4">
             {benefits.map((benefit, index) => (
               <div key={index} className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-white dark:bg-earth-700 rounded-full flex items-center justify-center">
+                <div className="flex-shrink-0 w-6 h-6 bg-lsc-white dark:bg-earth-700 rounded-full flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4 text-sage-600 dark:text-sage-400" />
                 </div>
-                <span className="text-earth-700 dark:text-earth-300">{benefit}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{benefit}</span>
               </div>
             ))}
           </div>
@@ -340,9 +340,9 @@ export default function CareersPage(): React.ReactElement {
       </section>
 
       {/* How to Apply */}
-      <section className="py-16 bg-white dark:bg-earth-800">
+      <section className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-white" />
@@ -352,27 +352,27 @@ export default function CareersPage(): React.ReactElement {
                   How to Apply
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
                     Ready to join our team? Here's what we need from you:
                   </p>
                   <ul className="space-y-2 mb-6">
-                    <li className="flex items-start gap-2 text-earth-700 dark:text-earth-300">
+                    <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <CheckCircle2 className="w-5 h-5 text-sage-500 flex-shrink-0 mt-0.5" />
                       <span><strong>Resume/CV</strong> highlighting relevant experience</span>
                     </li>
-                    <li className="flex items-start gap-2 text-earth-700 dark:text-earth-300">
+                    <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <CheckCircle2 className="w-5 h-5 text-sage-500 flex-shrink-0 mt-0.5" />
                       <span><strong>Cover letter</strong> telling us why you're excited about this role</span>
                     </li>
-                    <li className="flex items-start gap-2 text-earth-700 dark:text-earth-300">
+                    <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <CheckCircle2 className="w-5 h-5 text-sage-500 flex-shrink-0 mt-0.5" />
                       <span><strong>Three professional references</strong> (we promise to be gentle)</span>
                     </li>
                   </ul>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6">
                     Email your application materials to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
-                  <p className="text-earth-600 dark:text-earth-300 text-sm">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                     L/30 Community Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
                   </p>
                 </div>
@@ -388,7 +388,7 @@ export default function CareersPage(): React.ReactElement {
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Questions About Working Here?
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 mb-8">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
             We're happy to chat about our open positions, work culture, or anything else you'd like to know. Reach out anytime!
           </p>
 
@@ -402,7 +402,7 @@ export default function CareersPage(): React.ReactElement {
             </a>
             <a
               href="/about"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors"
             >
               <Building2 className="w-4 h-4" />
               Learn About Us

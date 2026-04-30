@@ -89,12 +89,12 @@ export default function StandardPageLayout({
               />
             </div>
           )}
-          <h1 className="text-3xl md:text-4xl font-bold text-earth-700 dark:text-lsc-cream">
+          <h1 className="font-serif text-3xl md:text-4xl font-bold text-earth-700 dark:text-lsc-cream">
             {title}
           </h1>
         </div>
         {subtitle && (
-          <p className="text-lg text-earth-600 dark:text-earth-300 mt-2 max-w-2xl">
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 max-w-2xl">
             {subtitle}
           </p>
         )}
@@ -108,7 +108,7 @@ export default function StandardPageLayout({
             className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4"
             aria-hidden="true"
           />
-          <p className="text-earth-600 dark:text-earth-300 text-lg">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg">
             {emptyMessage}
           </p>
           {emptyAction && (

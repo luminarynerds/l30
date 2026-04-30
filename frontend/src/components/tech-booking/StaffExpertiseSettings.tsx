@@ -111,7 +111,7 @@ export function StaffExpertiseSettings() {
     <div className="space-y-6">
       {/* Current Status */}
       {expertise && !isEditing && (
-        <Card className="border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
+        <Card className="border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-earth-900 dark:text-earth-200">
@@ -195,11 +195,11 @@ export function StaffExpertiseSettings() {
                     className={`p-3 rounded border-2 text-left transition-all ${
                       selectedTopics.includes(topic.value)
                         ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20'
-                        : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                     }`}
                   >
                     <div className="font-medium text-sm">{topic.name}</div>
-                    <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {topic.description}
                     </div>
                   </button>
@@ -225,7 +225,7 @@ export function StaffExpertiseSettings() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-earth-600 dark:text-earth-300">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 How many sessions can you conduct simultaneously?
               </p>
             </div>
@@ -326,7 +326,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {selectedTopics.length}
               </div>
-              <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">Topics</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Topics</div>
             </CardContent>
           </Card>
           <Card>
@@ -334,7 +334,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-green-600">
                 {maxConcurrent}
               </div>
-              <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">Max Sessions</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Max Sessions</div>
             </CardContent>
           </Card>
           <Card>
@@ -342,7 +342,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-purple-600">
                 {languages.length}
               </div>
-              <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">Languages</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Languages</div>
             </CardContent>
           </Card>
         </div>

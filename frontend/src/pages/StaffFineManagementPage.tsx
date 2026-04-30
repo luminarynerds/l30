@@ -136,7 +136,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="text-sm border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+            className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
           >
             <option value="">All Statuses</option>
             <option value="unpaid">Unpaid</option>
@@ -148,7 +148,7 @@ function ActiveFinesTab({ token }: { token: string }) {
         <select
           value={typeFilter}
           onChange={e => setTypeFilter(e.target.value)}
-          className="text-sm border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+          className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
         >
           <option value="">All Types</option>
           <option value="overdue">Overdue</option>
@@ -157,7 +157,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <option value="other">Other</option>
         </select>
         {selected.size > 0 && (
-          <span className="text-sm text-earth-600 dark:text-earth-300 self-center">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 self-center">
             {selected.size} selected
           </span>
         )}
@@ -166,7 +166,7 @@ function ActiveFinesTab({ token }: { token: string }) {
       {/* Table */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+          <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
         </div>
       ) : fines.length === 0 ? (
         <div className="text-center py-12 text-earth-600">
@@ -174,7 +174,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <p>{t('staffFineManagement.noFinesFoundMatchingYour')}</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -184,7 +184,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                       type="checkbox"
                       checked={selected.size === fines.length && fines.length > 0}
                       onChange={toggleAll}
-                      className="rounded border-earth-300"
+                      className="rounded border-lsc-border"
                     />
                   </th>
                   <th className="p-3">Patron</th>
@@ -205,22 +205,22 @@ function ActiveFinesTab({ token }: { token: string }) {
                         type="checkbox"
                         checked={selected.has(fine.id)}
                         onChange={() => toggleSelect(fine.id)}
-                        className="rounded border-earth-300"
+                        className="rounded border-lsc-border"
                       />
                     </td>
                     <td className="p-3 font-medium text-earth-800 dark:text-earth-100">
                       {fine.patron_name || `Patron #${fine.user_id}`}
                     </td>
                     <td className="p-3">
-                      <span className="flex items-center gap-1.5 text-earth-600 dark:text-earth-300">
+                      <span className="flex items-center gap-1.5 text-lsc-dark/70 dark:text-lsc-cream/70">
                         {fineTypeIcon(fine.fine_type)}
                         {FINE_TYPE_LABELS[fine.fine_type] || fine.fine_type}
                       </span>
                     </td>
-                    <td className="p-3 text-earth-600 dark:text-earth-300 max-w-[12.5rem] truncate" title={fine.item_title || "--"}>
+                    <td className="p-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[12.5rem] truncate" title={fine.item_title || "--"}>
                       {fine.item_title || "--"}
                     </td>
-                    <td className="p-3 text-right font-mono text-earth-700 dark:text-earth-200">
+                    <td className="p-3 text-right font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                       {formatCurrency(fine.amount)}
                     </td>
                     <td className="p-3 text-right font-mono font-semibold text-earth-800 dark:text-earth-100">
@@ -330,15 +330,15 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
-        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
+        <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- Balance: {formatCurrency(fine.balance)}
         </p>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Amount ($)</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount ($)</label>
             <input
               type="number"
               step="0.01"
@@ -346,7 +346,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
               max={(fine.balance / 100).toFixed(2)}
               value={amount}
               onChange={e => setAmount(e.target.value)}
-              className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
+              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
             />
             {isPartial && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
@@ -354,11 +354,11 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Payment Method</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Payment Method</label>
             <select
               value={method}
               onChange={e => setMethod(e.target.value as PaymentMethod)}
-              className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
+              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
             >
               {Object.entries(PAYMENT_METHOD_LABELS).map(([val, label]) => (
                 <option key={val} value={val}>{label}</option>
@@ -368,7 +368,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
             Cancel
           </button>
           <button
@@ -376,7 +376,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
             disabled={submitting}
             className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
           >
-            {submitting && <Loader2 className="animate-spin h-4 w-4" />}
+            {submitting && <Loader2 className="motion-safe:animate-spin h-4 w-4" />}
             {isPartial ? "Record Partial Payment" : "Record Full Payment"}
           </button>
         </div>
@@ -413,25 +413,25 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
-        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
+        <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- {formatCurrency(fine.balance)} balance
         </p>
 
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Reason (required)</label>
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reason (required)</label>
           <textarea
             value={reason}
             onChange={e => setReason(e.target.value)}
             rows={3}
             placeholder={t('staffFineManagement.enterReasonForWaivingThis')}
-            className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 resize-none"
+            className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 resize-none"
           />
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
             Cancel
           </button>
           <button
@@ -439,7 +439,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
             disabled={submitting || !reason.trim()}
             className="px-4 py-2 text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 flex items-center gap-2"
           >
-            {submitting && <Loader2 className="animate-spin h-4 w-4" />}
+            {submitting && <Loader2 className="motion-safe:animate-spin h-4 w-4" />}
             Waive Fine
           </button>
         </div>
@@ -463,10 +463,10 @@ function PaymentPlansTab({ token }: { token: string }) {
 
   return (
     <div>
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center gap-3 mb-4">
           <Calendar className="h-5 w-5 text-lsc-green" />
-          <h3 className="font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
+          <h3 className="font-serif font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
         </div>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           Search for a patron to view or create payment plans. Payment plans allow patrons to pay off large fines in installments.
@@ -509,7 +509,7 @@ function PatronPlanSearch({ token }: { token: string }) {
           value={patronId}
           onChange={e => setPatronId(e.target.value)}
           placeholder={t('placeholder.staffFineManagement.patronId')}
-          className="border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 w-40"
+          className="border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 w-40"
           onKeyDown={e => e.key === "Enter" && search()}
         />
         <button
@@ -517,7 +517,7 @@ function PatronPlanSearch({ token }: { token: string }) {
           disabled={loading}
           className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
         >
-          {loading ? <Loader2 className="animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
+          {loading ? <Loader2 className="motion-safe:animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
           Search
         </button>
       </div>
@@ -554,11 +554,11 @@ function PatronPlanSearch({ token }: { token: string }) {
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-earth-600 text-xs">Installment</p>
-              <p className="text-earth-700 dark:text-earth-200">{formatCurrency(plan.installment_amount)} / {plan.frequency}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatCurrency(plan.installment_amount)} / {plan.frequency}</p>
             </div>
             <div>
               <p className="text-earth-600 text-xs">Next Payment</p>
-              <p className="text-earth-700 dark:text-earth-200">{plan.next_payment_date ? formatDate(plan.next_payment_date) : "--"}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{plan.next_payment_date ? formatDate(plan.next_payment_date) : "--"}</p>
             </div>
             <div>
               <p className="text-earth-600 text-xs">Remaining</p>
@@ -566,7 +566,7 @@ function PatronPlanSearch({ token }: { token: string }) {
             </div>
             <div>
               <p className="text-earth-600 text-xs">Start Date</p>
-              <p className="text-earth-700 dark:text-earth-200">{formatDate(plan.start_date)}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(plan.start_date)}</p>
             </div>
           </div>
         </div>
@@ -619,7 +619,7 @@ function PendingChecksTab({ token }: { token: string }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
       </div>
     )
   }
@@ -634,7 +634,7 @@ function PendingChecksTab({ token }: { token: string }) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -650,9 +650,9 @@ function PendingChecksTab({ token }: { token: string }) {
           <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
             {checks.map(check => (
               <tr key={check.id} className="hover:bg-earth-50/50 dark:hover:bg-earth-700/30">
-                <td className="p-3 font-mono text-xs text-earth-600 dark:text-earth-300">{check.receipt_number}</td>
+                <td className="p-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{check.receipt_number}</td>
                 <td className="p-3 font-medium text-earth-800 dark:text-earth-100">{check.patron_name || `Fine #${check.fine_id}`}</td>
-                <td className="p-3 text-right font-mono text-earth-700 dark:text-earth-200">{formatCurrency(check.amount)}</td>
+                <td className="p-3 text-right font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{formatCurrency(check.amount)}</td>
                 <td className="p-3">
                   <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${CHECK_STATUS_COLORS[check.check_clearance_status] || ""}`}>
                     {check.check_clearance_status}
@@ -729,7 +729,7 @@ function AnalyticsTab({ token }: { token: string }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
       </div>
     )
   }
@@ -748,7 +748,7 @@ function AnalyticsTab({ token }: { token: string }) {
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map(card => (
-          <div key={card.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+          <div key={card.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
             <div className="flex items-center gap-3">
               <div className={`p-2 rounded-lg bg-earth-50 dark:bg-earth-900/50 ${card.color}`}>
                 <card.icon className="h-5 w-5" />
@@ -764,12 +764,12 @@ function AnalyticsTab({ token }: { token: string }) {
 
       {/* Breakdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
-          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Type</h4>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+          <h4 className="font-serif font-semibold text-earth-800 dark:text-earth-100 mb-3">By Type</h4>
           <div className="space-y-2">
             {Object.entries(analytics.fines_by_type).map(([type, count]) => (
               <div key={type} className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
+                <span className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {fineTypeIcon(type as FineType)}
                   {FINE_TYPE_LABELS[type] || type}
                 </span>
@@ -779,8 +779,8 @@ function AnalyticsTab({ token }: { token: string }) {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
-          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Status</h4>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+          <h4 className="font-serif font-semibold text-earth-800 dark:text-earth-100 mb-3">By Status</h4>
           <div className="space-y-2">
             {Object.entries(analytics.fines_by_status).map(([status, count]) => (
               <div key={status} className="flex items-center justify-between">
@@ -814,7 +814,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
   if (authLoading || !token) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
       </div>
     )
   }
@@ -831,7 +831,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1 border border-earth-200 dark:border-earth-700 overflow-x-auto">
+        <div className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1 border border-lsc-border dark:border-earth-700 overflow-x-auto">
           {TABS.map(tab => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id

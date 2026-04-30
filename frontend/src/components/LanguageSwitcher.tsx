@@ -71,7 +71,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 py-1 min-w-[160px] z-50"
+          className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 min-w-[160px] z-50"
           role="listbox"
           aria-label={t('aria.languageSwitcher.selectLanguage')}
         >
@@ -88,7 +88,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
                 'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors text-left',
                 code === language
                   ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-                  : 'text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700/50'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700/50'
               )}
             >
               {info.flag && <span>{info.flag}</span>}

@@ -38,7 +38,7 @@ export function ComplianceStatusCard({
             {icon}
           </div>
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
             <ComplianceStatusBadge status={status} className="mt-1" />
           </div>
         </div>

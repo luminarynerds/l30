@@ -50,9 +50,9 @@ export function SettingsFormPage({
             <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           )}
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">{title}</h1>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{subtitle}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{subtitle}</p>
             )}
           </div>
         </div>
@@ -61,7 +61,7 @@ export function SettingsFormPage({
 
         {children}
 
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700 space-y-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 border border-lsc-border dark:border-earth-700 space-y-4">
           {footer}
           <button
             type="button"

@@ -79,9 +79,9 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
     return (
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-3 p-3 bg-rose/10 border border-rose/30 rounded-lg">
-            <AlertCircle className="w-5 h-5 text-rose flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-rose/80">{error}</p>
+          <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
           </div>
         )}
 
@@ -101,7 +101,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
           <select
             value={frequency}
             onChange={(e) => setFrequency(e.target.value as DeliveryFrequency)}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="once">One-time delivery</option>
             <option value="weekly">Weekly</option>
@@ -119,7 +119,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
             placeholder={t('placeholder.delivery.egMorningAfternoon9am12pm')}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
 
@@ -133,7 +133,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             placeholder={t('placeholder.delivery.egPleaseLeaveAt')}
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
             {deliveryNotes.length}/500
@@ -147,7 +147,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               Requesting Delivery...
             </>
           ) : (
@@ -165,7 +165,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
   return (
     <div className="space-y-6">
       <div className="p-4 bg-sage/10 border border-sage/20 rounded-lg">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Home Delivery Request
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -176,11 +176,11 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
-          <div className="flex items-start gap-3 p-4 bg-rose/10 border border-rose/30 rounded-lg">
-            <AlertCircle className="w-5 h-5 text-rose flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-rose mb-1">Error</p>
-              <p className="text-sm text-rose/80">{error}</p>
+              <p className="font-medium text-red-600 dark:text-red-400 mb-1">Error</p>
+              <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
             </div>
           </div>
         )}
@@ -217,7 +217,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
               onChange={(e) =>
                 setFrequency(e.target.value as DeliveryFrequency)
               }
-              className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="once">One-time delivery</option>
               <option value="weekly">Weekly</option>
@@ -236,7 +236,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
             placeholder={t('placeholder.delivery.egMorningAfternoon9am12pm')}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
 
@@ -250,7 +250,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             placeholder={t('placeholder.delivery.egPleaseLeaveAt1')}
             maxLength={500}
             rows={4}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
             {deliveryNotes.length}/500 characters
@@ -265,7 +265,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 Submitting...
               </>
             ) : (

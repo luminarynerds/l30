@@ -46,7 +46,7 @@ export function CreateRouteModalFull({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Delivery Route</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Delivery Route</h2>
             <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
@@ -62,7 +62,7 @@ export function CreateRouteModalFull({
                 value={name}
                 onChange={(e) => onNameChange(e.target.value)}
                 placeholder={t('placeholder.homeDelivery.egNorthDistrictRoute')}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -74,7 +74,7 @@ export function CreateRouteModalFull({
                 type="date"
                 value={date}
                 onChange={(e) => onDateChange(e.target.value)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -83,7 +83,7 @@ export function CreateRouteModalFull({
               <select
                 value={volunteerId ?? ''}
                 onChange={(e) => onVolunteerChange(Number(e.target.value) || null)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">Unassigned</option>
                 {volunteers.filter((v) => v.status === 'active').map((v) => (
@@ -99,7 +99,7 @@ export function CreateRouteModalFull({
                   type="time"
                   value={plannedStart}
                   onChange={(e) => onPlannedStartChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
               <div>
@@ -108,7 +108,7 @@ export function CreateRouteModalFull({
                   type="time"
                   value={plannedEnd}
                   onChange={(e) => onPlannedEndChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
             </div>
@@ -120,7 +120,7 @@ export function CreateRouteModalFull({
                 onChange={(e) => onNotesChange(e.target.value)}
                 rows={2}
                 placeholder={t('homeDelivery.routeNotesOrSpecialInstructions')}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export function CreateRouteModalFull({
           <div className="flex justify-end gap-3 mt-6">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
             >
               Cancel
             </button>
@@ -137,7 +137,7 @@ export function CreateRouteModalFull({
               disabled={isPending}
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
             >
-              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Route
             </button>
           </div>

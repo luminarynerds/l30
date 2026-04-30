@@ -80,7 +80,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <p className="text-earth-600 dark:text-earth-300">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Manage material cost categories displayed on the public transparency page.
         </p>
         <button
@@ -101,14 +101,14 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
               placeholder={t('placeholder.adminMaterialCosts.categoryName')}
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
             <input
               type="text"
               placeholder={t('placeholder.adminMaterialCosts.description')}
               value={newCategoryDescription}
               onChange={(e) => setNewCategoryDescription(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
             <div className="flex gap-2">
               <button
@@ -125,7 +125,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
               </button>
               <button
                 onClick={() => setShowCreateForm(false)}
-                className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
               >
                 Cancel
               </button>
@@ -138,7 +138,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
         {categories?.map((category) => (
           <div
             key={category.id}
-            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4"
           >
             {editingCategory?.id === category.id ? (
               <div className="space-y-3">
@@ -148,7 +148,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
                 <input
                   type="text"
@@ -156,7 +156,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
                 <div className="flex gap-2">
                   <button
@@ -175,7 +175,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   </button>
                   <button
                     onClick={() => setEditingCategory(null)}
-                    className="px-3 py-1 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 text-sm rounded"
+                    className="px-3 py-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 text-sm rounded"
                   >
                     Cancel
                   </button>
@@ -189,10 +189,10 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                       <FolderOpen className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-earth-900 dark:text-white">
+                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {category.name}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {category.format_count} formats
                       </p>
                     </div>
@@ -200,7 +200,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   <div className="flex gap-1">
                     <button
                       onClick={() => setEditingCategory(category)}
-                      className="p-1 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
+                      className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
@@ -210,14 +210,14 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                           setPendingAction(() => () => deleteMutation.mutate(category.id))
                           setConfirmOpen(true)
                         }}
-                        className="p-1 text-earth-600 dark:text-earth-300 hover:text-red-600"
+                        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="mt-2 text-sm text-earth-600 dark:text-earth-300">
+                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {category.description}
                 </p>
               </>
@@ -227,7 +227,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
       </div>
 
       {(!categories || categories.length === 0) && (
-        <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           No categories configured.
         </div>
       )}

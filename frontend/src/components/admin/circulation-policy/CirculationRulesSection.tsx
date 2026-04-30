@@ -168,37 +168,37 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
           {activeTab === 'defaults' && (
             <div className="space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Default Circulation Rules</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Default Circulation Rules</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Loan Period (days)</label>
                     <input type="number" min="1" max="365" value={config.defaults.loanPeriodDays}
                       onChange={(e) => setField('defaults', { ...config.defaults, loanPeriodDays: safeInt(e.target.value, 21) })}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Renewal Limit</label>
                     <input type="number" min="0" max="10" value={config.defaults.renewalLimit}
                       onChange={(e) => setField('defaults', { ...config.defaults, renewalLimit: safeInt(e.target.value, 2) })}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Hold Limit</label>
                     <input type="number" min="0" max="50" value={config.defaults.holdLimit}
                       onChange={(e) => setField('defaults', { ...config.defaults, holdLimit: safeInt(e.target.value, 5) })}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Overdue Fine Per Day ($)</label>
                     <input type="number" min="0" max="10" step="0.01" value={config.defaults.overdueFinePerDay}
                       onChange={(e) => setField('defaults', { ...config.defaults, overdueFinePerDay: e.target.value })}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Maximum Fine ($)</label>
                     <input type="number" min="0" max="1000" step="0.01" value={config.defaults.maxFine}
                       onChange={(e) => setField('defaults', { ...config.defaults, maxFine: e.target.value })}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                   </div>
                 </div>
               </div>
@@ -234,10 +234,10 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                                 <div className="flex items-center gap-1 justify-center">
                                   <input type="number" min="1" max="365" value={editValues.loanDays}
                                     onChange={(e) => setEditValues({ ...editValues, loanDays: safeInt(e.target.value, 1) })}
-                                    className="w-12 px-1 py-0.5 border rounded text-xs bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                                    className="w-12 px-1 py-0.5 border rounded text-xs bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                                   <input type="number" min="0" max="10" value={editValues.renewalLimit}
                                     onChange={(e) => setEditValues({ ...editValues, renewalLimit: safeInt(e.target.value, 0) })}
-                                    className="w-12 px-1 py-0.5 border rounded text-xs bg-white dark:bg-earth-700 text-earth-900 dark:text-white" />
+                                    className="w-12 px-1 py-0.5 border rounded text-xs bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                                   <button onClick={handleCellSave} className="text-green-600 hover:text-green-700" aria-label="Save cell"><Save className="w-3 h-3" /></button>
                                   <button onClick={() => setEditingCell(null)} className="text-earth-500 hover:text-earth-700" aria-label="Cancel"><X className="w-3 h-3" /></button>
                                 </div>
@@ -270,7 +270,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                   <div key={rule.id} className="flex items-center gap-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3">
                     <button type="button" role="switch" aria-checked={rule.active} onClick={() => toggleRule(rule.id)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${rule.active ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                     <span className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">{rule.description}</span>
                     <button onClick={() => deleteRule(rule.id)} className="text-red-500 hover:text-red-700 p-1" aria-label={`Delete rule: ${rule.description}`}>
@@ -282,7 +282,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
               <div className="flex gap-2">
                 <input type="text" value={newRuleDesc} onChange={(e) => setNewRuleDesc(e.target.value)}
                   placeholder="Describe a new special rule..."
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm" />
                 <button onClick={handleAddRule} disabled={!newRuleDesc.trim()}
                   className="flex items-center gap-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
                   <Plus className="w-4 h-4" /> Add
@@ -319,7 +319,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                               updated[idx] = { ...mt, defaultLoanPeriod: safeInt(e.target.value, 21) }
                               setField('material_types', updated)
                             }}
-                            className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                            className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm" />
                         </td>
                         <td className="py-2 px-3">
                           <input type="number" min="0" max="10" value={mt.maxRenewals}
@@ -328,7 +328,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                               updated[idx] = { ...mt, maxRenewals: safeInt(e.target.value, 0) }
                               setField('material_types', updated)
                             }}
-                            className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm" />
+                            className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm" />
                         </td>
                         <td className="py-2 px-3 text-center">
                           <input type="checkbox" checked={mt.holdable}
@@ -337,7 +337,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                               updated[idx] = { ...mt, holdable: !mt.holdable }
                               setField('material_types', updated)
                             }}
-                            className="rounded border-earth-300" />
+                            className="rounded border-lsc-border" />
                         </td>
                         <td className="py-2 px-3 text-center">
                           <input type="checkbox" checked={mt.renewable}
@@ -346,7 +346,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                               updated[idx] = { ...mt, renewable: !mt.renewable }
                               setField('material_types', updated)
                             }}
-                            className="rounded border-earth-300" />
+                            className="rounded border-lsc-border" />
                         </td>
                       </tr>
                     ))}

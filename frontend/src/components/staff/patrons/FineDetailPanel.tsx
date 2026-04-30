@@ -178,7 +178,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">
-        <div className="animate-spin w-6 h-6 border-2 border-lsc-orange border-t-transparent rounded-full" />
+        <div className="motion-safe:animate-spin w-6 h-6 border-2 border-lsc-orange border-t-transparent rounded-full" />
       </div>
     )
   }

@@ -135,7 +135,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Vendor Performance
         </h3>
         <button
@@ -327,7 +327,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                   className={`text-left border rounded-xl p-4 transition-colors ${
                     isActive
                       ? "border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10"
-                      : "border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50"
+                      : "border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">

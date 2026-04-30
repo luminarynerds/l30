@@ -24,7 +24,7 @@ import { t } from '@/i18n'
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> = {
   new: {
     label: 'Submitted',
-    color: 'bg-earth-50 text-lsc-orange border-earth-200 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:border-earth-700',
+    color: 'bg-earth-50 text-lsc-orange border-lsc-border dark:bg-earth-800/20 dark:text-lsc-orange-light dark:border-earth-700',
     icon: <Send className="w-3.5 h-3.5" />,
     description: 'Your inquiry has been received and is waiting for a genealogist.',
   },
@@ -42,7 +42,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.
   },
   closed: {
     label: 'Closed',
-    color: 'bg-earth-100 text-earth-600 border-earth-200 dark:bg-earth-700 dark:text-earth-300 dark:border-earth-500',
+    color: 'bg-earth-100 text-earth-600 border-lsc-border dark:bg-earth-700 dark:text-earth-300 dark:border-earth-700',
     icon: <FileText className="w-3.5 h-3.5" />,
     description: 'This inquiry has been resolved and closed.',
   },
@@ -128,12 +128,12 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
               {inquiry.research_topic.replace(/-/g, ' ')}
             </h3>
             <StatusBadge status={inquiry.status} />
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1" title={inquiry.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={inquiry.description}>
             {inquiry.description}
           </p>
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
@@ -199,7 +199,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           )}
 
           {inquiry.status === 'new' && (
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3 flex gap-2">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-3 flex gap-2">
               <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <p className="text-xs text-earth-900 dark:text-earth-200">
                 Our staff typically responds within <strong>2 business days</strong> using your preferred contact method ({inquiry.preferred_contact}).
@@ -435,7 +435,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       </div>
 
       {/* Accessibility Note */}
-      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
         <HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
           <strong>{'Need help with the form?'}</strong> Call the library at (555) LIBRARY and ask for the genealogy desk. We're happy to take your inquiry by phone.
@@ -517,7 +517,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Genealogy Research Inquiry
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">
           Submit a research question and get personalized help from our local history desk.
         </p>
       </div>
@@ -544,7 +544,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h3 className="font-semibold text-green-900 dark:text-green-100 text-lg mb-1">
+              <h3 className="font-serif font-semibold text-green-900 dark:text-green-100 text-lg mb-1">
                 Inquiry Submitted Successfully!
               </h3>
               <p className="text-green-800 dark:text-green-200 text-sm">
@@ -609,7 +609,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
             {!isAuthenticated ? (
               <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center">
                 <AlertCircle className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto mb-3" />
-                <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-2">
+                <h3 className="font-serif font-semibold text-amber-900 dark:text-amber-100 mb-2">
                   Sign In to Track Inquiries
                 </h3>
                 <p className="text-sm text-amber-800 dark:text-amber-200 mb-4">
@@ -632,7 +632,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {/* Inquiries submitted this session */}
                 {myInquiries.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       Recent Inquiries This Session
                     </h3>
                     {myInquiries.map(inquiry => (
@@ -644,7 +644,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {/* Course Enrollments */}
                 {myEnrollments.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       My Course Enrollments
                     </h3>
                     {myEnrollments.map(enrollment => (

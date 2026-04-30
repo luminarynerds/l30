@@ -127,7 +127,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               value={form.babyAge}
               onChange={(e) => handleChange('babyAge', e.target.value)}
               required
-              className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             >
               <option value="">Select...</option>
               <option value="expecting">Expecting</option>
@@ -151,7 +151,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               id="moveTimeline"
               value={form.moveTimeline}
               onChange={(e) => handleChange('moveTimeline', e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             >
               <option value="">Select...</option>
               <option value="less-3m">Less than 3 months ago</option>
@@ -177,7 +177,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               required
               rows={4}
               placeholder={t('placeholder.parentMentorRequest.justSomeoneToTalk')}
-              className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>
 
@@ -205,7 +205,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
                     }
                     className="accent-lsc-orange"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-300">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {option.label}
                   </span>
                 </label>

@@ -59,10 +59,10 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="email-report-title">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
+      <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 id="email-report-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 id="email-report-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Send className="w-5 h-5" />
               Email Report to Board
             </h2>
@@ -71,12 +71,12 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
             </button>
           </div>
 
-          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Send the report with PowerPoint and PDF attachments to board members.
           </p>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Recipient Emails
             </label>
             <div className="flex gap-2 mb-2">
@@ -90,7 +90,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
                     addEmail();
                   }
                 }}
-                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                 placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
               />
               <button
@@ -123,7 +123,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
           <div className="flex gap-2 justify-end">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors text-sm"
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors text-sm"
             >
               Cancel
             </button>

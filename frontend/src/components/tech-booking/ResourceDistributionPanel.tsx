@@ -168,7 +168,7 @@ export function ResourceDistributionPanel({
 
           {/* Add Custom Resource Form */}
           {isAddingNew && (
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 space-y-2">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700 space-y-2">
               <div>
                 <Label htmlFor="title" className="text-xs">Title</Label>
                 <Input
@@ -232,7 +232,7 @@ export function ResourceDistributionPanel({
             {libraryResources.map((resource, index) => (
               <div
                 key={index}
-                className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 flex items-start gap-3"
+                className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 flex items-start gap-3"
               >
                 <Checkbox
                   id={`resource-${index}`}
@@ -243,12 +243,12 @@ export function ResourceDistributionPanel({
                 <div className="flex-1 min-w-0">
                   <Label
                     htmlFor={`resource-${index}`}
-                    className="text-sm font-medium text-earth-900 dark:text-earth-50 cursor-pointer"
+                    className="text-sm font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer"
                   >
                     {resource.title}
                   </Label>
                   {resource.description && (
-                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {resource.description}
                     </p>
                   )}
@@ -292,7 +292,7 @@ export function ResourceDistributionPanel({
 
         {/* Selection Summary */}
         {selectedResources.length > 0 && (
-          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700">
             <div className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-2">
               {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
             </div>
@@ -330,8 +330,8 @@ export function ResourceDistributionPanel({
             <div className="space-y-3">
               <div className="p-4 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <BookOpen className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-2" />
-                  <p className="text-sm text-earth-600 dark:text-earth-300">
+                  <BookOpen className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-2" />
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Resource preview would display here
                   </p>
                   <a

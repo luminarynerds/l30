@@ -49,7 +49,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border/40 dark:border-earth-700/60">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream">
             Manage Tags
           </h2>
           <button

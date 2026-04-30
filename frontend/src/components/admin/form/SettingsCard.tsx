@@ -14,15 +14,15 @@ export function SettingsCard({
   children,
 }: SettingsCardProps): React.ReactElement {
   return (
-    <section className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+    <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-start gap-2">
         {Icon && (
           <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 shrink-0" aria-hidden="true" />
         )}
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">{title}</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
           {description && (
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{description}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
           )}
         </div>
       </div>

@@ -317,14 +317,14 @@ export default function PrintableCalendar({
         aria-labelledby="print-dialog-title"
       >
         <div
-          className="bg-white dark:bg-earth-800 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto shadow-lg"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto shadow-lg"
           onClick={e => e.stopPropagation()}
           tabIndex={0}
           onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
           role="button"
         >
           {/* Modal header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
+          <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
             <div className="flex items-center gap-3">
               <Calendar className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <h2 id="print-dialog-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -350,7 +350,7 @@ export default function PrintableCalendar({
           </div>
 
           {/* Print preview content */}
-          <div ref={printRef} className="print-container p-6 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50">
+          <div ref={printRef} className="print-container p-6 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream">
             {/* Header */}
             <div className="print-header">
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream print:text-black">
@@ -368,7 +368,7 @@ export default function PrintableCalendar({
                   {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => (
                     <th
                       key={day}
-                      className="border border-lsc-border dark:border-earth-500 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
+                      className="border border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
                     >
                       {day}
                     </th>
@@ -394,7 +394,7 @@ export default function PrintableCalendar({
                   {sortedEvents.map(event => (
                     <div
                       key={event.id}
-                      className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-earth-300"
+                      className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-lsc-border"
                     >
                       <div className="print-list-date text-sm text-lsc-orange dark:text-lsc-orange-light font-semibold print:text-earth-700">
                         {formatDate(event.start_time)}
@@ -441,7 +441,7 @@ export default function PrintableCalendar({
             </div>
 
             {/* Footer */}
-            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-600">
+            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-lsc-border print:text-earth-600">
               <p>
                 L/30 Community Library | {branding.phone} | {branding.contact_email}
               </p>

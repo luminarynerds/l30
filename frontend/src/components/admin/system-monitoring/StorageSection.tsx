@@ -100,7 +100,7 @@ export function StorageSection({ onBack }: StorageSectionProps) {
                 onChange={(v) => setField('storage_local_path', v)}
                 help={t('admin.adminStorageSettings.absolutePathWhereUploadedFiles')}
               />
-              <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300">
+              <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Local storage is suitable for single-server deployments. For multi-server or
                 containerized deployments, use S3-compatible storage to ensure files are accessible from
                 all instances.

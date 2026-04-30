@@ -12,7 +12,7 @@ import { t } from '@/i18n'
 export function InfoCardSkeleton(): React.ReactElement {
   return (
     <div
-      className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
+      className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
       aria-label={t('aria.skeletons.loadingContent')}
     >

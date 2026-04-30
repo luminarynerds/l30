@@ -44,12 +44,12 @@ export function PageShell({
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
               {icon}
               {title}
             </h1>
             {subtitle && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 {subtitle}
               </p>
             )}

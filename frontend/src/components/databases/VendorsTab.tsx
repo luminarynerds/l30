@@ -38,7 +38,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
           vendor ? (
             <div
               key={vendor.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4"
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -49,9 +49,9 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
                     />
                   </div>
                   <div>
-                    <h3 className="font-medium text-earth-900 dark:text-white">{vendor.name}</h3>
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{vendor.name}</h3>
                     {vendor.short_name && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {vendor.short_name}
                       </p>
                     )}
@@ -60,7 +60,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
                 {isAdmin && (
                   <button
                     type="button"
-                    className="p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                    className="p-1 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300"
                     aria-label="Edit vendor"
                   >
                     <Edit className="h-4 w-4" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
                 )}
               </div>
               {vendor.support_email && (
-                <p className="mt-3 text-sm text-earth-600 dark:text-earth-300">
+                <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {vendor.support_email}
                 </p>
               )}
@@ -78,7 +78,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
       </div>
 
       {(!vendors || vendors.length === 0) && (
-        <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           No vendors configured.
         </div>
       )}

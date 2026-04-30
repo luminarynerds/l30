@@ -183,11 +183,11 @@ export const ExtraLargeSize: StoryObj<typeof Modal> = {
             <p>This is an extra large modal for complex content or forms.</p>
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 1</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 1</h4>
                 <p>Content here...</p>
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 2</h4>
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 2</h4>
                 <p>Content here...</p>
               </div>
             </div>
@@ -251,18 +251,18 @@ export const LongContent: StoryObj<typeof Modal> = {
           }
         >
           <div className="space-y-4 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Introduction</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Introduction</h3>
             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Terms</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Terms</h3>
             <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
             <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Privacy</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Privacy</h3>
             <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
             <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Additional Information</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Additional Information</h3>
             <p>Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
             <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
           </div>
@@ -309,7 +309,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.ui.enterBookTitle')}
               />
             </div>
@@ -319,7 +319,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.ui.enterAuthorName')}
               />
             </div>
@@ -329,7 +329,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.ui.enterIsbn')}
               />
             </div>

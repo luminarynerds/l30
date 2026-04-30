@@ -70,8 +70,8 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
               <User className="w-4 h-4" />
               {onboarding.user_name || `Staff Member ${onboarding.user_id}`}
             </CardTitle>
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{onboarding.position}</p>
-            <p className="text-sm text-earth-600 dark:text-earth-300">{onboarding.department}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{onboarding.position}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{onboarding.department}</p>
           </div>
           <Badge className={getStatusColor(onboarding.status)}>
             {onboarding.status}
@@ -83,7 +83,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         <div>
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium">Overall Progress</span>
-            <span className="text-sm text-earth-600 dark:text-earth-300">{onboarding.progress_percentage}%</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{onboarding.progress_percentage}%</span>
           </div>
           <Progress value={onboarding.progress_percentage} className="h-2" />
         </div>
@@ -96,7 +96,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
             ) : (
               <AlertCircle className="w-4 h-4 text-orange-600" />
             )}
-            <span className="text-xs text-earth-700 dark:text-earth-200">Policies</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Policies</span>
           </div>
           <div className="flex items-center gap-2">
             {onboarding.all_systems_provisioned ? (
@@ -104,17 +104,17 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
             ) : (
               <AlertCircle className="w-4 h-4 text-orange-600" />
             )}
-            <span className="text-xs text-earth-700 dark:text-earth-200">Systems</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Systems</span>
           </div>
         </div>
 
         {/* Timeline and Status */}
         <div className="space-y-2 text-sm">
-          <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Calendar className="w-4 h-4 flex-shrink-0" />
             <span>Started: {new Date(onboarding.start_date).toLocaleDateString()}</span>
           </div>
-          <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock className="w-4 h-4 flex-shrink-0" />
             <span>Due: {new Date(onboarding.expected_completion_date).toLocaleDateString()}</span>
             {isOverdue && <span className="text-red-600 font-semibold">(Overdue)</span>}
@@ -124,7 +124,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         {/* Probation Status */}
         {onboarding.probation_status && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-earth-600 dark:text-earth-300">Probation:</span>
+            <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Probation:</span>
             <Badge className={getProbationColor(onboarding.probation_status)}>
               {onboarding.probation_status}
             </Badge>

@@ -311,7 +311,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t(getRandomLoadingMessageKey())}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t(getRandomLoadingMessageKey())}</p>
           <EventCardSkeletonList count={5} />
         </div>
       )}
@@ -415,7 +415,7 @@ export default function EventsPage(): React.ReactElement {
       {data && data.data.length === 0 && (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
           <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-orange/70 dark:text-lsc-orange-light/60" />
-          <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {Object.keys(filters).length > 0 || showPastEvents
               ? t(EMPTY_STATE_KEYS.events.noEvents.message)
               : t(EMPTY_STATE_KEYS.events.noUpcoming.message)}
@@ -443,7 +443,7 @@ export default function EventsPage(): React.ReactElement {
       {!isLoading && !isFetching && !data && !error && (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
           <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-dark/30 dark:text-lsc-cream/30" />
-          <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {t('events.unavailable', 'Events unavailable')}
           </h3>
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 max-w-md mx-auto leading-relaxed">

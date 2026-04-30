@@ -87,7 +87,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
           <Truck aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.eDIShipmentsTab.noShipmentNoticesFound')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{t('components.acquisition.eDIShipmentsTab.noShipmentNoticesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Shipment notices will appear here when vendors send EDI DESADV messages.
           </p>
@@ -98,15 +98,15 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Shipment#</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO#</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Ship Date</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Expected Delivery</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Carrier</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Tracking#</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items Shipped</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Shipment#</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Vendor</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">PO#</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Ship Date</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Expected Delivery</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Carrier</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Tracking#</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Items Shipped</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -127,16 +127,16 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                       <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                         {shipment.vendor_name || "-"}
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                         {shipment.po_number || "-"}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                         {formatDate(shipment.ship_date)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                         {formatDate(shipment.expected_delivery_date)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {shipment.carrier_name || "-"}
                       </td>
                       <td className="px-4 py-3 text-sm" onClick={(e) => trackingUrl && e.stopPropagation()}>
@@ -152,7 +152,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                               <ExternalLink aria-hidden="true" className="w-3 h-3" />
                             </a>
                           ) : (
-                            <span className="font-mono text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <span className="font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                               {shipment.tracking_number}
                             </span>
                           )
@@ -340,7 +340,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
             <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex justify-end">
               <button
                 onClick={() => setSelectedShipment(null)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium text-sm"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium text-sm"
               >
                 Close
               </button>

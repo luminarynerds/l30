@@ -166,7 +166,7 @@ export function WhatsNewBanner({
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
               {announcement.title}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2" title={announcement.description}>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={announcement.description}>
               {announcement.description}
             </p>
             {announcement.linkUrl && (

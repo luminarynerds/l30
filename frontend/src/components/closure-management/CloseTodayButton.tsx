@@ -67,12 +67,12 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
 
       {isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
             {/* Header */}
             <div className="bg-red-600 text-white p-6">
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-6 h-6" />
-                <h2 className="text-xl font-bold">Close Branch Today</h2>
+                <h2 className="font-serif text-xl font-bold">Close Branch Today</h2>
               </div>
               <p className="text-red-100 text-sm">
                 This action will immediately close the branch for today and notify
@@ -83,7 +83,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             {/* Content */}
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Reason for Closure *
                 </label>
                 <input
@@ -91,13 +91,13 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder={t('placeholder.closure-management.egEmergencyEquipmentFailure')}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Additional Documentation
                 </label>
                 <textarea
@@ -105,7 +105,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder={t('components.closureManagement.closeTodayButton.detailedExplanationOfTheClosure')}
                   rows={3}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
@@ -117,9 +117,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={sendNotifications}
                     onChange={(e) => setSendNotifications(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Send notifications to patrons and staff
                   </span>
                 </label>
@@ -130,9 +130,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={cancelEvents}
                     onChange={(e) => setCancelEvents(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Cancel today's events
                   </span>
                 </label>
@@ -143,9 +143,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={updateServices}
                     onChange={(e) => setUpdateServices(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
+                    className="w-4 h-4 rounded border-lsc-border dark:border-earth-700"
                   />
-                  <span className="text-sm text-earth-700 dark:text-earth-200">
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Update external services (website, maps, etc.)
                   </span>
                 </label>
@@ -153,11 +153,11 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-6 flex justify-end gap-4">
+            <div className="bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end gap-4">
               <button
                 onClick={() => setIsOpen(false)}
                 disabled={isLoading}
-                className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium transition disabled:opacity-50"
               >
                 Cancel
               </button>

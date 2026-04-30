@@ -109,7 +109,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
       case 'degraded': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       case 'offline': case 'error': case 'outage': return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
       case 'maintenance': return 'text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30'
-      default: return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+      default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
 
@@ -185,7 +185,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
               <Server className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Monitored Endpoints</h2>
+              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Monitored Endpoints</h2>
               {endpointsSummary && (
                 <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 ml-auto">{endpointsSummary.total_endpoints} total</span>
               )}
@@ -197,7 +197,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
             ) : endpoints.length === 0 ? (
               <div className="p-8 text-center">
                 <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No monitored endpoints found</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No monitored endpoints found</p>
               </div>
             ) : (
               <div className="divide-y divide-lsc-border dark:divide-earth-700">

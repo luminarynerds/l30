@@ -101,6 +101,39 @@ Enum drift has caused repeated production issues. These rules are non-negotiable
 - Use `ondelete="SET NULL"` for entities with independent lifecycle
 - Use `ondelete="RESTRICT"` to prevent deletion when children exist
 
+## Frontend Style Guide (MANDATORY)
+
+Staff portal has accumulated inconsistent patterns. These are the canonical choices.
+When editing staff portal components, follow these rules. When building new components, use these as the baseline.
+
+### Color Tokens (never use raw Tailwind grays)
+| Purpose | Light | Dark |
+|---------|-------|------|
+| Body text | `text-lsc-dark` | `dark:text-lsc-cream` |
+| Muted text | `text-lsc-dark/70` | `dark:text-lsc-cream/70` |
+| Card bg | `bg-lsc-white` | `dark:bg-earth-800` |
+| Input bg | `bg-lsc-white` | `dark:bg-earth-900` |
+| Borders | `border-lsc-border` | `dark:border-earth-700` |
+| Primary accent | `bg-lsc-orange` | `hover:bg-lsc-orange/90` |
+| Success | `bg-lsc-green` | (not `bg-green-600`) |
+| Danger | `bg-red-600` | `hover:bg-red-700` |
+
+**Banned tokens**: `text-gray-*`, `text-slate-*`, `dark:text-white` (use `dark:text-lsc-cream`), `bg-white` (use `bg-lsc-white`), `bg-indigo-*`, `bg-lsc-gold` for buttons
+
+### Typography
+- Page titles: `text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream`
+- Section headings: `font-serif text-lg font-semibold`
+- Modal titles: `text-xl font-serif font-semibold`
+
+### Components
+- Border radius: `rounded-xl` for cards/modals, `rounded-lg` for buttons/inputs
+- Spinners: always `motion-safe:animate-spin` (never bare `animate-spin`)
+- Focus rings: all inputs must have `focus:ring-2 focus:ring-lsc-orange focus:border-transparent`
+- Status badges: `rounded-full` with `px-2.5 py-1 text-xs font-medium`
+- Modals: use `<Modal>` component for standard dialogs, hand-rolled only for custom layouts
+- Cancel buttons: `text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg`
+- Empty states: centered icon (`w-12 h-12 opacity-50`) + heading + description text
+
 ## Tech Debt (non-blocking backlog)
 
 - ~99 `any` TypeScript types remaining
@@ -116,10 +149,10 @@ The frontend dist is baked into the Docker image, not volume-mounted.
 
 ```bash
 # Frontend: rebuild image, then recreate container
-cd /opt/l30 && docker compose build frontend && docker compose up -d
+cd /opt/l30 && docker compose up -d --build frontend
 
 # Backend: same pattern
-cd /opt/l30 && docker compose build backend && docker compose up -d
+cd /opt/l30 && docker compose up -d --build backend
 
 # Verify
 docker compose ps

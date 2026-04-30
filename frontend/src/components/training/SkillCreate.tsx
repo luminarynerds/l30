@@ -133,7 +133,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.name && errors.name
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
-                : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'
+                : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
             }`}
             aria-invalid={touched.name && !!errors.name}
             aria-describedby={touched.name && errors.name ? 'name-error' : undefined}
@@ -157,7 +157,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             placeholder={t('components.training.skillCreate.describeWhatThisSkillEncompasses')}
             rows={4}
-            className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -177,7 +177,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.category && errors.category
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
-                : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'
+                : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
             }`}
             aria-invalid={touched.category && !!errors.category}
             aria-describedby={touched.category && errors.category ? 'category-error' : undefined}
@@ -213,7 +213,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                     handleProficiencyChange(level);
                     handleFieldBlur('proficiency_levels');
                   }}
-                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
+                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
                 />
                 <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
                   {level}

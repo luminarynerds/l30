@@ -143,18 +143,18 @@ export function KeyboardShortcutsOverlay({
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
-        className="bg-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
+        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
               <Keyboard className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             </div>
             <h2
               id="keyboard-shortcuts-title"
-              className="text-lg font-semibold text-earth-900 dark:text-earth-100"
+              className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
             >
               Keyboard Shortcuts
             </h2>
@@ -162,7 +162,7 @@ export function KeyboardShortcutsOverlay({
           <button
             type="button"
             onClick={handleClose}
-            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label={t('aria.accessibility.closeKeyboardShortcuts')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function KeyboardShortcutsOverlay({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {Object.entries(groupedShortcuts).map(([category, shortcuts]) => (
               <div key={category}>
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider mb-3">
+                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-3">
                   {category}
                 </h3>
                 <ul className="space-y-2">
@@ -183,17 +183,17 @@ export function KeyboardShortcutsOverlay({
                       key={index}
                       className="flex items-center justify-between gap-4 text-sm"
                     >
-                      <span className="text-earth-600 dark:text-earth-300">
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                         {shortcut.description}
                       </span>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         {shortcut.keys.map((key, keyIndex) => (
                           <span key={keyIndex} className="flex items-center gap-1">
-                            <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded text-xs font-mono text-earth-700 dark:text-earth-300 min-w-[24px] text-center">
+                            <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 min-w-[24px] text-center">
                               {key}
                             </kbd>
                             {keyIndex < shortcut.keys.length - 1 && (
-                              <span className="text-earth-600 dark:text-earth-300">+</span>
+                              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">+</span>
                             )}
                           </span>
                         ))}
@@ -207,8 +207,8 @@ export function KeyboardShortcutsOverlay({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
-          <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
+        <div className="p-4 bg-earth-50 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
             Press <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">Escape</kbd> or <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">?</kbd> to close
           </p>
         </div>

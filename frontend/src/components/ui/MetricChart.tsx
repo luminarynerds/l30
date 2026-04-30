@@ -42,10 +42,10 @@ export function MetricChart({
   const ChartComponent = type === 'bar' ? BarChart : LineChart
 
   return (
-    <div className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700 ${className}`}>
+    <div className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border dark:border-earth-700 ${className}`}>
       <div className="flex items-center gap-2 mb-4">
         {Icon && <Icon className="w-5 h-5 text-lsc-orange" />}
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
       </div>
       <ResponsiveContainer width="100%" height={height}>
         <ChartComponent data={data}>
@@ -53,11 +53,11 @@ export function MetricChart({
           <XAxis
             dataKey={xAxisKey}
             tick={{ fontSize: '0.75rem' }}
-            className="text-earth-600 dark:text-earth-300"
+            className="text-lsc-dark/70 dark:text-lsc-cream/70"
           />
           <YAxis
             tick={{ fontSize: '0.75rem' }}
-            className="text-earth-600 dark:text-earth-300"
+            className="text-lsc-dark/70 dark:text-lsc-cream/70"
           />
           <Tooltip
             contentStyle={{

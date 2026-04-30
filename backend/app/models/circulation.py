@@ -35,16 +35,16 @@ class Checkout(Base):
     __tablename__ = "checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
-    # SET NULL on delete to preserve checkout history for audit/reporting
+    # RESTRICT on delete: cannot delete user/item with checkout history
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
 
     # Changed from item_id to item_copy_id for individual copy tracking
-    # Legacy item_id kept nullable for backwards compatibility during migration
-    # SET NULL on delete to preserve checkout history
+    # Legacy item_id kept for backwards compatibility with catalog_items
+    # RESTRICT on delete: cannot delete item with checkout history
     item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("catalog_items.id", ondelete="RESTRICT"), nullable=False
     )
     item_copy_id = Column(
         Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True
@@ -117,12 +117,12 @@ class Hold(Base, TimestampMixin):
     __tablename__ = "holds"
 
     id = Column(Integer, primary_key=True, index=True)
-    # SET NULL on delete to preserve hold history for audit/reporting
+    # RESTRICT on delete: cannot delete user/item with hold history
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
     item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
+        Integer, ForeignKey("catalog_items.id", ondelete="RESTRICT"), nullable=False
     )
     # Pickup location - defaults to user's home branch
     pickup_location_id = Column(

@@ -53,7 +53,7 @@ export default function IndieMyBorrowsPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> My Indie Books
         </h1>
         <Link to="/indie" className="text-sm text-lsc-blue hover:underline flex items-center gap-1">
@@ -63,10 +63,10 @@ export default function IndieMyBorrowsPage() {
 
       {isLoading ? (
         <div className="text-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-lsc-dark/50 dark:text-lsc-cream/50" />
         </div>
       ) : !borrows?.length ? (
-        <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto text-earth-300 dark:text-earth-600 mb-4" />
           <p className="text-earth-600 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks')}</p>
           <Link to="/indie" className="text-lsc-blue hover:underline text-sm">
@@ -81,7 +81,7 @@ export default function IndieMyBorrowsPage() {
             const urgent = days >= 0 && days <= 2
 
             return (
-              <div key={b.id} className="flex gap-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+              <div key={b.id} className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
                 {b.ebook_cover_url ? (
                   <img
                     src={b.ebook_cover_url}
@@ -153,10 +153,10 @@ export default function IndieMyBorrowsPage() {
                   <button
                     onClick={() => returnMutation.mutate(b.id)}
                     disabled={returnMutation.isPending}
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
+                    className="flex items-center gap-1 px-3 py-1.5 text-xs border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
                   >
                     {returnMutation.isPending && returnMutation.variables === b.id ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
                     ) : (
                       <RotateCcw className="h-3 w-3" />
                     )} Return
@@ -201,7 +201,7 @@ export function IndieBorrowsTab() {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
   }
 
   if (!borrows?.length) {
@@ -217,7 +217,7 @@ export function IndieBorrowsTab() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Indie Books</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Indie Books</h2>
         <Link to="/indie/my-borrows" className="text-sm text-lsc-blue hover:underline">View all</Link>
       </div>
       <div className="space-y-3">
@@ -226,7 +226,7 @@ export function IndieBorrowsTab() {
           const overdue = days < 0
           return (
     
-            <div key={b.id} className="flex items-center gap-3 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-3">
+            <div key={b.id} className="flex items-center gap-3 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-3">
               {b.ebook_cover_url ? (
                 <img src={b.ebook_cover_url} alt={`Cover of ${b.ebook_title}`} className="w-10 h-14 object-cover rounded shrink-0" />
               ) : (
@@ -246,10 +246,10 @@ export function IndieBorrowsTab() {
               <button
                 onClick={() => returnMutation.mutate(b.id)}
                 disabled={returnMutation.isPending}
-                className="text-xs px-2 py-1 border border-earth-300 dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-750 flex items-center gap-1"
+                className="text-xs px-2 py-1 border border-lsc-border dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-750 flex items-center gap-1"
               >
                 {returnMutation.isPending && returnMutation.variables === b.id ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
                 ) : (
                   <RotateCcw className="h-3 w-3" />
                 )} Return

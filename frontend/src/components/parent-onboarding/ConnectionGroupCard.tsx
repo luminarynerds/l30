@@ -33,7 +33,7 @@ const TYPE_CONFIG: Record<ConnectionGroupType, { label: string; color: string }>
   },
   general: {
     label: 'General',
-    color: 'bg-earth-100 dark:bg-earth-600 text-earth-700 dark:text-earth-300',
+    color: 'bg-earth-100 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70',
   },
 }
 
@@ -43,7 +43,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
   const isFull = !hasSpace
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
       <div className="space-y-3">
         {/* Type badge */}
         <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${typeConfig.color}`}>
@@ -51,7 +51,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         </span>
 
         {/* Name */}
-        <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-base">
           {group.name}
         </h3>
 
@@ -83,7 +83,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
             className={`flex items-center gap-1.5 font-medium ${
               isFull
                 ? 'text-red-600 dark:text-red-400'
-                : 'text-earth-700 dark:text-earth-300'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
             <Users className="w-4 h-4" aria-hidden="true" />

@@ -71,7 +71,7 @@ export function OverviewTab({
       ) : serviceAnalytics ? (
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Truck className="w-4 h-4 text-lsc-orange" />
               Delivery Metrics
             </h3>
@@ -114,7 +114,7 @@ export function OverviewTab({
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Heart className="w-4 h-4 text-lsc-orange" />
               Volunteer Metrics
             </h3>
@@ -150,7 +150,7 @@ export function OverviewTab({
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Users className="w-4 h-4 text-lsc-orange" />
               Patron Metrics
             </h3>
@@ -172,7 +172,7 @@ export function OverviewTab({
 
           {applicationPipeline && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-lsc-orange" />
                 Application Pipeline
               </h3>

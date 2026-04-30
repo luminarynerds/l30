@@ -286,22 +286,22 @@ export default function EventDetailPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {event.category && (
-                  <span className="text-xs px-3 py-1 rounded-full font-medium bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm">
+                  <span className="text-xs px-3 py-1 rounded-full font-medium bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm">
                     {getCategoryDisplayName(event.category)}
                   </span>
                 )}
                 {event.audience && (
-                  <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
+                  <span className="text-xs px-3 py-1 bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
                     {event.audience}
                   </span>
                 )}
                 {isPastEvent && (
-                  <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
+                  <span className="text-xs px-3 py-1 bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
                     {t('events.pastEvent')}
                   </span>
                 )}
                 {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
-                  <span key={tag} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm font-medium">
+                  <span key={tag} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm font-medium">
                     <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                     {tag}
                   </span>
@@ -324,22 +324,22 @@ export default function EventDetailPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {event.category && (
-                <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                <span className="text-xs px-3 py-1 bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                   {getCategoryDisplayName(event.category)}
                 </span>
               )}
               {event.audience && (
-                <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                <span className="text-xs px-3 py-1 bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                   {event.audience}
                 </span>
               )}
               {isPastEvent && (
-                <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                <span className="text-xs px-3 py-1 bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                   {t('events.pastEvent')}
                 </span>
               )}
               {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
-                <span key={tag} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream font-medium">
+                <span key={tag} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream font-medium">
                   <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                   {tag}
                 </span>
@@ -364,7 +364,7 @@ export default function EventDetailPage() {
                     />
                   ))}
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {event.average_rating.toFixed(1)} ({t('events.rating.reviewCount', { count: event.review_count })})
                 </span>
               </div>
@@ -423,7 +423,7 @@ export default function EventDetailPage() {
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     {formatDate(event.start_time, language)}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatTime(event.start_time, language)}
                     {event.end_time && ` - ${formatTime(event.end_time, language)}`}
                   </p>
@@ -472,8 +472,8 @@ export default function EventDetailPage() {
                           ? 'text-red-600 dark:text-red-400 font-semibold'
                           : 'text-orange-600 dark:text-orange-400 font-medium'
                         : capacityInfo.level === 'full'
-                        ? 'text-earth-600 dark:text-earth-300 font-medium'
-                        : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                        ? 'text-lsc-dark/70 dark:text-lsc-cream/70 font-medium'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       {spotsInfo}
                     </p>
@@ -487,7 +487,7 @@ export default function EventDetailPage() {
                   <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.partOfSeries')}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.series_name}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{event.series_name}</p>
                   </div>
                 </div>
               )}
@@ -532,7 +532,7 @@ export default function EventDetailPage() {
                       <div className="fixed inset-0 z-10" onClick={() => setShowCalendarMenu(false)} aria-hidden="true" />
                       <div
                         ref={calendarMenuRef}
-                        className="absolute left-0 top-full mt-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 w-full"
+                        className="absolute left-0 top-full mt-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 w-full"
                         role="menu"
                         aria-label={t('events.agenda.calendarOptions')}
                         onKeyDown={handleCalendarMenuKeyDown}

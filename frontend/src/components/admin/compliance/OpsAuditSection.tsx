@@ -178,7 +178,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                       onChange={(e) => setStaffEmail(e.target.value)}
                       placeholder={t('staffAuditLog.searchByStaffEmail')}
                       aria-label={t('staffAuditLog.searchByStaffEmail2')}
-                      className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -189,7 +189,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                   <select
                     value={action}
                     onChange={(e) => setAction(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">All Actions</option>
                     {STAFF_AUDIT_ACTIONS.map((a) => (
@@ -207,7 +207,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -218,7 +218,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -249,10 +249,10 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
                 <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Audit Logs Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   No staff activity found matching your filters.
                 </p>
               </div>
@@ -422,7 +422,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Staff Activity Details
                   </h3>
                   <button

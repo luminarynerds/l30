@@ -325,7 +325,7 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">Available Shifts</h3>
+        <h3 className="font-serif text-lg font-semibold">Available Shifts</h3>
         <Button onClick={() => setShowSignupDialog(true)}>Find Shifts</Button>
       </div>
 
@@ -367,7 +367,7 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
           <CardContent className="pt-4">
             <div className="flex justify-between items-start">
               <div>
-                <h4 className="font-semibold">{shift.title}</h4>
+                <h4 className="font-serif font-semibold">{shift.title}</h4>
                 <p className="text-sm text-muted-foreground">{shift.description}</p>
                 <div className="flex gap-4 mt-2 text-sm">
                   <span>📅 {new Date(shift.shift_date).toLocaleDateString()}</span>
@@ -454,7 +454,7 @@ const HoursTab: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">Hour Logs</h3>
+        <h3 className="font-serif text-lg font-semibold">Hour Logs</h3>
         <Button onClick={() => setShowLogDialog(true)}>Log Hours</Button>
       </div>
 
@@ -647,7 +647,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between">
-        <h3 className="text-lg font-semibold">Your Skills</h3>
+        <h3 className="font-serif text-lg font-semibold">Your Skills</h3>
         <Button onClick={() => setShowSkillDialog(true)}>Add Skill</Button>
       </div>
 

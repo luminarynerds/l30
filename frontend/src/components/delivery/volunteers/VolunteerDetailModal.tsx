@@ -14,7 +14,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Volunteer Profile</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Volunteer Profile</h2>
             <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
@@ -23,7 +23,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{volunteer.user_email}</p>
               </div>
               <VolunteerStatusBadge status={volunteer.status} />

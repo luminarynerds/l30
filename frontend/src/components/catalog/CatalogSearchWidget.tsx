@@ -395,7 +395,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     return (
       <div className="w-full space-y-6">
         {/* Search Header */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border">
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">

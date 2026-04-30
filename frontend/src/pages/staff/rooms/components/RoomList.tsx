@@ -37,7 +37,7 @@ export function RoomList({
           <select
             value={roomTypeFilter}
             onChange={(e) => onRoomTypeFilterChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Room Types</option>
             {ROOM_TYPES.map((type) => (
@@ -69,7 +69,7 @@ export function RoomList({
       {/* Content */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : !rooms || rooms.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -95,7 +95,7 @@ export function RoomList({
             >
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {room.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

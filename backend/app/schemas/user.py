@@ -299,21 +299,6 @@ class UserListResponse(BaseModel):
     limit: int
 
 
-# OAuth schemas
-class OAuthAccountResponse(BaseModel):
-    id: int
-    provider: str
-    provider_email: str | None
-    created_at: datetime
-    last_used_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
-class OAuthLoginResponse(BaseModel):
-    authorization_url: str
 
-
-class OAuthUnlinkRequest(BaseModel):
-    provider: str

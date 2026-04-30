@@ -45,7 +45,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 shadow-sm hover:shadow-md transition-shadow">
       <div className="h-2 bg-gradient-to-r from-lsc-orange to-amber-500 rounded-t-[10px]" />
       <div className="p-5">
         <div className="flex items-start gap-4">
@@ -53,10 +53,10 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
             <Award className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-earth-900 dark:text-earth-100 truncate">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
               {cert.program_name}
             </h3>
-            <p className="text-sm text-earth-600 dark:text-earth-300 mt-0.5">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
               {cert.title}
             </p>
           </div>
@@ -80,7 +80,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
           </span>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors min-h-[44px]"
             aria-label={`Print certificate for ${cert.program_name}`}
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
@@ -110,7 +110,7 @@ export default function ReadingCertificatesPage(): React.ReactElement {
       <StandardPageLayout title="Reading Certificates" icon={Award}>
         <div className="text-center py-16">
           <Award className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" aria-hidden="true" />
-          <p className="text-earth-600 dark:text-earth-300 text-lg">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg">
             Reading certificates are not currently available.
           </p>
         </div>

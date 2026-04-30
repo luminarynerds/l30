@@ -28,7 +28,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
             <div className="flex items-start gap-4 mb-4">
               <AgentAvatar agent={agent} size="lg" />
               <div className="flex-1 min-w-0">
-                <h4 className="text-lg font-bold text-earth-700 dark:text-lsc-cream">
+                <h4 className="font-serif text-lg font-bold text-earth-700 dark:text-lsc-cream">
                   {agent.name}
                 </h4>
                 <p className={clsx('text-sm font-medium', zone.colors.text)}>
@@ -41,7 +41,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
                   )}>
                     {agent.personality}
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {agent.department}
                   </span>
                 </div>
@@ -49,7 +49,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-900/50 rounded-lg p-3 mb-4 border border-earth-100 dark:border-earth-700">
-              <p className="text-sm text-earth-600 dark:text-earth-300 italic leading-relaxed">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic leading-relaxed">
                 &ldquo;{agent.greeting_message || agent.bio}&rdquo;
               </p>
             </div>
@@ -63,7 +63,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
                   {agent.can_help_with.map(item => (
                     <span
                       key={item}
-                      className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                      className="text-xs px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                     >
                       {item}
                     </span>

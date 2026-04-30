@@ -296,7 +296,7 @@ export function PatronListTable({
                           />
                         )}
                       </div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>{patron.email}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
                       <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -385,7 +385,7 @@ export function PatronListTable({
                       <Ban aria-hidden="true" className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     )}
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>{patron.email}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

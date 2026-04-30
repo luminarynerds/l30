@@ -76,7 +76,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border/40 dark:border-earth-700/60">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream">
             Log Reading
           </h2>
           <button
@@ -92,7 +92,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
           {/* Book selector */}
           {!selectedItemId ? (
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 Which book are you reading?
               </p>
               <div className="grid grid-cols-4 gap-3">

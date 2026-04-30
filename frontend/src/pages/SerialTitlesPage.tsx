@@ -97,7 +97,7 @@ export default function SerialTitlesPage(): React.ReactElement {
               setPage(1)
             }}
             placeholder="Search by title or ISSN"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
           />
         </div>
         <select
@@ -106,7 +106,7 @@ export default function SerialTitlesPage(): React.ReactElement {
             setActiveFilter(e.target.value as typeof activeFilter)
             setPage(1)
           }}
-          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="active">Active only</option>
           <option value="inactive">Inactive only</option>
@@ -114,7 +114,7 @@ export default function SerialTitlesPage(): React.ReactElement {
         </select>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-lsc-cream/30 dark:bg-earth-700/30">
@@ -166,7 +166,7 @@ export default function SerialTitlesPage(): React.ReactElement {
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 text-xs font-medium">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium">
                           Ceased
                         </span>
                       )}
@@ -298,9 +298,9 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {mode === 'create' ? 'New Serial Title' : `Edit: ${title?.title}`}
           </h2>
           <button
@@ -318,7 +318,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
               value={form.title}
               onChange={(e) => update('title', e.target.value)}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </Field>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -328,7 +328,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
                 value={form.issn_print}
                 onChange={(e) => update('issn_print', e.target.value)}
                 placeholder="0000-0000"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
               />
             </Field>
             <Field label="ISSN (electronic)">
@@ -337,7 +337,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
                 value={form.issn_electronic}
                 onChange={(e) => update('issn_electronic', e.target.value)}
                 placeholder="0000-0000"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
               />
             </Field>
           </div>
@@ -346,7 +346,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
               type="text"
               value={form.publisher}
               onChange={(e) => update('publisher', e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </Field>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -357,7 +357,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
                 value={form.country_of_publication}
                 onChange={(e) => update('country_of_publication', e.target.value.toUpperCase())}
                 placeholder="USA"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono uppercase"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono uppercase"
               />
             </Field>
             <Field label="Language">
@@ -367,14 +367,14 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
                 value={form.language}
                 onChange={(e) => update('language', e.target.value)}
                 placeholder="eng"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
               />
             </Field>
             <Field label="Frequency">
               <select
                 value={form.frequency}
                 onChange={(e) => update('frequency', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream capitalize"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream capitalize"
               >
                 {FREQUENCIES.map((f) => (
                   <option key={f} value={f}>
@@ -389,7 +389,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
               value={form.notes}
               onChange={(e) => update('notes', e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </Field>
           {mode === 'edit' && (

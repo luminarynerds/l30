@@ -6,9 +6,9 @@ import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
-const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
+const StaffCirculationPage = lazy(() => import('../pages/staff/circulation/StaffCirculationPage'))
 const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutPage'))
-const StaffHoldShelfPage = lazy(() => import('../pages/StaffHoldShelfPage'))
+const StaffHoldShelfPage = lazy(() => import('../pages/staff/hold-shelf/StaffHoldShelfPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
 const StaffMangaCatalogingPage = lazy(() => import('../pages/StaffMangaCatalogingPage'))
 const StaffComicCatalogingPage = lazy(() => import('../pages/StaffComicCatalogingPage'))
@@ -37,7 +37,7 @@ const AdminCuratedShelvesPage = lazy(() => import('../pages/AdminCuratedShelvesP
 const StaffRoomsPage = lazy(() => import('../pages/staff/rooms/StaffRoomsPage'))
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
 const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
-const StaffSIP2Page = lazy(() => import('../pages/StaffSIP2Page'))
+const StaffSIP2Page = lazy(() => import('../pages/staff/sip2/StaffSIP2Page'))
 const StaffContentFlagsPage = lazy(() => import('../pages/StaffContentFlagsPage'))
 const StaffReviewResponsesPage = lazy(() => import('../pages/StaffReviewResponsesPage'))
 const CashDrawerPage = lazy(() => import("../pages/CashDrawerPage"))
@@ -76,7 +76,7 @@ const StaffFoundItemsPage = lazy(() => import("../pages/staff/StaffFoundItemsPag
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
-const ProgramPlanningPage = lazy(() => import('../pages/ProgramPlanningPage'))
+const ProgramPlanningPage = lazy(() => import('../pages/staff/program-planning/ProgramPlanningPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
 const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
@@ -94,7 +94,7 @@ const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 const StaffBookClubsPage = lazy(() => import('../pages/StaffBookClubsPage'))
 const StaffStorytimePage = lazy(() => import('../pages/StaffStorytimePage'))
 const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
-const ComputersPage = lazy(() => import("../pages/ComputersPage"))
+const StaffComputersPage = lazy(() => import("../pages/StaffComputersPage"))
 const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
 const StaffTeenVolunteersPage = lazy(() => import("../pages/StaffTeenVolunteersPage"))
 const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
@@ -243,7 +243,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
       <Route path="focus-time" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffFocusTimePage /></Auth></RequireFeature>} />
-      <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><ComputersPage /></Auth></RequireFeature>} />
+      <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><StaffComputersPage /></Auth></RequireFeature>} />
       <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
       <Route path="teen-volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffTeenVolunteersPage /></Auth></RequireFeature>} />
       <Route path="transit" element={<Auth><StaffTransitPage /></Auth>} />

@@ -149,13 +149,13 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
               aria-label={t('aria.marketingCampaigns.searchCampaigns')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -178,14 +178,14 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : filteredCampaigns.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {searchQuery ? 'No campaigns found matching your search' : 'No campaigns yet. Create your first campaign!'}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -210,7 +210,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           <TypeIcon className="w-4 h-4" />
                           {getCampaignTypeLabel(campaign.campaign_type)}
                         </div>
@@ -220,7 +220,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                           {getCampaignStatusLabel(campaign.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {campaign.scheduled_at
                           ? new Date(campaign.scheduled_at).toLocaleDateString('en-US', {
                               month: 'short',
@@ -244,7 +244,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => setViewCampaign(campaign)}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                             title="View campaign"
                           >
                             <Eye className="w-4 h-4" />
@@ -256,7 +256,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                                   setEditingCampaign(campaign)
                                   setShowForm(true)
                                 }}
-                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                                 title="Edit campaign"
                               >
                                 <Edit2 className="w-4 h-4" />
@@ -298,9 +298,9 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
 
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Campaign?</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Are you sure you want to delete "{deleteConfirm.name}"? This action cannot be undone.
             </p>
             <div className="flex gap-3">

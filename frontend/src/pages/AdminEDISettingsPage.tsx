@@ -221,7 +221,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       case "retry":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -255,7 +255,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 EDI Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Configure Electronic Data Interchange with vendors
               </p>
             </div>
@@ -332,7 +332,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   onClick={() => setViewMode(mode)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                     viewMode === mode
-                      ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                      ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                       : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
@@ -367,7 +367,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
                   <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -382,7 +382,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                               profile.is_enabled
                                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
+                                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                             }`}>
                               {profile.is_enabled ? "Enabled" : "Disabled"}
                             </span>
@@ -479,7 +479,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               {transactions.length === 0 ? (
                 <div className="p-8 text-center">
                   <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No transactions yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No transactions yet</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -525,7 +525,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
           {viewMode === "stats" && stats && (
             <div className="space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Transactions by Message Type
                 </h3>
                 <div className="space-y-2">
@@ -538,7 +538,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                 </div>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Transactions by Vendor
                 </h3>
                 <div className="space-y-2">
@@ -558,7 +558,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === 'Escape') setShowProfileModal(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="edi-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 id="edi-modal-title" className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 id="edi-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
               </h3>
               <button onClick={() => setShowProfileModal(false)} className="p-1">
@@ -573,7 +573,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                 <select
                   value={profileForm.vendor_id || 0}
                   onChange={(e) => setProfileForm({ ...profileForm, vendor_id: parseInt(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value={0}>Select vendor...</option>
                   {vendorsList.map(v => (
@@ -589,7 +589,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <select
                     value={profileForm.edi_standard}
                     onChange={(e) => setProfileForm({ ...profileForm, edi_standard: e.target.value as "edifact" | "x12" })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="edifact">EDIFACT</option>
                     <option value="x12">X12</option>
@@ -602,7 +602,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <select
                     value={profileForm.transport_protocol}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_protocol: e.target.value as ediApi.TransportProtocol })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="sftp">SFTP</option>
                     <option value="ftp">FTP</option>
@@ -621,7 +621,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     type="text"
                     value={profileForm.transport_host || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_host: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -632,7 +632,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     type="number"
                     value={profileForm.transport_port || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, ...(parseInt(e.target.value) ? { transport_port: parseInt(e.target.value) } : {}) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>

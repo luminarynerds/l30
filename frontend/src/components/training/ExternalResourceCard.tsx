@@ -35,7 +35,7 @@ const TOPIC_COLORS: Record<string, string> = {
   AI: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300', // WCAG AA: 6.19:1
   Ethics: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300', // WCAG AA: 5.14:1
   'Data Management': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300', // WCAG AA: 5.11:1
-  Governance: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300', // WCAG AA: 6.66:1
+  Governance: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light', // WCAG AA: 6.66:1
   Leadership: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300', // WCAG AA: 4.51:1
   'Data Visualization': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300', // WCAG AA: 5.30:1
   Privacy: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300', // WCAG AA: 4.76:1
@@ -75,9 +75,9 @@ export default function ExternalResourceCard({
     <div
       className={`flex flex-col h-full border rounded-lg overflow-hidden transition-all duration-300 ${
         isHovered
-          ? 'shadow-lg border-earth-300 dark:border-earth-600'
-          : 'shadow-md border-earth-200 dark:border-earth-700'
-      } bg-white dark:bg-earth-900`}
+          ? 'shadow-lg border-lsc-border dark:border-earth-600'
+          : 'shadow-md border-lsc-border dark:border-earth-700'
+      } bg-lsc-white dark:bg-earth-900`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -103,19 +103,19 @@ export default function ExternalResourceCard({
       {/* Content */}
       <div className="flex flex-col flex-grow p-4">
         {/* Title */}
-        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-white line-clamp-2" title={title}>
+        <h3 className="font-serif font-semibold text-lg mb-2 text-lsc-dark dark:text-lsc-cream line-clamp-2" title={title}>
           {title}
         </h3>
 
         {/* Provider & Organization */}
         <div className="mb-2">
-          <p className="text-sm text-earth-600 dark:text-earth-300">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {source_organization ? `by ${source_organization}` : `from ${provider}`}
           </p>
         </div>
 
         {/* Description */}
-        <p className="text-sm text-earth-700 dark:text-earth-300 mb-3 line-clamp-2 flex-grow" title={description}>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2 flex-grow" title={description}>
           {description}
         </p>
 

@@ -62,10 +62,10 @@ function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     keyword: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
-    both: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+    both: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
   }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
       {getMatchTypeLabel(matchType)}
     </span>
   )
@@ -76,7 +76,7 @@ function SourceBadge({ source }: { source: string }) {
     local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
     gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
   }
-  const { label, color } = config[source] || { label: source, color: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300' }
+  const { label, color } = config[source] || { label: source, color: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70' }
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${color}`}>
       {label}
@@ -96,7 +96,7 @@ function SearchResultCard({
   onAuthorClick?: (author: string) => void
 }) {
   return (
-    <div className="border border-earth-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-earth-800 dark:border-earth-700">
+    <div className="border border-lsc-border rounded-lg p-4 hover:shadow-md transition-shadow bg-lsc-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex gap-4">
         {/* Cover */}
         <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden">
@@ -110,7 +110,7 @@ function SearchResultCard({
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate" title={result.title}>
+            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>
               {result.title}
             </h3>
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -129,7 +129,7 @@ function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={result.description}>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={result.description}>
               {result.description}
             </p>
           )}
@@ -170,12 +170,12 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <Gem className="w-4 h-4 text-amber-600" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               {gem.title}
             </h3>
           </div>
           {gem.author && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{gem.author}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{gem.author}</p>
           )}
           {gem.subjects && gem.subjects.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
@@ -191,8 +191,8 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
           <div className="text-lg font-bold text-amber-600">
             {(gem.gem_score * 100).toFixed(0)}
           </div>
-          <div className="text-xs text-earth-600 dark:text-earth-300">gem score</div>
-          <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">gem score</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {gem.circulation_count} checkouts
           </div>
         </div>
@@ -205,19 +205,19 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
 function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
   return (
-    <div className="border border-earth-200 rounded-lg p-4 bg-white dark:bg-earth-800 dark:border-earth-700">
+    <div className="border border-lsc-border rounded-lg p-4 bg-lsc-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
             {author.author_name}
           </h3>
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
             {author.book_count} books in collection
           </p>
           {author.shared_subjects.length > 0 && (
             <div className="mt-2">
-              <span className="text-xs text-earth-600 dark:text-earth-300">Shared topics: </span>
-              <span className="text-xs text-indigo-600">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Shared topics: </span>
+              <span className="text-xs text-lsc-orange">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
             </div>
@@ -250,7 +250,7 @@ function AutocompleteDropdown({
   if (!visible || suggestions.length === 0) return null
 
   return (
-    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
+    <div className="absolute z-50 w-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
       {suggestions.map((s, i) => (
         <Button variant="tertiary"
           key={`${s.id}-${i}`}
@@ -260,22 +260,22 @@ function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover rounded" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+              <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={s.title}>
+            <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={s.title}>
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={s.author}>{s.author}</div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={s.author}>{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span className={`text-xs px-1.5 py-0.5 rounded ${
               s.match_type === 'prefix' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
               : s.match_type === 'fuzzy' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
-              : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+              : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}>
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
             </span>
@@ -487,8 +487,8 @@ export function SemanticSearch() {
       {/* Search Input */}
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
-          <div className="absolute left-3 text-earth-600 dark:text-earth-300">
-            {loading ? <Loader className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+          <div className="absolute left-3 text-lsc-dark/70 dark:text-lsc-cream/70">
+            {loading ? <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
             <input
@@ -502,7 +502,7 @@ export function SemanticSearch() {
                   : 'Search by title, author, or topic...'
               }
               aria-label={mode === 'semantic' ? 'AI semantic search' : 'Hybrid search'}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'similar-authors' && (
@@ -513,7 +513,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
               aria-label={t('aria.catalog.authorNameSearch')}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'hidden-gems' && (
@@ -524,7 +524,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
               aria-label={t('aria.catalog.hiddenGemsSubjectFilter')}
-              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           <Button variant="primary"
@@ -545,7 +545,7 @@ export function SemanticSearch() {
 
       {/* Search Metadata */}
       {searchTime !== null && !loading && (
-        <div className="flex items-center gap-3 mt-3 text-xs text-earth-600 dark:text-earth-300">
+        <div className="flex items-center gap-3 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-1">
             <Clock className="w-3 h-3" aria-hidden="true" />
             {searchTime.toFixed(0)}ms
@@ -589,7 +589,7 @@ export function SemanticSearch() {
 
         {/* Empty state */}
         {!loading && totalResults === 0 && searchTime !== null && (
-          <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Search className="w-10 h-10 mx-auto mb-3 text-earth-300 dark:text-earth-600" />
             <p className="text-sm">No results found. Try a different query or search mode.</p>
           </div>

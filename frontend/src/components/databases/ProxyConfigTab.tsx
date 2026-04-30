@@ -40,7 +40,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
         {proxyConfigs?.map((config) => (
           <div
             key={config.id}
-            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
+            className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -51,13 +51,13 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
                   />
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
                       <StatusBadge label="Default" tone="info" size="sm" />
                     )}
                   </h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                     {config.proxy_type.replace('_', ' ')}
                   </p>
                 </div>
@@ -70,7 +70,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
             </div>
 
             {config.ezproxy_base_url && (
-              <div className="bg-earth-50 dark:bg-earth-700 rounded p-3 font-mono text-sm text-earth-600 dark:text-earth-300">
+              <div className="bg-earth-50 dark:bg-earth-700 rounded p-3 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {config.ezproxy_base_url}
               </div>
             )}
@@ -101,10 +101,10 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
             className="h-12 w-12 text-earth-300 dark:text-earth-300 mx-auto mb-4"
             aria-hidden="true"
           />
-          <h3 className="text-lg font-medium text-earth-900 dark:text-white">
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
             No Proxy Configuration
           </h3>
-          <p className="mt-2 text-earth-600 dark:text-earth-300">
+          <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             Configure EZproxy or OpenAthens to enable remote database access.
           </p>
         </div>

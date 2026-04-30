@@ -38,7 +38,7 @@ export default function GoalsTab({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
       <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
         <div>
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
             Drag goals to reorder them
           </p>
@@ -54,7 +54,7 @@ export default function GoalsTab({
       </div>
       <div className="divide-y divide-lsc-border dark:divide-earth-700">
         {goals.length === 0 ? (
-          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             No goals yet. Add your first strategic goal.
           </div>
         ) : (
@@ -90,7 +90,7 @@ export default function GoalsTab({
                   <CommentCountBadge count={goal.comment_count || 0} />
                 </div>
                 {goal.description && (
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
                     <RichTextDisplay content={goal.description} />
                   </div>
                 )}

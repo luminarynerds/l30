@@ -86,7 +86,7 @@ export default function CheckoutsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
         <div className="flex items-center gap-2">
           {showRenewAll && (
             <button
@@ -139,7 +139,7 @@ export default function CheckoutsTab({
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
                   {checkout.item_author && (
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {checkout.item_author}</p>
                   )}

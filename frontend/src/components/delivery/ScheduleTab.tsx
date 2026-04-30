@@ -37,7 +37,7 @@ export function ScheduleTab({
           onChange={(e) => onDateChange(e.target.value)}
           className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         />
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {todayDeliveries.length} deliveries scheduled
         </span>
       </div>
@@ -51,14 +51,14 @@ export function ScheduleTab({
         ].map((stat) => (
           <div key={stat.label} className={`${stat.bg} rounded-xl p-4 border border-lsc-border dark:border-earth-700`}>
             <p className={`text-2xl font-bold ${stat.color}`}>{stat.count}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stat.label}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
           </div>
         ))}
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Deliveries for {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </h3>
         </div>
@@ -67,7 +67,7 @@ export function ScheduleTab({
             <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : todayDeliveries.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('homeDelivery.noDeliveriesScheduledForThis')}</p>
             <button

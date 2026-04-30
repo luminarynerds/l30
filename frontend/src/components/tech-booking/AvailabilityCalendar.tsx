@@ -113,13 +113,13 @@ export function AvailabilityCalendar({
                   className={`text-center p-2 rounded-lg ${
                     isToday(date)
                       ? 'bg-earth-100 dark:bg-earth-800/20 border border-lsc-orange/50'
-                      : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
+                      : 'bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">
+                  <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                     {format(date, 'EEE')}
                   </div>
-                  <div className="text-sm font-bold text-earth-900 dark:text-earth-50">
+                  <div className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
                     {format(date, 'd')}
                   </div>
                   {isToday(date) && (
@@ -142,7 +142,7 @@ export function AvailabilityCalendar({
                             selectedSlot?.time === slot.time
                             ? 'bg-green-500 text-white border border-green-600'
                             : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/40 cursor-pointer'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-earth-200 dark:border-earth-700 cursor-not-allowed'
+                          : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 cursor-not-allowed'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">
@@ -167,7 +167,7 @@ export function AvailabilityCalendar({
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-700" />
+              <div className="w-4 h-4 rounded bg-earth-100 dark:bg-earth-700 border border-lsc-border dark:border-earth-700" />
               <span>Fully Booked</span>
             </div>
             <div className="flex items-center gap-2">

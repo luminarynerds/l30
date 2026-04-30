@@ -19,7 +19,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               {selectedTemplate ? "Edit Template" : "New Template"}
             </h2>
             <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
@@ -34,7 +34,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
                 type="text"
                 value={templateForm.name}
                 onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -43,7 +43,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
                 <select
                   value={templateForm.notification_type}
                   onChange={(e) => setTemplateForm({ ...templateForm, notification_type: e.target.value as NotificationType })}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="visit_reminder">Visit Reminder</option>
                   <option value="due_date_reminder">Due Date Reminder</option>
@@ -59,7 +59,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
                 <select
                   value={templateForm.channel}
                   onChange={(e) => setTemplateForm({ ...templateForm, channel: e.target.value as NotificationChannel })}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="email">Email</option>
                   <option value="sms">SMS</option>
@@ -73,7 +73,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
                 type="text"
                 value={templateForm.subject}
                 onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -82,7 +82,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
                 value={templateForm.body}
                 onChange={(e) => setTemplateForm({ ...templateForm, body: e.target.value })}
                 rows={5}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 placeholder={t('staffOutreach.useVariableNameForDynamic')}
               />
             </div>
@@ -109,7 +109,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
           </div>
 
           <div className="flex justify-end gap-3 mt-6">
-            <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
               Cancel
             </button>
             <button

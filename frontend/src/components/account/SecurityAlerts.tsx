@@ -51,12 +51,12 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
 
   return (
     <div>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         {simplifiedView ? 'Get notified about important security events.' : t('accountSecurity.alerts.description')}
       </p>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-lsc-white dark:bg-lsc-brown rounded-xl">
           <div>
             <p id="alert-new-login-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.newSignIn')}
@@ -79,14 +79,14 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-lsc-white rounded-full transition-transform ${
                 newLogin ? 'translate-x-5' : ''
               }`}
             />
           </button>
         </div>
 
-        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-lsc-white dark:bg-lsc-brown rounded-xl">
           <div>
             <p id="alert-changes-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.securityChange')}
@@ -109,7 +109,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-lsc-white rounded-full transition-transform ${
                 changes ? 'translate-x-5' : ''
               }`}
             />

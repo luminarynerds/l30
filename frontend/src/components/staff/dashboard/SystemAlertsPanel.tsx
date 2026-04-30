@@ -34,7 +34,7 @@ const SystemAlertsPanel: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-earth-600 dark:text-earth-300">
+        <div className="animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
           Loading alerts...
         </div>
       </div>
@@ -48,7 +48,7 @@ const SystemAlertsPanel: React.FC = () => {
           <Info className="h-5 w-5" />
           <span className="font-medium">All systems operational</span>
         </div>
-        <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.staff.systemAlertsPanel.noAlertsAtThisTime')}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.systemAlertsPanel.noAlertsAtThisTime')}</p>
       </div>
     );
   }
@@ -68,7 +68,7 @@ const SystemAlertsPanel: React.FC = () => {
     },
     info: {
       bg: 'bg-earth-50 dark:bg-earth-800/20',
-      border: 'border-earth-200 dark:border-earth-700',
+      border: 'border-lsc-border dark:border-earth-700',
       icon: <Info className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />,
       badge: 'bg-earth-100 dark:bg-earth-800/40 text-earth-800 dark:text-lsc-orange-light/80',
     },
@@ -90,7 +90,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <h4 className="font-semibold text-earth-900 dark:text-white">
+                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {alert.title}
                 </h4>
                 <span className={`${style.badge} text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap`}>
@@ -98,7 +98,7 @@ const SystemAlertsPanel: React.FC = () => {
                 </span>
               </div>
 
-              <p className="text-sm text-earth-700 dark:text-earth-300 mb-2">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 {alert.message}
               </p>
 
@@ -116,7 +116,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Dismiss button */}
             <button
               onClick={() => handleDismiss(alert.id)}
-              className="text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
+              className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
               aria-label={t('aria.staff.dismissAlert')}
               title="Dismiss this alert"
             >
@@ -128,7 +128,7 @@ const SystemAlertsPanel: React.FC = () => {
 
       {/* Show count of dismissed alerts if any */}
       {dismissed.size > 0 && (
-        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-700/50 text-xs text-earth-600 dark:text-earth-300">
+        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-700/50 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           {dismissed.size} alert{dismissed.size !== 1 ? 's' : ''} dismissed
           {' • '}
           <button

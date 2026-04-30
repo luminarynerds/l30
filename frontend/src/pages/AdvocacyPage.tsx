@@ -95,7 +95,7 @@ function getPartyColor(party: string): string {
   const p = party?.toLowerCase() ?? ''
   if (p.startsWith('d') || p.includes('democrat')) return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
   if (p.startsWith('r') || p.includes('republican')) return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
-  return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+  return 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 }
 
 function getPartyAbbrev(party: string): string {
@@ -116,7 +116,7 @@ function getTargetLevelBadge(level: string): string {
   if (level === 'federal') return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
   if (level === 'state') return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
   if (level === 'local') return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-  return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+  return 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 }
 
 function getInitials(name: string): string {
@@ -146,10 +146,10 @@ function RepCard({
 
   return (
     <div
-      className={`bg-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-shadow hover:shadow-md ${
+      className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-shadow hover:shadow-md ${
         isSelected
           ? 'border-lsc-orange dark:border-lsc-orange ring-2 ring-lsc-orange/30'
-          : 'border-earth-200 dark:border-earth-700'
+          : 'border-lsc-border dark:border-earth-700'
       }`}
       onClick={() => onSelect(rep)}
       role="button"
@@ -188,7 +188,7 @@ function RepCard({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
               {rep.name}
             </h3>
             {rep.party && (
@@ -265,7 +265,7 @@ function RepLevelSection({
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
         <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           {getLevelLabel(level)}
         </h3>
         <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">({reps.length})</span>
@@ -440,7 +440,7 @@ export default function AdvocacyPage(): React.ReactElement {
         <div className="flex items-start gap-4">
           <Megaphone className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
-            <h2 className="text-2xl font-bold mb-1">Your Voice Matters</h2>
+            <h2 className="text-2xl font-serif font-bold mb-1">Your Voice Matters</h2>
             <p className="text-white/85 text-base leading-relaxed max-w-2xl">
               Libraries are under pressure. Use the tools below to contact your elected officials, write
               personalized letters, and defend the freedom to read.
@@ -473,13 +473,13 @@ export default function AdvocacyPage(): React.ReactElement {
             <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
             <h2
               id="ban-stats-heading"
-              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
               The Scale of the Problem
             </h2>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
               <div className="flex justify-center mb-2">
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
                   <ShieldAlert className="w-5 h-5" aria-hidden="true" />
@@ -490,7 +490,7 @@ export default function AdvocacyPage(): React.ReactElement {
               </div>
               <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Ban Reports</div>
             </div>
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
               <div className="flex justify-center mb-2">
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
                   <BarChart3 className="w-5 h-5" aria-hidden="true" />
@@ -501,7 +501,7 @@ export default function AdvocacyPage(): React.ReactElement {
               </div>
               <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">States Affected</div>
             </div>
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
               <div className="flex justify-center mb-2">
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light">
                   <Library className="w-5 h-5" aria-hidden="true" />
@@ -526,7 +526,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               <h2
                 id="most-targeted-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
               >
                 Most Targeted Books
               </h2>
@@ -543,7 +543,7 @@ export default function AdvocacyPage(): React.ReactElement {
             {mostBanned.map((book, idx) => (
               <div
                 key={`${book.title}-${idx}`}
-                className="flex-shrink-0 w-56 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4"
+                className="flex-shrink-0 w-56 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
               >
                 <div className="flex items-start gap-3">
                   <span className="flex-shrink-0 w-7 h-7 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-center">
@@ -577,13 +577,13 @@ export default function AdvocacyPage(): React.ReactElement {
               <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <h2
                 id="state-bans-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
               >
                 Where to Focus Your Letters
               </h2>
             </div>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
               States with the most ban activity — your letters matter most here.
             </p>
@@ -624,14 +624,14 @@ export default function AdvocacyPage(): React.ReactElement {
           <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="reps-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Find Your Representatives
           </h2>
         </div>
 
         {/* Address form */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 mb-6">
           <form onSubmit={handleLookup} className="flex gap-3 flex-col sm:flex-row">
             <div className="flex-1 relative">
               <MapPin
@@ -643,7 +643,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder={t('advocacy.enterYourFullStreetAddress')}
-                className="w-full pl-10 pr-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 aria-label={t('advocacy.streetAddressForRepresentativeLookup')}
                 disabled={isLookingUp}
               />
@@ -655,7 +655,7 @@ export default function AdvocacyPage(): React.ReactElement {
             >
               {isLookingUp ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                   Looking up...
                 </>
               ) : (
@@ -753,7 +753,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="letter-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Write a Letter
           </h2>
@@ -762,7 +762,7 @@ export default function AdvocacyPage(): React.ReactElement {
         {/* Template picker */}
         {templatesLoading ? (
           <div className="flex items-center gap-2 py-6 text-lsc-dark/60 dark:text-lsc-cream/60">
-            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
             <span className="text-sm">Loading templates...</span>
           </div>
         ) : templates.length > 0 ? (
@@ -781,7 +781,7 @@ export default function AdvocacyPage(): React.ReactElement {
                   className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                     selectedTemplate?.id === tpl.id
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
                   }`}
                 >
                   <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{tpl.title}</p>
@@ -795,7 +795,7 @@ export default function AdvocacyPage(): React.ReactElement {
             </div>
           </div>
         ) : (
-          <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700">
+          <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               No letter templates are available yet. You can still compose your own letter using the form below.
             </p>
@@ -804,7 +804,7 @@ export default function AdvocacyPage(): React.ReactElement {
 
         {/* Composer — shown if a template is selected OR no templates available */}
         {(selectedTemplate !== null || templates.length === 0) && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             {/* Recipient line */}
             {selectedRep && (
               <div className="flex items-center gap-2 mb-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -821,7 +821,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 <label className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
                   Subject
                 </label>
-                <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
+                <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
                   {selectedTemplate.subject_line}
                 </div>
               </div>
@@ -847,7 +847,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 value={letterBody}
                 onChange={(e) => setLetterBody(e.target.value)}
                 rows={12}
-                className="w-full px-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y text-sm leading-relaxed"
+                className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y text-sm leading-relaxed"
                 placeholder={
                   selectedTemplate
                     ? ''
@@ -874,7 +874,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <button
                 onClick={handleEmailLetter}
                 disabled={!letterBody.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
                 Open in Email
@@ -892,7 +892,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h2
             id="resources-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
             Advocacy Resources
           </h2>
@@ -905,7 +905,7 @@ export default function AdvocacyPage(): React.ReactElement {
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-all flex flex-col gap-2"
+              className="group bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-all flex flex-col gap-2"
             >
               <div className="flex items-start justify-between gap-2">
                 <ExternalLink

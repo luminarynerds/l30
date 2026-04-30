@@ -76,7 +76,7 @@ export default function ParentHomeVisitsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -114,7 +114,7 @@ export default function ParentHomeVisitsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Home Visits')}
           </h1>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
@@ -143,7 +143,7 @@ export default function ParentHomeVisitsPage() {
           {/* Upcoming Visits */}
           {upcomingVisits.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                 {t('Upcoming Visits')}
               </h2>
               <div className="space-y-3">
@@ -166,7 +166,7 @@ export default function ParentHomeVisitsPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
                           {formatDate(visit.scheduled_date)}
@@ -213,7 +213,7 @@ export default function ParentHomeVisitsPage() {
           {/* Past Visits */}
           {pastVisits.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                 {t('Past Visits')}
               </h2>
               <div className="space-y-3">
@@ -250,7 +250,7 @@ export default function ParentHomeVisitsPage() {
                       {visit.resources_delivered && visit.resources_delivered.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {visit.resources_delivered.map((r, i) => (
-                            <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                               {r}
                             </span>
                           ))}

@@ -388,7 +388,7 @@ export default function CheckoutModal({
             {/* Patron Info Header */}
             <div className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700">
               <div>
-                <h3 className="font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
                   {patronState.patron.first_name} {patronState.patron.last_name}
                 </h3>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -464,7 +464,7 @@ export default function CheckoutModal({
 
             {/* Checkout Form */}
             <form onSubmit={handleCheckout} className="space-y-3 p-4 bg-lsc-cream/30 dark:bg-earth-900/30 rounded-xl border border-lsc-border dark:border-earth-700">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Quick Checkout
               </h4>
               <div>
@@ -651,7 +651,7 @@ export default function CheckoutModal({
               <div className="space-y-2 p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl border border-lsc-orange/30">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                  <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Outstanding Fines ({patronState.fines.length})
                   </h4>
                 </div>
@@ -659,7 +659,7 @@ export default function CheckoutModal({
                   {patronState.fines.map((fine) => (
                     <div
                       key={fine.id}
-                      className="flex items-center justify-between p-2 bg-white/50 dark:bg-earth-800/50 rounded text-sm"
+                      className="flex items-center justify-between p-2 bg-lsc-white/50 dark:bg-earth-800/50 rounded text-sm"
                     >
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={fine.reason}>

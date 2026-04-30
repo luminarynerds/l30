@@ -76,14 +76,14 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Comic Series</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Comic Series</h2>
         <div className="flex gap-3">
-          <button onClick={onRefresh} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg" title="Refresh">
+          <button onClick={onRefresh} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg" title="Refresh">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => { setShowForm(!showForm); setEditSeries(null) }}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showForm ? "Cancel" : "New Series"}
@@ -92,42 +92,42 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       </div>
 
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
-          <h3 className="font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+          <h3 className="font-serif font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Title *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
               <input type="text" value={form.title}
                 onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
                 placeholder={t('placeholder.seriesTab.egTheAmazingSpiderman')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Sort Title</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Sort Title</label>
               <input type="text" value={form.sort_title || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sort_title: e.target.value } : {}) }))}
                 placeholder={t('placeholder.seriesTab.egAmazingSpidermanThe')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher *</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher *</label>
               <input type="text" value={form.publisher}
                 onChange={e => setForm(prev => ({ ...prev, publisher: e.target.value }))}
                 placeholder={t('placeholder.seriesTab.egMarvelComics')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher Imprint</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher Imprint</label>
               <input type="text" value={form.publisher_imprint || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { publisher_imprint: e.target.value } : {}) }))}
                 placeholder={t('placeholder.seriesTab.egMaxVertigo')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Format</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
               <select value={form.comic_format}
                 onChange={e => setForm(prev => ({ ...prev, comic_format: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
                 <option value="single_issue">Single Issue</option>
                 <option value="trade_paperback">Trade Paperback</option>
                 <option value="hardcover">Hardcover</option>
@@ -139,17 +139,17 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Original Language</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Original Language</label>
               <input type="text" value={form.original_language}
                 onChange={e => setForm(prev => ({ ...prev, original_language: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">First Publication Year</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">First Publication Year</label>
               <input type="number" value={form.first_publication_year || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { first_publication_year: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.seriesTab.eg1963')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -166,18 +166,18 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               </label>
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
               <textarea value={form.description || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.seriesTab.briefDescriptionOfThe')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
             </div>
           </div>
           <div className="flex gap-3 mt-4">
             <button onClick={handleSubmit} disabled={isSaving}
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+              {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
               {editSeries ? "Update Series" : "Create Series"}
             </button>
           </div>
@@ -187,32 +187,32 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       {/* Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input type="text" value={filterPublisher}
             onChange={e => setFilterPublisher(e.target.value)}
             placeholder={t('placeholder.seriesTab.filterByPublisher')}
             aria-label={t('aria.seriesTab.filterByPublisher')}
-            className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm" />
+            className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm" />
         </div>
-        <span className="text-sm text-earth-600 dark:text-earth-300 self-center">{filtered.length} series</span>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 self-center">{filtered.length} series</span>
       </div>
 
       {/* Series List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           No series found. Create the first one above.
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map(s => (
-            <div key={s.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 flex justify-between items-start">
+            <div key={s.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 flex justify-between items-start">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-semibold text-earth-900 dark:text-earth-50">{s.title}</h3>
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{s.title}</h3>
                   {s.is_ongoing && (
                     <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Ongoing</span>
                   )}
@@ -220,20 +220,20 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                     <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>
                   )}
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   {s.publisher}{s.publisher_imprint ? ` / ${s.publisher_imprint}` : ""} &bull; {s.comic_format.replace(/_/g, " ")}
                   {s.first_publication_year ? ` &bull; Est. ${s.first_publication_year}` : ""}
                 </p>
                 {s.description && (
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={s.description}>{s.description}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={s.description}>{s.description}</p>
                 )}
-                <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-2">
+                <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                   {s.total_issues_published && <span>{s.total_issues_published} issues published</span>}
                   {s.genres && s.genres.length > 0 && <span>Genres: {s.genres.map(formatGenre).join(", ")}</span>}
                 </div>
               </div>
               <button onClick={() => handleEdit(s)}
-                className="ml-4 px-3 py-1 text-sm text-indigo-600 border border-indigo-200 dark:border-indigo-800 rounded-lg hover:bg-indigo-50 dark:bg-indigo-900/20 flex-shrink-0">
+                className="ml-4 px-3 py-1 text-sm text-lsc-orange border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/10 dark:bg-lsc-orange/20 flex-shrink-0">
                 Edit
               </button>
             </div>

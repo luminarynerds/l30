@@ -382,7 +382,7 @@ describe('ProgramCardSkeleton Component', () => {
 
     it('works with cards in container', () => {
       const { container } = render(
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow">
           <ProgramCardSkeleton />
         </div>
       )

@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { useBrandingContext } from '@/contexts/BrandingContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
@@ -73,6 +74,14 @@ export default function HomePage(): React.ReactElement {
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { setupComplete } = useBrandingContext()
+
+  // Redirect to setup wizard if setup not complete
+  useEffect(() => {
+    if (!setupComplete) {
+      navigate('/setup', { replace: true })
+    }
+  }, [setupComplete, navigate])
 
   // Redirect to onboarding if first login / never completed
   useEffect(() => {
@@ -195,10 +204,10 @@ export default function HomePage(): React.ReactElement {
               <Link
                 key={announcement.id}
                 to="/announcements"
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-earth-900 dark:text-earth-50 no-underline ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-lsc-dark dark:text-lsc-cream no-underline ${
                   announcement.priority === 'urgent' || announcement.priority === 'important'
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
-                    : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
+                    : 'bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700'
                 }`}
               >
                 {announcement.priority === 'urgent' || announcement.priority === 'important' ? (
@@ -207,13 +216,13 @@ export default function HomePage(): React.ReactElement {
                   <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
+                  <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     {announcement.title}
                   </span>
                 </div>
                 <button
                   onClick={(e) => dismissAnnouncement(announcement.id, e)}
-                  className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 motion-safe:transition-colors"
+                  className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-lsc-white/10 motion-safe:transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
                   <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
@@ -489,22 +498,22 @@ export default function HomePage(): React.ReactElement {
       <SectionDivider />
       {/* Quiet lifeline — crisis resources */}
       <section>
-        <div className="relative rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="relative rounded-xl bg-earth-50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-earth-300 dark:bg-earth-600" aria-hidden="true" />
           <div className="p-5 pl-6">
             <p className="text-sm font-medium text-lsc-dark/90 dark:text-lsc-cream/90 mb-3">
               {t('home.lifeline.text')}
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="tel:211" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <a href="tel:211" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 211
               </a>
-              <a href="tel:988" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <a href="tel:988" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 988 Crisis Line
               </a>
-              <Link to="/community" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+              <Link to="/community" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 {t('home.lifeline.moreHelp')}
               </Link>
@@ -569,8 +578,8 @@ export default function HomePage(): React.ReactElement {
               </Link>
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 col-span-3 text-center py-4">
-                {t('home.featured.browseFullCatalog')}
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 col-span-3 text-center py-4">
+                {t('home.featured.noRecentItems')}
               </p>
             )}
           </div>

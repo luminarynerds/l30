@@ -46,7 +46,7 @@ function QuickToggle({
         ${
           isActive
             ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
-            : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300'
+            : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
         }
       `}
       aria-checked={isActive}
@@ -64,7 +64,7 @@ function QuickToggle({
       <div className="flex-1 min-w-0">
         <div className="font-medium text-sm">{label}</div>
         {description && (
-          <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={description}>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={description}>
             {description}
           </div>
         )}
@@ -78,7 +78,7 @@ function QuickToggle({
       >
         <div
           className={`
-            absolute top-1 w-4 h-4 bg-white dark:bg-earth-800 rounded-full shadow transition-transform
+            absolute top-1 w-4 h-4 bg-lsc-white dark:bg-earth-800 rounded-full shadow transition-transform
             ${isActive ? 'translate-x-5' : 'translate-x-1'}
           `}
         />
@@ -180,7 +180,7 @@ export function QuickAccessibilityWidget({
       {isOpen && (
         <div
           className={`
-            bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700
+            bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700
             w-[min(20rem,calc(100vw-2rem))] overflow-hidden transition-all
             ${isMinimized ? 'h-14' : ''}
           `}
@@ -188,17 +188,17 @@ export function QuickAccessibilityWidget({
           aria-label={t('aria.accessibility.quickAccessibilitySettings')}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
+          <div className="flex items-center justify-between p-3 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
             <div className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-amber-500" aria-hidden="true" />
-              <span className="font-medium text-earth-900 dark:text-earth-100">
+              <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                 Quick Settings
               </span>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
+                className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
                 aria-label={isMinimized ? 'Expand' : 'Minimize'}
               >
                 <ChevronUp
@@ -208,7 +208,7 @@ export function QuickAccessibilityWidget({
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
+                className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
                 aria-label={t('aria.accessibility.closeQuickSettings')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -222,14 +222,14 @@ export function QuickAccessibilityWidget({
               {/* Theme toggle */}
               <button
                 onClick={toggleTheme}
-                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300 transition-colors"
+                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
               >
                 <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                   {getThemeIcon()}
                 </div>
                 <div className="flex-1">
                   <div className="font-medium text-sm">Theme</div>
-                  <div className="text-xs text-earth-600 dark:text-earth-300 capitalize">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                     {settings.theme}
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export function QuickAccessibilityWidget({
                     setIsOpen(false);
                     onOpenSettings();
                   }}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300 transition-colors mt-2 border-t border-earth-200 dark:border-earth-700 pt-3"
+                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-2 border-t border-lsc-border dark:border-earth-700 pt-3"
                 >
                   <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                     <Settings className="w-4 h-4" />
@@ -320,8 +320,8 @@ export function QuickAccessibilityWidget({
 
           {/* Keyboard hint */}
           {!isMinimized && (
-            <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
-              <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
+            <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                 Press <kbd className="px-1 py-0.5 bg-earth-200 dark:bg-earth-700 rounded">?</kbd> for keyboard shortcuts
               </p>
             </div>

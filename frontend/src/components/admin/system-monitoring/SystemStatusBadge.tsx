@@ -31,13 +31,13 @@ const CONFIG: Record<SystemStatus, { icon: typeof CheckCircle; label: string; ar
     icon: Settings,
     label: 'Configured',
     ariaLabel: 'System status: Configured',
-    classes: 'bg-earth-50 text-earth-600 border-earth-200 dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
+    classes: 'bg-earth-50 text-earth-600 border-lsc-border dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
   },
   unknown: {
     icon: AlertTriangle,
     label: 'Unknown',
     ariaLabel: 'System status: Unknown',
-    classes: 'bg-earth-50 text-earth-600 border-earth-200 dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
+    classes: 'bg-earth-50 text-earth-600 border-lsc-border dark:bg-earth-800/30 dark:text-earth-300 dark:border-earth-700',
   },
 }
 

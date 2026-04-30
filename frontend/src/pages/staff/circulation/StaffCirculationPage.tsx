@@ -1,0 +1,281 @@
+import { useEffect, useRef, useCallback } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { useAuth } from "@/contexts/AuthContext"
+import { AdminShell } from "@/components/shells/AdminShell"
+import { getPatronCheckouts } from "@/api/api"
+import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
+import toast from "react-hot-toast"
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
+import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
+import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
+import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
+import { useTranslation } from "@/i18n"
+import { useState } from "react"
+
+import { usePatronSearch } from "./hooks/usePatronSearch"
+import { useCheckout } from "./hooks/useCheckout"
+import { useCheckin } from "./hooks/useCheckin"
+import { useRenewal } from "./hooks/useRenewal"
+import { PatronSearchSection } from "./components/PatronSearchSection"
+import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
+import { QuickCheckinSection } from "./components/QuickCheckinSection"
+import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
+
+export default function StaffCirculationPage(): React.ReactElement {
+  const { t } = useTranslation()
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("tab") || "all"
+  const setActiveTab = (tab: string) => {
+    if (tab === "all") { setSearchParams({}) } else { setSearchParams({ tab }) }
+  }
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+
+  // Refs for keyboard navigation
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const checkoutInputRef = useRef<HTMLInputElement>(null)
+  const checkinInputRef = useRef<HTMLInputElement>(null)
+
+  // Initialize hooks
+  const search = usePatronSearch(token)
+  const checkout = useCheckout(token)
+  const checkin = useCheckin(token)
+  const renewal = useRenewal(token)
+
+  // Wire up selectPatron to load checkouts and auto-focus
+  const handleSelectPatron = useCallback((patron: Parameters<typeof search.selectPatron>[0]) => {
+    search.selectPatron(patron, () => {
+      if (patron.is_active) {
+        setTimeout(() => checkoutInputRef.current?.focus(), 100)
+      }
+    })
+    if (token) {
+      renewal.refreshCheckouts(patron.id)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token])
+
+  // Wire up clearPatron to also clear checkouts
+  const handleClearPatron = useCallback(() => {
+    search.clearPatron()
+    renewal.setPatronCheckouts([])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Wire up checkout to refresh checkouts on complete
+  const handleCheckoutRefresh = useCallback(async (patronId: number) => {
+    if (!token) return
+    const checkouts = await getPatronCheckouts(token, patronId)
+    renewal.setPatronCheckouts(checkouts)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token])
+
+  // Wire up checkin to refresh checkouts if patron selected
+  const handleCheckinComplete = useCallback(async () => {
+    if (search.selectedPatron && token) {
+      const checkouts = await getPatronCheckouts(token, search.selectedPatron.id)
+      renewal.setPatronCheckouts(checkouts)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, search.selectedPatron])
+
+  // Warn before leaving with active patron session
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (search.selectedPatron) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [search.selectedPatron])
+
+  // Autofocus based on active tab
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user && user.role !== "patron") {
+      const timer = setTimeout(() => {
+        if (activeTab === "checkin") { checkinInputRef.current?.focus() }
+        else if (activeTab === "renew") { searchInputRef.current?.focus() }
+        else { searchInputRef.current?.focus() }
+      }, 100)
+      return () => clearTimeout(timer)
+    }
+  }, [authLoading, isAuthenticated, user, activeTab])
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('staffCirculation.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+
+  // Keyboard shortcut handlers
+  const handleFocusSearch = useCallback(() => {
+    searchInputRef.current?.focus()
+  }, [])
+
+  const handleQuickCheckout = useCallback(() => {
+    if (search.selectedPatron && search.selectedPatron.is_active) {
+      checkoutInputRef.current?.focus()
+    }
+  }, [search.selectedPatron])
+
+  const handleQuickCheckin = useCallback(() => {
+    checkinInputRef.current?.focus()
+  }, [])
+
+  const handleRenewAllShortcut = useCallback(async () => {
+    await renewal.handleRenewAll(search.selectedPatron)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.selectedPatron])
+
+  const handlePrintReceipt = useCallback(() => {
+    if (!search.selectedPatron) {
+      toast.error(t('staffCirculation.pleaseSelectAPatronFirst2'))
+      return
+    }
+    window.print()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.selectedPatron])
+
+  // Integrate keyboard shortcuts
+  usePatronKeyboardShortcuts({
+    onFocusSearch: handleFocusSearch,
+    onEscape: search.handleEscape,
+    onNavigateUp: search.handleNavigateUp,
+    onNavigateDown: search.handleNavigateDown,
+    onEnter: search.handleEnter,
+    onEdit: () => {},
+    onBlockToggle: () => {},
+    onAddNote: () => {},
+    onShowHelp: () => setShowShortcutsHelp(true),
+    onQuickCheckout: handleQuickCheckout,
+    onQuickCheckin: handleQuickCheckin,
+    onRenewAll: handleRenewAllShortcut,
+    onPrintReceipt: handlePrintReceipt,
+    enabled: !showShortcutsHelp,
+  })
+
+  return (
+    <AdminShell
+      title="Circulation Desk"
+      actions={
+        <button
+          onClick={() => setShowShortcutsHelp(true)}
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+          aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
+        >
+          <Keyboard className="w-4 h-4" aria-hidden="true" />
+          <span>Shortcuts</span>
+          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
+        </button>
+      }
+    >
+
+          {/* Tab Bar */}
+          <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 p-1 rounded-xl mb-4 overflow-x-auto">
+            {[
+              { id: "all", label: t('staffCirculation.tabAll'), icon: Book },
+              { id: "checkout", label: t('staffCirculation.tabCheckOut'), icon: LogOut },
+              { id: "checkin", label: t('staffCirculation.tabCheckIn'), icon: LogIn },
+              { id: "renew", label: t('staffCirculation.tabRenew'), icon: RefreshCw },
+              { id: "holds", label: t('staffCirculation.tabHolds'), icon: Bookmark },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  if (tab.id === "holds") { navigate("/staff/holds/shelf") }
+                  else { setActiveTab(tab.id) }
+                }}
+                className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  activeTab === tab.id
+                    ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-white/50 dark:hover:bg-earth-800/30"
+                }`}
+              >
+                <tab.icon className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className={`grid gap-4 md:gap-6 ${activeTab === "all" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 max-w-2xl"}`}>
+            {(activeTab === "all" || activeTab === "checkout" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
+              <PatronSearchSection
+                patronQuery={search.patronQuery}
+                setPatronQuery={search.setPatronQuery}
+                searchResults={search.searchResults}
+                selectedResultIndex={search.selectedResultIndex}
+                isSearching={search.isSearching}
+                handlePatronSearch={search.handlePatronSearch}
+                selectPatron={handleSelectPatron}
+                searchInputRef={searchInputRef}
+              />
+
+              {search.selectedPatron && (
+                <QuickCheckoutSection
+                  selectedPatron={search.selectedPatron}
+                  itemBarcode={checkout.itemBarcode}
+                  setItemBarcode={checkout.setItemBarcode}
+                  isCheckingOut={checkout.isCheckingOut}
+                  checkoutSuccess={checkout.checkoutSuccess}
+                  handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
+                  clearPatron={handleClearPatron}
+                  checkoutInputRef={checkoutInputRef}
+                />
+              )}
+            </div>}
+
+            {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
+              <QuickCheckinSection
+                checkinBarcode={checkin.checkinBarcode}
+                setCheckinBarcode={checkin.setCheckinBarcode}
+                isCheckingIn={checkin.isCheckingIn}
+                checkinSuccess={checkin.checkinSuccess}
+                handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
+                checkinInputRef={checkinInputRef}
+              />
+
+              {search.selectedPatron && (
+                <CurrentCheckoutsList
+                  selectedPatron={search.selectedPatron}
+                  patronCheckouts={renewal.patronCheckouts}
+                  loadingCheckouts={renewal.loadingCheckouts}
+                  isRenewingAll={renewal.isRenewingAll}
+                  onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
+                />
+              )}
+            </div>}
+          </div>
+      {/* Keyboard Shortcuts Help Modal */}
+      <KeyboardShortcutsHelpModal
+        isOpen={showShortcutsHelp}
+        onClose={() => setShowShortcutsHelp(false)}
+      />
+
+      {/* Problem Resolution Modal */}
+      {/* Renew All Confirmation */}
+      <DestructiveActionDialog
+        isOpen={renewal.showRenewConfirm}
+        title="Renew All Items"
+        message={`Renew all eligible items for ${search.selectedPatron?.first_name || ''} ${search.selectedPatron?.last_name || ''}? This will extend due dates on all renewable checkouts.`}
+        onConfirm={() => {
+          renewal.setShowRenewConfirm(false)
+          renewal.handleRenewAll(search.selectedPatron)
+        }}
+        onCancel={() => renewal.setShowRenewConfirm(false)}
+      />
+
+      {checkout.problemModal && search.selectedPatron && (
+        <ProblemResolutionModal
+          problem={checkout.problemModal}
+          patronId={search.selectedPatron.id}
+          onClose={checkout.clearProblemModal}
+          onActionExecuted={() => {
+            if (search.selectedPatron && token) {
+              getPatronCheckouts(token, search.selectedPatron.id).then(renewal.setPatronCheckouts)
+            }
+          }}
+          onRetryCheckout={() => checkout.handleRetryCheckout(search.selectedPatron!.id, handleCheckoutRefresh)}
+        />
+      )}
+    </AdminShell>
+  )
+}

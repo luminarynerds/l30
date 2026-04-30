@@ -17,14 +17,14 @@ export default function PanelHeader({
   closeLabel
 }: PanelHeaderProps) {
   return (
-    <div className="p-4 border-b dark:border-dark-border sticky top-0 bg-white dark:bg-dark-bg dark:bg-dark-bg-secondary z-10">
+    <div className="p-4 border-b dark:border-dark-border sticky top-0 bg-lsc-white dark:bg-dark-bg dark:bg-dark-bg-secondary z-10">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Eye
             className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
             aria-hidden="true"
           />
-          <h3 className="font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
+          <h3 className="font-serif font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
             {title}
           </h3>
         </div>

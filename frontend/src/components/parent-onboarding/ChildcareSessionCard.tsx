@@ -41,10 +41,10 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
         : null
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
       <div className="space-y-3">
         {/* Title */}
-        <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-base">
           {session.name}
         </h3>
 
@@ -78,7 +78,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
                 ? 'text-red-600 dark:text-red-400'
                 : spotsRemaining <= 3
                   ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-earth-700 dark:text-earth-300'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
             <Users className="w-4 h-4" aria-hidden="true" />

@@ -50,8 +50,8 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-6 text-center text-earth-600 dark:text-earth-300">
-        <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
+      <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+        <Clock className="w-8 h-8 mx-auto mb-2 motion-safe:animate-spin" />
         Loading closures...
       </div>
     )
@@ -59,7 +59,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (closures.length === 0) {
     return (
-      <div className="p-6 text-center text-earth-600 dark:text-earth-300">
+      <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
         <p>{t('components.closureManagement.closuresList.noActiveOrUpcomingClosures')}</p>
       </div>
@@ -91,7 +91,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
               <div>
-                <h3 className="text-lg font-bold text-red-900 dark:text-red-200">
+                <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200">
                   Active Closure Today
                 </h3>
                 <p className="text-red-700 dark:text-red-300 font-medium mt-1">
@@ -169,29 +169,29 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
       {/* Upcoming Closures */}
       {upcomingClosures.length > 0 && (
         <div>
-          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Upcoming Closures
           </h3>
           <div className="space-y-3">
             {upcomingClosures.map((closure) => (
               <div
                 key={closure.id}
-                className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:shadow-md transition"
+                className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md transition"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
-                      <h4 className="font-medium text-earth-900 dark:text-earth-50">
+                      <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {closure.reason}
                       </h4>
                     </div>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(closure.start_date).toLocaleDateString()} -{' '}
                       {new Date(closure.end_date).toLocaleDateString()}
                     </p>
                     {closure.description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {closure.description}
                       </p>
                     )}

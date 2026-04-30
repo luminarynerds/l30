@@ -90,7 +90,7 @@ export default function StaffTransitPage(): React.ReactElement {
   const getBranchName = (id: number) => branches.find(b => b.id === id)?.name || `Branch #${id}`
 
   const statusColor = (s: string) => {
-    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' }
+    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' }
     return colors[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
   }
 
@@ -101,7 +101,7 @@ export default function StaffTransitPage(): React.ReactElement {
     ))
   }
 
-  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+  const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
@@ -120,7 +120,7 @@ export default function StaffTransitPage(): React.ReactElement {
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-4">
             {(['requests', 'shipments'] as TabId[]).map(t => (
-              <button key={t} onClick={() => setTab(t)} className={`pb-3 px-1 border-b-2 font-medium capitalize ${tab === t ? 'border-lsc-orange text-lsc-orange' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80'}`}>{t}</button>
+              <button key={t} onClick={() => setTab(t)} className={`pb-3 px-1 border-b-2 font-medium capitalize ${tab === t ? 'border-lsc-orange text-lsc-orange' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'}`}>{t}</button>
             ))}
           </nav>
         </div>
@@ -184,7 +184,7 @@ export default function StaffTransitPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
                 <button onClick={() => setShowNewRequest(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitRequest} className="p-4 space-y-4">
@@ -211,7 +211,7 @@ export default function StaffTransitPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
                 <button onClick={() => setShowNewShipment(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitShipment} className="p-4 space-y-4">

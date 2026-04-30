@@ -119,7 +119,7 @@ export const SkillsList: React.FC<{
             aria-label={t('components.training.skillsList.searchSkillsByName2')}
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="w-full rounded-xl border border-lsc-border bg-lsc-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -133,7 +133,7 @@ export const SkillsList: React.FC<{
               aria-label={t('aria.training.filterByCategory')}
               value={filters.category}
               onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
-              className="flex-1 rounded-xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="flex-1 rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -155,7 +155,7 @@ export const SkillsList: React.FC<{
                 sort: e.target.value as FiltersState['sort'],
               }))
             }
-            className="rounded-xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           >
             <option value="name">Sort by Name</option>
             <option value="category">Sort by Category</option>
@@ -183,23 +183,23 @@ export const SkillsList: React.FC<{
 
       {/* Table */}
       {sortedSkills.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-lsc-border bg-white dark:border-earth-700 dark:bg-earth-800 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-earth-800 shadow-sm">
           <table className="w-full">
             <thead className="border-b border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Category
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Proficiency Levels
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Assessments
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/80">
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70">
                   Actions
                 </th>
               </tr>

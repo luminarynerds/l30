@@ -29,7 +29,7 @@ export function NotificationsFiltersBar({
   const { t } = useTranslation()
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
@@ -39,7 +39,7 @@ export function NotificationsFiltersBar({
               id="type-filter"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               {typeFilterOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -54,7 +54,7 @@ export function NotificationsFiltersBar({
             id="read-filter"
             value={readFilter}
             onChange={(e) => setReadFilter(e.target.value as ReadFilter)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             {readFilterOptions.map((option) => (
               <option key={option.value} value={option.value}>

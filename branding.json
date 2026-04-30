@@ -1,0 +1,14 @@
+{
+  "library_name": "My Library",
+  "library_short_name": "ML",
+  "domain": "https://mylibrary.org",
+  "contact_email": "admin@mylibrary.org",
+  "privacy_email": "privacy@mylibrary.org",
+  "indie_email": "indie@mylibrary.org",
+  "giving_email": "giving@mylibrary.org",
+  "phone": "",
+  "address_line1": "",
+  "address_line2": "",
+  "primary_color": "#E89B44",
+  "accent_color": "#8B5E5E"
+}

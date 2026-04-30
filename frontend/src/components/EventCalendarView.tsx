@@ -168,7 +168,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
 
   return (
     <div
-      className="bg-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-lsc-border dark:border-earth-700"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-lsc-border dark:border-earth-700"
       role="application"
       aria-label={t('components.eventCalendarView.miniCalendarForDateNavigation')}
     >
@@ -283,7 +283,7 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
   return (
     <div
       ref={menuRef}
-      className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
+      className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
       role="menu"
       aria-label={t('aria.eventCalendarView.calendarExportOptions')}
       onKeyDown={handleKeyDown}
@@ -332,13 +332,13 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
     return (
       <button
         onClick={onClick}
-        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-earth-300 dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         aria-label={`View event: ${event.title} at ${time}`}
       >
         <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
           {event.title}
         </div>
-        <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           <Clock className="w-3 h-3" aria-hidden="true" />
           {time}
         </div>
@@ -349,13 +349,13 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
   return (
     <button
       onClick={onClick}
-      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
       aria-label={`View event: ${event.title} at ${time}`}
     >
       <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
         {event.title}
       </div>
-      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1 text-xs mt-1">
+      <div className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1 text-xs mt-1">
         <Clock className="w-3 h-3" aria-hidden="true" />
         {time}
       </div>
@@ -434,7 +434,7 @@ const MonthView = React.memo(function MonthView({
           ? 'bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500'
           : hasEvents
             ? 'bg-amber-50/80 dark:bg-amber-900/10 hover:bg-amber-100/80 dark:hover:bg-amber-900/20 border-amber-200 dark:border-amber-800/30'
-            : 'bg-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
+            : 'bg-lsc-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
     )
 
     const dayClass = clsx(
@@ -561,7 +561,7 @@ const MonthView = React.memo(function MonthView({
           {DAYS_OF_WEEK.map((day) => (
             <div
               key={day}
-              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
+              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70"
               role="columnheader"
             >
               {day}
@@ -753,7 +753,7 @@ const WeekView = React.memo(function WeekView({
             return (
               <div
                 key={key}
-                className="min-h-[200px] bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-2 space-y-2"
+                className="min-h-[200px] bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-2 space-y-2"
                 role="gridcell"
                 aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
@@ -879,7 +879,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
       )}
 
       {/* Main Calendar */}
-      <div className="flex-1 bg-white dark:bg-earth-800 rounded-xl shadow-sm p-4 sm:p-6">
+      <div className="flex-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
           <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -953,7 +953,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
         )}
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500 rounded" />
             <span>Today</span>

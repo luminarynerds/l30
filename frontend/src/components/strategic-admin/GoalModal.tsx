@@ -16,12 +16,12 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingGoal.id ? "Edit Goal" : "Add Goal"}
           </h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
+              <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
               <input
                 type="text"
                 value={editingGoal.title}
@@ -49,7 +49,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Category</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Category</label>
                 <input
                   type="text"
                   value={editingGoal.category || ""}
@@ -59,7 +59,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Department</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Department</label>
                 <input
                   type="text"
                   value={editingGoal.department || ""}
@@ -71,7 +71,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Target Date</label>
                 <input
                   type="date"
                   value={editingGoal.target_date?.split("T")[0] || ""}
@@ -80,7 +80,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Priority</label>
+                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Priority</label>
                 <select
                   value={editingGoal.priority}
                   onChange={(e) => setEditingGoal({ ...editingGoal, priority: parseInt(e.target.value) })}
@@ -102,7 +102,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
                   onChange={(e) => setEditingGoal({ ...editingGoal, is_public: e.target.checked })}
                   className="w-4 h-4 rounded border-lsc-border"
                 />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage')}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAdmin.showOnPublicPage')}</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -111,7 +111,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
                   onChange={(e) => setEditingGoal({ ...editingGoal, staff_can_update: e.target.checked })}
                   className="w-4 h-4 rounded border-lsc-border"
                 />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.staffCanUpdateProgress')}</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAdmin.staffCanUpdateProgress')}</span>
               </label>
             </div>
           </div>

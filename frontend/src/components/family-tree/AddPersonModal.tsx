@@ -46,21 +46,21 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
 
   const field = (label: string, key: keyof typeof formData, type = 'text', placeholder = '') => (
     <div>
-      <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{label}</label>
       <input
         type={type}
         value={formData[key] as string}
         onChange={e => setFormData(p => ({ ...p, [key]: e.target.value }))}
         placeholder={placeholder}
-        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
       />
     </div>
   );
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Person</h2>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Add Person</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             {field('Given Names *', 'given_names', 'text', 'First and middle names')}
@@ -68,11 +68,11 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
           </div>
           {field('Maiden Name', 'maiden_name', 'text', 'Birth surname if changed')}
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Gender</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Gender</label>
             <select
               value={formData.gender}
               onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm"
             >
               <option value="">Unknown</option>
               <option value="male">Male</option>
@@ -80,7 +80,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
               <option value="other">Other</option>
             </select>
           </div>
-          <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300">
+          <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <input type="checkbox" checked={formData.is_living} onChange={e => setFormData(p => ({ ...p, is_living: e.target.checked }))} className="rounded" />
             Person is living
           </label>
@@ -96,17 +96,17 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
           )}
           {field('Occupation', 'occupation', 'text', 'Primary occupation or profession')}
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</label>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Biography</label>
             <textarea
               value={formData.biography}
               onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
               rows={3}
               placeholder={t('familyTree.briefBiographyOrNotableFacts')}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Data Confidence (1–5)
             </label>
             <input
@@ -114,13 +114,13 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
               onChange={e => setFormData(p => ({ ...p, confidence_level: Number(e.target.value) }))}
               className="w-full accent-amber-500"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {['', 'Very uncertain', 'Somewhat uncertain', 'Moderate confidence', 'High confidence', 'Verified/Proven'][formData.confidence_level]}
             </p>
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button
             onClick={handleSubmit}
             disabled={!formData.given_names.trim() || saving}

@@ -21,13 +21,13 @@ export function CreateDeliveryModal({
 }: CreateDeliveryModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
-          <h2 className="text-xl font-bold mb-4">Schedule Delivery</h2>
+          <h2 className="font-serif text-xl font-bold mb-4">Schedule Delivery</h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Patron</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Patron</label>
               <select
                 value={enrollmentId || ''}
                 onChange={(e) => onEnrollmentChange(Number(e.target.value) || null)}
@@ -44,7 +44,7 @@ export function CreateDeliveryModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Delivery Date</label>
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Delivery Date</label>
               <input
                 type="date"
                 value={date}

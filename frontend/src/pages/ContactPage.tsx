@@ -71,14 +71,14 @@ export default function ContactPage(): React.ReactElement {
     >
 
       {/* Quick Help Banner */}
-      <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
+      <section className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.systemStatus')}</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               {t('contact.systemStatusText1')} <a href="/status" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">{t('contact.systemStatusPage')}</a> {t('contact.systemStatusText2')}
             </p>
             <a href="/status" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium text-sm">
@@ -105,7 +105,7 @@ export default function ContactPage(): React.ReactElement {
           >
             {branding.phone}
           </a>}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {t('contact.phoneHoursMonThu')}<br />
             {t('contact.phoneHoursFriSat')}<br />
             {t('contact.phoneHoursSun')}
@@ -115,7 +115,7 @@ export default function ContactPage(): React.ReactElement {
         {/* Email */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-            <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.email')}</h2>
           {branding.contact_email && <a
@@ -124,7 +124,7 @@ export default function ContactPage(): React.ReactElement {
           >
             {branding.contact_email}
           </a>}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {t('contact.emailResponseTime')}
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function ContactPage(): React.ReactElement {
             <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.address')}</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Contact us at{' '}
             {branding.contact_email && <a
               href={`mailto:${branding.contact_email}`}
@@ -297,10 +297,10 @@ export default function ContactPage(): React.ReactElement {
           {/* Directions */}
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('contact.directions')}</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               {t('contact.directionsText')}
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               <strong>{t('contact.fromHighwayBold')}</strong> {t('contact.fromHighwayText')}
             </p>
           </div>
@@ -308,10 +308,10 @@ export default function ContactPage(): React.ReactElement {
           {/* Parking Info */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('contact.parking')}</h3>
             </div>
-            <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70">
               <li className="flex items-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
                 <span><strong>{t('contact.parkingLotBold')}</strong> {t('contact.parkingLotText')}</span>

@@ -59,7 +59,7 @@ export function ComputerSessionTimer({
     ? "border-red-200 dark:border-red-800"
     : isWarning
       ? "border-yellow-200 dark:border-yellow-800"
-      : "border-earth-200 dark:border-earth-700";
+      : "border-lsc-border dark:border-earth-700";
   const textColor = isExpired
     ? "text-red-700 dark:text-red-300"
     : isWarning
@@ -98,7 +98,7 @@ export function ComputerSessionTimer({
         <div className={`text-4xl font-mono font-bold ${textColor}`}>
           {formatTime(timeRemaining)}
         </div>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Time remaining</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Time remaining</p>
       </div>
 
       {/* Progress Bar */}
@@ -112,14 +112,14 @@ export function ComputerSessionTimer({
       {/* Session Details */}
       <div className="grid grid-cols-2 gap-2 text-sm mb-4">
         <div>
-          <p className="text-earth-600 dark:text-earth-300">Started</p>
-          <p className="text-earth-900 dark:text-earth-50">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Started</p>
+          <p className="text-lsc-dark dark:text-lsc-cream">
             {new Date(session.session_start_time).toLocaleTimeString()}
           </p>
         </div>
         <div>
-          <p className="text-earth-600 dark:text-earth-300">Ends</p>
-          <p className="text-earth-900 dark:text-earth-50">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Ends</p>
+          <p className="text-lsc-dark dark:text-lsc-cream">
             {new Date(session.session_end_time).toLocaleTimeString()}
           </p>
         </div>

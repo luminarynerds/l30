@@ -69,7 +69,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 animate-pulse">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 animate-pulse">
         <div className="h-6 bg-earth-200 dark:bg-earth-700 rounded w-1/3 mb-6" />
         <div className="space-y-4">
           {[1, 2, 3].map(i => (
@@ -95,19 +95,19 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
         }
       `}</style>
 
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+        <div className="p-5 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="text-lg font-serif font-semibold text-earth-900 dark:text-earth-100">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('parentOnboarding.resourceGuide', 'Parent Resource Guide')}
             </h2>
           </div>
           <button
             type="button"
             onClick={handlePrint}
-            className="no-print flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-earth-600 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-200 border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+            className="no-print flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-earth-600 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-200 border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
           >
             <Printer className="w-4 h-4" />
             {t('common.print', 'Print')}
@@ -137,7 +137,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
                           {section.icon}
                         </span>
                       )}
-                      <h3 className="font-semibold text-earth-900 dark:text-earth-100">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {section.title}
                       </h3>
                       <span className="text-xs text-earth-600 dark:text-earth-400 ml-1">
@@ -153,7 +153,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
 
                   {/* Print-only header (always visible) */}
                   <div className="hidden print:block p-4 pb-0">
-                    <h3 className="font-semibold text-earth-900">
+                    <h3 className="font-serif font-semibold text-earth-900">
                       {section.title}
                     </h3>
                   </div>

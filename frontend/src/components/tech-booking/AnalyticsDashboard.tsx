@@ -158,21 +158,21 @@ export function AnalyticsDashboard({
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
+            <CardTitle className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Total Sessions
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+            <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
               {stats.totalSessions}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Last {timeRange}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Last {timeRange}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
+            <CardTitle className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Avg Confidence Gain
             </CardTitle>
           </CardHeader>
@@ -180,13 +180,13 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
               +{stats.avgConfidenceGain}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Levels</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Levels</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
+            <CardTitle className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Goals Achieved
             </CardTitle>
           </CardHeader>
@@ -194,7 +194,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-green-600">
               {stats.goalsAchieved}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {stats.completedSessions > 0
                 ? (
                     ((stats.goalsAchieved / stats.completedSessions) * 100).toFixed(
@@ -208,7 +208,7 @@ export function AnalyticsDashboard({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
+            <CardTitle className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Satisfaction
             </CardTitle>
           </CardHeader>
@@ -216,13 +216,13 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-yellow-600">
               {stats.avgSatisfaction}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">/ 5 Stars</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">/ 5 Stars</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
+            <CardTitle className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Top Topic
             </CardTitle>
           </CardHeader>
@@ -230,7 +230,7 @@ export function AnalyticsDashboard({
             <div className="text-sm font-bold text-purple-600 truncate" title={stats.topicsData[0]?.name || '-'}>
               {stats.topicsData[0]?.name || '-'}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {stats.topicsData[0]?.value || 0} sessions
             </p>
           </CardContent>
@@ -331,7 +331,7 @@ export function AnalyticsDashboard({
                         <span className="text-yellow-600 font-semibold">
                           {staff.avgRating}
                         </span>
-                        <span className="text-earth-600 dark:text-earth-300"> / 5</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> / 5</span>
                       </td>
                     </tr>
                   ))}

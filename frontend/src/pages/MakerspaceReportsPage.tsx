@@ -366,7 +366,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             {/* Revenue by Source */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <PieChart aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Revenue by Source
                 </h2>
@@ -408,7 +408,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             {/* Incident Severity Breakdown */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Incidents by Severity
                 </h2>
@@ -441,7 +441,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {/* Utilization Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Resource Utilization
               </h2>
@@ -492,7 +492,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             {/* Popular Equipment */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <Wrench className="w-5 h-5 text-lsc-orange" />
                   Most Popular Equipment
                 </h2>
@@ -513,7 +513,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.equipment_name}>{item.equipment_name}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={`${item.checkout_count} checkouts • ${item.total_hours.toFixed(1)} hours`}>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${item.checkout_count} checkouts • ${item.total_hours.toFixed(1)} hours`}>
                           {item.checkout_count} checkouts • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>
@@ -531,7 +531,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             {/* Recent Incidents */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Recent Incidents
                 </h2>
@@ -572,7 +572,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {revenueData && revenueData.monthly_trend.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   Monthly Revenue Trend
                 </h2>

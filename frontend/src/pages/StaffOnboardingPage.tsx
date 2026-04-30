@@ -40,10 +40,10 @@ export default function StaffOnboardingPage(): React.ReactElement {
   return (
       <AdminShell title="Staff Onboarding">
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
+      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         {t('staff.onboarding.title', 'Staff Onboarding')}
       </h1>
-      <div className="flex gap-2 border-b border-earth-200 dark:border-earth-700">
+      <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
         <button
           onClick={() => setSearchParams({ tab: 'overview' })}
           className={tab === 'overview' ? activeClass : inactiveClass}
@@ -67,13 +67,13 @@ export default function StaffOnboardingPage(): React.ReactElement {
         ) : (
           <div className="space-y-3">
             {onboardings.map((ob) => (
-              <div key={ob.id} className="p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900">
+              <div key={ob.id} className="p-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900">
                 <div className="flex justify-between items-center">
                   <div>
-                    <span className="font-medium text-earth-900 dark:text-earth-100">{ob.user_name || `Staff #${ob.user_id}`}</span>
+                    <span className="font-medium text-lsc-dark dark:text-lsc-cream">{ob.user_name || `Staff #${ob.user_id}`}</span>
                     <span className="ml-2 text-sm text-earth-600">{ob.department} &middot; {ob.position}</span>
                   </div>
-                  <span className="text-xs px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300">
+                  <span className="text-xs px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {ob.status || 'in_progress'}
                   </span>
                 </div>

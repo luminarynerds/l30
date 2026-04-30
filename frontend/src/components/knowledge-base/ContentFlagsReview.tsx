@@ -90,7 +90,7 @@ export default function ContentFlagsReview() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Flag className="w-6 h-6 text-orange-500" />
-        <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
       </div>
 
       {/* Status Filters */}
@@ -102,7 +102,7 @@ export default function ContentFlagsReview() {
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               statusFilter === s.value
                 ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
+                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             {s.label}
@@ -112,9 +112,9 @@ export default function ContentFlagsReview() {
 
       {/* Flags List */}
       {!flags || flags.length === 0 ? (
-        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
           <Flag className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {statusFilter === 'pending' ? 'No pending flags. Content is up to date!' : 'No flags matching this filter.'}
           </p>
         </div>
@@ -127,7 +127,7 @@ export default function ContentFlagsReview() {
             return (
               <div
                 key={flag.id}
-                className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5"
+                className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5"
               >
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
@@ -143,24 +143,24 @@ export default function ContentFlagsReview() {
                       {REASON_LABELS[flag.reason] || flag.reason}
                     </div>
                   </div>
-                  <span className="text-xs text-earth-600 dark:text-earth-300 flex-shrink-0">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
                     {new Date(flag.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
-                <p className="text-earth-700 dark:text-earth-200 mb-3">{flag.description}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{flag.description}</p>
 
-                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Article ID: #{flag.article_id}
                 </p>
 
                 {/* Reviewer notes (if resolved) */}
                 {flag.reviewer_notes && (
-                  <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-3 mb-4">
-                    <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Reviewer Notes:</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{flag.reviewer_notes}</p>
+                  <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-3 mb-4">
+                    <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reviewer Notes:</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{flag.reviewer_notes}</p>
                     {flag.reviewed_at && (
-                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                         Reviewed on {new Date(flag.reviewed_at).toLocaleDateString()}
                       </p>
                     )}
@@ -172,13 +172,13 @@ export default function ContentFlagsReview() {
                   <div className="border border-orange-200 dark:border-orange-800 rounded-lg p-4 bg-orange-50 dark:bg-orange-900/10">
                     <div className="space-y-3">
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Resolution
                         </label>
                         <select
                           value={resolveStatus}
                           onChange={e => setResolveStatus(e.target.value)}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
                           <option value="resolved">Resolved - Content Updated</option>
                           <option value="dismissed">{t('components.knowledgeBase.contentFlagsReview.dismissedNoActionNeeded')}</option>
@@ -186,7 +186,7 @@ export default function ContentFlagsReview() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Notes
                         </label>
                         <textarea
@@ -194,7 +194,7 @@ export default function ContentFlagsReview() {
                           onChange={e => setReviewerNotes(e.target.value)}
                           placeholder={t('components.knowledgeBase.contentFlagsReview.describeWhatActionWasTaken')}
                           rows={3}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
                       <div className="flex gap-3">
@@ -211,7 +211,7 @@ export default function ContentFlagsReview() {
                         </button>
                         <button
                           onClick={() => { setResolvingId(null); setReviewerNotes(''); }}
-                          className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-700 dark:text-earth-200 rounded-lg font-medium transition"
+                          className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium transition"
                         >
                           Cancel
                         </button>

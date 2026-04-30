@@ -121,13 +121,13 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
                   className={clsx(
                     'rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-medium leading-tight border transition-colors',
                     area.code === 'ENTRANCE'
-                      ? 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-500'
+                      ? 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 border-lsc-border dark:border-earth-700'
                       : isTarget
                         ? [
                             'bg-lsc-orange/20 dark:bg-lsc-orange/30 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-bold ring-2 ring-lsc-orange/40',
                             !reduceMotion && 'animate-pulse',
                           ]
-                        : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/60 dark:text-lsc-cream/70 border-lsc-border/30 dark:border-earth-500/30'
+                        : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/60 dark:text-lsc-cream/70 border-lsc-border/30 dark:border-earth-700/30'
                   )}
                   style={{ gridRow: area.row, gridColumn: area.col }}
                   aria-label={`${area.label}${isTarget ? ' (your item is here)' : ''}`}

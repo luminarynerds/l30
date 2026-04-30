@@ -40,7 +40,7 @@ export function BatchOperationTab({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           {activeTab === "checkout" ? <><ShoppingCart className="w-5 h-5" />Batch Checkout</> : <><RotateCcw className="w-5 h-5" />Batch Checkin</>}
         </h2>
         <button onClick={onClearAll} className="text-sm text-lsc-orange hover:underline">Clear All</button>
@@ -75,7 +75,7 @@ export function BatchOperationTab({
       </div>
 
       <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Zap className="w-4 h-4" />Scan Tags
         </h3>
         <div className="flex gap-2 mb-4">
@@ -116,7 +116,7 @@ export function BatchOperationTab({
 
       {results.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
           {results.map((result, idx) => (
             <div key={idx} className={"flex items-center justify-between p-3 rounded-lg " + (result.success ? "bg-green-50 dark:bg-green-900/20" : "bg-red-50 dark:bg-red-900/20")}>
               <div className="flex items-center gap-3">

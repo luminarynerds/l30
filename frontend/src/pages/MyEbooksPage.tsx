@@ -51,7 +51,7 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
       disabled={loading}
       className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+      {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
       Download
     </button>
   )
@@ -113,7 +113,7 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
         <button
           onClick={() => onReturn(checkout.access_id)}
           disabled={isReturning}
-          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
+          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
         >
           <RotateCcw className="w-3 h-3" /> Return
         </button>
@@ -189,7 +189,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
         </div>
       )}
 

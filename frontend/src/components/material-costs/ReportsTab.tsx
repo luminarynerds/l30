@@ -49,12 +49,12 @@ export function ReportsTab(): React.ReactElement {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Download className="h-5 w-5 text-amber-600" />
           Export Data
         </h3>
-        <p className="text-earth-600 dark:text-earth-300 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Download material cost data in various formats for external analysis or backup.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -82,8 +82,8 @@ export function ReportsTab(): React.ReactElement {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-amber-600" />
           Generate Reports
         </h3>
@@ -93,16 +93,16 @@ export function ReportsTab(): React.ReactElement {
             className={`p-4 rounded-lg border-2 text-left transition-colors ${
               selectedReport === 'comparison'
                 ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                : 'border-earth-200 dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
+                : 'border-lsc-border dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
             }`}
           >
             <div className="flex items-center gap-3 mb-2">
               <FileText className="h-5 w-5 text-amber-600" />
-              <h4 className="font-medium text-earth-900 dark:text-white">
+              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                 Cost Comparison Report
               </h4>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-300">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Compare costs across all formats with value ratings and cost-per-use estimates.
             </p>
           </button>
@@ -112,14 +112,14 @@ export function ReportsTab(): React.ReactElement {
             className={`p-4 rounded-lg border-2 text-left transition-colors ${
               selectedReport === 'trends'
                 ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                : 'border-earth-200 dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
+                : 'border-lsc-border dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
             }`}
           >
             <div className="flex items-center gap-3 mb-2">
               <TrendingUp className="h-5 w-5 text-amber-600" />
-              <h4 className="font-medium text-earth-900 dark:text-white">Cost Trends</h4>
+              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Cost Trends</h4>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-300">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Track cost changes over time by category and format type.
             </p>
           </button>
@@ -127,13 +127,13 @@ export function ReportsTab(): React.ReactElement {
       </div>
 
       {selectedReport === 'comparison' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
-          <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-            <h3 className="font-semibold text-earth-900 dark:text-white">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
+          <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Cost Comparison Report
             </h3>
             {comparisonReport && (
-              <p className="text-sm text-earth-600 dark:text-earth-300">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Generated: {new Date(comparisonReport.generated_at).toLocaleString()}
               </p>
             )}
@@ -147,19 +147,19 @@ export function ReportsTab(): React.ReactElement {
             <table className="w-full">
               <thead className="bg-earth-50 dark:bg-earth-700">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Format
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Category
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Total Cost Range
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Cost/Use Est.
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Value Rating
                   </th>
                 </tr>
@@ -168,17 +168,17 @@ export function ReportsTab(): React.ReactElement {
                 {comparisonReport.data.map((item, idx) => (
                   <tr key={idx} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-earth-900 dark:text-white">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {item.format_name}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-300">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {item.format_type}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {item.category}
                     </td>
-                    <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
+                    <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                       {formatCostRange(item.total_cost_low, item.total_cost_high)}
                     </td>
                     <td className="px-4 py-3 text-sm font-medium text-amber-600 dark:text-amber-400">
@@ -198,14 +198,14 @@ export function ReportsTab(): React.ReactElement {
               </tbody>
             </table>
           ) : (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">No data available</div>
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">No data available</div>
           )}
         </div>
       )}
 
       {selectedReport === 'trends' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="font-semibold text-earth-900 dark:text-white mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Cost Trends Over Time
           </h3>
 
@@ -221,14 +221,14 @@ export function ReportsTab(): React.ReactElement {
                   className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-700 rounded-lg"
                 >
                   <div>
-                    <p className="font-medium text-earth-900 dark:text-white">{trend.category}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{trend.period}</p>
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{trend.category}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{trend.period}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-medium text-amber-600 dark:text-amber-400">
                       Avg: ${parseFloat(trend.avg_acquisition_cost).toFixed(2)}
                     </p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {trend.format_count} formats
                     </p>
                   </div>
@@ -236,7 +236,7 @@ export function ReportsTab(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
               No trend data available. Cost data history will appear here once tracked over time.
             </div>
           )}

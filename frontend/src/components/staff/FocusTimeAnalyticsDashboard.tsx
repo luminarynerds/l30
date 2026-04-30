@@ -40,7 +40,7 @@ const MetricCard: React.FC<{
 }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
   const bgColor = {
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
     orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
     red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
   }[color]
@@ -64,13 +64,13 @@ const MetricCard: React.FC<{
       <CardContent className="pt-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">{label}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{label}</p>
             <div className={`text-2xl font-bold ${textColor}`}>
               {value}
               {unit && <span className="text-sm ml-1">{unit}</span>}
             </div>
             {trend !== undefined && (
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
               </p>
             )}
@@ -145,13 +145,13 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
-        <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeAnalyticsDashboard.trackYourDeepWorkPatterns')}</p>
+        <h2 className="text-2xl font-serif font-bold mb-2">Focus Time Analytics</h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.focusTimeAnalyticsDashboard.trackYourDeepWorkPatterns')}</p>
       </div>
 
       {/* Period Selector */}
       <div className="flex gap-2">
-        <span className="text-sm font-semibold text-earth-700 dark:text-earth-200 py-2">Time Period:</span>
+        <span className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 py-2">Time Period:</span>
         <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -169,7 +169,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {analyticsLoading ? (
         <Card>
           <CardContent className="pt-6">
-            <p className="text-earth-600 dark:text-earth-300 text-center">Loading analytics...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center">Loading analytics...</p>
           </CardContent>
         </Card>
       ) : (
@@ -242,7 +242,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-sm text-earth-600 dark:text-earth-300">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {metrics.completionRate > 80
                     ? '✓ Great job protecting your focus time! You maintain high completion rates.'
                     : metrics.completionRate > 60
@@ -284,7 +284,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     .slice(0, 6)
 
                   if (types.length === 0) {
-                    return <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeAnalyticsDashboard.noFocusBlocksYet')}</p>
+                    return <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.focusTimeAnalyticsDashboard.noFocusBlocksYet')}</p>
                   }
 
                   const maxHours = Math.max(...types.map((t) => t[1].hours))
@@ -297,7 +297,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                             <span className="text-sm font-semibold capitalize">
                               {type.replace(/_/g, ' ')}
                             </span>
-                            <span className="text-sm text-earth-600 dark:text-earth-300">
+                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {stats.count} blocks · {stats.hours.toFixed(1)}h
                             </span>
                           </div>
@@ -348,7 +348,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.avgDuration < 1 && (
-                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
                       <strong>Short blocks:</strong> Your average focus block is{' '}
@@ -359,7 +359,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.totalBlocks < 4 && (
-                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+                  <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
                       <strong>Low volume:</strong> You're scheduling less than 1 block per week.

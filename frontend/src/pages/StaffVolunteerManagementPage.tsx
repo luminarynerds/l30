@@ -78,7 +78,7 @@ function StatusBadge({ status }: { status: string }) {
     active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     pending_background: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     pending_training: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    inactive: 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400',
+    inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800/30 dark:text-lsc-cream/70',
     on_leave: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     terminated: 'bg-red-200 text-red-900 dark:bg-red-900/50 dark:text-red-300',

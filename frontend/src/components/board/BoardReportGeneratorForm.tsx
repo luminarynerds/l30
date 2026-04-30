@@ -75,10 +75,10 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
   return (
 
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="generator-form-title">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
+      <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 id="generator-form-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="generator-form-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Generate Custom Report
             </h2>
             <button onClick={onClose} aria-label="Close" className="text-earth-600 hover:text-earth-900 dark:text-earth-200 dark:hover:text-earth-100">
@@ -89,39 +89,39 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Start Date
                 </label>
                 <input
                   type="date"
                   value={formData.start_date}
                   onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   End Date
                 </label>
                 <input
                   type="date"
                   value={formData.end_date}
                   onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Export Format
               </label>
               <select
                 value={formData.export_format}
                 onChange={(e) => setFormData({ ...formData, export_format: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -136,13 +136,13 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
                 onChange={(e) => setFormData({ ...formData, include_comparison: e.target.checked })}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-earth-700 dark:text-earth-300">
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Include comparison to previous period
               </span>
             </label>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Email to Board Members (optional)
               </label>
               <div className="flex gap-2 mb-2">
@@ -156,7 +156,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
                       addEmail();
                     }
                   }}
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                   placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
                 />
                 <button
@@ -186,7 +186,7 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors text-sm"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors text-sm"
               >
                 Cancel
               </button>

@@ -83,13 +83,13 @@ function WorkflowHeader({
         {/* Header content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {title}
             </h2>
             <PriorityBadge priority={priority} />
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2" title={description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={description}>
             {description}
           </p>
 

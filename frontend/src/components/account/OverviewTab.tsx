@@ -107,7 +107,7 @@ export function OverviewTab({
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               onClick={() => onSetTab('holds')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
             >
               <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -117,7 +117,7 @@ export function OverviewTab({
 
             <button
               onClick={() => onSetTab('checkouts')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
             >
               <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -129,7 +129,7 @@ export function OverviewTab({
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
                 <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={GENRE_LABELS[genre] || genre}>
@@ -141,7 +141,7 @@ export function OverviewTab({
         </section>
       )}
 
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
 
       {/* === ACTION DASHBOARD: 3 glanceable cards === */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -163,7 +163,7 @@ export function OverviewTab({
           </div>
           {(checkoutsLoading && indieBorrowsLoading) ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
               <span className="sr-only">{t('account.loadingCheckouts')}</span>
             </div>
           ) : dueSoonItems.length === 0 ? (
@@ -204,7 +204,7 @@ export function OverviewTab({
                         className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-1"
                       >
                         {renewingId === item.data.id ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
+                          <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
                         ) : (
                           <RefreshCw className="w-3 h-3" />
                         )}
@@ -238,7 +238,7 @@ export function OverviewTab({
           </div>
           {holdsLoading ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
               <span className="sr-only">{t('account.loadingHolds')}</span>
             </div>
           ) : readyHolds.length > 0 ? (
@@ -338,9 +338,9 @@ export function OverviewTab({
       {/* === Recent Checkouts (full list) === */}
       <div className="space-y-6">
         <div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.recentCheckouts')}</h3>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.recentCheckouts')}</h3>
           {(checkoutsLoading && indieBorrowsLoading) ? (
-            <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingCheckouts')}</span></div>
+            <div role="status"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingCheckouts')}</span></div>
           ) : unifiedCheckouts.length === 0 ? (
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveCheckouts')}</p>
           ) : (
@@ -375,9 +375,9 @@ export function OverviewTab({
         </div>
 
         <div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.activeHolds')}</h3>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.activeHolds')}</h3>
           {holdsLoading ? (
-            <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingHolds')}</span></div>
+            <div role="status"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingHolds')}</span></div>
           ) : holds.length === 0 ? (
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveHolds')}</p>
           ) : (
@@ -403,9 +403,9 @@ export function OverviewTab({
 
         {myEvents.length > 0 && (
           <div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.myUpcomingEvents')}</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.myUpcomingEvents')}</h3>
             {eventsLoading ? (
-              <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingEvents')}</span></div>
+              <div role="status"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingEvents')}</span></div>
             ) : (
               <div className="space-y-2">
                 {myEvents.slice(0, 4).map((reg) => {

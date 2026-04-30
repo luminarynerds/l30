@@ -221,7 +221,7 @@ export default function BoardMeetingsPage() {
     <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow " + (density === "compact" ? "p-4 " : density === "spacious" ? "p-8 " : "p-6 ") + (meeting.is_cancelled ? "bg-red-50/30 dark:bg-red-900/10 border border-red-200/50 dark:border-red-800/30" : "")}>
       <div className="pb-2">
         <div className="flex justify-between items-start">
-          <h3 className={"text-lg font-semibold text-lsc-dark dark:text-lsc-cream" + (meeting.is_cancelled ? " line-through decoration-red-400/60" : "")}>{meeting.title}</h3>
+          <h3 className={"font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream" + (meeting.is_cancelled ? " line-through decoration-red-400/60" : "")}>{meeting.title}</h3>
           {meeting.is_cancelled && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300" aria-label="Status: Cancelled">
               <XCircle className="h-3 w-3" aria-hidden="true" />
@@ -307,7 +307,7 @@ export default function BoardMeetingsPage() {
     <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
           All board meetings are open to the public. Community members are welcome to attend and participate during the public comment period.
         </p>
@@ -454,7 +454,7 @@ export default function BoardMeetingsPage() {
         /* Search results view */
         <section aria-label="Search results">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Search Results
               {!searchLoading && (
                 <span className="ml-2 text-base font-normal text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -493,7 +493,7 @@ export default function BoardMeetingsPage() {
         /* Default view: upcoming + past */
         <>
           <section className="mb-12" aria-label="Upcoming meetings">
-            <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
+            <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
             {upcomingMeetings.length === 0 ? (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
                 No upcoming meetings scheduled. Check back soon.
@@ -509,7 +509,7 @@ export default function BoardMeetingsPage() {
 
           {pastMeetings.length > 0 && (
             <section aria-label="Past meetings">
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
+              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
               <div className="grid gap-4">
                 {pastMeetings.map((meeting) => (
                   <MeetingCard key={meeting.id} meeting={meeting} />
@@ -521,7 +521,7 @@ export default function BoardMeetingsPage() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">Meeting Information</h2>
+        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
           Regular board meetings are held on the second Monday of each month at
           6:00 PM at the L/30 Community Library.

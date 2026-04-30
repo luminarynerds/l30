@@ -125,6 +125,7 @@ services:
       - SKIP_SEEDS=${SKIP_SEEDS:-true}
     volumes:
       - l30_uploads:/app/uploads
+      - ./branding.json:/app/branding.json:ro
       - l30_audit_logs:/var/log/l30
     depends_on:
       database:

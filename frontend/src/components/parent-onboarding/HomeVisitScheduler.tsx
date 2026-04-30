@@ -27,7 +27,7 @@ const PURPOSE_OPTIONS: { value: HomeVisitPurpose; label: string }[] = [
 ]
 
 const INPUT_CLASSES =
-  'w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+  'w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
 
 export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: HomeVisitSchedulerProps) {
   const [form, setForm] = useState<HomeVisitFormData>({
@@ -69,8 +69,8 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm p-5">
-      <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4 flex items-center gap-2">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm p-5">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <CalendarPlus className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         Schedule Home Visit
       </h3>
@@ -78,7 +78,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Date <span className="text-red-500">*</span>
             </label>
             <input
@@ -91,7 +91,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Time <span className="text-red-500">*</span>
             </label>
             <input
@@ -105,7 +105,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Purpose
           </label>
           <select
@@ -122,7 +122,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Address
           </label>
           <input
@@ -135,7 +135,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Notes
           </label>
           <textarea

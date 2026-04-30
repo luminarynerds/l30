@@ -139,7 +139,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                 Coding Tracks
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Learn to code with guided learning paths from beginner to advanced
               </p>
             </div>
@@ -150,7 +150,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Difficulty Filter */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
           <div className="flex flex-wrap gap-3">
             {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((level) => (
               <button
@@ -192,7 +192,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   <div
                     className={`p-3 rounded-lg ${
                       selectedTrack === track.id
-                        ? 'bg-white dark:bg-earth-800/20 text-white'
+                        ? 'bg-lsc-white dark:bg-earth-800/20 text-white'
                         : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light'
                     }`}
                   >
@@ -200,7 +200,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      selectedTrack === track.id ? 'bg-white dark:bg-earth-800/20 text-white' : getDifficultyColor(track.difficulty)
+                      selectedTrack === track.id ? 'bg-lsc-white dark:bg-earth-800/20 text-white' : getDifficultyColor(track.difficulty)
                     }`}
                   >
                     {track.difficulty.charAt(0).toUpperCase() + track.difficulty.slice(1)}
@@ -210,11 +210,11 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                 <h3 className={`font-semibold text-lg mb-2 ${selectedTrack === track.id ? 'text-white' : 'text-lsc-dark dark:text-earth-50'}`}>
                   {track.name}
                 </h3>
-                <p className={`text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                <p className={`text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                   {track.description}
                 </p>
 
-                <div className={`flex flex-wrap gap-4 text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                <div className={`flex flex-wrap gap-4 text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                   <div className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-4 h-4" />
                     <span>{track.duration}</span>
@@ -270,7 +270,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-medium text-lsc-dark dark:text-earth-50">{lesson.title}</h4>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{lesson.duration} minutes</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.duration} minutes</p>
                     </div>
                     <button
                       disabled={lesson.locked}
@@ -288,7 +288,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                 ))
               ) : (
-                <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCodingTracks.noLessonsAvailableYet')}</p>
+                <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCodingTracks.noLessonsAvailableYet')}</p>
               )}
             </div>
           </div>

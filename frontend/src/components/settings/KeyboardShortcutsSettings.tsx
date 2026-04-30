@@ -80,7 +80,7 @@ export function KeyboardShortcutsSettings() {
 
   return (
     <div className="space-y-6 pb-20" onKeyDown={handleKeyDown}>
-      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+      <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         Keyboard Shortcuts
       </h2>
 
@@ -105,12 +105,12 @@ export function KeyboardShortcutsSettings() {
               {COMMON_SHORTCUTS.map((shortcut) => (
                 <div
                   key={shortcut.keys}
-                  className="flex items-center justify-between bg-earth-50 dark:bg-earth-700/30 rounded-lg p-4 border border-earth-200 dark:border-earth-500"
+                  className="flex items-center justify-between bg-earth-50 dark:bg-earth-700/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700"
                 >
-                  <span className="text-earth-700 dark:text-earth-300 text-sm">
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                     {shortcut.action}
                   </span>
-                  <kbd className="px-3 py-1 bg-earth-200 dark:bg-earth-600 text-earth-900 dark:text-white text-xs font-semibold rounded border border-earth-300 dark:border-earth-500">
+                  <kbd className="px-3 py-1 bg-earth-200 dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-xs font-semibold rounded border border-lsc-border dark:border-earth-700">
                     {shortcut.keys}
                   </kbd>
                 </div>
@@ -123,7 +123,7 @@ export function KeyboardShortcutsSettings() {
             description="Record custom keyboard shortcuts for your workflows"
           >
             <div className="space-y-3">
-              <p className="text-sm text-earth-600 dark:text-earth-300">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Record and save keys for frequently used actions.
               </p>
 
@@ -131,19 +131,19 @@ export function KeyboardShortcutsSettings() {
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
                   <div
                     key={action.id}
-                    className="flex items-center justify-between rounded-lg border border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30 p-3"
+                    className="flex items-center justify-between rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-700/30 p-3"
                   >
-                    <span className="text-sm text-earth-700 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {action.label}
                     </span>
-                    <kbd className="px-2 py-1 text-xs rounded bg-earth-200 dark:bg-earth-600 text-earth-900 dark:text-white">
+                    <kbd className="px-2 py-1 text-xs rounded bg-earth-200 dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream">
                       {draft.action_shortcuts[action.id] || 'Not set'}
                     </kbd>
                   </div>
                 ))}
               </div>
 
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                 Action to configure
               </label>
               <select
@@ -152,7 +152,7 @@ export function KeyboardShortcutsSettings() {
                   setRecordingKey(e.target.value || null);
                   setCapturedKeys([]);
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               >
                 <option value="">Select an action</option>
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
@@ -177,7 +177,7 @@ export function KeyboardShortcutsSettings() {
                 disabled={!recordingKey || capturedKeys.length === 0}
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
-                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                    ? 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                     : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                 }`}
               >
@@ -185,7 +185,7 @@ export function KeyboardShortcutsSettings() {
               </button>
 
               {recordingKey && (
-                <div className="bg-earth-50 dark:bg-earth-800/30 border-2 border-earth-400 rounded-lg p-6 text-center">
+                <div className="bg-lsc-white dark:bg-earth-800/30 border-2 border-earth-400 rounded-lg p-6 text-center">
                   <p className="text-earth-800 dark:text-earth-200 font-medium mb-4">
                     Press keys to capture shortcut for{' '}
                     {CUSTOM_SHORTCUT_ACTIONS.find((action) => action.id === recordingKey)?.label}

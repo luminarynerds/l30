@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from . import login, password, profile, registration, sessions, oauth, card_upgrade
+from . import login, password, profile, registration, sessions, card_upgrade
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 router.include_router(registration.router)
@@ -8,7 +8,6 @@ router.include_router(login.router)
 router.include_router(password.router)
 router.include_router(sessions.router)
 router.include_router(profile.router)
-router.include_router(oauth.router)
 router.include_router(card_upgrade.router)
 
 # CRITICAL: Re-export auth dependencies used by dozens of other modules.

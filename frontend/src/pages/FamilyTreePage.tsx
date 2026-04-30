@@ -112,7 +112,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader className="w-8 h-8 animate-spin text-amber-600" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-600" />
       </div>
     )
   }
@@ -124,11 +124,11 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <GitBranch className="w-5 h-5 text-amber-500" />
             Family Tree
           </h2>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {nodes.length} {nodes.length === 1 ? 'person' : 'people'} &bull; {relationships.length} relationships
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           {selectedNodeId && (
             <button
               onClick={() => setShowAddRelationship(true)}
-              className="flex items-center gap-2 px-3 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-sm"
+              className="flex items-center gap-2 px-3 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-sm"
             >
               <Link2 className="w-4 h-4" />
               Add Relationship
@@ -153,10 +153,10 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       </div>
 
       {nodes.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+        <div className="text-center py-20 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <GitBranch className="w-16 h-16 mx-auto text-earth-300 mb-4" />
-          <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">{t('familyTree.startYourFamilyTree')}</h3>
-          <p className="text-earth-600 dark:text-earth-300 mb-6 max-w-sm mx-auto">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{t('familyTree.startYourFamilyTree')}</h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-sm mx-auto">
             Add your first family member to begin building the tree. You can connect people with parent, child, spouse, and sibling relationships.
           </p>
           <button
@@ -169,9 +169,9 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
-              <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                <p className="text-xs text-earth-600 dark:text-earth-300">{t('familyTree.clickAPersonToView')}</p>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+              <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('familyTree.clickAPersonToView')}</p>
               </div>
               <div className="p-4">
                 <TreeVisualization
@@ -187,8 +187,8 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             </div>
 
             {relationships.length > 0 && (
-              <div className="mt-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
-                <h3 className="font-medium text-earth-900 dark:text-white mb-3 flex items-center gap-2">
+              <div className="mt-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                   <Link2 className="w-4 h-4 text-earth-600" />
                   All Relationships
                 </h3>
@@ -199,11 +199,11 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
                     return (
                       <div key={rel.id} className="flex items-center justify-between py-1.5 px-3 rounded bg-earth-50 dark:bg-earth-700/50 text-sm">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-earth-900 dark:text-white">
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {person1 ? `${person1.given_names} ${person1.surname || ''}`.trim() : `#${rel.person1_id}`}
                           </span>
                           <RelationshipBadge type={rel.relationship_type} />
-                          <span className="font-medium text-earth-900 dark:text-white">
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {person2 ? `${person2.given_names} ${person2.surname || ''}`.trim() : `#${rel.person2_id}`}
                           </span>
                         </div>
@@ -246,9 +246,9 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
                 }}
               />
             ) : (
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
                 <User className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                <p className="text-earth-600 dark:text-earth-300 text-sm">{t('familyTree.clickAPersonInThe')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('familyTree.clickAPersonInThe')}</p>
               </div>
             )}
           </div>

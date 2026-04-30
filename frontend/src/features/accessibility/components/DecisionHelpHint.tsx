@@ -83,7 +83,7 @@ function getHintIcon(type: HintType): ReactNode {
 function getHintColors(type: HintType): string {
   switch (type) {
     case 'recommendation':
-      return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light';
+      return 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light';
     case 'popular':
       return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400';
     case 'tip':
@@ -92,7 +92,7 @@ function getHintColors(type: HintType): string {
       return 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400';
     case 'info':
     default:
-      return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70';
+      return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70';
   }
 }
 

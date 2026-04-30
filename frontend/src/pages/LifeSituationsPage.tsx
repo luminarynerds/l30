@@ -179,7 +179,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                 <div className={`p-3 rounded-xl ${situation.color}`}>
                   {situation.icon}
                 </div>
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {situation.title}
                 </h2>
               </div>
@@ -239,7 +239,7 @@ export default function LifeSituationsPage(): React.ReactElement {
             <Users aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Community Resources
             </h2>
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -250,7 +250,7 @@ export default function LifeSituationsPage(): React.ReactElement {
 
         {/* Crisis Help Banner */}
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-6">
-          <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
+          <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
           <p className="text-red-700 dark:text-red-300 text-sm mb-4">
             You don&apos;t need to explain. You don&apos;t need an appointment. Just call.
           </p>
@@ -327,7 +327,7 @@ export default function LifeSituationsPage(): React.ReactElement {
 
         {/* Local Services Summary */}
         <div className="mt-6 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">Local Services Directory</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">Local Services Directory</h3>
           <div className="grid sm:grid-cols-2 gap-4">
             {[
               { name: 'Community Food Bank', phone: '(555) 123-6789', hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM', tags: ['Food Hampers', 'Baby Supplies', 'Pet Food'] },
@@ -363,7 +363,7 @@ export default function LifeSituationsPage(): React.ReactElement {
 
       {/* Bottom CTA */}
       <div className="mt-8 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Don&apos;t see your situation? We can still help.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

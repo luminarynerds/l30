@@ -213,7 +213,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 CIPA Compliance Dashboard
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {"Children's Internet Protection Act monitoring and management"}
               </p>
             </div>
@@ -238,7 +238,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
@@ -358,14 +358,14 @@ export function CIPASection({ onBack }: CIPASectionProps) {
           {viewMode === 'sessions' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Active Computer Sessions
                 </h3>
               </div>
               {sessions.length === 0 ? (
                 <div className="p-8 text-center">
                   <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active sessions</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -380,7 +380,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                           ) : (
-                            <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+                            <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                           )}
                         </div>
                         <div>
@@ -423,14 +423,14 @@ export function CIPASection({ onBack }: CIPASectionProps) {
           {viewMode === 'bypasses' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Active Filter Bypasses
                 </h3>
               </div>
               {bypasses.length === 0 ? (
                 <div className="p-8 text-center">
                   <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active bypasses</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active bypasses</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -467,7 +467,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
 
           {viewMode === 'reports' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Generate CIPA Compliance Report
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -482,7 +482,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                     type="date"
                     value={reportPeriod.start}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, start: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -493,7 +493,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                     type="date"
                     value={reportPeriod.end}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, end: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <button

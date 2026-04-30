@@ -1,0 +1,30 @@
+from sqlalchemy import Column, Integer, String, DateTime, CheckConstraint
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+
+
+class LibraryBranding(Base):
+    __tablename__ = "library_branding"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="singleton_branding"),
+    )
+
+    id = Column(Integer, primary_key=True, default=1)
+    library_name = Column(String(255), nullable=False, default="My Library")
+    library_short_name = Column(String(50), default="")
+    domain = Column(String(255), default="")
+    contact_email = Column(String(255), default="")
+    privacy_email = Column(String(255), default="")
+    indie_email = Column(String(255), default="")
+    giving_email = Column(String(255), default="")
+    phone = Column(String(50), default="")
+    address_line1 = Column(String(255), default="")
+    address_line2 = Column(String(255), default="")
+    primary_color = Column(String(7), default="#E89B44")
+    accent_color = Column(String(7), default="#8B5E5E")
+    card_prefix = Column(String(10), default="LIB")
+    hero_title = Column(String(500), default="")
+    hero_subtitle = Column(String(500), default="You belong here.")
+    tagline = Column(String(255), default="")
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

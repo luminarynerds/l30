@@ -54,7 +54,7 @@ export function ScheduleModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Schedule</h2>
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Schedule</h2>
             <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
@@ -69,7 +69,7 @@ export function ScheduleModal({
                   type="date"
                   value={scheduleDate}
                   onChange={(e) => onScheduleDateChange(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div className="flex items-end">
@@ -92,7 +92,7 @@ export function ScheduleModal({
                     type="time"
                     value={scheduleStartTime}
                     onChange={(e) => onScheduleStartTimeChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -101,7 +101,7 @@ export function ScheduleModal({
                     type="time"
                     value={scheduleEndTime}
                     onChange={(e) => onScheduleEndTimeChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -112,7 +112,7 @@ export function ScheduleModal({
                     max="20"
                     value={scheduleMaxDeliveries}
                     onChange={(e) => onScheduleMaxDeliveriesChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-500 rounded text-sm text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -125,7 +125,7 @@ export function ScheduleModal({
               disabled={createScheduleMutation.isPending}
               className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded text-sm font-medium"
             >
-              {createScheduleMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {createScheduleMutation.isPending && <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />}
               <Plus className="w-3.5 h-3.5" />
               Add Entry
             </button>
@@ -160,7 +160,7 @@ export function ScheduleModal({
               ))}
             </div>
           ) : (
-            <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4">
+            <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-4">
               No schedule entries for the next 30 days
             </p>
           )}

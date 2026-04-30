@@ -90,7 +90,7 @@ function MembersTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
         <Users className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -114,7 +114,7 @@ function MembersTab({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Member Libraries
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -127,7 +127,7 @@ function MembersTab({
       </div>
 
       {members.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
           <Building2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No members yet
@@ -137,10 +137,10 @@ function MembersTab({
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <table className="w-full">
             <thead>
-              <tr className="bg-lsc-cream/50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+              <tr className="bg-lsc-cream/50 dark:bg-earth-700/50 border-b border-lsc-border dark:border-earth-700">
                 <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                   Library System
                 </th>
@@ -162,7 +162,7 @@ function MembersTab({
               {members.map((member) => (
                 <React.Fragment key={member.id}>
                   <tr
-                    className="border-b border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors cursor-pointer"
+                    className="border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors cursor-pointer"
                     onClick={() => handleExpandMember(member.id)}
                   >
                     <td className="px-6 py-4">

@@ -52,7 +52,7 @@ export function SectionShell({
         {backLabel}
       </button>
       <div className="mb-2">
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+        <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
       </div>
       <div

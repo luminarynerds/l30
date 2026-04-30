@@ -41,17 +41,17 @@ export default function StaffReviewsPage() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <Star className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Reviews</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Reviews</h1>
       </div>
 
       {isLoading ? (
         <div className="text-center py-16">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading reviews...</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading reviews...</p>
         </div>
       ) : reviews.length === 0 ? (
         <div className="text-center py-16">
           <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff reviews published yet.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No staff reviews published yet.</p>
         </div>
       ) : (
         <>
@@ -88,7 +88,7 @@ export default function StaffReviewsPage() {
                         {item?.title ?? 'Unknown Title'}
                       </Link>
                       {item?.author && (
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-0.5 line-clamp-1" title={item.author}>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-1" title={item.author}>
                           {item.author}
                         </p>
                       )}
@@ -107,7 +107,7 @@ export default function StaffReviewsPage() {
                       </h3>
                     )}
                     {review.body && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-3 flex-1" title={review.body}>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-3 flex-1" title={review.body}>
                         {review.body}
                       </p>
                     )}

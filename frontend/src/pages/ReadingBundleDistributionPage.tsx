@@ -187,25 +187,25 @@ export default function ReadingBundleDistributionPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Take-Home Reading Bundles
           </h1>
-          <p className="text-earth-600 dark:text-earth-300">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Manage reading bundle distributions to students and families
           </p>
         </div>
 
         {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -217,13 +217,13 @@ export default function ReadingBundleDistributionPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Theme/Grade
               </label>
               <select
                 value={filterTheme}
                 onChange={(e) => setFilterTheme(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Themes --</option>
                 {themes.map((theme) => (
@@ -240,7 +240,7 @@ export default function ReadingBundleDistributionPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                   view === 'bundles'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                 }`}
               >
                 Available Bundles
@@ -253,7 +253,7 @@ export default function ReadingBundleDistributionPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
                   view === 'distributions'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                 }`}
               >
                 Distributions
@@ -271,26 +271,26 @@ export default function ReadingBundleDistributionPage() {
         {view === 'bundles' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading bundles...
               </div>
             ) : filteredBundles.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">{t('readingBundleDistribution.noReadingBundlesAvailable')}</p>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readingBundleDistribution.noReadingBundlesAvailable')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredBundles.map((bundle) => (
                   <div
                     key={bundle.id}
-                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                   >
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                           {bundle.title}
                         </h3>
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                           {bundle.description}
                         </p>
                       </div>
@@ -301,19 +301,19 @@ export default function ReadingBundleDistributionPage() {
 
                     <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Books:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Books:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {bundle.numberOfBooks}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Available:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Available:</span>
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {bundle.totalCopiesAvailable} copies
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-300">Ready Tomorrow:</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Ready Tomorrow:</span>
                         <span className="font-semibold text-green-600 dark:text-green-400">
                           {bundle.copiesTomorrow} copies
                         </span>
@@ -321,7 +321,7 @@ export default function ReadingBundleDistributionPage() {
                     </div>
 
                     <div className="mb-4">
-                      <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">Reading Levels:</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Reading Levels:</p>
                       <div className="flex flex-wrap gap-2">
                         {bundle.readingLevels.map((level) => (
                           <span
@@ -354,32 +354,32 @@ export default function ReadingBundleDistributionPage() {
 
         {/* Distributions */}
         {view === 'distributions' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {distributions.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
+              <div className="p-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 No bundles distributed yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Bundle
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Student
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Class
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Distributed
                       </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Actions
                       </th>
                     </tr>
@@ -387,12 +387,12 @@ export default function ReadingBundleDistributionPage() {
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {distributions.map((dist) => (
                       <tr key={dist.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream font-medium">
                           {dist.bundleTitle}
                         </td>
-                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{dist.studentName}</td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300">{dist.className}</td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{dist.studentName}</td>
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70">{dist.className}</td>
+                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {new Date(dist.distributedDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4">
@@ -430,18 +430,18 @@ export default function ReadingBundleDistributionPage() {
         {/* Distribution Modal */}
         {showDistributionModal && selectedBundle && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="distribute-modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setShowDistributionModal(false) }}>
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 id="distribute-modal-title" className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
+              <h2 id="distribute-modal-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Distribute Bundle
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-300 mb-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
                 <span className="font-semibold">{selectedBundle.title}</span>
               </p>
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label htmlFor="distribute-student-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label htmlFor="distribute-student-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Student Name *
                   </label>
                   <input
@@ -450,12 +450,12 @@ export default function ReadingBundleDistributionPage() {
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder={t('placeholder.readingBundleDistribution.enterStudentName')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="distribute-class-grade" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label htmlFor="distribute-class-grade" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Class/Grade *
                   </label>
                   <input
@@ -464,7 +464,7 @@ export default function ReadingBundleDistributionPage() {
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
                     placeholder={t('placeholder.readingBundleDistribution.eg3rdGradeA')}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
+                    className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>
@@ -477,7 +477,7 @@ export default function ReadingBundleDistributionPage() {
                     setStudentName('')
                     setClassName('')
                   }}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Cancel
                 </button>

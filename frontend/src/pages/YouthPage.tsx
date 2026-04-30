@@ -58,7 +58,7 @@ export default function YouthPage(): React.ReactElement {
       icon={Baby}
     >
       <section>
-        <h2 className="text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           Every program is free with a library card and led by staff who specialize in youth learning.
         </p>
@@ -79,7 +79,7 @@ export default function YouthPage(): React.ReactElement {
                 </span>
               </div>
 
-              <h3 className="mt-4 text-lg font-semibold text-lsc-dark dark:text-earth-50">{program.title}</h3>
+              <h3 className="mt-4 font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{program.title}</h3>
               <p className="mt-2 text-sm text-lsc-dark/75 dark:text-lsc-cream/75">{program.description}</p>
 
               <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">

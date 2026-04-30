@@ -27,7 +27,7 @@ interface DeliveryRequestsSectionProps {
 const STATUS_ICONS = {
   pending: <Clock className="w-5 h-5 text-amber" />,
   approved: <CheckCircle className="w-5 h-5 text-green" />,
-  declined: <XCircle className="w-5 h-5 text-rose" />,
+  declined: <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />,
   in_delivery: <Truck className="w-5 h-5 text-blue" />,
   completed: <CheckCircle className="w-5 h-5 text-green" />,
   cancelled: <XCircle className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />,
@@ -104,11 +104,11 @@ export const DeliveryRequestsSection: React.FC<
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 p-4 bg-rose/10 border border-rose/30 rounded-lg">
-        <AlertCircle className="w-5 h-5 text-rose flex-shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="font-medium text-rose mb-1">Error</p>
-          <p className="text-sm text-rose/80">{error}</p>
+          <p className="font-medium text-red-600 dark:text-red-400 mb-1">Error</p>
+          <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
         </div>
       </div>
     )
@@ -133,14 +133,14 @@ export const DeliveryRequestsSection: React.FC<
       {requests.map((request) => (
         <div
           key={request.id}
-          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
+          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-start gap-3">
                 <div>{STATUS_ICONS[request.status]}</div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {request.item_title || 'Unknown Item'}
                   </h3>
                   {request.item_author && (
@@ -170,7 +170,7 @@ export const DeliveryRequestsSection: React.FC<
                       <p>Preferred: {request.preferred_window}</p>
                     )}
                     {request.declined_at && request.decline_reason && (
-                      <p className="text-rose">Reason: {request.decline_reason}</p>
+                      <p className="text-red-600 dark:text-red-400">Reason: {request.decline_reason}</p>
                     )}
                   </div>
                 </div>
@@ -182,10 +182,10 @@ export const DeliveryRequestsSection: React.FC<
               <button
                 onClick={() => handleCancel(request.id)}
                 disabled={cancellingId === request.id}
-                className="ml-4 px-3 py-1 text-sm rounded-lg border border-rose/30 text-rose hover:bg-rose/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="ml-4 px-3 py-1 text-sm rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-950 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {cancellingId === request.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   'Cancel'
                 )}

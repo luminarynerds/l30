@@ -10,23 +10,23 @@ export function SimilarAuthorCard({
   onSearch?: (name: string) => void
 }) {
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 bg-white dark:bg-earth-800 hover:shadow-md transition-shadow">
+    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 bg-lsc-white dark:bg-earth-800 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <Users className="w-4 h-4 text-rose-500 flex-shrink-0" />
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               {author.author_name}
             </h3>
           </div>
-          <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {author.book_count} book{author.book_count !== 1 ? 's' : ''} in collection
           </p>
 
           {author.shared_subjects.length > 0 && (
             <div className="mb-2">
-              <span className="text-xs text-earth-600 dark:text-earth-300">Shared topics: </span>
-              <span className="text-xs text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Shared topics: </span>
+              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
             </div>

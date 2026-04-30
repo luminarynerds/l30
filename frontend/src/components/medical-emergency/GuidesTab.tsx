@@ -7,7 +7,7 @@ function CPRGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+    <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
         className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-orange dark:text-lsc-orange-light"
@@ -22,7 +22,7 @@ function CPRGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>{t('staffMedicalEmergency.tapShouldersAndShoutAre')}</li>
               <li>{t('staffMedicalEmergency.checkForNormalBreathingMax')}</li>
@@ -31,7 +31,7 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>{t('staffMedicalEmergency.placeOnFirmFlatSurface')}</li>
               <li>{t('staffMedicalEmergency.ensureAirwayIsClearRemove')}</li>
@@ -40,7 +40,7 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>{t('staffMedicalEmergency.placeHeelOfOneHand')}</li>
               <li>{t('staffMedicalEmergency.placeOtherHandOnTop')}</li>
@@ -49,7 +49,7 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>{t('staffMedicalEmergency.pushHardAndFastAt')}</li>
               <li>{t('staffMedicalEmergency.rateCompressionsPerMinuteThink')}</li>
@@ -58,7 +58,7 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>{t('staffMedicalEmergency.afterCompressionsGiveRescueBreaths')}</li>
               <li>{t('staffMedicalEmergency.pinchNoseSealMouthBlow')}</li>
@@ -102,7 +102,7 @@ function AEDGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepRetrieveTheAed')}</h4>
+            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepRetrieveTheAed')}</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>{t('staffMedicalEmergency.locateNearestAedSeeLocations')}</li>
               <li>{t('staffMedicalEmergency.checkSignagePublicAedsAre')}</li>
@@ -111,7 +111,7 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepPrepareThePerson')}</h4>
+            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepPrepareThePerson')}</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>{t('staffMedicalEmergency.removeClothingFromChestCut')}</li>
               <li>{t('staffMedicalEmergency.dryChestIfWetSweaty')}</li>
@@ -121,7 +121,7 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 3: Apply Pads</h4>
+            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 3: Apply Pads</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>{t('staffMedicalEmergency.turnOnAedOpensAutomatically')}</li>
               <li>{t('staffMedicalEmergency.removePadBackingAndApply')}</li>
@@ -132,7 +132,7 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 4: Analyze & Shock</h4>
+            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 4: Analyze & Shock</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>{t('staffMedicalEmergency.donTTouchPersonWhile')}</li>
               <li>{t('staffMedicalEmergency.ifShockAdvisedDisplayed')}</li>
@@ -143,7 +143,7 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 5: Continue Protocol</h4>
+            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 5: Continue Protocol</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>{t('staffMedicalEmergency.followAedVoicePrompts')}</li>
               <li>{t('staffMedicalEmergency.continueCprBetweenShocksMinutes')}</li>
@@ -187,7 +187,7 @@ function FirstAidBasicsSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">{t('staffMedicalEmergency.basicFirstAidKitContents')}</h4>
+            <h4 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">{t('staffMedicalEmergency.basicFirstAidKitContents')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
@@ -235,7 +235,7 @@ function FirstAidBasicsSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">Common Procedures</h4>
+            <h4 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">Common Procedures</h4>
             <ul className="space-y-2 text-green-800 dark:text-green-300">
               <li>
                 <strong>Severe Bleeding:</strong> Apply direct pressure, elevate limb, use tourniquet if needed
@@ -268,7 +268,7 @@ export default function GuidesTab() {
   return (
     <div className="space-y-6">
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
+        <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
           <AlertTriangle className="w-6 h-6" />
           Critical: Always Call 911 First
         </h3>

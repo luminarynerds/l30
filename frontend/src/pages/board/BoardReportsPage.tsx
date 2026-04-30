@@ -179,7 +179,7 @@ export default function BoardReportsPage() {
         {/* Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Board Reports
             </h1>
             <p className="text-earth-600 dark:text-earth-200 mt-2">
@@ -206,7 +206,7 @@ export default function BoardReportsPage() {
             </button>
             <button
               onClick={() => setShowGenerator(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-white rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Custom Range
@@ -220,8 +220,8 @@ export default function BoardReportsPage() {
             onClick={() => setActiveTab("dashboard")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeTab === "dashboard"
-                ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
-                : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
+                ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-white"
             }`}
           >
             <BarChart3 className="w-4 h-4" />
@@ -231,8 +231,8 @@ export default function BoardReportsPage() {
             onClick={() => setActiveTab("archive")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeTab === "archive"
-                ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
-                : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
+                ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-white"
             }`}
           >
             <Archive className="w-4 h-4" />
@@ -246,7 +246,7 @@ export default function BoardReportsPage() {
             {previewLoading ? (
               <div className="flex items-center justify-center py-16">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-primary" />
-                <span className="ml-3 text-earth-600 dark:text-earth-300">Loading dashboard data...</span>
+                <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading dashboard data...</span>
               </div>
             ) : previewData ? (
               <>
@@ -263,8 +263,8 @@ export default function BoardReportsPage() {
               </>
             ) : (
               <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-                <BarChart3 className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300 mb-4">
+                <BarChart3 className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Generate your first report to see the dashboard
                 </p>
                 <button
@@ -285,7 +285,7 @@ export default function BoardReportsPage() {
             {reports.length === 0 ? (
               <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
                 <Archive className="w-12 h-12 text-earth-600 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReports.noReportsArchivedYet')}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('boardReports.noReportsArchivedYet')}</p>
                 <button
                   onClick={generateMonthlyReport}
                   disabled={generating}
@@ -296,27 +296,27 @@ export default function BoardReportsPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-lg border border-earth-200 dark:border-earth-700">
+                <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
                   <table className="w-full">
                     <thead className="bg-earth-100 dark:bg-earth-800">
                       <tr>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Period</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Status</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Format</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Email</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Generated</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Actions</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Period</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Format</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Email</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Generated</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {reports.map((report, idx) => (
                         <tr
                           key={report.id}
-                          className={`border-t border-earth-200 dark:border-earth-700 ${
-                            idx % 2 === 0 ? "bg-white dark:bg-earth-900" : "bg-earth-50 dark:bg-earth-800"
+                          className={`border-t border-lsc-border dark:border-earth-700 ${
+                            idx % 2 === 0 ? "bg-lsc-white dark:bg-earth-900" : "bg-earth-50 dark:bg-earth-800"
                           } ${selectedReportId === report.id ? "ring-2 ring-lsc-primary ring-inset" : ""}`}
                         >
-                          <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
+                          <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                             {formatPeriod(report.report_period_start, report.report_period_end)}
                           </td>
                           <td className="px-4 py-3 text-sm">
@@ -332,7 +332,7 @@ export default function BoardReportsPage() {
                               {report.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
+                          <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                             <div className="flex gap-1">
                               {report.file_powerpoint && (
                                 <span className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs">
@@ -355,7 +355,7 @@ export default function BoardReportsPage() {
                               <span className="text-earth-600 text-xs">Not sent</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
+                          <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {report.generated_at ? formatDate(report.generated_at) : "-"}
                           </td>
                           <td className="px-4 py-3 text-sm">
@@ -419,7 +419,7 @@ export default function BoardReportsPage() {
                     Previous
                   </button>
                   {reports.length > 0 && (
-                    <span className="text-sm text-earth-600 dark:text-earth-300">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Showing {skip + 1}-{Math.min(skip + limit, skip + reports.length)} reports
                     </span>
                   )}

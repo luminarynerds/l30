@@ -56,7 +56,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
       {volunteerRecognition && (
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByHours')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByHours')}</h3>
             <div className="space-y-3">
               {volunteerRecognition.top_by_hours.slice(0, 5).map((v: VolunteerByHours, i: number) => (
                 <div key={v.volunteer_id} className="flex items-center gap-3">
@@ -76,7 +76,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
             </div>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByDeliveries')}</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByDeliveries')}</h3>
             <div className="space-y-3">
               {volunteerRecognition.top_by_deliveries.slice(0, 5).map((v: VolunteerByDeliveries, i: number) => (
                 <div key={v.volunteer_id} className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
 
       {volunteerRecognition && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Recognition Levels Distribution</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Recognition Levels Distribution</h3>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {Object.entries(volunteerRecognition.recognition_levels).map(([level, count]) => (
               <div key={level} className="text-center p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
@@ -126,7 +126,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">All Volunteer Stats</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">All Volunteer Stats</h3>
         </div>
         {volunteerReportsLoading ? (
           <div className="flex items-center justify-center py-6">
@@ -177,7 +177,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
             </table>
           </div>
         ) : (
-          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">No volunteer data</div>
+          <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">No volunteer data</div>
         )}
       </div>
     </div>

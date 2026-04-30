@@ -24,7 +24,7 @@ const CONDITION_COLORS: Record<string, string> = {
   fair: "bg-lsc-cream dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light",
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-  withdrawn: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
+  withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
 export default function StaffInventoryPage(): React.ReactElement {
@@ -197,12 +197,12 @@ export default function StaffInventoryPage(): React.ReactElement {
                     <table className="w-full">
                       <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Barcode</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Copy #</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Condition</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Location</th>
-                          <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Barcode</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Copy #</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Condition</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Location</th>
+                          <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -210,7 +210,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                           <tr key={copy.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
                             <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{copy.barcode}</td>
                             <td className="px-4 py-3"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={copy.catalog_title || "-"}>{copy.catalog_title || "-"}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{copy.catalog_author}</p></td>
-                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{copy.copy_number}</td>
+                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{copy.copy_number}</td>
                             <td className="px-4 py-3"><span className={"px-2 py-0.5 text-xs font-medium rounded " + (CONDITION_COLORS[copy.condition] || "")}>{copy.condition}</span></td>
                             <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{copy.location || "-"}</td>
                             <td className="px-4 py-3 text-right flex gap-2 justify-end">
@@ -230,7 +230,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                   <div className="space-y-6">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{activeAudit.name}</h2>
+                        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{activeAudit.name}</h2>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Location: {activeAudit.location_filter || "All"}</p>
                       </div>
                       <button onClick={handleCompleteAudit} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Check aria-hidden="true" className="w-4 h-4" />Complete Audit</button>
@@ -244,7 +244,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                     </div>
                     
                     <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-4">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
                       <div className="flex gap-2">
                         <input type="text" value={scanBarcode} onChange={(e) => setScanBarcode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleScan()} placeholder={t('staffInventory.scanOrEnterBarcode')} className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" autoFocus />
                         <input type="text" value={scanLocation} onChange={(e) => setScanLocation(e.target.value)} placeholder={t('placeholder.staffInventory.foundAtLocation')} className="w-48 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
@@ -255,7 +255,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                 ) : (
                   <>
                     <div className="flex justify-between items-center">
-                      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Inventory Audits</h2>
+                      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Inventory Audits</h2>
                       <button onClick={() => setShowAuditForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Audit</button>
                     </div>
                     {audits.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No audits yet</p> : (
@@ -264,7 +264,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                           <div key={audit.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                             <div className="flex justify-between items-start">
                               <div>
-                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
+                                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{audit.location_filter ? "Location: " + audit.location_filter : "Full inventory"}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(audit.started_at).toLocaleDateString()}</p>
                               </div>
@@ -294,7 +294,7 @@ export default function StaffInventoryPage(): React.ReactElement {
 
       {showAuditForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Start Inventory Audit</h2><button onClick={() => setShowAuditForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl" aria-label={t('aria.staffInventory.closeAuditForm')}><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleCreateAudit} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Audit Name *</label><input type="text" value={auditForm.name} onChange={(e) => setAuditForm({ ...auditForm, name: e.target.value })} placeholder={t('placeholder.staffInventory.egQ12026Full')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label><textarea value={auditForm.description} onChange={(e) => setAuditForm({ ...auditForm, description: e.target.value })} rows={2} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location Filter (optional)</label><input type="text" value={auditForm.location_filter} onChange={(e) => setAuditForm({ ...auditForm, location_filter: e.target.value })} placeholder={t('staffInventory.leaveEmptyForFullInventory')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700"><button type="button" onClick={() => setShowAuditForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Clipboard aria-hidden="true" className="w-4 h-4" />Start Audit</button></div></form></div></div>}
 
-      {selectedCopyId && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl my-8"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><div><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Item Lifecycle History</h2>{lifecycleData && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{lifecycleData.item_title} {lifecycleData.item_author && `by ${lifecycleData.item_author}`}</p>}<p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">Barcode: {lifecycleData?.item_copy_barcode}</p></div><button onClick={() => { setSelectedCopyId(null); setLifecycleData(null); }} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl" aria-label={t('aria.staffInventory.closeLifecycleHistory')}><X aria-hidden="true" className="w-5 h-5" /></button></div><div className="p-6 max-h-[70vh] overflow-y-auto">{loadingLifecycle ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div> : lifecycleData ? <LifecycleTimeline events={lifecycleData.events} /> : <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffInventory.noLifecycleDataAvailable')}</p>}</div></div></div>}
+      {selectedCopyId && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl my-8"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><div><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Item Lifecycle History</h2>{lifecycleData && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{lifecycleData.item_title} {lifecycleData.item_author && `by ${lifecycleData.item_author}`}</p>}<p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">Barcode: {lifecycleData?.item_copy_barcode}</p></div><button onClick={() => { setSelectedCopyId(null); setLifecycleData(null); }} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl" aria-label={t('aria.staffInventory.closeLifecycleHistory')}><X aria-hidden="true" className="w-5 h-5" /></button></div><div className="p-6 max-h-[70vh] overflow-y-auto">{loadingLifecycle ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div> : lifecycleData ? <LifecycleTimeline events={lifecycleData.events} /> : <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffInventory.noLifecycleDataAvailable')}</p>}</div></div></div>}
     </AdminShell>
   )
 }

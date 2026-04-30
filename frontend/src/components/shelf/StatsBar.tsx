@@ -119,7 +119,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
         {/* Right: per-shelf pills */}
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {shelfCounts.map(({ label, count }) => (
-            <span key={label} className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <span key={label} className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {label}: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{count}</span>
             </span>
           ))}

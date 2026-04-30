@@ -100,7 +100,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
                 {formatGenre(book.genre)}
               </span>
             )}
@@ -133,7 +133,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
             </span>
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={book.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
             {book.description}
           </p>
         </div>
@@ -216,7 +216,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Author Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This author profile may have been removed or is no longer available.
         </p>
         <Link to="/indie" className="text-lsc-orange hover:underline">
@@ -268,7 +268,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
               </div>
 
               {/* Stats */}
-              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 <span className="flex items-center gap-1">
                   <BookMarked className="w-4 h-4" />
                   {author.approved_books} {author.approved_books === 1 ? 'book' : 'books'}
@@ -401,7 +401,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           ) : (
             <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 No books available yet. Check back soon!
               </p>
             </div>

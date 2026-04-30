@@ -75,7 +75,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
                 {book.genre}
               </span>
             )}
@@ -108,7 +108,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             </span>
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={book.description}>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
             {book.description}
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function IndieCollectionPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Collection Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This collection may have been removed or doesn't exist.
         </p>
         <Link to="/indie/discover" className="text-lsc-orange hover:underline">
@@ -195,7 +195,7 @@ export default function IndieCollectionPage(): React.ReactElement {
             </h1>
           </div>
           {data.description && (
-            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mb-4">
+            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mb-4">
               {data.description}
             </p>
           )}
@@ -221,7 +221,7 @@ export default function IndieCollectionPage(): React.ReactElement {
         ) : (
           <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
             <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               This collection is empty.
             </p>
           </div>
@@ -237,7 +237,7 @@ export default function IndieCollectionPage(): React.ReactElement {
             >
               Previous
             </button>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Page {page} of {totalPages}
             </span>
             <button

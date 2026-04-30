@@ -10,8 +10,10 @@ export default {
         'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
         'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
         'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
-        'lsc-orange': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',       // Theme-aware rose accent (WCAG AA)
-        'lsc-orange-light': 'rgb(var(--accent-orange-light-rgb) / <alpha-value>)', // Theme-aware lighter rose (WCAG AA)
+        'lsc-orange': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',       // Legacy alias -- use lsc-rose in new code
+        'lsc-orange-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Legacy alias
+        'lsc-rose': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',         // Dusty rose brand accent (WCAG AA)
+        'lsc-rose-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Lighter dusty rose (WCAG AA)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
         'lsc-header': 'rgb(30 26 36 / <alpha-value>)',       // Deep plum heading text (#1E1A24)
@@ -19,11 +21,11 @@ export default {
         'lsc-blue-light': '#7BA098',                       // Lighter sage for dark mode
         'lsc-green': '#7BA098',                            // Sage green (success states, buttons)
         'lsc-gold': '#B8860B',                             // Dark goldenrod (staff message board)
-        'lsc-primary': 'rgb(var(--accent-orange-rgb) / <alpha-value>)', // Theme-aware primary action
-        'lsc-accent': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',  // Theme-aware accent
-        'lsc-orange-dark': '#783E3E',                      // Darker rose (hover states)
-        'lsc-orange300': '#D49898',                        // Light rose (dark mode hover text)
-        'lsc-orange800': '#783E3E',                        // Deep rose (hover/dark variants)
+        'lsc-primary': 'rgb(var(--accent-rose-rgb) / <alpha-value>)', // Theme-aware primary action
+        'lsc-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',  // Theme-aware accent
+        'lsc-orange-dark': '#783E3E',                      // Darker rose (hover states) -- legacy name
+        'lsc-orange300': '#D49898',                        // Light rose (dark mode hover text) -- legacy name
+        'lsc-orange800': '#783E3E',                        // Deep rose (hover/dark variants) -- legacy name
         'lsc-600': '#904E4E',                              // Mid-dark rose
         'lsc-cream0': 'rgb(240 236 240 / 0)',              // Transparent cream (ring-lsc-cream0)
         'lsc-foundation-green': '#7BA098',  // Muted sage
@@ -31,8 +33,8 @@ export default {
         'brand-cream': 'rgb(240 236 240 / <alpha-value>)',
         'brand-dark': 'rgb(30 26 36 / <alpha-value>)',
         'brand-surface': 'rgb(42 37 48 / <alpha-value>)',
-        'brand-accent': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
-        'brand-accent-light': 'rgb(var(--accent-orange-light-rgb) / <alpha-value>)',
+        'brand-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
+        'brand-accent-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)',
         'brand-white': 'var(--card-white)',
         'brand-border': 'var(--border-light)',
         'brand-green': '#7BA098',

@@ -89,7 +89,7 @@ export default function ReadingLogEntryForm({
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged!
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Great job! You've added {successData?.minutes_read}
           {successData?.minutes_read ? ' minutes' : ''}
           {successData?.books_read && successData?.minutes_read ? ', ' : ''}
@@ -100,7 +100,7 @@ export default function ReadingLogEntryForm({
 
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-4 rounded-lg space-y-2">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">What's next?</p>
-          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside">
+          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 list-disc list-inside">
             <li>{t('components.readingLogEntryForm.yourProgressHasBeenUpdated')}</li>
             <li>{t('components.readingLogEntryForm.keepLoggingToReachYour')}</li>
             <li>{t('components.readingLogEntryForm.youMayEarnBadgesAs')}</li>
@@ -144,7 +144,7 @@ export default function ReadingLogEntryForm({
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
           Log Your Reading
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           for {program.name}
         </p>
       </div>
@@ -224,7 +224,7 @@ export default function ReadingLogEntryForm({
                 min="1"
                 max="1440"
                 required
-                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder={t('placeholder.readingLogEntryForm.30')}
               />
               <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
@@ -287,7 +287,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setMinutesRead(e.target.value)}
                 min="0"
                 max="1440"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -304,7 +304,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setBooksRead(e.target.value)}
                 min="0"
                 max="100"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -321,7 +321,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setPagesRead(e.target.value)}
                 min="0"
                 max="10000"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -340,7 +340,7 @@ export default function ReadingLogEntryForm({
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.egTheGreatGatsby')}
               />
             </div>
@@ -354,7 +354,7 @@ export default function ReadingLogEntryForm({
                 id="author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.egFScottFitzgerald')}
               />
             </div>
@@ -367,7 +367,7 @@ export default function ReadingLogEntryForm({
                 id="rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
               >
                 <option value="">No rating</option>
                 <option value="1">1 star - Not my thing</option>
@@ -386,7 +386,7 @@ export default function ReadingLogEntryForm({
                 id="notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm resize-none"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm resize-none"
                 placeholder={t('components.readingLogEntryForm.whatDidYouThinkAny')}
                 rows={2}
               />

@@ -188,7 +188,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
               ) : config ? (
                 <div className="space-y-6">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Provider Status
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -229,7 +229,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                             value={testNumber}
                             onChange={(e) => setTestNumber(e.target.value)}
                             placeholder={t('placeholder.adminSMSSettings.1234567890')}
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                           <button
                             type="button"
@@ -245,7 +245,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                   </div>
 
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Settings</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Settings</h3>
                     <ToggleRow
                       label="SMS Enabled"
                       description="Enable or disable SMS notifications"
@@ -278,25 +278,25 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Quiet Hours Start
                         </label>
                         <input
                           type="time"
                           value={config.quiet_hours_start || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           Quiet Hours End
                         </label>
                         <input
                           type="time"
                           value={config.quiet_hours_end || ''}
                           onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
                     </div>
@@ -335,12 +335,12 @@ export function SMSSection({ onBack }: SMSSectionProps) {
           {activeTab === 'templates' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">SMS Templates</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">SMS Templates</h3>
               </div>
               {templates.length === 0 ? (
                 <div className="p-8 text-center">
                   <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" aria-hidden="true" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No templates configured</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No templates configured</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -351,7 +351,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {template.name}
                           </span>
-                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                             {template.template_type}
                           </span>
                         </div>
@@ -359,7 +359,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                             template.is_active
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                              : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                              : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >
                           {template.is_active ? 'Active' : 'Inactive'}

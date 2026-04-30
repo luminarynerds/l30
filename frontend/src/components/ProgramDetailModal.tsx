@@ -53,7 +53,7 @@ export default function ProgramDetailModal({
             className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors touch-manipulation"
             aria-label={t('aria.authModals.close')}
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           </button>
         </div>
 
@@ -104,7 +104,7 @@ export default function ProgramDetailModal({
           {program.description && (
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">About this program</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{program.description}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{program.description}</p>
             </div>
           )}
 

@@ -96,7 +96,7 @@ const StatCard: React.FC<StatCardProps> = ({
   onClick,
 }) => {
   const colorMap = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-lsc-border dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
@@ -162,10 +162,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
+          <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <span className="text-sm font-medium">
             {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
           </span>
@@ -180,7 +180,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               key={range.months}
               onClick={() => handlePredefinedRange(range.months)}
               disabled={isLoading}
-              className="px-3 py-2 text-sm font-medium bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 text-sm font-medium bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {range.label}
             </button>
@@ -210,14 +210,14 @@ const DataTable: React.FC<TableProps> = ({
   onExport,
 }) => {
   return (
-    <div className="bg-white dark:bg-earth-800 p-6 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
+    <div className="bg-lsc-white dark:bg-earth-800 p-6 mb-6 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold">{title}</h3>
+        <h3 className="font-serif text-lg font-semibold">{title}</h3>
         {onExport && (
           <button
             onClick={onExport}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Download className="w-4 h-4" />
             Export
@@ -232,16 +232,16 @@ const DataTable: React.FC<TableProps> = ({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-300 py-8">No data available</p>
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+              <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 {headers.map((header) => (
                   <th
                     key={header}
-                    className="px-4 py-3 text-left font-medium text-earth-700 dark:text-earth-200"
+                    className="px-4 py-3 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
                     {header}
                   </th>
@@ -250,7 +250,7 @@ const DataTable: React.FC<TableProps> = ({
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={idx} className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
+                <tr key={idx} className="border-b border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                   {headers.map((header) => (
                     <td
                       key={`${idx}-${header}`}
@@ -455,7 +455,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
       actions={
         <button
           onClick={() => setHideSensitiveData(!hideSensitiveData)}
-          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium rounded transition-colors"
         >
           {hideSensitiveData ? (
             <>
@@ -678,19 +678,19 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
         />
 
         {/* Summary Statistics */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-earth-200 dark:border-earth-700">
-          <h3 className="text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
+        <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-lsc-border dark:border-earth-700">
+          <h3 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Total Collected</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Collected</p>
               <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Total Outstanding</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Outstanding</p>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
@@ -698,13 +698,13 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
             {budgetVsActual && (
               <>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_budget ?? 0)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Actual</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_actual ?? 0)}
                   </p>
@@ -737,8 +737,8 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
-          <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>
     )

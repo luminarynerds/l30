@@ -12,11 +12,11 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
   return (
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Download className="h-5 w-5" />
           Export Plan
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Download the current strategic plan as a JSON file for backup or transfer.
         </p>
         <button
@@ -29,11 +29,11 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Upload className="h-5 w-5" />
           Import Plan
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Import a strategic plan from a JSON file. This will create a new plan.
         </p>
         <textarea

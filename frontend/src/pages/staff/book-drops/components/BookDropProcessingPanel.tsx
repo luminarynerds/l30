@@ -51,7 +51,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
             <Activity className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Session: {session.session_code}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -117,7 +117,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           onChange={(e) => onBarcodeChange(e.target.value)}
           placeholder={t('bookDropProcessingPanel.scanOrEnterBarcode')}
           autoFocus
-          className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         />
         <button
           type="submit"
@@ -152,10 +152,10 @@ const NoSession: React.FC<NoSessionProps> = ({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
       <Package className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         No Active Session
       </h3>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
         Start a new session or select an active session to process returns
       </p>
       <div className="flex justify-center gap-3">

@@ -39,21 +39,21 @@ export function CheckoutsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myCheckouts')}</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myCheckouts')}</h2>
         <button
           onClick={onRefresh}
           disabled={checkoutsLoading || indieBorrowsLoading}
           aria-label={t('account.refreshCheckouts')}
           className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
         >
-          <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'motion-safe:animate-spin' : ''}`} />
           {t('account.refresh')}
         </button>
       </div>
 
       {(checkoutsLoading && indieBorrowsLoading) ? (
         <div className="flex justify-center py-12" role="status">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : unifiedCheckouts.length === 0 ? (
         <div className="text-center py-12">
@@ -75,7 +75,7 @@ export function CheckoutsTab({
               <div
                 key={key}
                 className={`p-4 rounded-xl border-2 ${
-                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20' : 'border-lsc-border bg-lsc-cream dark:bg-earth-800'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -89,7 +89,7 @@ export function CheckoutsTab({
                         {isLibrary ? t('account.book') : t('account.ebook')}
                       </span>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
                     {author && (
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('account.byAuthor')} {author}</p>
                     )}
@@ -114,7 +114,7 @@ export function CheckoutsTab({
                       className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                       {renewingId === item.data.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
                         <RefreshCw className="w-4 h-4" />
                       )}
@@ -127,7 +127,7 @@ export function CheckoutsTab({
                       className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                       {returningBorrowId === item.data.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
                         <Book className="w-4 h-4" />
                       )}

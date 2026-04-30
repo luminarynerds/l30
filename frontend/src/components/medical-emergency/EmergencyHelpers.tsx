@@ -29,6 +29,6 @@ export function getSeverityColor(severity: string) {
     case 'serious':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700';
     default:
-      return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-500';
+      return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 border-lsc-border dark:border-earth-700';
   }
 }

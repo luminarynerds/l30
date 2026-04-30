@@ -97,7 +97,7 @@ export default function AdminCourseTemplatesPage() {
                   {template.icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     {template.name}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -158,7 +158,7 @@ export default function AdminCourseTemplatesPage() {
       {selectedTemplate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
             </h2>
 
@@ -171,7 +171,7 @@ export default function AdminCourseTemplatesPage() {
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
                 placeholder={t('admin.adminCourseTemplates.enterYourCourseTitle')}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 autoFocus
               />
             </div>
@@ -193,7 +193,7 @@ export default function AdminCourseTemplatesPage() {
                   setSelectedTemplate(null);
                   setCourseTitle("");
                 }}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
               >
                 Cancel
               </button>

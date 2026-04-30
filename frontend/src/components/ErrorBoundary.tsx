@@ -35,7 +35,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Something unexpected happened
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg">
             Don't worry - this happens sometimes, and we're here to help you get back on track.
           </p>
         </div>
@@ -45,7 +45,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
           <div className="flex items-start gap-3">
             <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h2 className="font-semibold text-green-900 dark:text-green-100 mb-1">Your data is safe</h2>
+              <h2 className="font-serif font-semibold text-green-900 dark:text-green-100 mb-1">Your data is safe</h2>
               <p className="text-sm text-green-800 dark:text-green-200">
                 Any information you've entered has been saved. You won't lose your work.
               </p>
@@ -55,7 +55,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
 
         {/* Recovery Steps */}
         <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-5 mb-6">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
             <Info className="w-5 h-5" aria-hidden="true" />
             Here's what you can try:
           </h2>
@@ -82,8 +82,8 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         </div>
 
         {/* Common Causes */}
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
-          <h2 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
+          <h2 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
           <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-1 list-disc list-inside">
             <li>Your internet connection was interrupted</li>
             <li>The page took too long to load</li>
@@ -98,7 +98,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
             <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange">
               Technical details (for advanced users)
             </summary>
-            <pre className="mt-3 text-red-600 dark:text-red-400 whitespace-pre-wrap break-words p-3 bg-white dark:bg-earth-900 rounded border border-red-200 dark:border-red-800">
+            <pre className="mt-3 text-red-600 dark:text-red-400 whitespace-pre-wrap break-words p-3 bg-lsc-white dark:bg-earth-900 rounded border border-red-200 dark:border-red-800">
               {error.message}
             </pre>
           </details>

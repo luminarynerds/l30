@@ -25,10 +25,10 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Apply Template
             </h2>
             <button
@@ -52,7 +52,7 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
                 key={template.name}
                 onClick={() => onApply(template)}
                 disabled={isApplying}
-                className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                className="w-full text-left p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
               >
                 <div className="flex items-start gap-3">
                   {isApplying ? (

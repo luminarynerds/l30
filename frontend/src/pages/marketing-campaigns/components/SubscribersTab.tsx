@@ -36,13 +36,13 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
             placeholder={t('subscribersTab.searchByEmailOrName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
@@ -54,27 +54,27 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Total Subscribers</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {subscriberData?.total.toLocaleString() ?? '-'}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Active</p>
           <p className="text-2xl font-bold text-green-600 dark:text-green-400">
             {subscribers.filter((s) => s.status === 'active').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Pending</p>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {subscribers.filter((s) => s.status === 'pending').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Unsubscribed</p>
-          <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
+          <p className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">
             {subscribers.filter((s) => s.status === 'unsubscribed').length}
           </p>
         </div>
@@ -86,12 +86,12 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : subscribers.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No subscribers found</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No subscribers found</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -119,10 +119,10 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
                         {getStatusLabel(subscriber.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {getFrequencyLabel(subscriber.frequency)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(subscriber.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3">

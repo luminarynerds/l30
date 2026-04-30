@@ -63,7 +63,7 @@ export function OverviewTab({
       </div>
 
       <div>
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Actions</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Actions</h3>
         <div className="grid md:grid-cols-3 gap-4">
           <button
             onClick={onCreateReader}

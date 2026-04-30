@@ -15,7 +15,7 @@ import { useTranslation} from '@/i18n'
 import { usePreferences } from "../contexts/PreferencesContext"
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
-import { EyeOff } from "lucide-react"
+import { EyeOff, MoreVertical } from "lucide-react"
 
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
@@ -150,7 +150,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
+            <div className="w-10 h-10 bg-lsc-white/10 dark:bg-lsc-white/10 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
             <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">L30 Management</p></div>
           </div>
         </div>
@@ -188,7 +188,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                         activeTab === item.id
                           ? "bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light"
-                          : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
                       }`}
                     >
                       {item.icon}
@@ -208,7 +208,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "content-flags"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Flag aria-hidden="true" className="w-5 h-5" />
@@ -219,7 +219,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "audit-logs"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <ScrollText aria-hidden="true" className="w-5 h-5" />
@@ -230,7 +230,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "patron-segmentation"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Tags aria-hidden="true" className="w-5 h-5" />
@@ -241,7 +241,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                   activeTab === "sip2"
                     ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >
                 <Monitor aria-hidden="true" className="w-5 h-5" />
@@ -249,14 +249,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
               </button>
               <button
                 onClick={() => navigate("/staff/admin/users")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <ShieldCheck aria-hidden="true" className="w-5 h-5" />
                 <span className="font-medium text-sm">User Management</span>
               </button>
               <button
                 onClick={() => navigate("/staff/admin/board")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <UserCog aria-hidden="true" className="w-5 h-5" />
                 <span className="font-medium text-sm">Board of Trustees</span>
@@ -285,6 +285,8 @@ export default function StaffDashboardPage(): React.ReactElement {
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
   const [showEnhancedStats, setShowEnhancedStats] = useState(false)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const [showMoreToolbar, setShowMoreToolbar] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement | null>(null)
 
   const { preferences, updatePreferences } = usePreferences()
   const isDeskMode = !!preferences.dashboard_layout?.desk_mode
@@ -451,7 +453,7 @@ export default function StaffDashboardPage(): React.ReactElement {
       case "hold_ready": return <Package aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "patron_created": return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "item_added": return <BookPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-      default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+      default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -516,11 +518,24 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <button onClick={() => setShowEnhancedStats(false)} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors">Back to Standard</button>
               )}
               <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"><RefreshCw aria-hidden="true" className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />Refresh</button>
-              <button onClick={toggleDeskMode} className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${isDeskMode ? "bg-lsc-orange text-white hover:bg-lsc-orange/90" : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"}`} aria-pressed={isDeskMode}><Monitor aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">Desk Mode</span></button>
+              <button onClick={toggleDeskMode} className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${isDeskMode ? "bg-lsc-orange text-white hover:bg-lsc-orange/90" : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"}`} aria-pressed={isDeskMode}><Monitor aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">Desk Mode</span></button>
+              {/* Mobile overflow menu */}
+              <div className="relative md:hidden" ref={moreMenuRef}>
+                <button onClick={() => setShowMoreToolbar(!showMoreToolbar)} className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700" aria-label="More actions"><MoreVertical aria-hidden="true" className="w-4 h-4" /></button>
+                {showMoreToolbar && (
+                  <div className="absolute right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 z-50 min-w-[180px]">
+                    <button onClick={() => { toggleDeskMode(); setShowMoreToolbar(false) }} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"><Monitor aria-hidden="true" className="w-4 h-4" />Desk Mode</button>
+                    {hiddenSections.length > 0 && (
+                      <button onClick={() => { restoreAllSections(); setShowMoreToolbar(false) }} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"><EyeOff aria-hidden="true" className="w-4 h-4" />{hiddenSections.length} Hidden</button>
+                    )}
+                    <Link to="/staff/end-of-day" className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20" onClick={() => setShowMoreToolbar(false)}><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
+                  </div>
+                )}
+              </div>
               {hiddenSections.length > 0 && (
-                <button onClick={restoreAllSections} className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><EyeOff aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">{hiddenSections.length} Hidden</span><span className="sm:hidden">{hiddenSections.length}</span></button>
+                <button onClick={restoreAllSections} className="hidden md:flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><EyeOff aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">{hiddenSections.length} Hidden</span><span className="sm:hidden">{hiddenSections.length}</span></button>
               )}
-              <Link to="/staff/end-of-day" className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
+              <Link to="/staff/end-of-day" className="hidden md:flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
             </div>
           </div>
           {isDeskMode ? (
@@ -538,11 +553,11 @@ export default function StaffDashboardPage(): React.ReactElement {
           ) : (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
-                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_count || stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
+                <Link to="/staff/circulation?tab=checkout" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checkouts Today</p></Link>
+                <Link to="/staff/circulation?tab=checkin" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns Today</p></Link>
+                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Holds Ready</p></Link>
+                <Link to="/staff/circulation?tab=overdues" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_count || stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p></Link>
+                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p></Link>
               </div>
 
               {!isSectionHidden("library-stats") && (
@@ -562,7 +577,7 @@ export default function StaffDashboardPage(): React.ReactElement {
           {/* Actionable Alerts Section */}
           {getActionableAlerts().length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Bell aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Action Required
               </h2>
@@ -575,7 +590,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                         ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
                         : alert.type === 'warning'
                         ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                        : 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700'
+                        : 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -618,7 +633,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                       </Link>
                       <button
                         onClick={() => dismissAlert(alert.id)}
-                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-white dark:bg-earth-800/50 dark:hover:bg-black/20"
+                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-lsc-white dark:bg-earth-800/50 dark:hover:bg-black/20"
                         aria-label={t('aria.staff.dismissAlert')}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />
@@ -642,7 +657,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                         <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                         {peakInsights.isPeakNow ? "Peak mode active" : "Prepared mode"}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {peakInsights.incomingRush ? "Incoming rush in the next hour." : "No immediate rush. Monitoring patterns."}
                       </p>
                     </div>
@@ -652,7 +667,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                   <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
                     <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Predicted busy windows</p>
                     {peakInsights.predictedPeakHours.length === 0 ? (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
                     ) : (
                       <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
                         {peakInsights.predictedPeakHours.map((slot) => (
@@ -675,11 +690,11 @@ export default function StaffDashboardPage(): React.ReactElement {
           )}
           {!isDeskMode && !isSectionHidden("recent-activity") && (
             <DashboardSection id="recent-activity" title="Recent Activity" collapsed={isSectionCollapsed("recent-activity")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
-              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
+              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No recent activity</p> : (
                 <div className="space-y-3">{activity.map((item) => (
                   <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-                    <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
-                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
+                    <div className="w-8 h-8 bg-lsc-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
+                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.item_title}</p></div>
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
                   </div>
                 ))}</div>

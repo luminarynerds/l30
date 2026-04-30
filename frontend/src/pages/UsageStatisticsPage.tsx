@@ -278,7 +278,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Circulation Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <BookOpen className="w-5 h-5 text-lsc-orange" />
                   Circulation Statistics
                 </h2>
@@ -294,7 +294,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Collection Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <Package className="w-5 h-5 text-lsc-orange" />
                   Collection Statistics
                 </h2>
@@ -309,7 +309,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Patron Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <Users className="w-5 h-5 text-lsc-orange" />
                   Patron Statistics
                 </h2>
@@ -324,7 +324,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Program Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <Activity className="w-5 h-5 text-lsc-orange" />
                   Program Statistics
                 </h2>
@@ -339,7 +339,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Computer & Technology Usage */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                   <Monitor className="w-5 h-5 text-lsc-orange" />
                   Computer & Technology Usage
                 </h2>
@@ -358,7 +358,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Reference & Visits */}
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                     <HelpCircle className="w-5 h-5 text-lsc-orange" />
                     Reference Statistics
                   </h2>
@@ -369,7 +369,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                 </div>
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
                     <DoorOpen className="w-5 h-5 text-lsc-orange" />
                     Visit Statistics
                   </h2>
@@ -386,7 +386,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
           {/* Trends Chart */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-lsc-orange" />
                 Month-over-Month Trends
               </h2>
@@ -425,7 +425,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
           {/* Recent Reports */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
               <BarChart3 className="w-5 h-5 text-lsc-orange" />
               Recent Reports
             </h2>

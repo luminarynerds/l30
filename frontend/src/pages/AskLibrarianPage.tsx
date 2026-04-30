@@ -31,7 +31,7 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
   return (
     <div className="mb-4">
       <p
-        className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/80 ${expanded ? "" : "line-clamp-3"}`}
+        className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${expanded ? "" : "line-clamp-3"}`}
       >
         {text}
       </p>
@@ -41,7 +41,7 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="text-xs text-earth-700 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
+          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
           aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
         >
           {expanded ? "Show less" : "Read more"}
@@ -171,7 +171,7 @@ export default function AskLibrarianPage() {
         {chatSession ? (
           // Chat View
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
               <div className="bg-lsc-orange dark:bg-lsc-orange-dark text-white p-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -179,14 +179,14 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    className="hover:bg-white dark:bg-earth-800/20 p-2 rounded-lg transition"
+                    className="hover:bg-lsc-white dark:bg-earth-800/20 p-2 rounded-lg transition"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="text-xl font-bold">
+                    <h2 className="font-serif text-xl font-bold">
                       {chatSession.agent.name}
-                      <span className="ml-2 text-xs font-medium bg-white/20 px-1.5 py-0.5 rounded">(AI)</span>
+                      <span className="ml-2 text-xs font-medium bg-lsc-white/20 px-1.5 py-0.5 rounded">(AI)</span>
                     </h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
@@ -262,7 +262,7 @@ export default function AskLibrarianPage() {
           <div>
             <div className="flex items-center gap-2 mb-8">
               <Users className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Choose a Librarian to Chat With
               </h2>
             </div>
@@ -277,8 +277,8 @@ export default function AskLibrarianPage() {
                 </div>
               </div>
             ) : agentsError ? (
-              <div className="max-w-2xl bg-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
-                <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
+              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
                   Unable to load librarians right now
                 </h3>
                 <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
@@ -300,11 +300,11 @@ export default function AskLibrarianPage() {
                 </div>
               </div>
             ) : agents.length === 0 ? (
-              <div className="max-w-2xl bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No librarians are available right now
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Please check back soon, or visit our contact page for other ways to get help.
                 </p>
               </div>
@@ -312,7 +312,7 @@ export default function AskLibrarianPage() {
               <ul role="list" aria-label={t('aria.askLibrarian.availableLibrarians')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {agents.map((agent) => (
                   <li key={agent.id}>
-                    <article className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
+                    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
                       <div
                         style={{ backgroundColor: agent.avatar_color || "var(--text-muted)" }}
                         className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
@@ -323,14 +323,14 @@ export default function AskLibrarianPage() {
 
                       <div className="text-center flex-1 flex flex-col">
                         <div className="flex items-center justify-center gap-2 mb-1">
-                          <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             {agent.name}
                           </h3>
-                          <span className="text-earth-700 dark:text-earth-300" aria-hidden="true">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                             {getAgentIcon(agent.emoji || "", "w-5 h-5", false)}
                           </span>
                         </div>
-                        <p className="text-sm text-earth-700 dark:text-earth-300 font-medium mb-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium mb-1">
                           {agent.role}
                         </p>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mb-3">
@@ -348,7 +348,7 @@ export default function AskLibrarianPage() {
                         <button
                           onClick={() => startChat(agent)}
                           aria-label={`Chat with ${agent.name}, ${agent.role}`}
-                          className="text-earth-700 dark:text-earth-300 hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold"
+                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold"
                         >
                           Start Chat &rarr;
                         </button>

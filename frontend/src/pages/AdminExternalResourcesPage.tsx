@@ -66,7 +66,7 @@ function ResourceForm({
 
   return (
     <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 mb-6 space-y-4">
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
         {resource ? "Edit Resource" : "Add Resource"}
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -121,7 +121,7 @@ function ResourceForm({
           Cancel
         </button>
         <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+          {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
           {resource ? "Save Changes" : "Add Resource"}
         </button>
       </div>

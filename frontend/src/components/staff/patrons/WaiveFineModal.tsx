@@ -110,7 +110,7 @@ export function WaiveFineModal({
               className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               aria-label={t('aria.staff.closeWaiveModal')}
             >
-              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </button>
           </div>
 
@@ -160,7 +160,7 @@ export function WaiveFineModal({
                   id="waive-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                   rows={4}
                   placeholder={t('placeholder.staff.egCustomerDisputeResolved')}
                   required
@@ -183,7 +183,7 @@ export function WaiveFineModal({
                     inputMode="decimal"
                     value={confirmAmount}
                     onChange={(e) => setConfirmAmount(e.target.value)}
-                    className={`w-full px-3 py-2 border-2 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
+                    className={`w-full px-3 py-2 border-2 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
                       confirmAmount && !amountConfirmed
                         ? 'border-red-400 dark:border-red-600'
                         : amountConfirmed

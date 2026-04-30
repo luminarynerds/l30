@@ -152,13 +152,13 @@ export default function AISaidWhatLab() {
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Nice Work!
             </h1>
             <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-4">
               {score.correct} / {score.total}
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
               {percentage >= 80 ? "You're a hallucination-spotting pro!" :
                percentage >= 60 ? "Pretty good! AI can be tricky." :
                "Don't worry - even experts get fooled. That's the point!"}
@@ -202,7 +202,7 @@ export default function AISaidWhatLab() {
         {/* Header */}
         <Link
           to="/learn/labs"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Labs
@@ -212,14 +212,14 @@ export default function AISaidWhatLab() {
           {/* Progress */}
           <div className="bg-gradient-to-r from-lsc-orange to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
-              <h1 className="text-xl font-bold">AI Said What?</h1>
+              <h1 className="font-serif text-xl font-bold">AI Said What?</h1>
               <span className="text-amber-100">
                 Round {currentRound + 1} of {ROUNDS.length}
               </span>
             </div>
-            <div className="mt-2 h-1 bg-white dark:bg-earth-800/30 rounded-full">
+            <div className="mt-2 h-1 bg-lsc-white dark:bg-earth-800/30 rounded-full">
               <div
-                className="h-full bg-white dark:bg-earth-800 rounded-full transition-all"
+                className="h-full bg-lsc-white dark:bg-earth-800 rounded-full transition-all"
                 style={{ width: `${((currentRound + 1) / ROUNDS.length) * 100}%` }}
               />
             </div>
@@ -228,11 +228,11 @@ export default function AISaidWhatLab() {
           <div className="p-6">
             {/* Topic */}
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">Topic:</p>
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {round.topic}
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 AI made some claims. Which are real? Which did it make up?
               </p>
             </div>
@@ -280,7 +280,7 @@ export default function AISaidWhatLab() {
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
                                   'bg-lsc-orange text-white'
-                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
+                                : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
                             )}
                           >
                             {label}
@@ -302,7 +302,7 @@ export default function AISaidWhatLab() {
                         )}>
                           {claim.isReal ? 'This is real!' : 'AI made this up!'}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {claim.explanation}
                         </p>
                       </div>

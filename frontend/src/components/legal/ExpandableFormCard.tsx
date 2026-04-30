@@ -57,23 +57,23 @@ export default function ExpandableFormCard({
               aria-expanded={isExpanded}
               aria-controls={`form-panel-${form.id}`}
             >
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
                 {form.plain_language_title || form.title}
               </h3>
             </button>
             {form.description && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                 {form.description}
               </p>
             )}
             <div className="flex flex-wrap gap-2">
               {form.form_number && (
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">
                   {form.form_number}
                 </span>
               )}
               {form.topic_name && (
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">
                   {form.topic_name}
                 </span>
               )}
@@ -130,7 +130,7 @@ export default function ExpandableFormCard({
               onToggle={() => toggleSection('when')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
             >
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.when_to_use}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{form.when_to_use}</p>
             </CollapsibleSection>
           )}
 
@@ -164,7 +164,7 @@ export default function ExpandableFormCard({
               onToggle={() => toggleSection('jurisdiction')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
             >
-              <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <p>
                   <strong>Jurisdiction:</strong> {form.jurisdiction}
                 </p>
@@ -205,7 +205,7 @@ export default function ExpandableFormCard({
             badge="Help"
             isOpen={expandedSections['tips'] || false}
             onToggle={() => toggleSection('tips')}
-            className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
+            className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
           >
             <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <li className="flex gap-2">
@@ -277,7 +277,7 @@ export default function ExpandableFormCard({
             <>
               <button
                 onClick={() => handleFeedback(true)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                 aria-label={`Mark ${form.plain_language_title || form.title} as helpful`}
                 aria-pressed={false}
               >
@@ -286,7 +286,7 @@ export default function ExpandableFormCard({
               </button>
               <button
                 onClick={() => handleFeedback(false)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/70"
                 aria-label={`Mark ${form.plain_language_title || form.title} as not helpful`}
                 aria-pressed={false}
               >

@@ -144,10 +144,10 @@ export default function TechSupportPage(): React.ReactElement {
           <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
                   Self-Service Tech Guides
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first-most problems can be solved in 10-15 minutes without waiting for staff help.
                 </p>
                 <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light font-medium">
@@ -166,7 +166,7 @@ export default function TechSupportPage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
           </div>
@@ -217,7 +217,7 @@ export default function TechSupportPage(): React.ReactElement {
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-earth-700 dark:text-lsc-cream font-semibold'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
                 {tab.icon}
@@ -234,7 +234,7 @@ export default function TechSupportPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     placeholder={t('placeholder.techSupport.searchTechResources')} aria-label={t('aria.techSupport.searchTechResources')}
@@ -267,11 +267,11 @@ export default function TechSupportPage(): React.ReactElement {
 
             {/* Computer Lab Info */}
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
                 Free computer and internet access available during library hours. Sessions are limited to 2 hours when others are waiting.
               </p>
-              <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-300">
+              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span className="flex items-center gap-1">
                   <Monitor aria-hidden="true" className="w-4 h-4" /> 12 computers available
                 </span>
@@ -291,7 +291,7 @@ export default function TechSupportPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <div className="flex items-center gap-2 mb-4">
                 <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 mb-4">
                 <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
@@ -299,17 +299,17 @@ export default function TechSupportPage(): React.ReactElement {
                     <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                     <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Main Floor Computer Lab</h4>
                   </div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">B&W and color printing available. Use library computers or bring your own device via WiFi.</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">B&W and color printing available. Use library computers or bring your own device via WiFi.</p>
                 </div>
                 <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                     <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Second Floor Reference Area</h4>
                   </div>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">B&W printing only.</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">B&W printing only.</p>
                 </div>
               </div>
-              <p className="text-sm text-earth-600 dark:text-earth-300">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Bring your own device or use a library computer. Staff can help at any service desk.
               </p>
             </div>
@@ -322,9 +322,9 @@ export default function TechSupportPage(): React.ReactElement {
                     href={resource.href}
                     className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors"
                   >
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
-                    <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
+                    <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <span>{resource.format}</span>
                       <span>{resource.duration}</span>
                     </div>
@@ -337,7 +337,7 @@ export default function TechSupportPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No tech resources found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Try adjusting your search or filters, or check back soon for new resources.
                 </p>
               </div>
@@ -347,7 +347,7 @@ export default function TechSupportPage(): React.ReactElement {
 
         {activeTab === 'classes' && (
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
-            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
+            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>{t('techSupport.allClassesAreFree')}</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
@@ -363,7 +363,7 @@ export default function TechSupportPage(): React.ReactElement {
                     <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
+                          <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             cls.level === 'Beginner'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
@@ -372,8 +372,8 @@ export default function TechSupportPage(): React.ReactElement {
                             {cls.level}
                           </span>
                         </div>
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
-                        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{cls.description}</p>
+                        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span className="flex items-center gap-1">
                             <Calendar aria-hidden="true" className="w-4 h-4" />
                             {cls.date}
@@ -401,7 +401,7 @@ export default function TechSupportPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No upcoming classes or workshops
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Check back soon for new tech classes and workshops!
                 </p>
               </div>
@@ -421,8 +421,8 @@ export default function TechSupportPage(): React.ReactElement {
                     <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
                       <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
                     </div>
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
+                    <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{option.description}</p>
                     <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                       <p className="flex items-center justify-center gap-2">
                         <Clock aria-hidden="true" className="w-4 h-4" />
@@ -459,7 +459,7 @@ export default function TechSupportPage(): React.ReactElement {
                 <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                   No help options available
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Please check back soon or contact us for assistance.
                 </p>
               </div>
@@ -468,7 +468,7 @@ export default function TechSupportPage(): React.ReactElement {
         )}
         {/* Related Services */}
         <section aria-labelledby="related-services-heading" className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
-          <h2 id="related-services-heading" className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+          <h2 id="related-services-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             Related Services
           </h2>
           <div className="grid md:grid-cols-3 gap-4">
@@ -480,7 +480,7 @@ export default function TechSupportPage(): React.ReactElement {
                   </div>
                   <div>
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Free WiFi & Internet Access</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Connect to free WiFi throughout the library. Get connection details, hotspot lending info, and more.
                     </p>
                   </div>
@@ -495,7 +495,7 @@ export default function TechSupportPage(): React.ReactElement {
                   </div>
                   <div>
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Self-Service Tech Guides</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Step-by-step guides for passwords, printing, email setup, and common tech tasks.
                     </p>
                   </div>
@@ -510,7 +510,7 @@ export default function TechSupportPage(): React.ReactElement {
                   </div>
                   <div>
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Digital Resources & eBooks</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Access eBooks, databases, streaming services, and other digital resources with your library card.
                     </p>
                   </div>

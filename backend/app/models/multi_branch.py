@@ -267,6 +267,9 @@ class SystemSettings(Base):
     enable_reciprocal_borrowing = Column(Boolean, default=False)
     enable_self_checkout = Column(Boolean, default=True)
 
+    # Setup wizard
+    setup_complete = Column(Boolean, default=False, nullable=False)
+
     # Metadata, onupdate=func.now())
 
     # Relationships

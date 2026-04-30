@@ -123,7 +123,7 @@ export function SystemLimitsSection({ onBack }: SystemLimitsSectionProps) {
               <p><strong>Range:</strong> {config.minValue} - {config.maxValue} {config.unit}</p>
             </div>
           </div>
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
             <div className="flex items-start gap-2">
               <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>

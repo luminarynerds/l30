@@ -243,6 +243,12 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchHolds, fetchFines, fetchEvents])
 
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const main = document.getElementById('main-content')
+    if (main) main.scrollTop = 0
+  }, [activeTab])
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
       fetchFavorites()
@@ -434,7 +440,7 @@ export default function AccountPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center" role="status">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         <span className="sr-only">{t('account.loadingAccount')}</span>
       </div>
     )
@@ -492,7 +498,7 @@ export default function AccountPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto py-8 px-4">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myAccount')}</h1>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myAccount')}</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream mt-1">{t('account.welcomeBack', { name: user?.first_name ?? '' })}</p>
           </div>
           <button
@@ -518,7 +524,7 @@ export default function AccountPage(): React.ReactElement {
                   className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
                     isActive
                       ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
-                      : 'bg-white dark:bg-earth-800 text-lsc-dark/60 dark:text-lsc-cream/80 shadow-sm'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/60 dark:text-lsc-cream/80 shadow-sm'
                   }`}
                 >
                   <Icon className="w-4 h-4 flex-shrink-0" />
@@ -543,7 +549,7 @@ export default function AccountPage(): React.ReactElement {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Desktop sidebar nav */}
           <div className="hidden lg:block lg:col-span-1">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden sticky top-4">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden sticky top-4">
               {/* Patron summary */}
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
                 <div className="w-11 h-11 bg-lsc-orange/10 dark:bg-lsc-orange/15 rounded-xl flex items-center justify-center text-lsc-orange font-bold flex-shrink-0">
@@ -616,7 +622,7 @@ export default function AccountPage(): React.ReactElement {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-6">
               {activeTab === 'overview' && (
                 <OverviewTab
                   user={user!}
@@ -665,10 +671,10 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'ebooks' && (
                 <Suspense fallback={
                   <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
                   </div>
                 }>
-                  <MyBooksPage />
+                  <MyBooksPage embedded />
                 </Suspense>
               )}
 
@@ -686,7 +692,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'favorites' && (
                 favoritesLoading && favorites.length === 0 ? (
                   <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                     <span className="sr-only">Loading favorites...</span>
                   </div>
                 ) : (
@@ -719,7 +725,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'history' && (
                 historyLoading && history.length === 0 ? (
                   <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                     <span className="sr-only">Loading history...</span>
                   </div>
                 ) : (
@@ -761,7 +767,7 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'author-dashboard' && user?.indie_author && (
                 <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.authorDashboard')}</h2>
+                  <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.authorDashboard')}</h2>
                   <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">{t('account.authorDashboardDesc')}</p>
                   <Link
                     to="/indie/dashboard"

@@ -14,7 +14,7 @@ export function ReportsTab({ onRegenerateStats, onExport }: Props) {
           className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors text-left"
         >
           <BarChart3 className="w-8 h-8 text-lsc-orange mb-3" />
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Regenerate Statistics</h4>
+          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Regenerate Statistics</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Recalculate outreach statistics for a specific period
           </p>
@@ -33,7 +33,7 @@ export function ReportsTab({ onRegenerateStats, onExport }: Props) {
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors text-left"
           >
             <Download className="w-8 h-8 text-lsc-orange mb-3" />
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h4>
+            <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h4>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{item.desc}</p>
           </button>
         ))}

@@ -94,14 +94,14 @@ export function RoomStatsPanel({
               type="date"
               value={reportStartDate}
               onChange={(e) => onReportStartDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
             />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
             <input
               type="date"
               value={reportEndDate}
               onChange={(e) => onReportEndDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
@@ -130,14 +130,14 @@ export function RoomStatsPanel({
           {/* Utilization Report */}
           {reportTab === "utilization" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-lsc-orange" />
                 Room Utilization
               </h3>
 
               {isLoadingUtilization ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : utilizationReport && utilizationReport.length > 0 ? (
                 <div className="overflow-x-auto">
@@ -207,14 +207,14 @@ export function RoomStatsPanel({
           {/* Popular Times Report */}
           {reportTab === "popular-times" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Activity className="w-5 h-5 text-lsc-orange" />
                 Popular Booking Times
               </h3>
 
               {isLoadingPopularTimes ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : popularTimesReport ? (
                 <div className="grid md:grid-cols-2 gap-6">
@@ -271,14 +271,14 @@ export function RoomStatsPanel({
           {/* No-Show Report */}
           {reportTab === "no-shows" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 No-Show Analysis
               </h3>
 
               {isLoadingNoShow ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
                 </div>
               ) : noShowReport ? (
                 <>

@@ -80,7 +80,7 @@ interface ActivePlan {
 
 // Status colors mapping
 const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
-  not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-earth-700 dark:text-earth-300", ring: "ring-earth-300" },
+  not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-lsc-dark/70 dark:text-lsc-cream/70", ring: "ring-earth-300" },
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
   at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
   delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
@@ -192,7 +192,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
     "bg-pink-500",
     "bg-cyan-500",
     "bg-amber-500",
-    "bg-indigo-500",
+    "bg-lsc-orange",
   ];
 
   return (
@@ -637,8 +637,8 @@ export default function StrategicAnalyticsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border mb-4" />
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Strategic Analytics is only available to administrators.
             </p>
             <Link
@@ -683,8 +683,8 @@ export default function StrategicAnalyticsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('strategicAnalytics.unableToLoadAnalytics')}</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('strategicAnalytics.unableToLoadAnalytics')}</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {error || "No active strategic plan found. Please create a plan first."}
             </p>
             <div className="flex justify-center gap-4 mt-6">
@@ -713,10 +713,10 @@ export default function StrategicAnalyticsPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border dark:text-earth-600 mb-4" />
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">No Strategic Plan Configured</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-md mx-auto">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">No Strategic Plan Configured</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 max-w-md mx-auto">
               Strategic analytics will appear here once a strategic plan has been created and goals have been added.
             </p>
             <div className="flex justify-center gap-4 mt-6">
@@ -740,7 +740,7 @@ export default function StrategicAnalyticsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
               <BarChart3 className="w-8 h-8 text-lsc-orange" />
               Strategic Analytics
             </h1>
@@ -813,7 +813,7 @@ export default function StrategicAnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Progress Over Time */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-lsc-orange" />
               Progress Over Time
             </h2>
@@ -822,7 +822,7 @@ export default function StrategicAnalyticsPage() {
 
           {/* Goals by Status */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" />
               Goals by Status
             </h2>
@@ -831,7 +831,7 @@ export default function StrategicAnalyticsPage() {
 
           {/* Goals by Department */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Building2 className="w-5 h-5 text-lsc-orange" />
               Goals by Department
             </h2>
@@ -840,7 +840,7 @@ export default function StrategicAnalyticsPage() {
 
           {/* Goals by Category */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Users className="w-5 h-5 text-lsc-orange" />
               Goals by Category
             </h2>
@@ -851,7 +851,7 @@ export default function StrategicAnalyticsPage() {
         {/* At-Risk Goals Table */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-yellow-500" />
               At-Risk & Delayed Goals
             </h2>
@@ -862,7 +862,7 @@ export default function StrategicAnalyticsPage() {
         {/* Upcoming Deadlines Table */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Calendar className="w-5 h-5 text-earth-600" />
               Upcoming Deadlines (Next 30 Days)
             </h2>
@@ -873,7 +873,7 @@ export default function StrategicAnalyticsPage() {
         {/* Recent Activity Feed */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Activity className="w-5 h-5 text-lsc-orange" />
               Recent Activity
             </h2>

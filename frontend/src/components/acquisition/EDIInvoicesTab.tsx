@@ -62,7 +62,7 @@ const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
   disputed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   approved:
     "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  paid: "bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400",
+  paid: "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70",
 }
 
 const statusLabel = (status: EDIInvoiceStatus): string =>
@@ -306,7 +306,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
             aria-hidden="true"
             className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4"
           />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
             No invoices found
           </p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
@@ -319,28 +319,28 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Invoice #
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     PO #
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Variance
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Match Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                     Actions
                   </th>
                 </tr>
@@ -357,7 +357,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                       <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                         {invoice.invoice_number}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {invoice.vendor_name || "-"}
                       </td>
                       <td className="px-4 py-3 text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -386,7 +386,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                           {statusLabel(invoice.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                         {formatDate(invoice.invoice_date)}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -611,25 +611,25 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                     <table className="w-full">
                       <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Line #
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             ISBN
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Title
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Qty
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Unit Price
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Total
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                             Match
                           </th>
                         </tr>
@@ -640,7 +640,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             key={item.line_number}
                             className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30"
                           >
-                            <td className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <td className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {item.line_number}
                             </td>
                             <td className="px-3 py-2 text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -652,7 +652,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             <td className="px-3 py-2 text-sm text-right text-lsc-dark dark:text-lsc-cream">
                               {item.quantity}
                             </td>
-                            <td className="px-3 py-2 text-sm text-right text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <td className="px-3 py-2 text-sm text-right text-lsc-dark/70 dark:text-lsc-cream/70">
                               {formatMoney(item.unit_price)}
                             </td>
                             <td className="px-3 py-2 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
@@ -750,7 +750,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Disputing invoice{" "}
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                   {disputeTarget.invoice_number}
@@ -778,7 +778,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                 <button
                   type="button"
                   onClick={() => setDisputeTarget(null)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium text-sm"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium text-sm"
                 >
                   Cancel
                 </button>

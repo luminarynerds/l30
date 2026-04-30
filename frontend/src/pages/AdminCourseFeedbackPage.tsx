@@ -216,7 +216,7 @@ export default function AdminCourseFeedbackPage() {
           <div className="w-16 h-16 bg-lsc-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <MessageSquare className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">No feedback yet</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">No feedback yet</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto">
             Feedback submitted by patrons on courses and lessons will appear here.
           </p>
@@ -355,7 +355,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'dismissed')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-900/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-900/50 transition-colors disabled:opacity-50"
                         >
                           <XCircle className="w-3.5 h-3.5" /> Dismiss
                         </button>

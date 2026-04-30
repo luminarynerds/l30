@@ -211,7 +211,7 @@ export default function EbookDetailPage(): React.ReactElement {
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {borrowMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   <Download className="w-4 h-4" />
                 )}
@@ -225,7 +225,7 @@ export default function EbookDetailPage(): React.ReactElement {
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {borrowMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <BookMarked className="w-4 h-4" />
                   )}
@@ -234,10 +234,10 @@ export default function EbookDetailPage(): React.ReactElement {
                 <button
                   onClick={() => holdMutation.mutate()}
                   disabled={holdMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-earth-200 dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {holdMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
                     <Clock className="w-4 h-4" />
                   )}
@@ -251,7 +251,7 @@ export default function EbookDetailPage(): React.ReactElement {
                       className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {buyMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
                         <ShoppingCart className="w-4 h-4" />
                       )}
@@ -271,7 +271,7 @@ export default function EbookDetailPage(): React.ReactElement {
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 transition-colors"
               >
                 {downloading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   <Download className="w-4 h-4" />
                 )}
@@ -280,7 +280,7 @@ export default function EbookDetailPage(): React.ReactElement {
             )}
             <button
               onClick={handleShare}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-earth-200 dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
             >
               <Share2 className="w-4 h-4" />
               Share
@@ -298,7 +298,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <div className="md:col-span-2 space-y-6">
           {/* Title & Author */}
           <div>
-            <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
               {ebook.title}
             </h1>
             <p className="text-lg text-earth-600 dark:text-earth-400 mt-1">
@@ -345,7 +345,7 @@ export default function EbookDetailPage(): React.ReactElement {
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 About this book
               </h2>
-              <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {ebook.description}
               </p>
             </div>
@@ -392,7 +392,7 @@ export default function EbookDetailPage(): React.ReactElement {
 
           {/* Availability notice for open access */}
           {isOpenAccess && (
-            <div className="flex items-start gap-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+            <div className="flex items-start gap-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
               <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-earth-800 dark:text-lsc-orange-light/80">Free to read</p>

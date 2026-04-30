@@ -61,7 +61,7 @@ export function PatronHistoryTab({
       case "hold_fulfilled":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "hold_cancelled":
-        return <XCircle aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+        return <XCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
       case "hold_expired":
         return <Clock aria-hidden="true" className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
       case "account_blocked":
@@ -71,9 +71,9 @@ export function PatronHistoryTab({
       case "account_created":
         return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "profile_updated":
-        return <Edit3 aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+        return <Edit3 aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
       default:
-        return <Activity aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+        return <Activity aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
 
@@ -119,7 +119,7 @@ export function PatronHistoryTab({
           <select
             value={activityTypeFilter}
             onChange={(e) => onActivityTypeFilterChange(e.target.value as PatronActivityType | "")}
-            className="text-sm border border-lsc-border dark:border-earth-500 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+            className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="">All Activities</option>
             <option value="checkout">Checkouts</option>
@@ -161,7 +161,7 @@ export function PatronHistoryTab({
             {activityData.activities.map((activity) => (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-500/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
               >
                 {/* Icon */}
                 <div className={`p-2 rounded-full ${getBgColor(activity.activity_type)}`}>
@@ -218,7 +218,7 @@ export function PatronHistoryTab({
               <button
                 onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                 Prev
@@ -229,7 +229,7 @@ export function PatronHistoryTab({
               <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={!activityData.has_more}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
                 <ChevronRight aria-hidden="true" className="w-4 h-4" />

@@ -144,14 +144,14 @@ export default function VendorPerformanceSection({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+      <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
         Vendor Performance
       </h3>
 
       {/* Metrics Grid */}
       {loadingStats ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
+          <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
           <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading metrics...
           </span>
@@ -220,7 +220,7 @@ export default function VendorPerformanceSection({
 
         {loadingResponses ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
+            <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
             <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Loading responses...
             </span>
@@ -250,25 +250,25 @@ export default function VendorPerformanceSection({
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       PO#
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Response Date
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Accepted
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Rejected
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Backordered
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Substituted
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                       Expected Ship
                     </th>
                   </tr>

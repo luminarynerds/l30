@@ -73,8 +73,8 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 gap-2 text-earth-600 dark:text-earth-300">
-        <Loader className="w-5 h-5 animate-spin" />
+      <div className="flex items-center justify-center py-12 gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <Loader className="w-5 h-5 motion-safe:animate-spin" />
         <span>Loading family information...</span>
       </div>
     );
@@ -93,7 +93,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
   if (!householdData) {
     return (
-      <div className="text-center text-earth-600 dark:text-earth-300 py-8">
+      <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
         <p>{t('components.account.familyOverview.unableToLoadHouseholdInformation')}</p>
       </div>
     );
@@ -107,11 +107,11 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Users className="w-6 h-6" />
             Family Account
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {isParent ? 'Manage your family accounts' : 'View linked family account'}
           </p>
         </div>
@@ -131,16 +131,16 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Linked Accounts */}
       {hasLinkedAccounts && (
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Linked Accounts</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Linked Accounts</h3>
           <div className="space-y-3">
             {householdData.household_members.map((member) => (
               <div key={member.id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-900 rounded">
                 <div>
-                  <p className="font-medium text-earth-900 dark:text-earth-50">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {member.first_name} {member.last_name}
                   </p>
-                  <p className="text-sm text-earth-600 dark:text-earth-300">{member.email}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{member.email}</p>
                 </div>
                 <span className="text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light px-2.5 py-1 rounded">
                   {member.relationship === 'parent' ? 'Parent' : 'Child'}
@@ -153,8 +153,8 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Pending Link Requests (for parents) */}
       {isParent && householdData.pending_requests.length > 0 && (
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Pending Link Requests ({householdData.pending_requests.length})
           </h3>
           <PendingLinksList onLinkApproved={fetchHouseholdData} onLinkDeclined={fetchHouseholdData} />
@@ -163,9 +163,9 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Request Link (for children) */}
       {householdData.relationship !== 'parent' && !hasLinkedAccounts && (
-        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('components.account.familyOverview.linkToParentAccount')}</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.account.familyOverview.linkToParentAccount')}</h3>
             {!showLinkForm && (
               <button
                 onClick={() => setShowLinkForm(true)}
@@ -186,7 +186,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
               onCancel={() => setShowLinkForm(false)}
             />
           ) : (
-            <p className="text-earth-600 dark:text-earth-300">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Request to link your account to your parent's account to access shared family
               features.
             </p>
@@ -198,35 +198,35 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
       {hasLinkedAccounts && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Holds Summary */}
-          <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300">Total Holds</p>
-            <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Holds</p>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
               {householdData.total_holds}
             </p>
             {householdData.holds.length > 0 && (
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 {householdData.holds.length} items on hold across family
               </p>
             )}
           </div>
 
           {/* Checkouts Summary */}
-          <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300">Total Checkouts</p>
-            <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts</p>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
               {householdData.total_checkouts}
             </p>
             {householdData.checkouts.length > 0 && (
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 {householdData.checkouts.length} items checked out
               </p>
             )}
           </div>
 
           {/* Fines Summary */}
-          <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-300">Total Fines</p>
-            <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Fines</p>
+            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
               ${householdData.total_fines_amount.toFixed(2)}
             </p>
             {householdData.total_fines_amount > 0 ? (
@@ -244,11 +244,11 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Empty State */}
       {!hasLinkedAccounts && householdData.relationship === 'self' && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-start gap-3">
             <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">{t('components.account.familyOverview.getStartedWithFamilyLinking')}</h4>
+              <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80">{t('components.account.familyOverview.getStartedWithFamilyLinking')}</h4>
               <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
                 Link your account with family members to share holds, checkouts, and manage fines
                 together. Request to link to a parent's account or wait for link requests from
@@ -270,7 +270,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
         <div className="flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
+            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
           >
             Close
           </button>

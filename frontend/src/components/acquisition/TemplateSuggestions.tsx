@@ -119,7 +119,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Smart Template Suggestions
         </h3>
         <button
@@ -139,7 +139,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
           return (
             <div
               key={index}
-              className="border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 overflow-hidden"
+              className="border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 overflow-hidden"
             >
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3 mb-2">

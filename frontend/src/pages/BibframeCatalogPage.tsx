@@ -253,7 +253,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <Filter className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {hasFilters && (
-              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-lsc-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
                 {Object.values(filters).filter(Boolean).length}
               </span>
             )}

@@ -27,7 +27,7 @@ export function StatCard({
         )}
       </div>
       <p className={`text-2xl font-bold ${color}`}>{value}</p>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       {sub && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sub}</p>}
     </div>
   )

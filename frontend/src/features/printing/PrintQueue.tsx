@@ -21,14 +21,14 @@ export function PrintQueue() {
       </CardHeader>
       <CardContent>
         {pendingJobs.length === 0 ? (
-          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No pending print jobs</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">No pending print jobs</p>
         ) : (
           <div className="space-y-3">
             {pendingJobs.map((job) => (
-              <div key={job.id} className="flex justify-between items-center p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
+              <div key={job.id} className="flex justify-between items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
                 <div>
-                  <div className="font-medium text-earth-900 dark:text-earth-50">{job.job_name}</div>
-                  <div className="text-sm text-earth-600 dark:text-earth-300">
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{job.job_name}</div>
+                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {job.pages} pages - {job.color_mode} - ${job.cost.toFixed(2)}
                   </div>
                   <div className="text-xs text-earth-600 dark:text-earth-400">

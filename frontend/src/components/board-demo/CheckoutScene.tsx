@@ -27,10 +27,10 @@ export function CheckoutScene() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Live Checkout Simulation</h3>
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Live Checkout Simulation</h3>
         <button
           onClick={() => { setAutoPlay(!autoPlay); if (!autoPlay && step >= timeline.length - 1) setStep(0) }}
-          className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors"
+          className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
         >
           {autoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           {autoPlay ? 'Pause' : 'Replay'}
@@ -67,11 +67,11 @@ export function CheckoutScene() {
           { label: 'Daily Checkouts', value: '187', detail: 'across all desks', icon: BarChart3 },
           { label: 'Self-Checkout %', value: '34%', detail: 'and growing', icon: Monitor },
         ].map((m) => (
-          <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 text-center">
+          <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
             <m.icon className="w-5 h-5 text-earth-600 mx-auto mb-1" />
-            <div className="text-xl font-bold text-earth-900 dark:text-earth-50">{m.value}</div>
-            <div className="text-xs text-earth-600 dark:text-earth-300">{m.label}</div>
-            <div className="text-xs text-earth-600 dark:text-earth-300">{m.detail}</div>
+            <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{m.value}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{m.label}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{m.detail}</div>
           </div>
         ))}
       </div>

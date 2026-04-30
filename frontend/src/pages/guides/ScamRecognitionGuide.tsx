@@ -94,7 +94,7 @@ Red Flags:
 Example:
 "WARNING: VIRUS DETECTED!
 Your computer is at risk!
-Call 1-800-XXX-XXXX immediately
+Call 1-800-555-0199 immediately
 Or download antivirus software"
 
 The Reality:

@@ -33,7 +33,7 @@ export default function NotFoundPage(): React.ReactElement {
       <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
         We couldn't find that page
       </h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-md mb-8">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mb-8">
         The page you're looking for doesn't exist or may have been moved. Let's help you find what you need!
       </p>
 
@@ -48,7 +48,7 @@ export default function NotFoundPage(): React.ReactElement {
         </Link>
         <Link
           to="/catalog"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-700 transition-colors"
         >
           <Search aria-hidden="true" className="w-5 h-5" />
           Browse Catalog
@@ -57,19 +57,19 @@ export default function NotFoundPage(): React.ReactElement {
 
       {/* Search Suggestion */}
       <div className="w-full max-w-md mb-8">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           Try searching for what you need:
         </p>
         <form onSubmit={handleSearch} className="flex gap-0 shadow-md rounded-xl overflow-hidden">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('notFound.searchBooksEventsResources')}
               aria-label={t('aria.notFound.searchTheLibrary')}
-              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 border-0 focus:ring-0 focus:outline-none"
+              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 border-0 focus:ring-0 focus:outline-none"
             />
           </div>
           <button
@@ -84,7 +84,7 @@ export default function NotFoundPage(): React.ReactElement {
 
       {/* Popular Pages */}
       <div className="w-full max-w-md">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           Or explore these popular pages:
         </p>
         <div className="grid grid-cols-2 gap-3">

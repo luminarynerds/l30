@@ -156,7 +156,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
             <div>
-              <h3 className="font-semibold text-red-800 dark:text-red-200">
+              <h3 className="font-serif font-semibold text-red-800 dark:text-red-200">
                 Error Loading Dashboard
               </h3>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">
@@ -194,7 +194,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
             <button
               onClick={handleScan}
               disabled={isScanning}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
             >
               {isScanning ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -270,7 +270,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                           key={sev}
                           className={clsx(
                             'px-1.5 py-0.5 rounded font-medium',
-                            SEVERITY_COLORS[sev] ?? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                            SEVERITY_COLORS[sev] ?? 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                           )}
                         >
                           {count} {sev}
@@ -324,7 +324,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
               {/* Regulation Breakdown */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <Shield className="w-5 h-5 text-lsc-orange" />
                     Compliance by Regulation
                   </h2>
@@ -366,7 +366,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
                 {/* Upcoming Deadlines */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                     <CalendarDays className="w-5 h-5 text-lsc-orange" />
                     Upcoming Deadlines
                   </h2>
@@ -446,8 +446,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     to: '/staff/admin/state-compliance',
                     icon: ClipboardCheck,
                     label: 'State Compliance',
-                    color: 'bg-indigo-100 dark:bg-indigo-900/30',
-                    iconColor: 'text-indigo-600 dark:text-indigo-400',
+                    color: 'bg-lsc-orange/10 dark:bg-lsc-orange/20',
+                    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
                   },
                 ].map(({ to, icon: Icon, label, color, iconColor }) => (
                   <Link
@@ -474,7 +474,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'violations' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-red-500" />
                 Compliance Violations
               </h2>
@@ -489,7 +489,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'incidents' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 Incident Reporting
               </h2>
@@ -509,8 +509,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'audit-trail' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <ClipboardCheck className="w-5 h-5 text-indigo-500" />
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <ClipboardCheck className="w-5 h-5 text-lsc-orange" />
                 Immutable Audit Trail
               </h2>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
@@ -530,7 +530,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
 
           {activeTab === 'reports' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <FileBarChart className="w-5 h-5 text-teal-500" />
                 Compliance Reports
               </h2>

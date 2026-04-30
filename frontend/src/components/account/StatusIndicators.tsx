@@ -52,19 +52,19 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
     icon: <AlertCircle className="w-3.5 h-3.5" />,
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
     textClass: 'text-earth-800 dark:text-lsc-orange-light/80',
-    borderClass: 'border-earth-200 dark:border-earth-700',
+    borderClass: 'border-lsc-border dark:border-earth-700',
   },
   neutral: {
     icon: <Clock className="w-3.5 h-3.5" />,
     bgClass: 'bg-earth-100 dark:bg-earth-800',
-    textClass: 'text-earth-700 dark:text-earth-300',
-    borderClass: 'border-earth-200 dark:border-earth-700',
+    textClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
+    borderClass: 'border-lsc-border dark:border-earth-700',
   },
   loading: {
     icon: <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />,
     bgClass: 'bg-sage/20 dark:bg-earth-700',
     textClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
-    borderClass: 'border-sage/30 dark:border-earth-500',
+    borderClass: 'border-sage/30 dark:border-earth-700',
   },
 }
 

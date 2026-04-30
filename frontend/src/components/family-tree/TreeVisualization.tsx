@@ -57,7 +57,7 @@ export function TreeVisualization({
       <div className="space-y-8 min-w-full md:min-w-[600px] py-4">
         {generations.map((gen, genIdx) => (
           <div key={genIdx}>
-            <div className="text-xs text-earth-600 dark:text-earth-300 mb-2 font-medium">
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 font-medium">
               {genIdx === 0 ? 'Earliest Generation' : genIdx === generations.length - 1 ? 'Latest Generation' : `Generation ${genIdx + 1}`}
             </div>
             <div className="flex gap-4 flex-wrap">
@@ -78,10 +78,10 @@ export function TreeVisualization({
                         : 'bg-earth-50 dark:bg-earth-700/50 hover:bg-earth-100 dark:hover:bg-earth-700'
                     }`}
                   >
-                    <p className="font-semibold text-xs text-earth-900 dark:text-white leading-tight">
+                    <p className="font-semibold text-xs text-lsc-dark dark:text-lsc-cream leading-tight">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-[10px] text-earth-600 dark:text-earth-300 mt-0.5">
+                    <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                       {person.birth_date || '?'} – {person.is_living ? 'Living' : (person.death_date || '?')}
                     </p>
                     <div className="flex gap-1 mt-1.5 flex-wrap">
@@ -113,7 +113,7 @@ export function TreeVisualization({
           </div>
         ))}
       </div>
-      <div className="flex gap-4 text-[10px] text-earth-600 dark:text-earth-300 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
+      <div className="flex gap-4 text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
@@ -132,7 +132,7 @@ export function RelationshipBadge({ type }: { type: string }) {
     partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
   };
   return (
-    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
+    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
       {type}
     </span>
   );

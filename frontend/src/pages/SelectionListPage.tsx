@@ -272,11 +272,11 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
               <ClipboardList className="w-8 h-8 text-lsc-orange" />
               Selection List
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.wishlistItemsForAcquisitionConsideration')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('selectionList.wishlistItemsForAcquisitionConsideration')}</p>
           </div>
           <div className="flex items-center gap-2">
             {selectedItems.length > 0 && (
@@ -299,15 +299,15 @@ export default function SelectionListPage(): React.ReactElement {
         </div>
 
 
-        <div className="mb-8 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5">
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+        <div className="mb-8 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-5">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-lsc-orange" />
             Intelligent Collection Development
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.stopGuessingWhatToBuy')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('selectionList.stopGuessingWhatToBuy')}</p>
 
           {intelligenceLoading ? (
-            <div className="py-6 text-earth-600 dark:text-earth-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading intelligence report…</div>
+            <div className="py-6 text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2"><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Loading intelligence report…</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               {[
@@ -320,13 +320,13 @@ export default function SelectionListPage(): React.ReactElement {
                 ['Award winners missing', intelligenceData?.missing_award_winners || []],
                 ['Trending topics without coverage', intelligenceData?.trending_topics_without_coverage || []],
               ].map(([label, items]) => (
-                <div key={label as string} className="rounded-lg border border-earth-200 dark:border-earth-700 p-3">
-                  <div className="font-medium text-earth-900 dark:text-earth-100 mb-2">{label as string} <span className="text-sm text-earth-600">({(items as CollectionInsightItem[]).length})</span></div>
+                <div key={label as string} className="rounded-lg border border-lsc-border dark:border-earth-700 p-3">
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{label as string} <span className="text-sm text-earth-600">({(items as CollectionInsightItem[]).length})</span></div>
                   <div className="space-y-2 max-h-56 overflow-y-auto">
                     {(items as CollectionInsightItem[]).slice(0, 5).map((item) => (
                       <div key={item.key} className="rounded-lg bg-earth-50 dark:bg-earth-900/40 p-2">
-                        <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{item.title}</div>
-                        <div className="text-xs text-earth-600 dark:text-earth-300">{item.reason}</div>
+                        <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</div>
+                        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.reason}</div>
                         <button
                           onClick={() => addInsight(item)}
                           disabled={addInsightMutation.isPending}
@@ -336,7 +336,7 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </div>
                     ))}
-                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-300">{t('selectionList.noSignalsRightNow')}</div>}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('selectionList.noSignalsRightNow')}</div>}
                   </div>
                 </div>
               ))}
@@ -348,7 +348,7 @@ export default function SelectionListPage(): React.ReactElement {
         <div className="mb-6">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
+            className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-earth-100"
           >
             <Filter className="w-4 h-4" />
             Filters
@@ -359,7 +359,7 @@ export default function SelectionListPage(): React.ReactElement {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -370,7 +370,7 @@ export default function SelectionListPage(): React.ReactElement {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">All Priorities</option>
                 {PRIORITIES.map((p) => (
@@ -380,7 +380,7 @@ export default function SelectionListPage(): React.ReactElement {
               {pendingCount > 0 && (
                 <button
                   onClick={selectAllPending}
-                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 >
                   Select All Pending ({pendingCount})
                 </button>
@@ -395,26 +395,26 @@ export default function SelectionListPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
+                  <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
                     <th className="text-left py-3 px-4 w-10">
                       <input
                         type="checkbox"
                         checked={selectedItems.length === pendingCount && pendingCount > 0}
                         onChange={() => selectedItems.length === pendingCount ? setSelectedItems([]) : selectAllPending()}
-                        className="rounded border-earth-300 dark:border-earth-500"
+                        className="rounded border-lsc-border dark:border-earth-700"
                       />
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Author</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">ISBN</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Price</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Priority</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Status</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Actions</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">ISBN</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Price</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Priority</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -430,20 +430,20 @@ export default function SelectionListPage(): React.ReactElement {
                             type="checkbox"
                             checked={selectedItems.includes(item.id)}
                             onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
-                            className="rounded border-earth-300 dark:border-earth-500"
+                            className="rounded border-lsc-border dark:border-earth-700"
                             title={t('selectionList.holdShiftToSelectRange')}
                           />
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-medium text-earth-900 dark:text-earth-100">{item.title}</p>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</p>
                         {item.publisher && (
-                          <p className="text-xs text-earth-600 dark:text-earth-300">{item.publisher}</p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.publisher}</p>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-earth-600 dark:text-earth-300">{item.author || '-'}</td>
-                      <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-300">{item.isbn || '-'}</td>
-                      <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">
+                      <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">{item.author || '-'}</td>
+                      <td className="py-3 px-4 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || '-'}</td>
+                      <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream">
                         {item.price ? `$${item.price.toFixed(2)}` : '-'}
                       </td>
                       <td className="py-3 px-4">
@@ -472,7 +472,7 @@ export default function SelectionListPage(): React.ReactElement {
             </div>
 
             {selectionData?.items.length === 0 && (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                 <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
                 <p>{t('selectionList.noItemsInSelectionList')}</p>
               </div>
@@ -483,25 +483,25 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Add Item Modal */}
         {showAddModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{t('selectionList.addToSelectionList')}</h3>
-                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('selectionList.addToSelectionList')}</h3>
+                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Search or Manual Entry Toggle */}
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex gap-2">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex gap-2">
                 <button
                   onClick={() => setShowExternalSearch(false)}
-                  className={`px-4 py-2 rounded-lg font-medium ${!showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                  className={`px-4 py-2 rounded-lg font-medium ${!showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   Manual Entry
                 </button>
                 <button
                   onClick={() => setShowExternalSearch(true)}
-                  className={`px-4 py-2 rounded-lg font-medium ${showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                  className={`px-4 py-2 rounded-lg font-medium ${showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   Search External
                 </button>
@@ -518,7 +518,7 @@ export default function SelectionListPage(): React.ReactElement {
                       placeholder={t('selectionList.searchByTitleAuthorOr')}
                       aria-label={t('selectionList.searchByTitleAuthorOr2')}
                       onKeyDown={(e) => e.key === 'Enter' && handleExternalSearch()}
-                      className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                     <button
                       onClick={handleExternalSearch}
@@ -538,11 +538,11 @@ export default function SelectionListPage(): React.ReactElement {
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">
-                            <BookOpen className="w-10 h-10 text-earth-600 dark:text-earth-300 flex-shrink-0" />
+                            <BookOpen className="w-10 h-10 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
-                              <p className="text-sm text-earth-600 dark:text-earth-300">{result.author}</p>
-                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-600 dark:text-earth-300">
+                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{result.title}</p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.author}</p>
+                              <div className="mt-1 flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {result.isbn && <span>ISBN: {result.isbn}</span>}
                                 {result.publisher && <span>{result.publisher}</span>}
                                 {result.price && <span>${result.price.toFixed(2)}</span>}
@@ -558,47 +558,47 @@ export default function SelectionListPage(): React.ReactElement {
                 /* Manual Entry Form */
                 <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Title *</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
                     <input
                       type="text"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Author</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
                       <input
                         type="text"
                         value={formData.author}
                         onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">ISBN</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
                       <input
                         type="text"
                         value={formData.isbn}
                         onChange={(e) => setFormData({ ...formData, isbn: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Publisher</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
                       <input
                         type="text"
                         value={formData.publisher}
                         onChange={(e) => setFormData({ ...formData, publisher: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Publication Year</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publication Year</label>
                       <input
                         type="number"
                         value={formData.publication_year || ''}
@@ -611,13 +611,13 @@ export default function SelectionListPage(): React.ReactElement {
                             setFormData(rest as SelectionListCreateData)
                           }
                         }}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Price</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Price</label>
                       <input
                         type="number"
                         value={formData.price || ''}
@@ -631,25 +631,25 @@ export default function SelectionListPage(): React.ReactElement {
                           }
                         }}
                         step="0.01"
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Format</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
                       <input
                         type="text"
                         value={formData.format}
                         onChange={(e) => setFormData({ ...formData, format: e.target.value })}
                         placeholder={t('placeholder.selectionList.hardcoverPaperback')}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
+                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Priority</label>
                       <select
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       >
                         {PRIORITIES.map((p) => (
                           <option key={p.value} value={p.value}>{p.label}</option>
@@ -658,21 +658,21 @@ export default function SelectionListPage(): React.ReactElement {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
+                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
                     <textarea
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => { setShowAddModal(false); resetForm() }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 >
                   Cancel
                 </button>
@@ -691,9 +691,9 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Convert to PO Modal */}
         {showConvertModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
-              <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{t('selectionList.convertToPurchaseOrder')}</h3>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('selectionList.convertToPurchaseOrder')}</h3>
               </div>
               <div className="p-4 space-y-4">
                 <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
@@ -703,11 +703,11 @@ export default function SelectionListPage(): React.ReactElement {
                   </p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Vendor *</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor *</label>
                   <select
                     value={selectedVendor || ''}
                     onChange={(e) => setSelectedVendor(e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">Select vendor...</option>
                     {vendorsData?.items.map((vendor) => (
@@ -716,11 +716,11 @@ export default function SelectionListPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Fund *</label>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fund *</label>
                   <select
                     value={selectedFund || ''}
                     onChange={(e) => setSelectedFund(e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">Select fund...</option>
                     {fundsData?.items.map((fund) => (
@@ -729,10 +729,10 @@ export default function SelectionListPage(): React.ReactElement {
                   </select>
                 </div>
               </div>
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+              <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowConvertModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 >
                   Cancel
                 </button>

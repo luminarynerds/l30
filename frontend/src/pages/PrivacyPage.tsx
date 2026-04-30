@@ -10,7 +10,7 @@ export default function PrivacyPage(): React.ReactElement {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -25,10 +25,10 @@ export default function PrivacyPage(): React.ReactElement {
 
       {/* Introduction */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Our Commitment to Privacy
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           We believe that privacy is a fundamental right. This policy explains how we collect, use, and protect your personal information when you use our library services, website, and digital resources.
         </p>
       </section>
@@ -41,11 +41,11 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Database aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Information We Collect
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Name, address, and contact information for library card registration
@@ -71,11 +71,11 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               How We Use Your Information
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               To provide library services and manage your account
@@ -101,11 +101,11 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Lock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Data Protection
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Encrypted data transmission and storage (your information is scrambled when sent to our servers and locked in secure storage, so others cannot read it)
@@ -131,11 +131,11 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <UserCheck aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Your Rights
             </h3>
           </div>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               Access your personal information upon request
@@ -162,14 +162,14 @@ export default function PrivacyPage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Third-Party Services
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Some of our digital resources are provided by third-party vendors. When you use these services, their privacy policies may also apply. We carefully vet our vendors to ensure they meet our privacy standards.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Our website may contain links to external sites. We are not responsible for the privacy practices of these sites and encourage you to review their policies.
         </p>
       </section>
@@ -181,14 +181,14 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Cookie aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Cookies
             </h3>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-3">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
             We use only essential cookies required for the site to function. We do not use advertising, tracking, or third-party cookies.
           </p>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               <strong className="text-lsc-dark dark:text-lsc-cream">Authentication cookie</strong> — keeps you logged in between visits. This is a secure, encrypted cookie that cannot be read by other websites. It is deleted when you log out.
@@ -198,7 +198,7 @@ export default function PrivacyPage(): React.ReactElement {
               <strong className="text-lsc-dark dark:text-lsc-cream">Local preferences</strong> — your accessibility settings, theme choice, and reading preferences are stored in your browser (not on our servers) and never shared.
             </li>
           </ul>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-3">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-3">
             No consent banner is needed because we only use strictly necessary cookies.
           </p>
         </div>
@@ -208,14 +208,14 @@ export default function PrivacyPage(): React.ReactElement {
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Analytics
             </h3>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-3">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
             We use Umami, a privacy-respecting analytics tool, to understand how people use our website. This helps us improve our services.
           </p>
-          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
               No cookies are set by our analytics
@@ -246,11 +246,11 @@ export default function PrivacyPage(): React.ReactElement {
           <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions or Concerns?
           </h3>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           If you have questions about this privacy policy or how we handle your information, please contact us:
         </p>
         <div className="flex flex-col sm:flex-row gap-4">

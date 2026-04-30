@@ -28,14 +28,14 @@ export function GroupsView({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Patron Groups ({groups.length})
           </h3>
         </div>
         {groups.length === 0 ? (
           <div className="p-8 text-center">
             <Users className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               No groups found
             </p>
             <button
@@ -63,7 +63,7 @@ export function GroupsView({
                         {group.name}
                       </span>
                       {!group.is_active && (
-                        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-earth-600 dark:text-earth-300">
+                        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           Inactive
                         </span>
                       )}
@@ -85,7 +85,7 @@ export function GroupsView({
           <>
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {selectedGroup.name}
                 </h3>
                 <div className="flex items-center gap-2">
@@ -186,7 +186,7 @@ export function GroupsView({
         ) : (
           <div className="p-8 text-center">
             <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Select a group to view details
             </p>
           </div>

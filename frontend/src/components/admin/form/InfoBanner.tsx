@@ -5,7 +5,7 @@ export type BannerTone = 'info' | 'warning' | 'danger' | 'success'
 
 const TONE_STYLES: Record<BannerTone, { wrap: string; icon: React.ElementType; iconColor: string }> = {
   info: {
-    wrap: 'bg-earth-50 dark:bg-earth-900/20 border-earth-200 dark:border-earth-800 text-earth-800 dark:text-earth-200',
+    wrap: 'bg-earth-50 dark:bg-earth-900/20 border-lsc-border dark:border-earth-800 text-earth-800 dark:text-earth-200',
     icon: Info,
     iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
   },
