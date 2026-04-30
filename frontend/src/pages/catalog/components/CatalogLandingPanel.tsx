@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bookmark, BookOpen, ListChecks } from 'lucide-react'
+import { Bookmark, ListChecks } from 'lucide-react'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 import { useTranslation } from '@/i18n/I18nContext'
 import { ExploreIcon, EXPLORE_CARDS } from '@/pages/catalog/utils/catalogLandingConfig'
@@ -22,7 +22,6 @@ interface CatalogLandingPanelProps {
   onStopSpeak: () => void
   viewMode: 'list' | 'grid'
   readingLists: Array<{ id: number; name: string; description?: string; item_count?: number; creator?: { name: string } }> | undefined
-  curatedShelves?: Array<{ id: number; title: string; items: Array<{ id: number; title: string; author: string | null; cover_url: string | null }> }> | undefined
   hasData: boolean
 }
 
@@ -38,7 +37,6 @@ export default function CatalogLandingPanel({
   onStopSpeak,
   viewMode,
   readingLists,
-  curatedShelves,
   hasData,
 }: CatalogLandingPanelProps) {
   const { t } = useTranslation()
@@ -124,45 +122,6 @@ export default function CatalogLandingPanel({
                   <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{t(card.descKey)}</p>
                 </div>
               </Link>
-            ))}
-          </div>
-        </div>
-      )}
-      {/* Curated shelves */}
-      {curatedShelves && curatedShelves.length > 0 && !effectiveQuietMode && (
-        <div className="mt-8 mb-8">
-          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            Curated Shelves
-          </h2>
-          <div className="space-y-6">
-            {curatedShelves.map((shelf) => (
-              <div key={shelf.id}>
-                <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream mb-2">{shelf.title}</h3>
-                {shelf.items.length > 0 ? (
-                  <div className="flex gap-3 overflow-x-auto pb-2">
-                    {shelf.items.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/catalog/${item.id}`}
-                        className="flex-shrink-0 w-28 group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-lg"
-                      >
-                        {item.cover_url ? (
-                          <img src={item.cover_url} alt="" className="w-28 h-40 object-cover rounded-lg border border-lsc-border dark:border-earth-700 group-hover:border-lsc-orange/50 transition-colors" />
-                        ) : (
-                          <div className="w-28 h-40 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-100 dark:bg-earth-800 flex items-center justify-center group-hover:border-lsc-orange/50 transition-colors">
-                            <BookOpen className="w-6 h-6 text-earth-400" />
-                          </div>
-                        )}
-                        <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream mt-1 line-clamp-2">{item.title}</p>
-                        {item.author && <p className="text-xs text-earth-500 dark:text-earth-400 line-clamp-1">{item.author}</p>}
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-earth-500 dark:text-earth-400">No items yet</p>
-                )}
-              </div>
             ))}
           </div>
         </div>

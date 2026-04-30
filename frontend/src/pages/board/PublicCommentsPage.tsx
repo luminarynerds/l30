@@ -106,7 +106,7 @@ function PublicCommentsLanding() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <MessageSquare className="h-7 w-7 text-lsc-orange" />
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Comments</h1>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Public Comments</h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Members of the public may submit written comments on upcoming board meeting agenda items.
@@ -128,7 +128,7 @@ function PublicCommentsLanding() {
       )}
 
       {meetings.length === 0 ? (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
           <Calendar className="h-12 w-12 text-earth-400 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No upcoming meetings with public comments enabled.</p>
           <Link to="/board/meetings" className="text-sm text-lsc-orange hover:underline">
@@ -143,11 +143,11 @@ function PublicCommentsLanding() {
               <Link
                 key={meeting.id}
                 to={`/board/public-comments/${meeting.id}`}
-                className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all"
+                className="block bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{meeting.title}</h2>
+                    <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{meeting.title}</h2>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <span className="flex items-center gap-1.5">
                         <Calendar className="h-4 w-4" />
@@ -168,7 +168,7 @@ function PublicCommentsLanding() {
                         Open
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-xs font-medium">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded-full text-xs font-medium">
                         Upcoming
                       </span>
                     )}
@@ -180,10 +180,10 @@ function PublicCommentsLanding() {
         </div>
       )}
 
-      <div className="mt-8 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+      <div className="mt-8 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
         <div className="flex items-center gap-2 mb-2">
           <Info className="h-5 w-5 text-lsc-orange" />
-          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
+          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
         </div>
         <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-7">
           <li>Comments are reviewed by staff before being shared with the board</li>
@@ -249,7 +249,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
     return (
       <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
         <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
-        <h3 className="font-serif text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+        <h3 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">
           Comment Submitted
         </h3>
         <p className="text-green-700 dark:text-green-300 text-sm">
@@ -282,7 +282,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.commenter_name}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
         />
       </div>
 
@@ -297,7 +297,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.commenter_email}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
         />
       </div>
 
@@ -312,7 +312,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.subject}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
         />
       </div>
 
@@ -329,7 +329,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.comment_text}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
         />
         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
           {formData.comment_text.length}/5000 characters
@@ -450,17 +450,17 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Form Section */}
         <div className="lg:col-span-2">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-3 mb-6">
               <MessageSquare className="h-6 w-6 text-lsc-orange" />
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Submit Public Comment
               </h1>
             </div>
 
             {/* Meeting Info */}
             <div className="bg-lsc-cream/50 dark:bg-earth-900/50 rounded-xl p-4 mb-6">
-              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 {meeting.title}
               </h2>
               <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -483,10 +483,10 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
         <div className="space-y-6">
           {/* Comment Period Info */}
           {commentPeriods.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-lsc-orange" />
-                <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
+                <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
               </div>
               <div className="space-y-4">
                 {commentPeriods.map((period) => {
@@ -535,10 +535,10 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           )}
 
           {/* Guidelines */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
               <Info className="h-5 w-5 text-lsc-orange" />
-              <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
             </div>
             <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <li className="flex items-start gap-2">
@@ -561,8 +561,8 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           </div>
 
           {/* Links */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link
                 to={`/board/meetings/${meetingId}`}

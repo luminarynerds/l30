@@ -54,7 +54,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
           return (
             <div
               key={session.id}
-              className={`p-3 rounded-xl border ${isPast ? 'border-lsc-border dark:border-earth-700 opacity-60' : 'border-lsc-orange/20 dark:border-lsc-orange/10 bg-lsc-orange/5 dark:bg-lsc-orange/5'}`}
+              className={`p-3 rounded-xl border ${isPast ? 'border-earth-200 dark:border-earth-700 opacity-60' : 'border-lsc-orange/20 dark:border-lsc-orange/10 bg-lsc-orange/5 dark:bg-lsc-orange/5'}`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">

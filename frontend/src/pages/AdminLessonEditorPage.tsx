@@ -406,6 +406,20 @@ export default function AdminLessonEditorPage() {
                 className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
+
+            {/* Facilitator Notes */}
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Facilitator Notes <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
+              </label>
+              <textarea
+                value={lesson.facilitator_notes}
+                onChange={(e) => setLesson({ ...lesson, facilitator_notes: e.target.value })}
+                placeholder="Setup checklist, pacing notes, scripts for difficult moments..."
+                rows={4}
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
           </div>
         </div>
 
