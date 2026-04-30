@@ -1,0 +1,47 @@
+import type { ElementType } from "react"
+import {
+  ListChecks,
+  Package,
+  BookOpen,
+  ArrowRightLeft,
+  Wrench,
+  Clipboard,
+  Trash2,
+  MapPin,
+  FileText,
+} from "lucide-react"
+import type { LifecycleStage } from "../../api/lifecycle-api"
+
+export const STAGE_ICONS: Record<LifecycleStage, ElementType> = {
+  selection: ListChecks,
+  acquisition: Package,
+  cataloging: BookOpen,
+  circulation: ArrowRightLeft,
+  condition: Wrench,
+  inventory: Clipboard,
+  weeding: Trash2,
+  location: MapPin,
+  other: FileText,
+}
+
+export const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: string }> = {
+  selection: { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-700 dark:text-teal-400", border: "border-teal-200 dark:border-teal-800" },
+  acquisition: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-orange dark:text-lsc-orange-light", border: "border-earth-200 dark:border-earth-700" },
+  cataloging: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400", border: "border-purple-200 dark:border-purple-800" },
+  circulation: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },
+  condition: { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-700 dark:text-orange-400", border: "border-orange-200 dark:border-orange-800" },
+  inventory: { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-200 dark:border-indigo-800" },
+  weeding: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
+  location: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-300", border: "border-earth-200 dark:border-earth-800" },
+  other: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-300", border: "border-earth-200 dark:border-earth-800" },
+}
+
+export function formatLifecycleDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })
+}
