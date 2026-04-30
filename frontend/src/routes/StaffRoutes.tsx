@@ -76,7 +76,7 @@ const StaffFoundItemsPage = lazy(() => import("../pages/staff/StaffFoundItemsPag
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
-const ProgramPlanningPage = lazy(() => import('../pages/ProgramPlanningPage'))
+const ProgramPlanningPage = lazy(() => import('../pages/staff/program-planning/ProgramPlanningPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
 const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
