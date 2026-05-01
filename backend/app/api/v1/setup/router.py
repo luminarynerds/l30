@@ -375,3 +375,10 @@ async def extract_policies(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"AI extraction failed: {str(e)}")
+
+
+@router.get('/update-status')
+async def get_update_status():
+    from app.services.update_checker import get_cached_update_info
+    info = get_cached_update_info()
+    return {'update_available': info is not None, 'update_info': info}

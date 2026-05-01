@@ -96,6 +96,7 @@ from .release_ingestion_jobs import process_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import expire_overdue_indie_borrows, send_indie_due_soon_notifications
+from ..update_checker import run_scheduled_check
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -682,6 +683,18 @@ def init_scheduler() -> None:
             "Indie Ebook Due Soon Notifications",
             misfire_grace_time=3600,
         )
+
+    # === UPDATE CHECKER ===
+
+    # Daily GitHub release check at 5 AM
+    scheduler.add_job(
+        run_scheduled_check,
+        CronTrigger(hour=5, minute=0),
+        id='update_checker',
+        name='Daily Update Checker',
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     # Initialize tech booking scheduled jobs
     from ..tech_booking_scheduler import initialize_tech_booking_jobs
