@@ -69,6 +69,10 @@ from .notification_queue_job import process_notification_queue
 from .retention_jobs import (
     run_data_retention_jobs,
 )
+from .journey_analytics_jobs import (
+    detect_journey_dropoffs,
+    aggregate_journey_metrics,
+)
 from .misc_jobs import (
     renew_annual_closures,
     send_daily_operational_alerts,
@@ -632,6 +636,29 @@ def init_scheduler() -> None:
         replace_existing=True,
         misfire_grace_time=3600,
     )
+
+    # === JOURNEY ANALYTICS JOBS ===
+
+    # Detect abandoned journeys every 15 minutes
+    scheduler.add_job(
+        detect_journey_dropoffs,
+        CronTrigger(minute="*/15"),
+        id="journey_dropoff_detection",
+        name="Journey Drop-off Detection",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # Aggregate journey metrics hourly at :05 past
+    scheduler.add_job(
+        aggregate_journey_metrics,
+        CronTrigger(minute=5),
+        id="journey_metrics_aggregation",
+        name="Journey Metrics Hourly Aggregation",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
 
     # === INDIE LENDING JOBS ===
 
