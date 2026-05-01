@@ -286,7 +286,7 @@ class Settings(BaseSettings):
     update_check: bool = Field(default=True, alias="UPDATE_CHECK")
 
     class Config:
-        env_file = ".env"
+        env_file = (".env", "/secrets/.env.generated")
         extra = "ignore"
 
     @model_validator(mode="after")
