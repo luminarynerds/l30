@@ -348,3 +348,30 @@ async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     settings_row.setup_complete = True
     await db.commit()
     return SetupResponse(success=True, message="Setup complete")
+
+
+@router.post("/policies/extract")
+async def extract_policies(file: UploadFile = File(...)):
+    """Upload a policy document and extract circulation values via AI."""
+    from app.services.policy_extraction import extract_policies_from_document
+
+    allowed_types = (
+        "application/pdf",
+        "text/plain",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+    if file.content_type and file.content_type not in allowed_types:
+        raise HTTPException(status_code=422, detail="File must be PDF, Word, or plain text")
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File exceeds 10MB limit")
+
+    try:
+        result = await extract_policies_from_document(content, file.filename or "doc.txt")
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"AI extraction failed: {str(e)}")
