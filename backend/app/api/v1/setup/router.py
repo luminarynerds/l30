@@ -264,15 +264,11 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
             detail="Demo seed file not found",
         )
 
-    database_url = os.environ.get("DATABASE_URL", "")
-    if not database_url:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="DATABASE_URL not configured",
-        )
+    settings = get_settings()
+    db_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql://")
 
     result = subprocess.run(
-        ["psql", database_url, "-f", str(seed_file)],
+        ["psql", db_url, "-f", str(seed_file)],
         capture_output=True,
         text=True,
         timeout=120,
@@ -304,17 +300,13 @@ async def wipe_demo_data(
             detail='confirmation must be exactly "DELETE DEMO DATA"',
         )
 
-    database_url = os.environ.get("DATABASE_URL", "")
-    if not database_url:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="DATABASE_URL not configured",
-        )
+    settings = get_settings()
+    db_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql://")
 
     result = subprocess.run(
         [
             "psql",
-            database_url,
+            db_url,
             "-c",
             "DO $$ DECLARE r RECORD; BEGIN "
             "FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP "
