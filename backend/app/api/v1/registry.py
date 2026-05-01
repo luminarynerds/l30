@@ -129,6 +129,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(blog.router, prefix="/api/v1")
     setup_wizard = _lazy_import("app.api.v1.setup")
     app.include_router(setup_wizard.router, prefix="/api/v1")
+    catalog_import_mod = _lazy_import('app.api.v1.catalog.import_router')
+    app.include_router(catalog_import_mod.router, prefix="/api/v1")
     seo_meta = _lazy_import('app.api.v1.seo_meta')
     app.include_router(seo_meta.router, prefix="/api/v1")
 
