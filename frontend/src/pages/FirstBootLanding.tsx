@@ -17,7 +17,8 @@ export default function FirstBootLanding() {
   const handleLoadDemo = async () => {
     setLoadingDemo(true)
     try {
-      await fetchApi('/setup/demo/load', { method: 'POST' })
+      await fetchApi("/setup/demo/load", { method: "POST" })
+      await fetchApi("/setup/complete", { method: "POST" })
       window.location.href = '/'  // Full reload to pick up demo state
     } catch {
       setLoadingDemo(false)
