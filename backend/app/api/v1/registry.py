@@ -683,6 +683,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(journey_analytics.router, prefix="/api/v1", dependencies=_engage_deps)
     app.include_router(patron_ws.router, prefix="/api/v1", dependencies=[Depends(require_patron_portal_enabled)])
 
+    # NCIP (interlibrary loan protocol)
+    ncip = _lazy_import("app.api.v1.ncip")
+    app.include_router(ncip.router, prefix="/api/v1", dependencies=[Depends(require_ill_enabled)])
+
     # Staff wellness
     joy_capture = _lazy_import('app.api.v1.joy_capture')
     perfectionism_antidotes = _lazy_import('app.api.v1.perfectionism_antidotes')
