@@ -2,6 +2,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from app.core.config import get_settings
 from app.core.database import async_session_maker
 from app.services.setup_service import is_setup_required
 
@@ -17,6 +18,11 @@ ALLOWED_PREFIXES = (
 
 class FirstBootMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        # Demo public mode: always allow traffic through
+        settings = get_settings()
+        if settings.demo_public:
+            return await call_next(request)
+
         # Fast path: once setup is complete, skip all DB checks
         if getattr(request.app.state, "setup_complete", False):
             return await call_next(request)
