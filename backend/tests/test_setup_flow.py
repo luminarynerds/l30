@@ -1,0 +1,176 @@
+"""Integration tests for the setup wizard flow."""
+import pytest
+from httpx import AsyncClient
+
+
+class TestSetupStatus:
+    """Tests for GET /api/v1/setup/status."""
+
+    @pytest.mark.asyncio
+    async def test_fresh_install_reports_setup_required(self, client: AsyncClient):
+        """On a fresh database, setup should be required."""
+        response = await client.get("/api/v1/setup/status")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["setup_required"] is True
+        assert "demo_mode" in data
+        assert "demo_public" in data
+
+
+class TestAdminCreation:
+    """Tests for POST /api/v1/setup/admin."""
+
+    @pytest.mark.asyncio
+    async def test_create_admin_success(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/admin", json={
+            "first_name": "Test",
+            "last_name": "Admin",
+            "email": "admin@test.org",
+            "password": "securepass123",
+        })
+        assert response.status_code == 201
+        assert response.json()["success"] is True
+
+    @pytest.mark.asyncio
+    async def test_create_admin_blocked_after_setup(self, client: AsyncClient):
+        """Cannot create second admin via setup endpoint."""
+        # First admin
+        await client.post("/api/v1/setup/admin", json={
+            "first_name": "First",
+            "last_name": "Admin",
+            "email": "first@test.org",
+            "password": "securepass123",
+        })
+        # Attempt second
+        response = await client.post("/api/v1/setup/admin", json={
+            "first_name": "Hacker",
+            "last_name": "Evil",
+            "email": "hack@evil.com",
+            "password": "password123",
+        })
+        assert response.status_code == 409
+
+    @pytest.mark.asyncio
+    async def test_create_admin_validates_password_length(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/admin", json={
+            "first_name": "Test",
+            "last_name": "User",
+            "email": "test@test.org",
+            "password": "short",  # < 8 chars
+        })
+        assert response.status_code == 422
+
+    @pytest.mark.asyncio
+    async def test_create_admin_validates_email(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/admin", json={
+            "first_name": "Test",
+            "last_name": "User",
+            "email": "not-an-email",
+            "password": "securepass123",
+        })
+        assert response.status_code == 422
+
+
+class TestLibraryInfo:
+    """Tests for POST /api/v1/setup/library-info."""
+
+    @pytest.mark.asyncio
+    async def test_save_library_info(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/library-info", json={
+            "name": "Test Library",
+            "code": "TL",
+        })
+        assert response.status_code == 200
+        assert response.json()["success"] is True
+
+    @pytest.mark.asyncio
+    async def test_library_info_requires_name(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/library-info", json={
+            "name": "",
+            "code": "TL",
+        })
+        assert response.status_code == 422
+
+
+class TestBranding:
+    """Tests for POST /api/v1/setup/branding."""
+
+    @pytest.mark.asyncio
+    async def test_save_branding(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/branding", json={
+            "primary_color": "#ff0000",
+            "accent_color": "#00ff00",
+            "hero_title": "Welcome",
+            "tagline": "Books for all",
+        })
+        assert response.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_branding_validates_color_format(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/branding", json={
+            "primary_color": "red",  # Not hex
+            "accent_color": "#00ff00",
+        })
+        assert response.status_code == 422
+
+
+class TestPolicies:
+    """Tests for POST /api/v1/setup/policies."""
+
+    @pytest.mark.asyncio
+    async def test_save_policies(self, client: AsyncClient):
+        # Need library info first (creates SystemSettings)
+        await client.post("/api/v1/setup/library-info", json={
+            "name": "Test Library",
+            "code": "TL",
+        })
+        response = await client.post("/api/v1/setup/policies", json={
+            "default_loan_period_days": 21,
+            "default_renewal_limit": 3,
+            "default_hold_limit": 10,
+            "default_overdue_fine_per_day": 0.25,
+            "default_max_fine": 10.0,
+            "grace_period_days": 3,
+            "fine_free_juvenile": True,
+            "lost_item_threshold_days": 45,
+        })
+        assert response.status_code == 200
+
+
+class TestDemoWipe:
+    """Tests for POST /api/v1/setup/demo/wipe."""
+
+    @pytest.mark.asyncio
+    async def test_wipe_requires_exact_confirmation(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/demo/wipe", json={
+            "confirmation": "wrong text",
+        })
+        assert response.status_code == 422
+
+    @pytest.mark.asyncio
+    async def test_wipe_rejects_empty_confirmation(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/demo/wipe", json={
+            "confirmation": "",
+        })
+        assert response.status_code == 422
+
+
+class TestSetupComplete:
+    """Tests for POST /api/v1/setup/complete."""
+
+    @pytest.mark.asyncio
+    async def test_complete_requires_library_info_first(self, client: AsyncClient):
+        response = await client.post("/api/v1/setup/complete")
+        assert response.status_code == 400
+
+
+class TestUpdateStatus:
+    """Tests for GET /api/v1/setup/update-status."""
+
+    @pytest.mark.asyncio
+    async def test_update_status_returns_structure(self, client: AsyncClient):
+        response = await client.get("/api/v1/setup/update-status")
+        assert response.status_code == 200
+        data = response.json()
+        assert "update_available" in data
+        assert "update_info" in data
