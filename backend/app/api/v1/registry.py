@@ -678,7 +678,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
 
     # Patron engagement
-    journey_analytics = _lazy_import('app.api.v1.journey_analytics')
+    journey_analytics = _lazy_import("app.api.v1.journey_analytics")
     patron_ws = _lazy_import('app.api.v1.patron_ws')
     app.include_router(journey_analytics.router, prefix="/api/v1", dependencies=_engage_deps)
     app.include_router(patron_ws.router, prefix="/api/v1", dependencies=[Depends(require_patron_portal_enabled)])
