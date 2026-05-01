@@ -5,11 +5,10 @@ Exposes the NCIP responder service over HTTP for interlibrary loan.
 
 import logging
 
-from fastapi import APIRouter, Request, Response, HTTPException, status
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Request, Response, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.config import get_settings
+from ...core.database import get_db
 from ...services.ncip.service import NCIPService
 
 logger = logging.getLogger(__name__)
@@ -22,7 +21,10 @@ router = APIRouter(prefix="/ncip", tags=["ncip"])
     summary="NCIP message endpoint",
     response_class=Response,
 )
-async def handle_ncip_message(request: Request) -> Response:
+async def handle_ncip_message(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> Response:
     """Process an incoming NCIP XML message and return XML response."""
     body = await request.body()
     if not body:
@@ -34,19 +36,8 @@ async def handle_ncip_message(request: Request) -> Response:
     xml_request = body.decode("utf-8")
     logger.info("Received NCIP request (%d bytes)", len(xml_request))
 
-    settings = get_settings()
-    # NCIP service uses sync SQLAlchemy; convert async URL to sync
-    sync_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql://")
-    engine = create_engine(sync_url)
-    db = Session(engine)
-
-    try:
-        agency_id = getattr(settings, "NCIP_AGENCY_ID", "L30")
-        service = NCIPService(db=db, agency_id=agency_id)
-        xml_response = service.process_message(xml_request)
-    finally:
-        db.close()
-        engine.dispose()
+    service = NCIPService(db=db, agency_id="L30")
+    xml_response = await service.process_message(xml_request)
 
     return Response(content=xml_response, media_type="application/xml")
 

@@ -1,7 +1,7 @@
 import logging
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.cache import invalidate_catalog_cache
@@ -27,6 +27,7 @@ from .helpers import (
     _get_catalog_item_with_images,
     check_for_duplicates,
 )
+from ....services.catalog_bibframe_sync import CatalogBibframeSync
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,18 @@ async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, au
             logger.info("Background cover fetch for item %d: %s", item_id, cover_url)
     except Exception:
         logger.exception("Background cover fetch failed for item %d", item_id)
+
+
+async def _sync_to_bibframe_background(item_id: int):
+    """Background task: sync catalog item to BIBFRAME linked data."""
+    try:
+        async with AsyncSessionLocal() as db:
+            item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+            await CatalogBibframeSync.create_from_catalog(db, item)
+            await db.commit()
+            logger.info("Synced catalog item %d to BIBFRAME", item_id)
+    except Exception:
+        logger.exception("Failed to sync catalog item %d to BIBFRAME", item_id)
 
 
 router = APIRouter()
@@ -216,6 +229,9 @@ async def create_catalog_item(
         logger.exception("Failed to create catalog item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
+    # Sync to BIBFRAME linked data in background
+    background_tasks.add_task(_sync_to_bibframe_background, item.id)
+
     # Auto-fetch cover image in background if none set
     if not item.cover_url:
         item_type_val = item.item_type.value if hasattr(item.item_type, "value") else str(item.item_type)
@@ -243,6 +259,14 @@ async def update_catalog_item(
     await db.commit()
     # Re-fetch with images eagerly loaded to avoid MissingGreenlet
     item = await _get_catalog_item_with_images(db, item_id)
+
+    # Sync to BIBFRAME (async would be better but doing inline for consistency)
+    try:
+        await CatalogBibframeSync.update_from_catalog(db, item)
+        await db.commit()
+    except Exception as e:
+        logger.error(f"Failed to update BIBFRAME for item {item_id}: {e}")
+        # Don't fail the catalog update if BIBFRAME sync fails
 
     # Invalidate catalog search cache since item data may have changed
     await invalidate_catalog_cache()
@@ -286,6 +310,13 @@ async def delete_catalog_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Cannot delete item with {active_holds} active hold(s)",
         )
+
+    # Delete from BIBFRAME
+    try:
+        await CatalogBibframeSync.delete_from_catalog(db, item)
+    except Exception as e:
+        logger.error(f"Failed to delete BIBFRAME item for catalog {item_id}: {e}")
+        # Don't fail the catalog deletion if BIBFRAME sync fails
 
     await db.delete(item)
     await db.commit()
