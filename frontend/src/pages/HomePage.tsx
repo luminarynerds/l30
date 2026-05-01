@@ -81,7 +81,7 @@ export default function HomePage(): React.ReactElement {
   // Redirect to setup wizard if setup not complete
   useEffect(() => {
     if (!setupComplete) {
-      navigate('/setup', { replace: true })
+      navigate('/welcome', { replace: true })
     }
   }, [setupComplete, navigate])
 
