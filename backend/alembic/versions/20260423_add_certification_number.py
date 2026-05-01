@@ -1,7 +1,7 @@
 """add certification_number to reading_ambassador_certifications
 
 Revision ID: f5g6h7i8j9k0
-Revises: e4f5g6h7i8j9
+Revises: 569a36f34969
 Create Date: 2026-04-24T00:44:14.662041
 
 """
@@ -9,7 +9,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "f5g6h7i8j9k0"
-down_revision = "e4f5g6h7i8j9"
+down_revision = "569a36f34969"
 branch_labels = None
 depends_on = None
 
