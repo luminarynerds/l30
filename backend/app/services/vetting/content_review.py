@@ -11,6 +11,7 @@ import re
 
 from .models import TrackResult, TrackStatus
 from .sanitizer import sanitize_for_prompt, validate_llm_output
+from ...core.cache_strategies import CacheTTL
 from ...core.config import get_settings
 from ...services.ollama_service import get_ollama_service, OllamaError
 
@@ -80,6 +81,7 @@ class ContentReviewService:
                 system_prompt=_SYSTEM_PROMPT,
                 temperature=0.3,
                 max_tokens=800,
+                cache_ttl=CacheTTL.LONG,
             )
 
             response_text = result.get("response", "{}")

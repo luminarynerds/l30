@@ -7,13 +7,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
 from ...core.branding import branding
+from ...core.cache_strategies import CacheTTL
 from ...core.database import get_db
+from ...core.http_cache import cache_for
 from ...models.library_branding import LibraryBranding
 
 router = APIRouter()
 
 
-@router.get("/branding", tags=["branding"], summary="Library branding config")
+@router.get(
+    "/branding",
+    tags=["branding"],
+    summary="Library branding config",
+    dependencies=[Depends(cache_for(CacheTTL.LONG))],
+)
 async def get_branding_config(db: AsyncSession = Depends(get_db)):
     """
     Public endpoint returning library branding, contact info, and colors.
