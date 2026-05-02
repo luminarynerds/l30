@@ -64,10 +64,10 @@ export default function AppRoutes(): React.ReactElement {
 
             {/* Staff shell: full-bleed, sidebar-owned chrome (no site footer/breadcrumbs/mobile-nav). */}
             <Route element={<Layout staffShell />}>
-              <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="staff/blog" element={<StaffBlogPage />} />
               <Route path="staff/blog/new" element={<BlogFormPage />} />
               <Route path="staff/blog/:id/edit" element={<BlogFormPage />} />
+              <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRedirect />} />
               <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               {publicStaffShellRoutes}
