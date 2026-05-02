@@ -199,6 +199,41 @@ export async function resolvePanicAlert(
   }
 }
 
+// ==================== Statistics ====================
+
+export type PanicAlertStats = components['schemas']['PanicAlertStatsResponse']
+
+export interface PanicAlertStatsParams {
+  startDate?: string
+  endDate?: string
+  branchId?: number
+}
+
+/**
+ * Get panic alert statistics overview (defaults to last 30 days).
+ */
+export async function getPanicAlertStats(
+  params: PanicAlertStatsParams = {},
+): Promise<PanicAlertStats> {
+  const search = new URLSearchParams()
+  if (params.startDate) search.append('start_date', params.startDate)
+  if (params.endDate) search.append('end_date', params.endDate)
+  if (params.branchId !== undefined) search.append('branch_id', params.branchId.toString())
+
+  const queryString = search.toString()
+  try {
+    return await fetchApi<PanicAlertStats>(
+      `/panic-alerts/stats/overview${queryString ? `?${queryString}` : ''}`,
+      { method: 'GET' },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch panic alert statistics')
+    }
+    throw error
+  }
+}
+
 // ==================== Notification Preferences ====================
 
 /**
