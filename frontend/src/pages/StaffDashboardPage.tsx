@@ -1,291 +1,23 @@
-import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useCallback, useRef, useMemo } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from "../components/shells/AdminShell"
-import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../api/api"
-import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/reports-api"
+import { ActivityItem } from "../api/api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
-import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
+import { BookOpen, BookPlus, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, LogIn, LogOut, Package, BarChart3, Bell, X, Monitor, EyeOff, MoreVertical, Zap } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n'
 import { usePreferences } from "../contexts/PreferencesContext"
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
-import { EyeOff, MoreVertical } from "lucide-react"
+import { useStaffDashboardData } from "../hooks/useStaffDashboardData"
 
-// Auto-refresh interval in milliseconds (5 minutes)
-const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
-const RUSH_ACTIVITY_THRESHOLD = 4
-
-
-
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges" | "blog"
-
-interface SidebarCategory {
-  id: string
-  label: string
-  icon: React.ReactNode
-  items: { id: StaffTab; label: string; icon: React.ReactNode; path: string }[]
-}
-
-function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
-  const navigate = useNavigate()
-  const { user } = useAuth()
-  const isAdmin = user && ['admin', 'super_admin'].includes(user.role)
-  const { isFeatureEnabled } = useOrganizationFeatures()
-  const illEnabled = isFeatureEnabled('ill_enabled')
-
-  const categories: SidebarCategory[] = [
-    {
-      id: "operations",
-      label: "Daily Operations",
-      icon: <Briefcase aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
-        { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
-        { id: "fast-checkout", label: "Fast Checkout", icon: <Zap aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
-        { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
-        { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
-        { id: "cash-drawer", label: "Cash Drawer", icon: <Banknote aria-hidden="true" className="w-5 h-5" />, path: "/staff/cash-drawer" },
-        { id: "blog" as StaffTab, label: "Blog", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/blog" },
-      ]
-    },
-    {
-      id: "collections",
-      label: "Collections",
-      icon: <Library aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
-        { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
-        { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
-        { id: "lifecycle" as StaffTab, label: "Item Lifecycle", icon: <History aria-hidden="true" className="w-5 h-5" />, path: "/staff/lifecycle" },
-        { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
-        { id: "book-challenges", label: "Book Challenges", icon: <Scale aria-hidden="true" className="w-5 h-5" />, path: "/staff/book-challenges" },
-      ]
-    },
-    {
-      id: "services",
-      label: "Patron Services",
-      icon: <Heart aria-hidden="true" className="w-4 h-4" />,
-      items: ([
-        { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
-        { id: "home-delivery", label: "Home Delivery", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/home-delivery" },
-        ...(illEnabled ? [{ id: "interlibrary-loan", label: "Interlibrary Loan", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/interlibrary-loan" }] : []),
-        { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
-        { id: "indie-review", label: "Indie Review", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
-        { id: "program-planning", label: "Program Planning", icon: <ClipboardCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/program-planning" },
-      ] as { id: StaffTab; label: string; icon: React.ReactNode; path: string }[])
-    },
-    {
-      id: "development",
-      label: "Communication & Growth",
-      icon: <GraduationCap aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
-        { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
-        { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
-        { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
-      ]
-    },
-    {
-      id: "indie-platform",
-      label: "Indie Platform",
-      icon: <PenTool aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "indie-settings" as StaffTab, label: "Settings", icon: <Shield aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-settings" },
-        { id: "indie-authors" as StaffTab, label: "Authors", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-authors" },
-        { id: "indie-content" as StaffTab, label: "Content", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-content" },
-        { id: "indie-financials" as StaffTab, label: "Financials", icon: <DollarSign aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-financials" },
-        { id: "indie-analytics" as StaffTab, label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-analytics" },
-        { id: "indie-audit" as StaffTab, label: "Audit Log", icon: <Shield aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-audit" },
-        { id: "indie-dmca" as StaffTab, label: "DMCA Review", icon: <Shield aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-dmca" },
-        { id: "indie-verification" as StaffTab, label: "Verification Queue", icon: <ShieldCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-verification" },
-        { id: "indie-downloads" as StaffTab, label: "Download Monitor", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-downloads" },
-      ]
-    },
-        {
-      id: "marketing",
-      label: "Marketing & Outreach",
-      icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
-        { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
-        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/staff/admin/analytics/sharing" },
-      ]
-    },
-    {
-      id: "reports",
-      label: "Reports",
-      icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
-      items: [
-        { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
-        { id: "analytics", label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
-      ]
-    },
-  ]
-
-  // Track which categories are expanded
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
-    const activeCat = categories.find(cat => cat.items.some(item => item.id === activeTab))
-    return new Set(activeCat ? [activeCat.id] : ["operations"])
-  })
-
-  const toggleCategory = (categoryId: string) => {
-    setExpandedCategories(prev => {
-      const next = new Set(prev)
-      if (next.has(categoryId)) {
-        next.delete(categoryId)
-      } else {
-        next.add(categoryId)
-      }
-      return next
-    })
-  }
-
-  return (
-    <aside className="w-full lg:w-64 lg:flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
-        <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-white/10 dark:bg-lsc-white/10 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
-            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">L30 Management</p></div>
-          </div>
-        </div>
-        <nav className="p-2">
-          {categories.map((category) => {
-            const isExpanded = expandedCategories.has(category.id)
-            const hasActiveItem = category.items.some(item => item.id === activeTab)
-            return (
-              <div key={category.id} className="mb-1">
-                <button
-                  onClick={() => toggleCategory(category.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors ${
-                    hasActiveItem ? "bg-lsc-orange/10 dark:bg-lsc-orange/15" : "hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {category.icon}
-                    {category.label}
-                  </span>
-                  {isExpanded ? (
-                    <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  ) : (
-                    <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  )}
-                </button>
-                <div
-                  className={`ml-2 mt-1 space-y-0.5 overflow-hidden motion-safe:transition-all motion-safe:duration-200 ${
-                    isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                  }`}
-                >
-                  {category.items.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => navigate(item.path)}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                        activeTab === item.id
-                          ? "bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light"
-                          : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
-                      }`}
-                    >
-                      {item.icon}
-                      <span className="font-medium text-sm">{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )
-          })}
-
-          {isAdmin && (
-            <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-              <p className="px-3 mb-2 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Administration</p>
-              <button
-                onClick={() => navigate("/staff/content-flags")}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                  activeTab === "content-flags"
-                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                }`}
-              >
-                <Flag aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">Content Flags</span>
-              </button>
-              <button
-                onClick={() => navigate("/staff/audit-logs")}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                  activeTab === "audit-logs"
-                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                }`}
-              >
-                <ScrollText aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">Audit Logs</span>
-              </button>
-              <button
-                onClick={() => navigate("/staff/patron-segmentation")}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                  activeTab === "patron-segmentation"
-                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                }`}
-              >
-                <Tags aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">Patron Segments</span>
-              </button>
-              <button
-                onClick={() => navigate("/staff/sip2")}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                  activeTab === "sip2"
-                    ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                }`}
-              >
-                <Monitor aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">SIP2 Terminals</span>
-              </button>
-              <button
-                onClick={() => navigate("/staff/admin/users")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-              >
-                <ShieldCheck aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">User Management</span>
-              </button>
-              <button
-                onClick={() => navigate("/staff/admin/board")}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-              >
-                <UserCog aria-hidden="true" className="w-5 h-5" />
-                <span className="font-medium text-sm">Board of Trustees</span>
-              </button>
-            </div>
-          )}
-        </nav>
-      </div>
-    </aside>
-  )
-}
-
-export { StaffSidebar }
-
-// eslint-disable-next-line complexity
 export default function StaffDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const [stats, setStats] = useState<StaffDashboardStats | null>(null)
-  const [enhancedStats, setEnhancedStats] = useState<EnhancedDashboardStats | null>(null)
-  const [activity, setActivity] = useState<ActivityItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [isLoadingEnhanced, setIsLoadingEnhanced] = useState(false)
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
-  const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
-  const [showEnhancedStats, setShowEnhancedStats] = useState(false)
-  const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
   const [showMoreToolbar, setShowMoreToolbar] = useState(false)
   const moreMenuRef = useRef<HTMLDivElement | null>(null)
 
@@ -308,130 +40,23 @@ export default function StaffDashboardPage(): React.ReactElement {
     updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, hidden_sections: [], collapsed_sections: [] } })
   }
 
-  const fetchData = useCallback(async () => {
-    if (!token) return
-    setIsLoading(true)
-    try {
-      const [statsData, activityData] = await Promise.all([getStaffDashboardStats(token), getStaffActivityFeed(token, 10)])
-      setStats(statsData)
-      setActivity(activityData)
-      setLastUpdated(new Date())
-    } catch { toast.error(t('staffDashboard.failedToLoadDashboardData')) } finally { setIsLoading(false) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  const {
+    stats,
+    enhancedStats,
+    activity,
+    isLoading,
+    isLoadingEnhanced,
+    lastUpdated,
+    showEnhancedStats,
+    setShowEnhancedStats,
+    fetchData,
+    fetchEnhancedStats,
+    dismissAlert,
+    formatLastUpdated,
+    getActionableAlerts,
+    peakInsights,
+  } = useStaffDashboardData({ token, isAuthenticated })
 
-  const fetchEnhancedStats = useCallback(async () => {
-    if (!token) return
-    setIsLoadingEnhanced(true)
-    try {
-      const enhancedData = await getEnhancedDashboardStats(token)
-      if (enhancedData) {
-        setEnhancedStats(enhancedData)
-        setShowEnhancedStats(true)
-      }
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-    } finally {
-      setIsLoadingEnhanced(false)
-    }
-  }, [token])
-
-  // Initial fetch and auto-refresh setup
-  useEffect(() => {
-    if (isAuthenticated && token) {
-      fetchData()
-      // Set up auto-refresh
-      refreshTimerRef.current = setInterval(fetchData, AUTO_REFRESH_INTERVAL)
-    }
-    return () => {
-      if (refreshTimerRef.current) {
-        clearInterval(refreshTimerRef.current)
-      }
-    }
-  }, [isAuthenticated, token, fetchData])
-
-  // Real-time updates for enhanced stats (more frequent polling)
-  useEffect(() => {
-    if (showEnhancedStats && token && isAuthenticated) {
-      fetchEnhancedStats()
-      // Poll enhanced stats every 30 seconds for real-time updates
-      const enhancedRefreshTimer = setInterval(fetchEnhancedStats, 30 * 1000)
-      return () => clearInterval(enhancedRefreshTimer)
-    }
-  }, [showEnhancedStats, token, isAuthenticated, fetchEnhancedStats])
-
-  const dismissAlert = useCallback((alertId: string) => {
-    setDismissedAlerts(prev => new Set([...prev, alertId]))
-  }, [])
-
-  const formatLastUpdated = (date: Date | null) => {
-    if (!date) return ""
-    const now = new Date()
-    const diff = Math.floor((now.getTime() - date.getTime()) / 1000)
-    if (diff < 60) return "Just now"
-    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  }
-
-  // Generate actionable alerts based on stats
-  const getActionableAlerts = () => {
-    if (!stats) return []
-    const alerts: { id: string; type: 'critical' | 'warning' | 'info'; title: string; message: string; action: string; path: string }[] = []
-
-    // Ready holds alert (high priority)
-    const readyHolds = stats.ready_holds || 0
-    if (readyHolds > 0 && !dismissedAlerts.has('ready-holds')) {
-      alerts.push({
-        id: 'ready-holds',
-        type: readyHolds > 10 ? 'critical' : 'warning',
-        title: `${readyHolds} Hold${readyHolds !== 1 ? 's' : ''} Ready for Pickup`,
-        message: t('staffDashboard.itemsAreWaitingToBe'),
-        action: 'Process Holds',
-        path: '/staff/circulation?tab=holds'
-      })
-    }
-
-    // Critical overdues alert
-    const overdueItems = stats.overdue_count || stats.overdue_items || 0
-    if (overdueItems > 20 && !dismissedAlerts.has('critical-overdues')) {
-      alerts.push({
-        id: 'critical-overdues',
-        type: 'critical',
-        title: `${overdueItems} Overdue Items`,
-        message: t('staffDashboard.highNumberOfOverdueItems'),
-        action: 'View Overdues',
-        path: '/staff/circulation?tab=overdues'
-      })
-    }
-
-    // Outstanding fines alert
-    const outstandingFines = Number(stats.outstanding_fines_total) || 0
-    if (outstandingFines > 500 && !dismissedAlerts.has('high-fines')) {
-      alerts.push({
-        id: 'high-fines',
-        type: 'warning',
-        title: `$${outstandingFines.toFixed(2)} Outstanding Fines`,
-        message: `${stats.patrons_with_fines || 0} patrons have unpaid fines.`,
-        action: 'View Fines',
-        path: '/staff/reports?tab=fines'
-      })
-    }
-
-    // Claims returned pending
-    const claimsPending = stats.claims_returned_pending || 0
-    if (claimsPending > 0 && !dismissedAlerts.has('claims-pending')) {
-      alerts.push({
-        id: 'claims-pending',
-        type: 'info',
-        title: `${claimsPending} Claims Returned Pending`,
-        message: t('staffDashboard.patronsHaveDisputedItemsMarked'),
-        action: 'Review Claims',
-        path: '/staff/lost-damaged?tab=claims'
-      })
-    }
-
-    return alerts
-  }
   useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate, t])
 
   const formatTime = (timestamp: string) => {
@@ -457,45 +82,6 @@ export default function StaffDashboardPage(): React.ReactElement {
       default: return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
   }
-
-
-
-  const peakInsights = useMemo(() => {
-    const hourlyDemand = new Map<number, number>()
-
-    activity.forEach((entry) => {
-      const hour = new Date(entry.timestamp).getHours()
-      hourlyDemand.set(hour, (hourlyDemand.get(hour) || 0) + 1)
-    })
-
-    const rankedHours = Array.from(hourlyDemand.entries())
-      .map(([hour, demand]) => ({ hour, demand }))
-      .sort((a, b) => b.demand - a.demand)
-
-    const predictedPeakHours = rankedHours.slice(0, 2)
-    const nowHour = new Date().getHours()
-    const nextHour = (nowHour + 1) % 24
-    const peakHourSet = new Set(predictedPeakHours.map((slot) => slot.hour))
-    const demandPressure = (stats?.checkouts_today || 0) + (stats?.returns_today || 0) + (stats?.ready_holds || 0)
-
-    const isPeakNow = peakHourSet.has(nowHour) || (rankedHours[0]?.demand || 0) >= RUSH_ACTIVITY_THRESHOLD || demandPressure >= 200
-    const incomingRush = peakHourSet.has(nextHour)
-
-    const suggestedDemandPrep = [
-      `${stats?.ready_holds || 0} hold shelf pulls`,
-      `${stats?.returns_today || 0} return bins to stage`,
-      `${Math.max(stats?.pending_holds || 0, stats?.active_holds || 0)} pending requests`
-    ]
-
-    return {
-      predictedPeakHours,
-      incomingRush,
-      isPeakNow,
-      suggestedDemandPrep,
-      postRushRecoveryMinutes: isPeakNow ? Math.min(30, 10 + Math.floor((stats?.checkouts_today || 0) / 10)) : 10,
-      survivedRush: !isPeakNow && (rankedHours[0]?.demand || 0) >= RUSH_ACTIVITY_THRESHOLD
-    }
-  }, [activity, stats])
 
 
 
