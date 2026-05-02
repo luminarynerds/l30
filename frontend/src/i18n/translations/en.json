@@ -2450,7 +2450,10 @@
     "techSupportDesc": "Device help, digital skills, and tech classes",
     "visit": "Visit",
     "staffDashboard": "Staff Dashboard",
-    "admin": "Admin"
+    "admin": "Admin",
+    "exploreReadAndDiscover": "Read & Discover",
+    "exploreLearnAndCreate": "Learn & Create",
+    "exploreCommunity": "Community"
   },
   "notFound": {
     "backToHome": "Back to Home",

@@ -2398,7 +2398,10 @@
     "staff": "工作人员",
     "techSupport": "Tech Support",
     "techSupportDesc": "Device help, digital skills, and tech classes",
-    "visit": "Visit"
+    "visit": "Visit",
+    "exploreReadAndDiscover": "阅读与发现",
+    "exploreLearnAndCreate": "学习与创造",
+    "exploreCommunity": "社区"
   },
   "notFound": {
     "backToHome": "Back to Home",
