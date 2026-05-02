@@ -110,39 +110,6 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
         )}
       </div>
 
-      {/* Schedule dialog */}
-      {scheduleConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Schedule post</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              Choose when to publish &ldquo;{scheduleConfirm.title}&rdquo;.
-            </p>
-            <input
-              type="datetime-local"
-              value={scheduleDate}
-              onChange={(e) => setScheduleDate(e.target.value)}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              min={new Date().toISOString().slice(0, 16)}
-            />
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => { setScheduleConfirm(null); setScheduleDate("") }}
-                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSchedule}
-                disabled={!scheduleDate}
-                className="px-4 py-2 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                Schedule
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
@@ -454,6 +421,40 @@ export default function StaffBlogPage(): React.ReactElement {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Schedule dialog */}
+      {scheduleConfirm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Schedule post</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              Choose when to publish &ldquo;{scheduleConfirm.title}&rdquo;.
+            </p>
+            <input
+              type="datetime-local"
+              value={scheduleDate}
+              onChange={(e) => setScheduleDate(e.target.value)}
+              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              min={new Date().toISOString().slice(0, 16)}
+            />
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => { setScheduleConfirm(null); setScheduleDate("") }}
+                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSchedule}
+                disabled={!scheduleDate}
+                className="px-4 py-2 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                Schedule
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
