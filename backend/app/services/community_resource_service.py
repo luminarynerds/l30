@@ -13,6 +13,7 @@ from ..schemas.community_resource import (
     CommunityResourceLinkUpdate,
     DiscoverySuggestion,
 )
+from ..core.cache_strategies import CacheTTL
 from ..services.ollama_service import OllamaService
 
 logger = logging.getLogger(__name__)
@@ -103,6 +104,7 @@ Focus on: food banks, health clinics, mental health services, housing assistance
         prompt=prompt,
         system_prompt="You are a helpful assistant that returns only valid JSON arrays. No markdown, no explanation.",
         max_tokens=3000,
+        cache_ttl=CacheTTL.DAILY,
     )
 
     try:

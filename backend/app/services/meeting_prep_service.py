@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.board import AgendaItem, BoardMeeting, BoardMeetingBrief
 from app.schemas.meeting_prep import MeetingPrepPacket
+from app.core.cache_strategies import CacheTTL
 from app.services.ollama_service import OllamaError, get_ollama_service
 
 logger = logging.getLogger(__name__)
@@ -229,6 +230,7 @@ Respond ONLY with valid JSON, no other text."""
                 prompt=prompt,
                 system_prompt="You are a professional board meeting analyst. Always respond with valid JSON only.",
                 temperature=0.5,
+                cache_ttl=CacheTTL.LONG,
             )
 
             response_text = ollama_result["response"]
