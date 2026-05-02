@@ -1,0 +1,63 @@
+import { Link } from "react-router-dom"
+import { Calendar, Clock, User } from "lucide-react"
+import type { BlogPostListItem } from "@/services/blog-api"
+
+interface BlogCardProps {
+  post: BlogPostListItem
+}
+
+export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
+  const publishedDate = post.published_at
+    ? new Date(post.published_at).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null
+
+  return (
+    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors">
+      <Link to={`/blog/${post.slug}`} className="block space-y-3">
+        <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+          {post.title}
+        </h3>
+
+        {post.tldr && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+            {post.tldr}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="flex items-center gap-1">
+            <User className="w-3.5 h-3.5" aria-hidden="true" />
+            {post.author_name}
+          </span>
+          {publishedDate && (
+            <span className="flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+              {publishedDate}
+            </span>
+          )}
+          <span className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            {post.read_time_minutes} min read
+          </span>
+        </div>
+
+        {post.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {post.tags.map((tag) => (
+              <span
+                key={tag.id}
+                className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </Link>
+    </article>
+  )
+}

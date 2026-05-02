@@ -1,0 +1,96 @@
+import enum
+import math
+import re
+
+from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from app.core.database import Base
+
+
+class BlogPostStatus(str, enum.Enum):
+    draft = "draft"
+    published = "published"
+    scheduled = "scheduled"
+
+
+class BlogPost(Base):
+    __tablename__ = "blog_posts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(500), nullable=False)
+    slug = Column(String(500), unique=True, nullable=False, index=True)
+    body = Column(Text, nullable=False, default="")
+    tldr = Column(Text, nullable=True)
+    author_name = Column(String(255), nullable=False, default="")
+    author_role = Column(String(255), nullable=True)
+    status = Column(
+        SQLEnum(BlogPostStatus, name="blog_post_status_enum", native_enum=False),
+        default=BlogPostStatus.draft,
+        nullable=False,
+        index=True,
+    )
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    scheduled_at = Column(DateTime(timezone=True), nullable=True)
+    series_name = Column(String(255), nullable=True, index=True)
+    series_order = Column(Integer, nullable=True)
+    read_time_minutes = Column(Integer, nullable=False, default=1)
+    view_count = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    tags = relationship("BlogTag", secondary="blog_post_tags", back_populates="posts")
+
+    def calculate_read_time(self) -> int:
+        """Calculate read time from body word count. ~238 words per minute."""
+        if not self.body:
+            return 1
+        text = re.sub(r"<[^>]+>", "", self.body)
+        word_count = len(text.split())
+        return max(1, math.ceil(word_count / 238))
+
+
+class BlogTag(Base):
+    __tablename__ = "tags"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), unique=True, nullable=False)
+    slug = Column(String(100), unique=True, nullable=False, index=True)
+
+    posts = relationship("BlogPost", secondary="blog_post_tags", back_populates="tags")
+
+
+class BlogPostTag(Base):
+    __tablename__ = "blog_post_tags"
+
+    post_id = Column(Integer, ForeignKey("blog_posts.id", ondelete="CASCADE"), primary_key=True)
+    tag_id = Column(Integer, ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+
+    __table_args__ = (UniqueConstraint("post_id", "tag_id"),)
+
+
+class BlogPostView(Base):
+    __tablename__ = "blog_post_views"
+
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("blog_posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    viewer_hash = Column(String(64), nullable=True)  # SHA256 of IP+UA for dedup, not storing raw IP
+    viewed_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+    post = relationship("BlogPost", backref="views")
+
+
+class BlogPostVersion(Base):
+    __tablename__ = "blog_post_versions"
+
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("blog_posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(500), nullable=False)
+    body = Column(Text, default="")
+    tldr = Column(Text, nullable=True)
+    version_number = Column(Integer, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_by = Column(String(255), nullable=True)
+
+    post = relationship("BlogPost", backref="versions")

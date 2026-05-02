@@ -1,0 +1,133 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class TagResponse(BaseModel):
+    id: int
+    name: str
+    slug: str
+    post_count: int | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class TagBase(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+
+
+class BlogPostBase(BaseModel):
+    title: str = Field(..., min_length=1, max_length=500)
+    slug: str | None = Field(None, max_length=500)
+    body: str = Field(default="")
+    tldr: str | None = None
+    author_name: str = Field(default="", max_length=255)
+    author_role: str | None = Field(None, max_length=255)
+    series_name: str | None = Field(None, max_length=255)
+    series_order: int | None = None
+    tags: list[str] = Field(default_factory=list)
+
+
+class BlogPostCreate(BlogPostBase):
+    status: str = "draft"
+    scheduled_at: datetime | None = None
+
+
+class BlogPostUpdate(BaseModel):
+    title: str | None = Field(None, min_length=1, max_length=500)
+    slug: str | None = Field(None, max_length=500)
+    body: str | None = None
+    tldr: str | None = None
+    author_name: str | None = Field(None, max_length=255)
+    author_role: str | None = Field(None, max_length=255)
+    series_name: str | None = Field(None, max_length=255)
+    series_order: int | None = None
+    tags: list[str] | None = None
+    status: str | None = None
+    scheduled_at: datetime | None = None
+
+
+class BlogPostResponse(BaseModel):
+    id: int
+    title: str
+    slug: str
+    body: str
+    tldr: str | None
+    author_name: str
+    author_role: str | None
+    status: str
+    published_at: datetime | None
+    scheduled_at: datetime | None
+    series_name: str | None
+    series_order: int | None
+    read_time_minutes: int
+    view_count: int = 0
+    created_at: datetime
+    updated_at: datetime | None
+    tags: list[TagResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class BlogPostListItem(BaseModel):
+    id: int
+    title: str
+    slug: str
+    tldr: str | None
+    author_name: str
+    author_role: str | None
+    status: str
+    published_at: datetime | None
+    scheduled_at: datetime | None
+    series_name: str | None
+    read_time_minutes: int
+    view_count: int = 0
+    created_at: datetime
+    tags: list[TagResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class BlogPostListResponse(BaseModel):
+    items: list[BlogPostListItem]
+    total: int
+    page: int
+    per_page: int
+    draft_count: int | None = None
+    published_count: int | None = None
+    scheduled_count: int | None = None
+
+
+class BlogPostVersionResponse(BaseModel):
+    id: int
+    version_number: int
+    title: str
+    body: str
+    tldr: str | None
+    created_at: datetime
+    created_by: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BlogPostVersionListItem(BaseModel):
+    id: int
+    version_number: int
+    title: str
+    created_at: datetime
+    created_by: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BlogAnalyticsResponse(BaseModel):
+    total_views: int
+    total_posts: int
+    published_posts: int
+    views_last_7_days: int
+    views_last_30_days: int
+    top_posts: list[dict]
+    views_by_day: list[dict]

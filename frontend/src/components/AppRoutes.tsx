@@ -17,6 +17,10 @@ const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
 const IndieRoutes = lazy(() => import('../routes/IndieRoutes'))
 const LearnRoutes = lazy(() => import('../routes/LearnRoutes'))
 const SetupWizardPage = lazy(() => import("../pages/SetupWizardPage"))
+const BlogListPage = lazy(() => import("../pages/BlogListPage"))
+const BlogDetailPage = lazy(() => import("../pages/BlogDetailPage"))
+const BlogFormPage = lazy(() => import("../pages/BlogFormPage"))
+const StaffBlogPage = lazy(() => import("../pages/StaffBlogPage"))
 
 function AdminRedirect() {
   const location = useLocation()
@@ -61,6 +65,9 @@ export default function AppRoutes(): React.ReactElement {
             {/* Staff shell: full-bleed, sidebar-owned chrome (no site footer/breadcrumbs/mobile-nav). */}
             <Route element={<Layout staffShell />}>
               <Route path="staff/*" element={<StaffRoutes />} />
+              <Route path="staff/blog" element={<StaffBlogPage />} />
+              <Route path="staff/blog/new" element={<BlogFormPage />} />
+              <Route path="staff/blog/:id/edit" element={<BlogFormPage />} />
               <Route path="admin/*" element={<AdminRedirect />} />
               <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               {publicStaffShellRoutes}
@@ -72,6 +79,11 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />
 
               {catalogRoutes}
+
+              {/* Blog */}
+              <Route path="blog" element={<BlogListPage />} />
+              <Route path="blog/tag/:tagSlug" element={<BlogListPage />} />
+              <Route path="blog/:slug" element={<BlogDetailPage />} />
               {renderGenealogyRoutesFragment()}
               {legalRoutes}
               {publicLayoutRoutes}

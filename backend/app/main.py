@@ -19,6 +19,7 @@ from .middleware.performance_middleware import PerformanceMiddleware
 from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
 from .middleware.caching_headers import CachingHeadersMiddleware
 from .api.v1.registry import register_all_routers
+from fastapi.staticfiles import StaticFiles
 
 # Initialize logging and monitoring
 setup_logging()
@@ -84,6 +85,11 @@ app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 # Router registration — delegated to registry.py (single source of truth)
 # =====================================================================
 register_all_routers(app, debug=settings.debug)
+
+# Serve uploaded media (blog images)
+import os
+os.makedirs("/app/uploads", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
 
 
 @app.on_event("startup")
