@@ -309,6 +309,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   collapsed = false,
   onToggleCollapse,
 }) => {
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
   const location = useLocation()
   const { user } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -508,6 +509,21 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     return labels[effectiveRole] || 'Staff'
   }, [effectiveRole])
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+      if (e.key === 'Escape' && searchQuery) {
+        setSearchQuery('')
+        searchInputRef.current?.blur()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [searchQuery])
+
   const renderItem = (item: MenuItem, showStar = false) => {
     const ItemIcon = item.icon
     const active = isActive(item.path)
@@ -594,10 +610,11 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Find a page..."
+                placeholder="Find a page... (⌘K)"
                 className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
