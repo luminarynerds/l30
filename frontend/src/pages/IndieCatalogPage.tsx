@@ -3,8 +3,8 @@
  * Browse and borrow indie ebooks from local authors
  */
 import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Search,
   BookOpen,
@@ -36,6 +36,7 @@ import {
   getPreorderEbooks,
   generateSlug,
   getDiscoveryPage,
+  getPublicBookDetail,
   type IndieEbookPublic,
   type ContentRating,
 } from '@/api/indie-catalog-api'
@@ -44,6 +45,7 @@ import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
 import ShareButton from '@/components/ShareButton'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 import { t } from '@/i18n'
@@ -83,6 +85,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
   isBorrowing: boolean
 }): React.ReactElement {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const { settings } = useAccessibility()
   const isAvailable = ebook.available_copies > 0
   const ratingInfo = getRatingInfo(ebook.content_rating)
@@ -97,6 +100,8 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               src={ebook.cover_url}
               alt={`Cover of ${ebook.title}`}
               className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = 'none'
               }}
@@ -222,6 +227,14 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
               className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
               aria-label={`View details for ${ebook.title}`}
+              onMouseEnter={() => {
+                const slug = generateSlug(ebook.title, ebook.id)
+                queryClient.prefetchQuery({
+                  queryKey: ['indie-book', slug],
+                  queryFn: () => getPublicBookDetail(slug),
+                  staleTime: 5 * 60 * 1000,
+                })
+              }}
             >
               View Details
             </Link>
@@ -297,10 +310,21 @@ export default function IndieCatalogPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { quietMode } = useNeurodivergentUX()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const { data: discoveryData } = useQuery({
+  // URL-synced filter state (shareable, back-button friendly)
+  const submittedQuery = searchParams.get('q') || ''
+  const selectedGenre = searchParams.get('genre') || ''
+  const selectedRating = (searchParams.get('rating') || '') as ContentRating | ''
+  const page = Number(searchParams.get('page')) || 1
+  const [searchQuery, setSearchQuery] = useState(submittedQuery)
+  const [showFilters, setShowFilters] = useState(!!selectedGenre || !!selectedRating)
+
+  const { data: discoveryData, isLoading: discoveryLoading } = useQuery({
     queryKey: ['indie-discovery'],
     queryFn: getDiscoveryPage,
+    staleTime: 10 * 60 * 1000,
   })
   const featuredBook = discoveryData?.featured?.[0]
   const staffPicks = discoveryData?.staff_picks || []
@@ -309,14 +333,8 @@ export default function IndieCatalogPage(): React.ReactElement {
   const { data: preorderData } = useQuery({
     queryKey: ['indie-preorders'],
     queryFn: getPreorderEbooks,
+    staleTime: 10 * 60 * 1000,
   })
-
-  const [searchQuery, setSearchQuery] = useState('')
-  const [submittedQuery, setSubmittedQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('')
-  const [selectedRating, setSelectedRating] = useState<ContentRating | ''>('')
-  const [showFilters, setShowFilters] = useState(false)
-  const [page, setPage] = useState(1)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, page],
@@ -327,6 +345,8 @@ export default function IndieCatalogPage(): React.ReactElement {
       if (selectedRating) params.content_rating = selectedRating
       return browseIndieCatalog(params)
     },
+    staleTime: 2 * 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 
   const borrowMutation = useMutation({
@@ -363,16 +383,24 @@ export default function IndieCatalogPage(): React.ReactElement {
     },
   })
 
+  const updateParams = (updates: Record<string, string>) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      for (const [k, v] of Object.entries(updates)) {
+        if (v) next.set(k, v)
+        else next.delete(k)
+      }
+      return next
+    }, { replace: true })
+  }
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmittedQuery(searchQuery)
-    setPage(1)
+    updateParams({ q: searchQuery, page: '' })
   }
 
   const handleClearFilters = () => {
-    setSelectedGenre('')
-    setSelectedRating('')
-    setPage(1)
+    updateParams({ genre: '', rating: '', page: '' })
   }
 
   const hasFilters = selectedGenre || selectedRating
@@ -399,28 +427,58 @@ export default function IndieCatalogPage(): React.ReactElement {
         )}
       </div>
 
-      {/* Featured Book Hero */}
-      {featuredBook && (
-        <FeaturedBookHero
-          book={featuredBook}
-          onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
-        />
+      {/* Discovery sections -- hidden in Quiet Mode */}
+      {!quietMode && (
+        discoveryLoading ? (
+          <div className="space-y-8 animate-pulse">
+            {/* Hero skeleton */}
+            <div className="h-64 rounded-xl bg-lsc-cream dark:bg-earth-800" />
+            {/* Staff picks skeleton */}
+            <div>
+              <div className="h-6 w-32 rounded bg-lsc-cream dark:bg-earth-800 mb-4" />
+              <div className="flex gap-4 overflow-hidden">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="w-[200px] flex-shrink-0 rounded-xl bg-lsc-cream dark:bg-earth-800 h-72" />
+                ))}
+              </div>
+            </div>
+            {/* New this week skeleton */}
+            <div>
+              <div className="h-6 w-36 rounded bg-lsc-cream dark:bg-earth-800 mb-4" />
+              <div className="flex gap-4 overflow-hidden">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="w-[180px] flex-shrink-0 rounded-xl bg-lsc-cream dark:bg-earth-800 h-64" />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Featured Book Hero */}
+            {featuredBook && (
+              <FeaturedBookHero
+                book={featuredBook}
+                onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+              />
+            )}
+
+            {/* Staff Picks */}
+            <StaffPicksSection
+              books={staffPicks}
+              onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+            />
+
+            {/* New This Week */}
+            <NewThisWeekSection
+              books={newArrivals}
+              onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+            />
+          </>
+        )
       )}
 
-      {/* Staff Picks */}
-      <StaffPicksSection
-        books={staffPicks}
-        onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
-      />
-
-      {/* New This Week */}
-      <NewThisWeekSection
-        books={newArrivals}
-        onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
-      />
-
-      {/* Coming Soon / Preorders */}
-      {preorderData && preorderData.length > 0 && (
+      {/* Coming Soon / Preorders -- hidden in Quiet Mode */}
+      {!quietMode && preorderData && preorderData.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <CalendarClock className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -444,6 +502,8 @@ export default function IndieCatalogPage(): React.ReactElement {
                         src={preorder.cover_url}
                         alt={`Cover of ${preorder.title}`}
                         className="w-full h-full object-cover"
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none'
                         }}
@@ -496,12 +556,14 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
       )}
 
-      {/* Collector Series Promo */}
-      <div className="bg-gradient-to-br from-earth-900 to-earth-800 rounded-xl overflow-hidden shadow-lg">
+      {/* Collector Series Promo -- hidden in Quiet Mode */}
+      {!quietMode && <div className="bg-gradient-to-br from-earth-900 to-earth-800 rounded-xl overflow-hidden shadow-lg">
         <div className="flex flex-col md:flex-row items-center gap-6 p-6 md:p-8">
           <div className="flex-shrink-0 w-full md:w-auto flex justify-center">
             <img
               src="/images/indie/direct-submission-spell.webp"
+              loading="lazy"
+              decoding="async"
               alt="L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
               className="rounded-lg shadow-lg max-h-72 object-contain"
             />
@@ -526,10 +588,10 @@ export default function IndieCatalogPage(): React.ReactElement {
             </Link>
           </div>
         </div>
-      </div>
+      </div>}
 
-      {/* Become an Author CTA */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Become an Author CTA -- hidden in Quiet Mode */}
+      {!quietMode && <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-lsc-orange/20 rounded-full">
             <User className="w-6 h-6 text-lsc-orange" />
@@ -548,7 +610,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           <ShieldCheck className="w-4 h-4" />
           Join Our Authors
         </Link>
-      </div>
+      </div>}
 
       {/* Search */}
       <form onSubmit={handleSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
@@ -613,10 +675,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               </label>
               <select
                 value={selectedGenre}
-                onChange={(e) => {
-                  setSelectedGenre(e.target.value)
-                  setPage(1)
-                }}
+                onChange={(e) => updateParams({ genre: e.target.value, page: '' })}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
                 <option value="">All Genres</option>
@@ -631,10 +690,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               </label>
               <select
                 value={selectedRating}
-                onChange={(e) => {
-                  setSelectedRating(e.target.value as ContentRating | '')
-                  setPage(1)
-                }}
+                onChange={(e) => updateParams({ rating: e.target.value, page: '' })}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
                 <option value="">All Ratings</option>
@@ -704,7 +760,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           {data.pages > 1 && (
             <div className="flex items-center justify-center gap-2 pt-4">
               <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => updateParams({ page: String(Math.max(1, page - 1)) })}
                 disabled={page === 1}
                 className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
               >
@@ -714,7 +770,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                 Page {page} of {data.pages}
               </span>
               <button
-                onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
+                onClick={() => updateParams({ page: String(Math.min(data.pages, page + 1)) })}
                 disabled={page === data.pages}
                 className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
               >
