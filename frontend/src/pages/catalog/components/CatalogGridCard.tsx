@@ -72,8 +72,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
       to={catalogItemLink(item.id, item.title, source)}
       state={{ fromCatalog: true }}
       className={clsx(
-        'block rounded-xl transition-all duration-150',
-        'hover:-translate-y-0.5 hover:shadow-lg',
+        'block rounded-xl motion-safe:transition-all motion-safe:duration-150',
+        'hover:shadow-lg motion-safe:hover:-translate-y-0.5',
         'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
         'dark:focus:ring-offset-lsc-dark',
         shelfStatus && 'border-t-[3px]',
@@ -96,14 +96,15 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
           <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} />
         )}
 
-        {/* Frosted glass status badge */}
+        {/* Frosted glass status badge — opacity bumped to /95 and amber darkened
+            so white text holds WCAG AA contrast over varied cover images. */}
         <span
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
             'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
-            color === 'green' && 'bg-green-800/85',
-            color === 'amber' && 'bg-amber-700/85',
-            color === 'blue' && 'bg-blue-800/85',
+            color === 'green' && 'bg-green-900/95',
+            color === 'amber' && 'bg-amber-900/95',
+            color === 'blue' && 'bg-blue-900/95',
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />

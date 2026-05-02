@@ -133,7 +133,7 @@ export default memo(function CatalogListCard({
       to={catalogItemLink(item.id, item.title, source)}
       state={{ fromCatalog: true }}
       className={clsx(
-        'block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+        'block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md motion-safe:transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
         'border-l-[3px]',
         shelfBorderClass,
       )}

@@ -1,5 +1,7 @@
-import { X, Filter } from 'lucide-react'
+import { useEffect, type ReactNode } from 'react'
+import { X, Filter, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { FacetValue } from '@/api/domains/catalog/catalog-api'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
@@ -45,6 +47,52 @@ type FilterContentProps = Pick<
 >
 
 // ---------------------------------------------------------------------------
+// CollapsibleSection -- native <details> wrapper for progressive disclosure.
+// Reduces filter wall-of-text for ADHD/autistic users; keeps activeValue cue
+// so collapsed sections still hint when a filter is applied.
+// ---------------------------------------------------------------------------
+
+function CollapsibleSection({
+  title,
+  defaultOpen,
+  hasActive,
+  children,
+}: {
+  title: string
+  defaultOpen: boolean
+  hasActive: boolean
+  children: ReactNode
+}) {
+  return (
+    <details open={defaultOpen || hasActive} className="mb-5 group">
+      <summary
+        className={clsx(
+          'flex items-center justify-between cursor-pointer list-none',
+          'font-serif text-[12px] font-bold uppercase tracking-[0.06em]',
+          'pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded-sm',
+          hasActive
+            ? 'text-lsc-orange'
+            : 'text-lsc-dark/70 dark:text-lsc-cream/60',
+        )}
+      >
+        <span className="flex items-center gap-1.5">
+          {title}
+          {hasActive && (
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-lsc-orange" />
+          )}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="w-4 h-4 motion-safe:transition-transform group-open:rotate-180"
+        />
+      </summary>
+      {children}
+    </details>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // FilterGroup -- renders a single facet group as checkboxes
 // ---------------------------------------------------------------------------
 
@@ -54,18 +102,17 @@ function FilterGroup({
   activeValue,
   formatLabel,
   onSelect,
+  defaultOpen = true,
 }: {
   title: string
   values: FacetValue[]
   activeValue: string | null
   formatLabel: (v: string) => string
   onSelect: (value: string) => void
+  defaultOpen?: boolean
 }) {
   return (
-    <div className="mb-5">
-      <h2 className="font-serif text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
-        {title}
-      </h2>
+    <CollapsibleSection title={title} defaultOpen={defaultOpen} hasActive={!!activeValue}>
       {values.map((facet) => {
         const isActive = activeValue === facet.value
         return (
@@ -88,7 +135,7 @@ function FilterGroup({
           </label>
         )
       })}
-    </div>
+    </CollapsibleSection>
   )
 }
 
@@ -102,18 +149,17 @@ function CheckboxGroup({
   activeValue,
   filterKey,
   onFilterChange,
+  defaultOpen = false,
 }: {
   title: string
   options: ReadonlyArray<{ value: string; label: string }>
   activeValue: string
   filterKey: string
   onFilterChange: (key: string, value: string) => void
+  defaultOpen?: boolean
 }) {
   return (
-    <div className="mb-5">
-      <h2 className="font-serif text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
-        {title}
-      </h2>
+    <CollapsibleSection title={title} defaultOpen={defaultOpen} hasActive={!!activeValue}>
       {options.map((opt) => {
         const isActive = activeValue === opt.value
         return (
@@ -136,7 +182,7 @@ function CheckboxGroup({
           </label>
         )
       })}
-    </div>
+    </CollapsibleSection>
   )
 }
 
@@ -181,11 +227,12 @@ function FilterContent({
 
   return (
     <>
-      {/* Availability radio group */}
-      <div className="mb-5">
-        <h2 className="font-serif text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
-          {t('catalog.filterGroups.availability')}
-        </h2>
+      {/* Availability radio group -- always open: highest-priority filter */}
+      <CollapsibleSection
+        title={t('catalog.filterGroups.availability')}
+        defaultOpen
+        hasActive={availableNowOnly}
+      >
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
             type="radio"
@@ -206,18 +253,19 @@ function FilterContent({
           />
           <span>{t('catalog.filterOptions.availableNow')}</span>
         </label>
-      </div>
+      </CollapsibleSection>
 
-      {/* Format */}
+      {/* Format -- open by default */}
       <FilterGroup
         title={t('catalog.filterGroups.format')}
         values={FORMAT_FACETS}
         activeValue={filters.item_type}
         formatLabel={(v) => FORMAT_LABELS[v] || v}
         onSelect={(v) => onFilterChange('item_type', v)}
+        defaultOpen
       />
 
-      {/* Reading Time */}
+      {/* Reading Time -- collapsed by default (advanced) */}
       <CheckboxGroup
         title={t('catalog.filterGroups.readingTime')}
         options={translatedReadingTime}
@@ -226,7 +274,7 @@ function FilterContent({
         onFilterChange={onFilterChange}
       />
 
-      {/* Access & Sensory */}
+      {/* Access & Sensory -- collapsed by default */}
       <CheckboxGroup
         title={t('catalog.filterGroups.accessSensory')}
         options={translatedAccess}
@@ -235,7 +283,7 @@ function FilterContent({
         onFilterChange={onFilterChange}
       />
 
-      {/* Topic */}
+      {/* Topic -- collapsed by default */}
       <CheckboxGroup
         title={t('catalog.filterGroups.topic')}
         options={translatedTopics}
@@ -244,11 +292,12 @@ function FilterContent({
         onFilterChange={onFilterChange}
       />
 
-      {/* Publication Year */}
-      <div className="mb-5">
-        <h2 className="font-serif text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
-          {t('catalog.filterGroups.publicationYear', 'Publication Year')}
-        </h2>
+      {/* Publication Year -- collapsed by default */}
+      <CollapsibleSection
+        title={t('catalog.filterGroups.publicationYear', 'Publication Year')}
+        defaultOpen={false}
+        hasActive={!!(filters.year_min || filters.year_max)}
+      >
         <div className="flex items-center gap-2">
           <input
             type="number"
@@ -272,7 +321,7 @@ function FilterContent({
             className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
           />
         </div>
-      </div>
+      </CollapsibleSection>
     </>
   )
 }
@@ -322,6 +371,23 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
     onToggleAvailableNow: rest.onToggleAvailableNow,
   }
 
+  // Trap focus inside the mobile drawer while open; restore focus + close on Escape.
+  const drawerRef = useFocusTrap<HTMLDivElement>({
+    isActive: isDrawerOpen,
+    initialFocus: true,
+    restoreFocus: true,
+    onEscape: onDrawerClose,
+  })
+
+  // Lock body scroll while the mobile drawer is open so swipe-to-scroll doesn't
+  // bleed through the overlay (sensory-overload mitigation for vestibular users).
+  useEffect(() => {
+    if (!isDrawerOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [isDrawerOpen])
+
   return (
     <>
       {/* Desktop sidebar -- hidden on mobile */}
@@ -343,11 +409,13 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
 
       {/* Mobile drawer */}
       <div
+        ref={drawerRef}
         className={clsx(
-          'fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-lg transition-transform duration-200 lg:hidden',
+          'fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-lg motion-safe:transition-transform motion-safe:duration-200 lg:hidden',
           isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         role="dialog"
+        aria-modal={isDrawerOpen}
         aria-label={t('catalog.filters')}
         aria-hidden={!isDrawerOpen}
         // @ts-expect-error inert is valid HTML but not in React 18 types
