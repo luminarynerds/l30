@@ -21,6 +21,8 @@ const BlogListPage = lazy(() => import("../pages/BlogListPage"))
 const BlogDetailPage = lazy(() => import("../pages/BlogDetailPage"))
 const BlogFormPage = lazy(() => import("../pages/BlogFormPage"))
 const StaffBlogPage = lazy(() => import("../pages/StaffBlogPage"))
+const FirstBootLanding = lazy(() => import("../pages/FirstBootLanding"))
+const InstallPage = lazy(() => import("../pages/InstallPage"))
 
 function AdminRedirect() {
   const location = useLocation()
@@ -58,6 +60,10 @@ export default function AppRoutes(): React.ReactElement {
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             {publicAuthRoutes}
+
+            {/* First-boot and install: run outside Layout, no auth required */}
+            <Route path="/welcome" element={<FirstBootLanding />} />
+            <Route path="/install" element={<InstallPage />} />
 
             {/* Setup wizard: runs outside Layout, no auth required */}
             <Route path="/setup" element={<SetupWizardPage />} />

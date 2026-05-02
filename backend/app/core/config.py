@@ -279,8 +279,14 @@ class Settings(BaseSettings):
     # CourtListener API (bankruptcy filing data)
     courtlistener_api_token: str = Field(default="", alias="COURTLISTENER_API_TOKEN")
 
+
+    # Distributable packaging
+    l30_version: str = Field(default="0.0.0-dev", alias="L30_VERSION")
+    demo_public: bool = Field(default=False, alias="DEMO_PUBLIC")
+    update_check: bool = Field(default=True, alias="UPDATE_CHECK")
+
     class Config:
-        env_file = ".env"
+        env_file = (".env", "/secrets/.env.generated")
         extra = "ignore"
 
     @model_validator(mode="after")
