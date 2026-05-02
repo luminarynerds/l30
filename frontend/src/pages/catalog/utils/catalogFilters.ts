@@ -1,0 +1,73 @@
+import { FORMAT_LABELS } from './catalogHelpers'
+import { toTitleCaseLabel } from './catalogSearchCopy'
+
+export interface CatalogFilters {
+  item_type: string | null
+  status: string | null
+  year_min: string
+  year_max: string
+  location: string
+  character: string
+  publisher: string
+  reading_time: string
+  access: string
+  topic: string
+}
+
+export const EMPTY_FILTERS: CatalogFilters = {
+  item_type: '',
+  status: '',
+  year_min: '',
+  year_max: '',
+  location: '',
+  character: '',
+  publisher: '',
+  reading_time: '',
+  access: '',
+  topic: '',
+}
+
+export function buildActiveFilterChips(
+  filters: CatalogFilters,
+  showNewArrivals: boolean,
+  showLargePrintOnly: boolean,
+): { key: string; label: string }[] {
+  const chips: { key: string; label: string }[] = []
+  if (filters.item_type) {
+    chips.push({ key: 'item_type', label: `Format: ${FORMAT_LABELS[filters.item_type] || toTitleCaseLabel(filters.item_type)}` })
+  }
+  if (filters.status) {
+    chips.push({ key: 'status', label: `Availability: ${filters.status === 'available' ? 'Available Now' : toTitleCaseLabel(filters.status)}` })
+  }
+  if (filters.year_min) {
+    chips.push({ key: 'year_min', label: `Year From: ${filters.year_min}` })
+  }
+  if (filters.year_max) {
+    chips.push({ key: 'year_max', label: `Year To: ${filters.year_max}` })
+  }
+  if (filters.location) {
+    chips.push({ key: 'location', label: `Location: ${filters.location}` })
+  }
+  if (filters.character) {
+    chips.push({ key: 'character', label: `Character: ${filters.character}` })
+  }
+  if (filters.publisher) {
+    chips.push({ key: 'publisher', label: `Publisher: ${filters.publisher}` })
+  }
+  if (filters.reading_time) {
+    chips.push({ key: 'reading_time', label: `Reading Time: ${toTitleCaseLabel(filters.reading_time)}` })
+  }
+  if (filters.access) {
+    chips.push({ key: 'access', label: `Access: ${toTitleCaseLabel(filters.access)}` })
+  }
+  if (filters.topic) {
+    chips.push({ key: 'topic', label: `Topic: ${toTitleCaseLabel(filters.topic)}` })
+  }
+  if (showNewArrivals) {
+    chips.push({ key: 'new', label: 'New Arrivals' })
+  }
+  if (showLargePrintOnly) {
+    chips.push({ key: 'large_print', label: 'Large Print' })
+  }
+  return chips
+}
