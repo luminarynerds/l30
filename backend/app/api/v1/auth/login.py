@@ -607,7 +607,7 @@ async def request_magic_link(
             try:
                 await send_magic_link_email(user.email, token, user.first_name)
             except Exception as e:
-                logger.warning(f"Failed to send magic link email to {user.email}: {e}")
+                logger.warning(f"Failed to send magic link email for user_id={user.id}: {e}")
     else:
         log_security_event(
             "MAGIC_LINK_INVALID_EMAIL",

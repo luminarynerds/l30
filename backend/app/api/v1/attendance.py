@@ -135,7 +135,7 @@ async def create_session(
             notes=data.notes,
         )
         await db.commit()
-        logger.info(f"Attendance session created: {session.id} by {current_user.email}")
+        logger.info(f"Attendance session created: {session.id} by user_id={current_user.id}")
         return _session_to_response(session)
     except Exception as e:
         await db.rollback()
@@ -233,7 +233,7 @@ async def close_session(
     try:
         session = await AttendanceService.close_session(db, session_id, current_user.id)
         await db.commit()
-        logger.info(f"Attendance session {session_id} closed by {current_user.email}")
+        logger.info(f"Attendance session {session_id} closed by user_id={current_user.id}")
         return _session_to_response(session)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -251,7 +251,7 @@ async def finalize_session(
     try:
         session = await AttendanceService.finalize_session(db, session_id)
         await db.commit()
-        logger.info(f"Attendance session {session_id} finalized by {current_user.email}")
+        logger.info(f"Attendance session {session_id} finalized by user_id={current_user.id}")
         return _session_to_response(session)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

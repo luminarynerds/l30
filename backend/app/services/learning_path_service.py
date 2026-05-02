@@ -39,7 +39,7 @@ class LearningPathService:
         await db.commit()
         await db.refresh(path)
 
-        logger.info(f"Learning path created: {path.title} by {created_by.email}")
+        logger.info(f"Learning path created: {path.title} by user_id={created_by.id}")
         return path
 
     @staticmethod

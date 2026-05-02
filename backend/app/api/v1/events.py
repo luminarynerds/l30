@@ -1082,21 +1082,21 @@ async def moderate_review(
         review.moderated_by = current_user.email
         review.moderated_at = now
         review.moderation_reason = action.reason
-        logger.info(f"Review {review_id} approved by {current_user.email}")
+        logger.info(f"Review {review_id} approved by user_id={current_user.id}")
 
     elif action_lower == "reject":
         review.moderation_status = ReviewModerationStatus.REJECTED.value
         review.moderated_by = current_user.email
         review.moderated_at = now
         review.moderation_reason = action.reason
-        logger.info(f"Review {review_id} rejected by {current_user.email}: {action.reason}")
+        logger.info(f"Review {review_id} rejected by user_id={current_user.id}: {action.reason}")
 
     elif action_lower == "remove":
         review.is_removed = 1
         review.removed_by = current_user.email
         review.removed_at = now
         review.removal_reason = action.reason
-        logger.warning(f"Review {review_id} removed by {current_user.email}: {action.reason}")
+        logger.warning(f"Review {review_id} removed by user_id={current_user.id}: {action.reason}")
 
     else:
         raise HTTPException(
@@ -1142,7 +1142,7 @@ async def edit_review_by_staff(
     await db.commit()
     await db.refresh(review)
 
-    logger.info(f"Review {review_id} edited by {current_user.email}")
+    logger.info(f"Review {review_id} edited by user_id={current_user.id}")
 
     return EventReviewDetailResponse.model_validate(review)
 
@@ -1163,7 +1163,7 @@ async def delete_review_by_staff(
     await db.delete(review)
     await db.commit()
 
-    logger.warning(f"Review {review_id} permanently deleted by {current_user.email}")
+    logger.warning(f"Review {review_id} permanently deleted by user_id={current_user.id}")
 
     return {"message": "Review deleted successfully"}
 

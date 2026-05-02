@@ -67,7 +67,7 @@ class CivicApiService:
         if cached is not None:
             results, cached_at = cached
             if datetime.now(timezone.utc) - cached_at < _CACHE_TTL:
-                logger.debug("Rep lookup cache hit for: %s", address)
+                logger.debug("Rep lookup cache hit")
                 return results, False
 
         # Step 1: geocode address via Census Bureau
@@ -163,7 +163,7 @@ class CivicApiService:
 
         # Fallback: Nominatim -> Census coordinate geocoder
         if geos is None:
-            logger.info("Address geocoder miss, trying Nominatim fallback for '%s'", address)
+            logger.info("Address geocoder miss, trying Nominatim fallback")
             geos = await CivicApiService._nominatim_fallback(address)
 
         if geos is None:
@@ -186,7 +186,7 @@ class CivicApiService:
                 response.raise_for_status()
                 data = response.json()
         except Exception as exc:
-            logger.error("Census address geocoder error for '%s': %s", address, exc)
+            logger.error("Census address geocoder error: %s", exc)
             return None
 
         matches = data.get("result", {}).get("addressMatches", [])
@@ -224,11 +224,11 @@ class CivicApiService:
                 response.raise_for_status()
                 results = response.json()
         except Exception as exc:
-            logger.error("Nominatim error for '%s': %s", address, exc)
+            logger.error("Nominatim error: %s", exc)
             return None
 
         if not results:
-            logger.warning("Nominatim: no results for '%s'", address)
+            logger.warning("Nominatim: no results for address lookup")
             return None
 
         lat = results[0].get("lat")

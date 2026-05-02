@@ -70,7 +70,7 @@ async def forgot_password(
         try:
             await send_password_reset_email(user.email, reset_token, user.first_name)
         except Exception as e:
-            logger.warning(f"Failed to send password reset email to {user.email}: {e}")
+            logger.warning(f"Failed to send password reset email for user_id={user.id}: {e}")
     else:
         # Log different types of failed reset attempts
         if user and not user.email_verified:
@@ -342,7 +342,7 @@ async def resend_verification(
         try:
             await send_verification_email(user.email, verification_token, user.first_name)
         except Exception as e:
-            logger.warning(f"Failed to resend verification email to {user.email}: {e}")
+            logger.warning(f"Failed to resend verification email for user_id={user.id}: {e}")
 
     return MessageResponse(
         message="If an unverified account exists, a verification email has been sent."

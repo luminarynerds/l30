@@ -89,7 +89,7 @@ class BaseNotificationService:
                 html_content=html_body,
             )
             if not success:
-                logger.error(f"Failed to send {notification_type} to {recipient_email}")
+                logger.error(f"Failed to send {notification_type}")
             return None
 
     async def send_templated(
@@ -128,9 +128,9 @@ class BaseNotificationService:
                 categories=categories,
             )
             if success:
-                logger.info(f"Sent {notification_type.value} to {recipient_email}")
+                logger.info(f"Sent {notification_type.value}")
             else:
-                logger.error(f"Failed to send {notification_type.value} to {recipient_email}")
+                logger.error(f"Failed to send {notification_type.value}")
             return success
 
     async def queue_notification(

@@ -254,6 +254,6 @@ async def send_request_notification(
     try:
         from ..core.email import send_email
         await send_email(to_email=email, subject=subject, html_body=body)
-        logger.info(f"Sent {notification_type} notification for request {request.id} to {email}")
+        logger.info(f"Sent {notification_type} notification for request {request.id}")
     except Exception:
         logger.exception(f"Failed to send {notification_type} notification for request {request.id}")
