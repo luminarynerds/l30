@@ -295,7 +295,7 @@ class UnifiedSearchService:
                     continue
 
                 dedup_key = item.isbn or hashlib.md5(
-                    f"{item.title}:{item.author or ""}".lower().encode()
+                    f"{item.title}:{item.author or ''}".lower().encode()
                 ).hexdigest()
 
                 results.append(UnifiedSearchResult(
