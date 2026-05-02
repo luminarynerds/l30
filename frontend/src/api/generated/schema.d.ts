@@ -458,86 +458,6 @@ export interface paths {
         patch: operations["update_ui_mode_api_v1_auth_me_ui_mode_patch"];
         trace?: never;
     };
-    "/api/v1/auth/oauth/{provider}/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Oauth Login
-         * @description Get the authorization URL for the given provider.
-         */
-        get: operations["oauth_login_api_v1_auth_oauth__provider__login_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/oauth/{provider}/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Oauth Callback
-         * @description Handle OAuth callback from provider.
-         */
-        get: operations["oauth_callback_api_v1_auth_oauth__provider__callback_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/oauth/{provider}/link": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Oauth Link
-         * @description Get authorization URL to link a provider to the current user's account.
-         */
-        post: operations["oauth_link_api_v1_auth_oauth__provider__link_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/oauth/{provider}/unlink": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Oauth Unlink
-         * @description Unlink a provider from the current user's account.
-         */
-        post: operations["oauth_unlink_api_v1_auth_oauth__provider__unlink_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/staff/upgrade-card/{patron_id}": {
         parameters: {
             query?: never;
@@ -1410,6 +1330,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/special/random": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Random Item
+         * @description Get a random catalog item, optionally filtered by type and status.
+         */
+        get: operations["get_random_item_api_v1_catalog_special_random_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/special/new-arrivals": {
         parameters: {
             query?: never;
@@ -1419,7 +1359,8 @@ export interface paths {
         };
         /**
          * Get New Arrivals
-         * @description Get items added in the last N days, sorted by newest first
+         * @description Get items cataloged in the last N days, sorted by newest first.
+         *     Falls back to 30 days if fewer than 3 items found.
          */
         get: operations["get_new_arrivals_api_v1_catalog_special_new_arrivals_get"];
         put?: never;
@@ -2223,7 +2164,7 @@ export interface paths {
         };
         /**
          * Staff List Catalog Items
-         * @description List catalog items with staff access. Alias for the search endpoint.
+         * @description List catalog items with staff access. Uses FTS when search query provided.
          */
         get: operations["staff_list_catalog_items_api_v1_staff_catalog_items_get"];
         put?: never;
@@ -2252,6 +2193,26 @@ export interface paths {
          * @description Create a new catalog item (staff only).
          */
         post: operations["staff_create_catalog_item_api_v1_staff_catalog_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog Stats
+         * @description Aggregate counts for the cataloging workflow dashboard.
+         */
+        get: operations["get_catalog_stats_api_v1_staff_catalog_stats_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2468,6 +2429,66 @@ export interface paths {
          *     Does NOT auto-save — returns generated content for review.
          */
         post: operations["bulk_ai_enrich_api_v1_staff_catalog_bulk_ai_enrich_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/{item_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recommendations
+         * @description Get curated and algorithmic recommendations for a catalog item.
+         */
+        get: operations["get_recommendations_api_v1_catalog__item_id__recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog/{item_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Curate Recommendation
+         * @description Pin, suppress, or remove a recommendation for a catalog item.
+         */
+        post: operations["curate_recommendation_api_v1_staff_catalog__item_id__recommendations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog/{item_id}/recommendations/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Recommendations
+         * @description Reorder pinned recommendations for a catalog item.
+         */
+        put: operations["reorder_recommendations_api_v1_staff_catalog__item_id__recommendations_reorder_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4115,6 +4136,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/circulation/daily-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Daily Details
+         * @description Get detailed checkout/return list for a single day.
+         */
+        get: operations["get_daily_details_api_v1_reports_circulation_daily_details_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/circulation/overdue": {
         parameters: {
             query?: never;
@@ -4322,6 +4363,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/analytics/circulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Circulation Stats
+         * @description Get circulation analytics with trends.
+         */
+        get: operations["get_circulation_stats_api_v1_reports_analytics_circulation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/analytics/collection-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Collection Health
+         * @description Get collection health analytics.
+         */
+        get: operations["get_collection_health_api_v1_reports_analytics_collection_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/analytics/patron-engagement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Engagement
+         * @description Get patron engagement analytics.
+         */
+        get: operations["get_patron_engagement_api_v1_reports_analytics_patron_engagement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/analytics/reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Reading Stats
+         * @description Get reading analytics.
+         */
+        get: operations["get_reading_stats_api_v1_reports_analytics_reading_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/analytics/fines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fine Stats
+         * @description Get fine analytics.
+         */
+        get: operations["get_fine_stats_api_v1_reports_analytics_fines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Analytics Dashboard
+         * @description Get unified analytics dashboard (all stats combined).
+         */
+        get: operations["get_analytics_dashboard_api_v1_reports_analytics_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patron-requests/libraries/search": {
         parameters: {
             query?: never;
@@ -4482,6 +4643,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ebooks/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Genre List
+         * @description Aggregate genre counts from MetisLib catalog (indie ebooks only).
+         */
+        get: operations["get_genre_list_api_v1_ebooks_genres_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ebooks/staff-picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Staff Picks Ebooks
+         * @description Get staff-picked ebooks from the 'Staff Picks' collection.
+         */
+        get: operations["get_staff_picks_ebooks_api_v1_ebooks_staff_picks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ebooks/me/checkouts": {
         parameters: {
             query?: never;
@@ -4573,7 +4774,7 @@ export interface paths {
         put?: never;
         /**
          * Overflow Purchase
-         * @description Create a Stripe Checkout Session for an overflow ebook purchase.
+         * @description Overflow purchases have been removed.
          */
         post: operations["overflow_purchase_api_v1_ebooks__ebook_id__buy_post"];
         delete?: never;
@@ -4593,7 +4794,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel Overflow Purchase
-         * @description Cancel a pending overflow purchase session.
+         * @description Overflow purchase cancellation has been removed.
          */
         post: operations["cancel_overflow_purchase_api_v1_ebooks__ebook_id__buy_cancel_post"];
         delete?: never;
@@ -4642,7 +4843,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/webhooks/stripe/overflow": {
+    "/api/v1/indie/lending/borrows/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Active Borrows
+         * @description Get patron's active indie ebook borrows.
+         */
+        get: operations["get_active_borrows_api_v1_indie_lending_borrows_active_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/borrow": {
         parameters: {
             query?: never;
             header?: never;
@@ -4652,17 +4873,57 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Stripe Overflow Webhook
-         * @description Stripe webhook endpoint for overflow purchase events.
+         * Borrow Ebook
+         * @description Borrow an indie ebook.
          */
-        post: operations["stripe_overflow_webhook_api_v1_webhooks_stripe_overflow_post"];
+        post: operations["borrow_ebook_api_v1_indie_lending_borrow_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/seo/indie/author/{slug}": {
+    "/api/v1/indie/lending/borrows/{borrow_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return Ebook
+         * @description Return a borrowed indie ebook with optional rating.
+         */
+        post: operations["return_ebook_api_v1_indie_lending_borrows__borrow_id__return_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/waitlist/{ebook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join Waitlist
+         * @description Join waitlist for an indie ebook.
+         */
+        post: operations["join_waitlist_api_v1_indie_lending_waitlist__ebook_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/download/{access_token}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4670,11 +4931,430 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Seo Author Profile
-         * @description Return index.html with author-specific meta tags for crawlers.
+         * Download Ebook
+         * @description Download a borrowed indie ebook. Redirects to MetisLib download URL.
          */
-        get: operations["seo_author_profile_api_v1_seo_indie_author__slug__get"];
+        get: operations["download_ebook_api_v1_indie_lending_download__access_token__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/ebooks/{ebook_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ebook Reviews
+         * @description Get public reviews for an ebook.
+         */
+        get: operations["get_ebook_reviews_api_v1_indie_lending_ebooks__ebook_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/borrows/by-ebook/{ebook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get User Borrow For Ebook
+         * @description Get the user's most recent borrow for a given ebook (for review eligibility).
+         */
+        get: operations["get_user_borrow_for_ebook_api_v1_indie_lending_borrows_by_ebook__ebook_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/borrows/{borrow_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Review
+         * @description Submit or update a review on a returned borrow.
+         */
+        post: operations["submit_review_api_v1_indie_lending_borrows__borrow_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/borrows/{borrow_id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew Borrow
+         * @description Renew an active borrow for another 21 days (max 1 renewal, blocked if waitlist exists).
+         */
+        post: operations["renew_borrow_api_v1_indie_lending_borrows__borrow_id__renew_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/borrows/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Borrow History
+         * @description Get patron's past borrows (returned/expired) with metadata.
+         */
+        get: operations["get_borrow_history_api_v1_indie_lending_borrows_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indie/lending/for-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get For You Feed
+         * @description Personalized recommendations based on borrow history genres.
+         */
+        get: operations["get_for_you_feed_api_v1_indie_lending_for_you_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Posts
+         * @description List published blog posts, newest first.
+         */
+        get: operations["list_posts_api_v1_blog_posts_get"];
+        put?: never;
+        /**
+         * Create Post
+         * @description Create a new blog post (staff only).
+         */
+        post: operations["create_post_api_v1_blog_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tags
+         * @description List all tags with published post counts.
+         */
+        get: operations["list_tags_api_v1_blog_tags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/series/{series_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Series
+         * @description Get all published posts in a series, ordered.
+         */
+        get: operations["get_series_api_v1_blog_series__series_name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Feed
+         * @description Atom XML feed of 20 most recent published posts.
+         */
+        get: operations["get_feed_api_v1_blog_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Analytics
+         * @description Get blog analytics for staff dashboard.
+         */
+        get: operations["get_analytics_api_v1_blog_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Posts Admin
+         * @description List all posts including drafts (staff only).
+         */
+        get: operations["list_posts_admin_api_v1_blog_posts_admin_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/admin/{post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Post
+         * @description Get a single post by ID (including drafts) for staff editing.
+         */
+        get: operations["get_admin_post_api_v1_blog_posts_admin__post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Post
+         * @description Get a single published post by slug.
+         */
+        get: operations["get_post_api_v1_blog_posts__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{slug}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Related Posts
+         * @description Get 3-5 published posts with the most tag overlap.
+         */
+        get: operations["get_related_posts_api_v1_blog_posts__slug__related_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Post
+         * @description Update a blog post (staff only).
+         */
+        put: operations["update_post_api_v1_blog_posts__post_id__put"];
+        post?: never;
+        /**
+         * Delete Post
+         * @description Delete a blog post (staff only).
+         */
+        delete: operations["delete_post_api_v1_blog_posts__post_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish Post
+         * @description Publish a draft post (staff only).
+         */
+        put: operations["publish_post_api_v1_blog_posts__post_id__publish_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Unpublish Post
+         * @description Unpublish a post back to draft (staff only).
+         */
+        put: operations["unpublish_post_api_v1_blog_posts__post_id__unpublish_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_v1_blog_posts__post_id__versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}/versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["get_version_api_v1_blog_posts__post_id__versions__version_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/posts/{post_id}/versions/{version_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Restore Version */
+        put: operations["restore_version_api_v1_blog_posts__post_id__versions__version_id__restore_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4694,26 +5374,6 @@ export interface paths {
          * @description Return index.html with ebook-specific meta tags for crawlers.
          */
         get: operations["seo_ebook_detail_api_v1_seo_ebooks__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/seo/indie/book/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Seo Book Detail
-         * @description Return index.html with indie book-specific meta tags for crawlers.
-         */
-        get: operations["seo_book_detail_api_v1_seo_indie_book__slug__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6028,6 +6688,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/board/meetings/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meetings Ical Feed
+         * @description iCal feed of upcoming board meetings (next 6 months).
+         */
+        get: operations["meetings_ical_feed_api_v1_board_meetings_calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/feed.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meetings Rss Feed
+         * @description RSS feed of board meetings (last 3 months + next 3 months).
+         */
+        get: operations["meetings_rss_feed_api_v1_board_meetings_feed_xml_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/board/meetings/{meeting_id}": {
         parameters: {
             query?: never;
@@ -6161,71 +6861,7 @@ export interface paths {
          */
         get: operations["get_meeting_attendance_api_v1_board_meetings__meeting_id__attendance_get"];
         put?: never;
-        /**
-         * Add Attendance Record
-         * @description Add an attendance record for a meeting (staff/admin).
-         */
-        post: operations["add_attendance_record_api_v1_board_meetings__meeting_id__attendance_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check In Attendee
-         * @description Check in an attendee (staff/admin).
-         */
-        post: operations["check_in_attendee_api_v1_board_meetings__meeting_id__attendance__attendance_id__checkin_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check Out Attendee
-         * @description Check out an attendee (staff/admin).
-         */
-        post: operations["check_out_attendee_api_v1_board_meetings__meeting_id__attendance__attendance_id__checkout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/board/meetings/{meeting_id}/attendance/{attendance_id}/absent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark Absent
-         * @description Mark an attendee as absent (staff/admin).
-         */
-        post: operations["mark_absent_api_v1_board_meetings__meeting_id__attendance__attendance_id__absent_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6609,6 +7245,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/board/meetings/{meeting_id}/attendance/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Rsvp
+         * @description Submit or update RSVP for a meeting.
+         */
+        post: operations["submit_rsvp_api_v1_board_meetings__meeting_id__attendance_rsvp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/{meeting_id}/attendance/rsvps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meeting Rsvps
+         * @description Get all RSVPs for a meeting (staff+).
+         */
+        get: operations["get_meeting_rsvps_api_v1_board_meetings__meeting_id__attendance_rsvps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/board/meetings/{meeting_id}/action-items": {
         parameters: {
             query?: never;
@@ -6825,6 +7501,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/board/motions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List All Motions
+         * @description List all motions across all meetings.
+         */
+        get: operations["list_all_motions_api_v1_board_motions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/motions/{motion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Motion
+         * @description Get a single motion by ID.
+         */
+        get: operations["get_motion_api_v1_board_motions__motion_id__get"];
+        /**
+         * Update Motion
+         * @description Update motion details (staff/admin). Only before vote is called.
+         */
+        put: operations["update_motion_api_v1_board_motions__motion_id__put"];
+        post?: never;
+        /**
+         * Delete Motion
+         * @description Delete a motion (admin only). Only pending/draft motions can be deleted.
+         */
+        delete: operations["delete_motion_api_v1_board_motions__motion_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/board/meetings/{meeting_id}/motions": {
         parameters: {
             query?: never;
@@ -6984,30 +7708,6 @@ export interface paths {
          */
         post: operations["withdraw_motion_api_v1_board_motions__motion_id__withdraw_post"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/board/motions/{motion_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Motion
-         * @description Update motion details (staff/admin). Only before vote is called.
-         */
-        put: operations["update_motion_api_v1_board_motions__motion_id__put"];
-        post?: never;
-        /**
-         * Delete Motion
-         * @description Delete a motion (admin only). Only pending/draft motions can be deleted.
-         */
-        delete: operations["delete_motion_api_v1_board_motions__motion_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7189,6 +7889,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/board/committees/with-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Committees With Members
+         * @description Get all committees with their members eagerly loaded (single query).
+         */
+        get: operations["get_committees_with_members_api_v1_board_committees_with_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/board/committees/{committee_id}": {
         parameters: {
             query?: never;
@@ -7335,6 +8055,318 @@ export interface paths {
         get: operations["get_committee_documents_api_v1_board_committees__committee_id__documents_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/{meeting_id}/comment-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meeting Comment Periods
+         * @description List comment periods for a meeting (public).
+         */
+        get: operations["get_meeting_comment_periods_api_v1_board_meetings__meeting_id__comment_periods_get"];
+        put?: never;
+        /**
+         * Create Comment Period
+         * @description Create a comment period for a meeting.
+         */
+        post: operations["create_comment_period_api_v1_board_meetings__meeting_id__comment_periods_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/comment-periods/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Active Comment Periods
+         * @description List all currently-open comment periods across all meetings (public).
+         */
+        get: operations["get_active_comment_periods_api_v1_board_comment_periods_active_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/{meeting_id}/public-comments/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Public Comment
+         * @description Submit a public comment for a meeting (public endpoint).
+         */
+        post: operations["submit_public_comment_api_v1_board_meetings__meeting_id__public_comments_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/{meeting_id}/public-comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Meeting Comments
+         * @description List all public comments for a meeting (staff/admin).
+         */
+        get: operations["list_meeting_comments_api_v1_board_meetings__meeting_id__public_comments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pending Comments
+         * @description Get all pending comments across meetings (staff/admin).
+         */
+        get: operations["list_pending_comments_api_v1_board_public_comments_pending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}/moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moderate Comment
+         * @description Approve or reject a pending public comment.
+         */
+        post: operations["moderate_comment_api_v1_board_public_comments__comment_id__moderate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}/read-into-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Comment Into Record
+         * @description Mark a comment as read into the meeting record.
+         */
+        post: operations["read_comment_into_record_api_v1_board_public_comments__comment_id__read_into_record_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}/staff-response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Staff Response
+         * @description Attach an official staff response to a public comment.
+         */
+        post: operations["add_staff_response_api_v1_board_public_comments__comment_id__staff_response_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Comment
+         * @description Update editable fields on a public comment (staff/admin).
+         */
+        put: operations["update_comment_api_v1_board_public_comments__comment_id__put"];
+        post?: never;
+        /**
+         * Delete Comment
+         * @description Delete a public comment (admin only).
+         */
+        delete: operations["delete_comment_api_v1_board_public_comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/meetings/{meeting_id}/public-comments/register-speaker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register Speaker
+         * @description Register an in-person or virtual speaker for public comment.
+         */
+        post: operations["register_speaker_api_v1_board_meetings__meeting_id__public_comments_register_speaker_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}/start-speaking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Speaking
+         * @description Mark a speaker's actual start time.
+         */
+        post: operations["start_speaking_api_v1_board_public_comments__comment_id__start_speaking_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public-comments/{comment_id}/stop-speaking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Speaking
+         * @description Mark a speaker's actual end time and compute duration.
+         */
+        post: operations["stop_speaking_api_v1_board_public_comments__comment_id__stop_speaking_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/comment-periods/{period_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Comment Period
+         * @description Update a comment period (staff/admin).
+         */
+        put: operations["update_comment_period_api_v1_board_comment_periods__period_id__put"];
+        post?: never;
+        /**
+         * Delete Comment Period
+         * @description Delete a comment period (admin only).
+         */
+        delete: operations["delete_comment_period_api_v1_board_comment_periods__period_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/comment-periods/{period_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Comment Period
+         * @description Mark actual start time of a comment period during meeting.
+         */
+        post: operations["start_comment_period_api_v1_board_comment_periods__period_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/comment-periods/{period_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End Comment Period
+         * @description Mark actual end time of a comment period during meeting.
+         */
+        post: operations["end_comment_period_api_v1_board_comment_periods__period_id__end_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10953,69 +11985,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/authors/register": {
+    "/api/v1/community-resources": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Registration Info
-         * @description Get indie author registration information and status.
-         *
-         *     Returns registration requirements and current user's author status.
-         */
-        get: operations["get_registration_info_api_v1_indie_authors_register_get"];
-        put?: never;
-        /**
-         * Register As Author
-         * @description Register current user as an indie author.
-         *     Requires accepting the author agreement.
-         */
-        post: operations["register_as_author_api_v1_indie_authors_register_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/authors/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Author Profile
-         * @description Get current user's author profile.
-         */
-        get: operations["get_my_author_profile_api_v1_indie_authors_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update My Author Profile
-         * @description Update current user's author profile.
-         */
-        patch: operations["update_my_author_profile_api_v1_indie_authors_me_patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/authors/me/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Dashboard
-         * @description Get dashboard statistics for the author.
-         */
-        get: operations["get_author_dashboard_api_v1_indie_authors_me_dashboard_get"];
+        /** Get Community Resources */
+        get: operations["get_community_resources_api_v1_community_resources_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11024,295 +12002,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/catalog": {
+    "/api/v1/admin/community-resources": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Browse Indie Catalog
-         * @description Browse the indie ebook catalog.
-         */
-        get: operations["browse_indie_catalog_api_v1_indie_catalog_get"];
+        /** List Resources */
+        get: operations["list_resources_api_v1_admin_community_resources_get"];
         put?: never;
-        post?: never;
+        /** Create Resource */
+        post: operations["create_resource_api_v1_admin_community_resources_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/catalog/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Catalog Ebook
-         * @description Get details of a specific ebook in the catalog.
-         */
-        get: operations["get_catalog_ebook_api_v1_indie_catalog__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/authors/{author_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Profile
-         * @description Get indie author profile with stats
-         */
-        get: operations["get_author_profile_api_v1_indie_authors__author_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/catalog/{ebook_id}/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook Recommendations
-         * @description Get recommendations for a specific ebook.
-         *
-         *     Returns similar books based on collaborative filtering (what other readers borrowed)
-         *     with a genre-based fallback for newer books with less data.
-         */
-        get: operations["get_ebook_recommendations_api_v1_indie_catalog__ebook_id__recommendations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/trending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Trending Indie Books
-         * @description Get trending indie books based on recent borrows and ratings
-         */
-        get: operations["get_trending_indie_books_api_v1_indie_trending_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/cache/metrics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Cache Metrics
-         * @description Get cache hit/miss metrics for recommendations and trending services.
-         *
-         *     This endpoint is useful for monitoring cache effectiveness.
-         *     Note: This endpoint always uses local services (no MetisLib path).
-         *     Requires staff authentication.
-         */
-        get: operations["get_cache_metrics_api_v1_indie_cache_metrics_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/patron-type": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Patron Type
-         * @description Return the current user's patron type for the indie action panel.
-         *     Anonymous visitors get 'anonymous'; authenticated users without a
-         *     patron_type set get 'authenticated_visitor'.
-         */
-        get: operations["get_patron_type_api_v1_indie_patron_type_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebook/{ebook_id}/buy-now-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Buy Now Status
-         * @description Return buy-now eligibility and demand level for a specific ebook.
-         */
-        get: operations["get_buy_now_status_api_v1_indie_ebook__ebook_id__buy_now_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/borrow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Borrow Info
-         * @description Get information about borrowing ebooks from the indie catalog.
-         */
-        get: operations["get_borrow_info_api_v1_indie_lending_borrow_get"];
-        put?: never;
-        /**
-         * Borrow Ebook
-         * @description Borrow an ebook from the indie catalog.
-         *
-         *     Accepts either ``ebook_id`` (direct indie ebook PK) **or**
-         *     ``catalog_item_id`` (the general-catalog PK linked to an indie ebook).
-         *     At least one must be provided.
-         */
-        post: operations["borrow_ebook_api_v1_indie_lending_borrow_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/borrows/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Active Borrows
-         * @description Get user's active ebook borrows.
-         */
-        get: operations["get_active_borrows_api_v1_indie_lending_borrows_active_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/borrows/{borrow_id}/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Return Ebook
-         * @description Return a borrowed ebook.
-         */
-        post: operations["return_ebook_api_v1_indie_lending_borrows__borrow_id__return_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/waitlist/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Join Waitlist
-         * @description Join waitlist for an ebook that's fully borrowed.
-         */
-        post: operations["join_waitlist_api_v1_indie_lending_waitlist__ebook_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/download/{access_token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Download Ebook
-         * @description Download borrowed ebook file.
-         *
-         *     Supports HTTP 206 Partial Content for resumable downloads:
-         *     - Use Range header to request specific byte ranges
-         *     - Example: Range: bytes=0-1023 (first 1KB)
-         *     - Example: Range: bytes=1024- (from 1KB to end)
-         *
-         *     Returns:
-         *     - 200 OK: Full file content (no Range header)
-         *     - 206 Partial Content: Requested byte range(s)
-         *     - 304 Not Modified: If ETag matches (cache hit)
-         *     - 416 Range Not Satisfiable: Invalid range requested
-         */
-        get: operations["download_ebook_api_v1_indie_lending_download__access_token__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lending/borrows/{borrow_id}/review": {
+    "/api/v1/admin/community-resources/{link_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -11322,17 +12030,15 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Review
-         * @description Delete a review from a borrow (author within 24h or staff always).
-         */
-        delete: operations["delete_review_api_v1_indie_lending_borrows__borrow_id__review_delete"];
+        /** Delete Resource */
+        delete: operations["delete_resource_api_v1_admin_community_resources__link_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Resource */
+        patch: operations["update_resource_api_v1_admin_community_resources__link_id__patch"];
         trace?: never;
     };
-    "/api/v1/indie/lending/borrows/{borrow_id}/review/restore": {
+    "/api/v1/admin/community-resources/discover": {
         parameters: {
             query?: never;
             header?: never;
@@ -11341,18 +12047,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Restore Review
-         * @description Restore a deleted review (staff only).
-         */
-        post: operations["restore_review_api_v1_indie_lending_borrows__borrow_id__review_restore_post"];
+        /** Discover Resources */
+        post: operations["discover_resources_api_v1_admin_community_resources_discover_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/watermark/trace": {
+    "/api/v1/admin/community-resources/discover/save": {
         parameters: {
             query?: never;
             header?: never;
@@ -11361,1796 +12064,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Trace Watermark
-         * @description Upload a suspect EPUB or PDF. Extracts the embedded watermark and returns
-         *     the associated patron (hashed), library, borrow ID, and timestamp.
-         *
-         *     Admin only.
-         */
-        post: operations["trace_watermark_api_v1_indie_watermark_trace_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Pod Config
-         * @description Create POD config for a title (author only).
-         */
-        post: operations["create_pod_config_api_v1_indie_pod_config_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/config/{config_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Pod Config
-         * @description Update POD config (author only).
-         */
-        put: operations["update_pod_config_api_v1_indie_pod_config__config_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/config/{config_id}/cover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Pod Cover
-         * @description Upload full-wrap cover file for a POD title.
-         */
-        post: operations["upload_pod_cover_api_v1_indie_pod_config__config_id__cover_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/config/{config_id}/cost-estimate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Cost Estimate
-         * @description Get print cost estimate from Lulu.
-         */
-        get: operations["get_cost_estimate_api_v1_indie_pod_config__config_id__cost_estimate_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/config/{config_id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Publish To Lulu
-         * @description Create Lulu printable and enable ordering.
-         */
-        post: operations["publish_to_lulu_api_v1_indie_pod_config__config_id__publish_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/my-titles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Author Pod Titles
-         * @description List author's POD-enabled titles.
-         */
-        get: operations["list_author_pod_titles_api_v1_indie_pod_my_titles_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/book/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pod Availability
-         * @description Get POD availability and price for a title.
-         */
-        get: operations["get_pod_availability_api_v1_indie_pod_book__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/book/{ebook_id}/shipping-estimate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Calculate Shipping
-         * @description Calculate shipping for an address.
-         */
-        post: operations["calculate_shipping_api_v1_indie_pod_book__ebook_id__shipping_estimate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Pod Order
-         * @description Create a POD order and return order details for Stripe checkout.
-         */
-        post: operations["create_pod_order_api_v1_indie_pod_order_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Patron Orders
-         * @description List patron's POD orders.
-         */
-        get: operations["list_patron_orders_api_v1_indie_pod_orders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/orders/{order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Order Detail
-         * @description Get order detail with tracking info.
-         */
-        get: operations["get_order_detail_api_v1_indie_pod_orders__order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/webhooks/lulu": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Lulu Webhook
-         * @description Handle Lulu status update webhooks.
-         */
-        post: operations["lulu_webhook_api_v1_indie_pod_webhooks_lulu_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/webhooks/stripe-pod": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stripe Pod Webhook
-         * @description Handle Stripe payment confirmation for POD orders.
-         */
-        post: operations["stripe_pod_webhook_api_v1_indie_pod_webhooks_stripe_pod_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/admin/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Admin List Orders
-         * @description List all POD orders (admin only).
-         */
-        get: operations["admin_list_orders_api_v1_indie_pod_admin_orders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/pod/admin/revenue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Admin Revenue Report
-         * @description POD revenue dashboard (admin only).
-         */
-        get: operations["admin_revenue_report_api_v1_indie_pod_admin_revenue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Takedown Notice
-         * @description Submit a DMCA takedown notice (public, no login required).
-         */
-        post: operations["submit_takedown_notice_api_v1_indie_dmca_notices_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/staff/notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Pending Notices
-         * @description List DMCA notices for staff review.
-         */
-        get: operations["list_pending_notices_api_v1_indie_dmca_staff_notices_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/staff/notices/{notice_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Notice Detail
-         * @description Get full notice detail with audit trail.
-         */
-        get: operations["get_notice_detail_api_v1_indie_dmca_staff_notices__notice_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/staff/notices/{notice_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Review Notice
-         * @description Approve or reject a DMCA notice.
-         */
-        post: operations["review_notice_api_v1_indie_dmca_staff_notices__notice_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/notices/{notice_id}/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Audit Trail
-         * @description Get audit trail for a DMCA notice.
-         */
-        get: operations["get_audit_trail_api_v1_indie_dmca_notices__notice_id__audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/counter-notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * File Counter Notice
-         * @description Author files a counter-notice per § 512(g).
-         */
-        post: operations["file_counter_notice_api_v1_indie_dmca_counter_notices_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/staff/notices/{notice_id}/restore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Restore Content
-         * @description Restore content after counter-notice waiting period (staff only).
-         */
-        post: operations["restore_content_api_v1_indie_dmca_staff_notices__notice_id__restore_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/dmca/authors/{author_id}/strikes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Strikes
-         * @description Get DMCA strikes for an author (staff or the author themselves).
-         */
-        get: operations["get_author_strikes_api_v1_indie_dmca_authors__author_id__strikes_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/my-level": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Level
-         * @description Get current author's verification level and requirements.
-         */
-        get: operations["get_my_level_api_v1_indie_verification_my_level_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/evidence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Evidence
-         * @description Submit identity evidence (URL-based: social profile or publication link).
-         */
-        post: operations["submit_evidence_api_v1_indie_verification_evidence_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/evidence/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Evidence File
-         * @description Upload government ID as identity evidence (encrypted at rest).
-         */
-        post: operations["upload_evidence_file_api_v1_indie_verification_evidence_upload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/my-evidence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List My Evidence
-         * @description List author's submitted evidence.
-         */
-        get: operations["list_my_evidence_api_v1_indie_verification_my_evidence_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/staff/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Staff Evidence Queue
-         * @description List pending identity evidence for staff review.
-         */
-        get: operations["staff_evidence_queue_api_v1_indie_verification_staff_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/verification/staff/evidence/{evidence_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Review Evidence
-         * @description Staff reviews identity evidence.
-         */
-        post: operations["review_evidence_api_v1_indie_verification_staff_evidence__evidence_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/downloads/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Download Stats
-         * @description System-wide download stats (staff only).
-         */
-        get: operations["get_download_stats_api_v1_indie_downloads_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/downloads/stats/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook Download Stats
-         * @description Per-ebook download stats (staff only).
-         */
-        get: operations["get_ebook_download_stats_api_v1_indie_downloads_stats__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/downloads/anomalies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Anomalies
-         * @description List open download anomalies (staff only).
-         */
-        get: operations["list_anomalies_api_v1_indie_downloads_anomalies_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/downloads/anomalies/{anomaly_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Review Anomaly
-         * @description Review a download anomaly (staff only).
-         */
-        post: operations["review_anomaly_api_v1_indie_downloads_anomalies__anomaly_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/accessibility/{ebook_id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Accessibility Report
-         * @description Get accessibility report for an ebook (author or staff).
-         */
-        get: operations["get_accessibility_report_api_v1_indie_accessibility__ebook_id__report_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/accessibility/{ebook_id}/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Accessibility Summary
-         * @description Get brief accessibility summary (public).
-         */
-        get: operations["get_accessibility_summary_api_v1_indie_accessibility__ebook_id__summary_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/accessibility/{ebook_id}/recheck": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Recheck Accessibility
-         * @description Re-run accessibility check (staff only).
-         */
-        post: operations["recheck_accessibility_api_v1_indie_accessibility__ebook_id__recheck_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/accessibility/{ebook_id}/override": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Override Accessibility Score
-         * @description Staff override of accessibility score with notes.
-         */
-        post: operations["override_accessibility_score_api_v1_indie_accessibility__ebook_id__override_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/author-lists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Staff Author Lists
-         * @description List all staff author lists (staff only).
-         */
-        get: operations["list_staff_author_lists_api_v1_indie_staff_author_lists_get"];
-        put?: never;
-        /**
-         * Create Staff Author List
-         * @description Create a new author list.
-         */
-        post: operations["create_staff_author_list_api_v1_indie_staff_author_lists_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/author-lists/{list_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Staff Author List
-         * @description Get a staff author list with its authors (staff only).
-         */
-        get: operations["get_staff_author_list_api_v1_indie_staff_author_lists__list_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Staff Author List
-         * @description Delete a staff author list.
-         */
-        delete: operations["delete_staff_author_list_api_v1_indie_staff_author_lists__list_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Staff Author List
-         * @description Update a staff author list.
-         */
-        patch: operations["update_staff_author_list_api_v1_indie_staff_author_lists__list_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/staff/author-lists/{list_id}/authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Author To List
-         * @description Add an author to a list.
-         */
-        post: operations["add_author_to_list_api_v1_indie_staff_author_lists__list_id__authors_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/author-lists/{list_id}/authors/{author_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Author From List
-         * @description Remove an author from a list.
-         */
-        delete: operations["remove_author_from_list_api_v1_indie_staff_author_lists__list_id__authors__author_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-lists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Public Author Lists
-         * @description Get all active author lists with their authors (public, for browse page).
-         */
-        get: operations["get_public_author_lists_api_v1_indie_author_lists_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/settings/public": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Public Platform Settings
-         * @description Public endpoint — returns settings safe for frontend consumption.
-         */
-        get: operations["get_public_platform_settings_api_v1_indie_settings_public_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/settings/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get All Platform Settings
-         * @description Staff-only — returns all settings including internal ones.
-         */
-        get: operations["get_all_platform_settings_api_v1_indie_settings_all_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Platform Settings
-         * @description Staff-only — bulk update settings.
-         */
-        put: operations["update_platform_settings_api_v1_indie_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/follows/{author_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Follow Author
-         * @description Follow an indie author.
-         */
-        post: operations["follow_author_api_v1_indie_follows__author_id__post"];
-        /**
-         * Unfollow Author
-         * @description Unfollow an indie author.
-         */
-        delete: operations["unfollow_author_api_v1_indie_follows__author_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/follows/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Followed Authors
-         * @description List all authors the current patron follows.
-         */
-        get: operations["list_followed_authors_api_v1_indie_follows__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/follows/{author_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check Follow Status
-         * @description Check if the current patron follows a given author.
-         */
-        get: operations["check_follow_status_api_v1_indie_follows__author_id__status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/follows/{author_id}/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Follower Count
-         * @description Public follower count for an author.
-         */
-        get: operations["get_follower_count_api_v1_indie_follows__author_id__count_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/favorites/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Favorite Ebook
-         * @description Favorite an indie ebook.
-         */
-        post: operations["favorite_ebook_api_v1_indie_favorites__ebook_id__post"];
-        /**
-         * Unfavorite Ebook
-         * @description Remove an ebook from favorites.
-         */
-        delete: operations["unfavorite_ebook_api_v1_indie_favorites__ebook_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/favorites/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Favorites
-         * @description List the current patron's favorited ebooks (paginated).
-         */
-        get: operations["list_favorites_api_v1_indie_favorites__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/favorites/{ebook_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check Favorite Status
-         * @description Check if the current patron has favorited a given ebook.
-         */
-        get: operations["check_favorite_status_api_v1_indie_favorites__ebook_id__status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/favorites/{ebook_id}/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Favorite Count
-         * @description Public favorite count for an ebook.
-         */
-        get: operations["get_favorite_count_api_v1_indie_favorites__ebook_id__count_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List My Reading Lists
-         * @description List all reading lists owned by the current patron.
-         */
-        get: operations["list_my_reading_lists_api_v1_indie_reading_lists__get"];
-        put?: never;
-        /**
-         * Create Reading List
-         * @description Create a new reading list.
-         */
-        post: operations["create_reading_list_api_v1_indie_reading_lists__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists/{list_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Indie List
-         * @description Get an indie reading list with all items.
-         *
-         *     Only the list owner can view their lists. Public lists can be viewed via
-         *     the separate public browsing endpoint (not implemented here).
-         */
-        get: operations["get_indie_list_api_v1_indie_reading_lists__list_id__get"];
-        /**
-         * Update Reading List
-         * @description Update a reading list's name, description, or public status.
-         */
-        put: operations["update_reading_list_api_v1_indie_reading_lists__list_id__put"];
-        post?: never;
-        /**
-         * Delete Indie List
-         * @description Delete an indie reading list.
-         *
-         *     This will also delete all items in the list (cascade delete).
-         *     Only the list owner can delete their lists.
-         */
-        delete: operations["delete_indie_list_api_v1_indie_reading_lists__list_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Indie List
-         * @description Update an indie reading list.
-         *
-         *     Allows updating title, description, and privacy status (is_public).
-         *     Only the list owner can update their lists.
-         *
-         *     Privacy changes are logged in the audit trail for compliance.
-         */
-        patch: operations["update_indie_list_api_v1_indie_reading_lists__list_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists/{list_id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add To Indie List
-         * @description Add an indie ebook to a reading list.
-         *
-         *     The ebook must exist and the list must belong to the current user.
-         */
-        post: operations["add_to_indie_list_api_v1_indie_reading_lists__list_id__items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists/{list_id}/items/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove From Indie List
-         * @description Remove an indie ebook from a reading list.
-         *
-         *     Only the list owner can remove items from their lists.
-         */
-        delete: operations["remove_from_indie_list_api_v1_indie_reading_lists__list_id__items__ebook_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists/{list_id}/items/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder List Items
-         * @description Bulk update sort_order for items in a reading list.
-         */
-        put: operations["reorder_list_items_api_v1_indie_reading_lists__list_id__items_reorder_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/lists/{share_token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Shared List
-         * @description Get a publicly shared reading list by its share token (no auth required).
-         */
-        get: operations["get_shared_list_api_v1_indie_lists__share_token__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Update
-         * @description Create an update draft.
-         */
-        post: operations["create_update_api_v1_indie_updates__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List My Updates
-         * @description List the current author's updates (drafts + published).
-         */
-        get: operations["list_my_updates_api_v1_indie_updates_mine_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/{update_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Edit Update
-         * @description Edit an update (must be draft or rejected, verify ownership).
-         */
-        put: operations["edit_update_api_v1_indie_updates__update_id__put"];
-        post?: never;
-        /**
-         * Delete Update
-         * @description Delete an update (verify ownership).
-         */
-        delete: operations["delete_update_api_v1_indie_updates__update_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/{update_id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Publish Update
-         * @description Publish an update. Trust-level determines if it's auto-approved.
-         */
-        post: operations["publish_update_api_v1_indie_updates__update_id__publish_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/feed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Update Feed
-         * @description Feed of published, approved updates from authors the patron follows.
-         */
-        get: operations["get_update_feed_api_v1_indie_updates_feed_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/{update_id}/react": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * React To Update
-         * @description Add a reaction to an update.
-         */
-        post: operations["react_to_update_api_v1_indie_updates__update_id__react_post"];
-        /**
-         * Unreact To Update
-         * @description Remove a reaction from an update.
-         */
-        delete: operations["unreact_to_update_api_v1_indie_updates__update_id__react_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/author/{author_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Updates Public
-         * @description Published updates for an author (public, for author profile page).
-         */
-        get: operations["get_author_updates_public_api_v1_indie_updates_author__author_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/recent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Recent Updates
-         * @description Recent published updates across all authors (for Happening Now).
-         */
-        get: operations["get_recent_updates_api_v1_indie_updates_recent_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pending Updates
-         * @description Staff approval queue: updates submitted but not yet approved.
-         */
-        get: operations["get_pending_updates_api_v1_indie_updates_pending_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/{update_id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Approve Update
-         * @description Staff approves a pending update.
-         */
-        post: operations["approve_update_api_v1_indie_updates__update_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/{update_id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reject Update
-         * @description Staff rejects a pending update with a note.
-         */
-        post: operations["reject_update_api_v1_indie_updates__update_id__reject_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Update Types
-         * @description List all update types (including inactive).
-         */
-        get: operations["list_update_types_api_v1_indie_updates_types_get"];
-        put?: never;
-        /**
-         * Create Update Type
-         * @description Create a new update type.
-         */
-        post: operations["create_update_type_api_v1_indie_updates_types_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/updates/types/{type_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Edit Update Type
-         * @description Edit an update type.
-         */
-        put: operations["edit_update_type_api_v1_indie_updates_types__type_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/borrows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Borrows
-         * @description Borrow timeseries for the current author.
-         */
-        get: operations["get_borrows_api_v1_indie_author_analytics_borrows_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/followers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Followers
-         * @description Follower timeseries for the current author.
-         */
-        get: operations["get_followers_api_v1_indie_author_analytics_followers_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/top-books": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Top Books
-         * @description Top books for the current author.
-         */
-        get: operations["get_top_books_api_v1_indie_author_analytics_top_books_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/engagement": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Engagement
-         * @description Engagement summary for the current author.
-         */
-        get: operations["get_engagement_api_v1_indie_author_analytics_engagement_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/earnings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Earnings
-         * @description Earnings timeseries for the current author.
-         */
-        get: operations["get_earnings_api_v1_indie_author_analytics_earnings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author-analytics/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Events
-         * @description Event performance for the current author.
-         */
-        get: operations["get_events_api_v1_indie_author_analytics_events_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/editorial/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Published Features
-         * @description List published editorial features (public, paginated, filter by type).
-         */
-        get: operations["list_published_features_api_v1_indie_editorial__get"];
-        put?: never;
-        /**
-         * Create Feature
-         * @description Create a new editorial feature (staff).
-         */
-        post: operations["create_feature_api_v1_indie_editorial__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/editorial/{feature_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Feature Detail
-         * @description Get a single editorial feature detail (public).
-         */
-        get: operations["get_feature_detail_api_v1_indie_editorial__feature_id__get"];
-        /**
-         * Update Feature
-         * @description Update an editorial feature (staff).
-         */
-        put: operations["update_feature_api_v1_indie_editorial__feature_id__put"];
-        post?: never;
-        /**
-         * Delete Feature
-         * @description Delete an editorial feature (staff).
-         */
-        delete: operations["delete_feature_api_v1_indie_editorial__feature_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/editorial/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder Features
-         * @description Bulk update display_priority for editorial features (staff).
-         */
-        put: operations["reorder_features_api_v1_indie_editorial_reorder_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/editorial/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Feature Types
-         * @description List all editorial feature types (staff).
-         */
-        get: operations["list_feature_types_api_v1_indie_editorial_types_get"];
-        put?: never;
-        /**
-         * Create Feature Type
-         * @description Create a new editorial feature type (staff).
-         */
-        post: operations["create_feature_type_api_v1_indie_editorial_types_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/editorial/types/{type_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Feature Type
-         * @description Update an editorial feature type (staff).
-         */
-        put: operations["update_feature_type_api_v1_indie_editorial_types__type_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/discovery-feed/for-you": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get For You Feed
-         * @description Personalized feed. Auth optional:
-         *     - Authenticated patron with follows: personalized content
-         *     - Anonymous / new patron: falls back to staff-curated content
-         */
-        get: operations["get_for_you_feed_api_v1_indie_discovery_feed_for_you_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/discovery-feed/happening-now": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Happening Now
-         * @description Aggregated live activity for the Happening Now section.
-         *     Cached in Redis for 60s if available; falls back to direct query.
-         */
-        get: operations["happening_now_api_v1_indie_discovery_feed_happening_now_get"];
-        put?: never;
-        post?: never;
+        /** Save Discovered Resources */
+        post: operations["save_discovered_resources_api_v1_admin_community_resources_discover_save_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13592,6 +12507,162 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reading-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List All Reading Lists
+         * @description List all reading lists with owner info and item counts.
+         */
+        get: operations["list_all_reading_lists_api_v1_admin_reading_lists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reading-lists/{list_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Reading List
+         * @description Delete any reading list.
+         */
+        delete: operations["delete_reading_list_api_v1_admin_reading_lists__list_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Reading List
+         * @description Update any reading list (name, description, visibility).
+         */
+        patch: operations["update_reading_list_api_v1_admin_reading_lists__list_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/curated-shelves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shelves Public
+         * @description Get active curated shelves with their catalog items.
+         */
+        get: operations["list_shelves_public_api_v1_curated_shelves_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curated-shelves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shelves Admin
+         * @description List all shelves with item counts (staff only).
+         */
+        get: operations["list_shelves_admin_api_v1_admin_curated_shelves_get"];
+        put?: never;
+        /**
+         * Create Shelf
+         * @description Create a new curated shelf.
+         */
+        post: operations["create_shelf_api_v1_admin_curated_shelves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curated-shelves/{shelf_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Shelf
+         * @description Delete a curated shelf and its items.
+         */
+        delete: operations["delete_shelf_api_v1_admin_curated_shelves__shelf_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Shelf
+         * @description Update shelf title, active status, or sort order.
+         */
+        patch: operations["update_shelf_api_v1_admin_curated_shelves__shelf_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/curated-shelves/{shelf_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shelf Items
+         * @description Get items in a shelf with catalog details.
+         */
+        get: operations["get_shelf_items_api_v1_admin_curated_shelves__shelf_id__items_get"];
+        put?: never;
+        /**
+         * Add Shelf Item
+         * @description Add a catalog item to a shelf.
+         */
+        post: operations["add_shelf_item_api_v1_admin_curated_shelves__shelf_id__items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curated-shelves/{shelf_id}/items/{catalog_item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Shelf Item
+         * @description Remove an item from a shelf.
+         */
+        delete: operations["remove_shelf_item_api_v1_admin_curated_shelves__shelf_id__items__catalog_item_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -24525,593 +23596,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/admin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Indie Admin Overview
-         * @description Indie admin dashboard overview.
-         */
-        get: operations["indie_admin_overview_api_v1_indie_admin_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/tax-reporting/annual-summary/{year}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Annual Tax Summary
-         * @description Get annual tax reporting summary for all authors.
-         *     Includes list of authors requiring 1099-NEC forms.
-         */
-        get: operations["get_annual_tax_summary_api_v1_indie_admin_tax_reporting_annual_summary__year__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/tax-reporting/1099-data/{author_id}/{year}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get 1099 Nec Data
-         * @description Get 1099-NEC form data for a specific author.
-         *     Returns data structured for PDF generation or filing.
-         */
-        get: operations["get_1099_nec_data_api_v1_indie_admin_tax_reporting_1099_data__author_id___year__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/tax-reporting/export-csv/{year}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export 1099 Csv
-         * @description Export all 1099-NEC data as CSV for bulk filing.
-         *     Includes all authors with earnings >= $600 for the tax year.
-         */
-        get: operations["export_1099_csv_api_v1_indie_admin_tax_reporting_export_csv__year__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/analytics/author/{author_id}/trending-books": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Trending Books
-         * @description Get trending books for an author (most checkouts in recent period).
-         */
-        get: operations["get_trending_books_api_v1_indie_admin_analytics_author__author_id__trending_books_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/analytics/author/{author_id}/earnings-projection": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Earnings Projection
-         * @description Get projected earnings for an author based on historical trend.
-         *     Uses simple linear regression on recent months.
-         */
-        get: operations["get_earnings_projection_api_v1_indie_admin_analytics_author__author_id__earnings_projection_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/analytics/benchmarks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Program Benchmarks
-         * @description Get benchmarking data for the entire indie royalty program.
-         *     Shows top performers, average metrics, growth trends.
-         */
-        get: operations["get_program_benchmarks_api_v1_indie_admin_analytics_benchmarks_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/reports/all-authors-earnings/{year}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export All Authors Earnings
-         * @description Export earnings data for all authors in a given year.
-         *     CSV format for accounting/import into other systems.
-         */
-        get: operations["export_all_authors_earnings_api_v1_indie_admin_reports_all_authors_earnings__year__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Dashboard
-         * @description Get comprehensive author dashboard with all earnings and settings data.
-         *     Single endpoint for frontend dashboard UI.
-         */
-        get: operations["get_author_dashboard_api_v1_indie_author_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Payout Settings
-         * @description Get author's payout settings and preferences.
-         */
-        get: operations["get_payout_settings_api_v1_indie_author_settings_get"];
-        put?: never;
-        /**
-         * Update Payout Settings
-         * @description Update author's payout settings and preferences.
-         */
-        post: operations["update_payout_settings_api_v1_indie_author_settings_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Payout History
-         * @description Get author's payout history with detailed transaction info.
-         */
-        get: operations["get_payout_history_api_v1_indie_author_payouts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/payouts/{payout_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Payout Detail
-         * @description Get details of a specific payout transaction.
-         */
-        get: operations["get_payout_detail_api_v1_indie_author_payouts__payout_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/earnings/monthly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Monthly Earnings Report
-         * @description Get detailed monthly earnings report.
-         *     Returns breakdown by ebook, checkout count, and trending data.
-         */
-        get: operations["get_monthly_earnings_report_api_v1_indie_author_earnings_monthly_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/earnings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Earnings
-         * @description Get author earnings summary for the earnings dashboard.
-         */
-        get: operations["get_author_earnings_api_v1_indie_author_earnings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/earnings/by-ebook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Earnings By Ebook
-         * @description Get per-ebook earnings breakdown.
-         */
-        get: operations["get_earnings_by_ebook_api_v1_indie_author_earnings_by_ebook_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/author/earnings/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Earnings Transactions
-         * @description Get paginated royalty transaction history.
-         */
-        get: operations["get_earnings_transactions_api_v1_indie_author_earnings_transactions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/tax/verify-tax-id": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Verify Tax Id
-         * @description Verify and record author's tax ID.
-         *
-         *     SECURITY NOTE: Never log or transmit plain tax ID. Only hashed values stored.
-         *
-         *     Requires:
-         *     - SSN for US individuals
-         *     - EIN for US businesses
-         *     - ITIN for non-resident aliens
-         *     - Foreign ID for international authors
-         */
-        post: operations["verify_tax_id_api_v1_indie_tax_verify_tax_id_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/tax/sign-w9": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sign W9 Form
-         * @description Record W-9 form signing for tax compliance.
-         *
-         *     W-9 is required for US individuals and businesses receiving payments.
-         *     Valid for 3 years from signing date.
-         */
-        post: operations["sign_w9_form_api_v1_indie_tax_sign_w9_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/tax/compliance-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Compliance Status
-         * @description Get current tax compliance status for the author.
-         *
-         *     Returns:
-         *     - Tax ID verification status
-         *     - W-9 form status
-         *     - Backup withholding requirements
-         *     - 1099-NEC threshold status
-         */
-        get: operations["get_compliance_status_api_v1_indie_tax_compliance_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/tax/1099-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get 1099 Status
-         * @description Get 1099-NEC reporting status for specified tax year.
-         */
-        get: operations["get_1099_status_api_v1_indie_tax_1099_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/1099-report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Generate 1099 Report
-         * @description Generate 1099-NEC report for all authors exceeding $600 threshold.
-         *
-         *     Admin only - requires STAFF role.
-         */
-        get: operations["generate_1099_report_api_v1_indie_admin_1099_report_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/backup-withholding/enable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Enable Backup Withholding
-         * @description Manually enable backup withholding for an author (admin).
-         */
-        post: operations["enable_backup_withholding_api_v1_indie_admin_backup_withholding_enable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/backup-withholding/disable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Disable Backup Withholding
-         * @description Manually disable backup withholding for an author (admin).
-         */
-        post: operations["disable_backup_withholding_api_v1_indie_admin_backup_withholding_disable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}/preorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Preorder Entry
-         * @description Create a catalog item for an indie ebook so holds can accumulate.
-         *
-         *     This puts the book "on the shelf" as an on-order item with a cover image.
-         *     Patrons can place holds before the ebook is approved/available.
-         *     The hold count signals demand and helps prioritize review.
-         *
-         *     Optionally generates a MARC record for ILS import.
-         */
-        post: operations["create_preorder_entry_api_v1_indie_staff_ebooks__ebook_id__preorder_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Preorder Entry
-         * @description Update an existing preorder entry (cover image, release date, MARC).
-         */
-        patch: operations["update_preorder_entry_api_v1_indie_staff_ebooks__ebook_id__preorder_patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/{ebook_id}/preorder/hold": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Place Preorder Hold
-         * @description Place a hold on a preorder indie ebook.
-         *
-         *     The hold is placed on the linked catalog item so it integrates with
-         *     the standard hold queue. When the ebook is approved and available,
-         *     holds are fulfilled in queue order.
-         */
-        post: operations["place_preorder_hold_api_v1_indie_ebooks__ebook_id__preorder_hold_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/preorders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Preorder Ebooks
-         * @description List indie ebooks available for preorder holds.
-         *     Shows upcoming titles with cover images and current hold counts.
-         */
-        get: operations["list_preorder_ebooks_api_v1_indie_preorders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/preorders/interest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Preorder Interest
-         * @description Get preorder ebooks ranked by hold count (demand).
-         *     Helps staff prioritize which submissions to review first.
-         */
-        get: operations["get_preorder_interest_api_v1_indie_staff_preorders_interest_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/learning-platform/milestones": {
         parameters: {
             query?: never;
@@ -30299,6 +28783,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/volunteers/program/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Volunteer Program Overview
+         * @description Get volunteer program overview stats for staff dashboard.
+         */
+        get: operations["get_volunteer_program_overview_api_v1_volunteers_program_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Volunteers
+         * @description List all volunteers with user info for staff roster view.
+         */
+        get: operations["list_active_volunteers_api_v1_volunteers_roster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teen-volunteers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Teen Volunteers
+         * @description List all teen volunteers with user names.
+         */
+        get: operations["list_teen_volunteers_api_v1_teen_volunteers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teen-volunteers/{volunteer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Teen Volunteer
+         * @description Get a single teen volunteer.
+         */
+        get: operations["get_teen_volunteer_api_v1_teen_volunteers__volunteer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teen-volunteers/{volunteer_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Teen Volunteer
+         * @description Approve a pending teen volunteer.
+         */
+        post: operations["approve_teen_volunteer_api_v1_teen_volunteers__volunteer_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teen-volunteers/advisory-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Advisory Board
+         * @description List teen advisory board members.
+         */
+        get: operations["list_advisory_board_api_v1_teen_volunteers_advisory_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/walk-in/rooms/available": {
         parameters: {
             query?: never;
@@ -30458,448 +29062,6 @@ export interface paths {
         get: operations["get_entrance_display_endpoint_api_v1_walk_in_entrance_display_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/analytics/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Analytics Dashboard */
-        get: operations["get_analytics_dashboard_api_v1_indie_admin_analytics_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Audit Logs */
-        get: operations["list_audit_logs_api_v1_indie_admin_audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Authors */
-        get: operations["list_authors_api_v1_indie_admin_authors_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/authors/{author_id}/ebooks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Author Ebooks
-         * @description List all ebooks for a specific author (staff use).
-         */
-        get: operations["list_author_ebooks_api_v1_indie_admin_authors__author_id__ebooks_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/authors/{author_id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify Author */
-        post: operations["verify_author_api_v1_indie_admin_authors__author_id__verify_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/authors/{author_id}/suspend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Suspend Author */
-        post: operations["suspend_author_api_v1_indie_admin_authors__author_id__suspend_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/authors/{author_id}/reinstate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reinstate Author */
-        post: operations["reinstate_author_api_v1_indie_admin_authors__author_id__reinstate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/content/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Content Stats */
-        get: operations["get_content_stats_api_v1_indie_admin_content_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/content": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Content */
-        get: operations["list_content_api_v1_indie_admin_content_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/content/{ebook_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Review Content */
-        post: operations["review_content_api_v1_indie_admin_content__ebook_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/content/{ebook_id}/metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Ebook Metadata
-         * @description Update genre and/or subject tags on an indie ebook.
-         */
-        patch: operations["update_ebook_metadata_api_v1_indie_admin_content__ebook_id__metadata_patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Financial Stats */
-        get: operations["get_financial_stats_api_v1_indie_admin_financials_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/payout-queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Payout Queue */
-        get: operations["get_payout_queue_api_v1_indie_admin_financials_payout_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Transactions */
-        get: operations["list_transactions_api_v1_indie_admin_financials_transactions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/export/csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Transactions Csv
-         * @description Export royalty transactions as CSV.
-         */
-        get: operations["export_transactions_csv_api_v1_indie_admin_financials_export_csv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/export/summary-csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Author Summary Csv
-         * @description Export author financial summary as CSV.
-         */
-        get: operations["export_author_summary_csv_api_v1_indie_admin_financials_export_summary_csv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/financials/export/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Financial Report
-         * @description Generate printable HTML financial report.
-         */
-        get: operations["export_financial_report_api_v1_indie_admin_financials_export_pdf_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Platform Settings */
-        get: operations["get_platform_settings_api_v1_indie_admin_settings_get"];
-        /** Update Platform Settings */
-        put: operations["update_platform_settings_api_v1_indie_admin_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/procurement/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Browse Available
-         * @description Browse indie titles available for purchase.
-         */
-        get: operations["browse_available_api_v1_indie_procurement_catalog_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/procurement/purchase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Purchase Copies
-         * @description Purchase copies of an indie ebook. Creates order and auto-confirms.
-         */
-        post: operations["purchase_copies_api_v1_indie_procurement_purchase_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/procurement/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Purchase History
-         * @description Get library's purchase history from MetisLib.
-         */
-        get: operations["purchase_history_api_v1_indie_procurement_history_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/curation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Curation Dashboard
-         * @description Get current curation state: featured books, staff picks, and all approved ebooks.
-         */
-        get: operations["get_curation_dashboard_api_v1_indie_admin_curation_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/curation/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Curation
-         * @description Toggle featured/staff-pick status for an ebook.
-         */
-        put: operations["update_curation_api_v1_indie_admin_curation__ebook_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/admin/curation/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Update Curation
-         * @description Bulk update curation flags for multiple ebooks.
-         */
-        post: operations["bulk_update_curation_api_v1_indie_admin_curation_bulk_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -37568,6 +35730,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/community-outcomes/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dashboard
+         * @description All 6 community outcome categories for a date range. Staff only.
+         */
+        get: operations["get_dashboard_api_v1_community_outcomes_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community-outcomes/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trends
+         * @description Monthly trend data for a single category. Staff only.
+         */
+        get: operations["get_trends_api_v1_community_outcomes_trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community-outcomes/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description Lightweight YTD summary. Staff only.
+         */
+        get: operations["get_summary_api_v1_community_outcomes_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/workflows": {
         parameters: {
             query?: never;
@@ -40057,6 +38279,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/computers/staff/floor-view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff Floor View
+         * @description Get all computers with their current session info for staff floor view.
+         */
+        get: operations["staff_floor_view_api_v1_computers_staff_floor_view_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/computers/staff/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff List Reservations
+         * @description List all reservations for staff (not just current user's).
+         */
+        get: operations["staff_list_reservations_api_v1_computers_staff_reservations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/computers/staff/guest-passes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff List Guest Passes
+         * @description List all guest passes for staff.
+         */
+        get: operations["staff_list_guest_passes_api_v1_computers_staff_guest_passes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/computers/{computer_id}": {
         parameters: {
             query?: never;
@@ -40091,6 +38373,118 @@ export interface paths {
         get: operations["check_computer_availability_api_v1_computers__computer_id__availability_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/computers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Computers
+         * @description List all computers for admin management (includes inactive).
+         */
+        get: operations["list_computers_api_v1_admin_computers_get"];
+        put?: never;
+        /**
+         * Create Computer
+         * @description Create a new computer in inventory.
+         */
+        post: operations["create_computer_api_v1_admin_computers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/computers/{computer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Computer
+         * @description Soft-delete a computer by marking it inactive.
+         */
+        delete: operations["delete_computer_api_v1_admin_computers__computer_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Computer
+         * @description Update a computer's details.
+         */
+        patch: operations["update_computer_api_v1_admin_computers__computer_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/computers/{computer_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Computer Status
+         * @description Quick status update for a computer.
+         */
+        patch: operations["update_computer_status_api_v1_admin_computers__computer_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/data-export/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Export Manifest
+         * @description Preview what a full export of the caller's library system will contain.
+         */
+        get: operations["get_export_manifest_api_v1_admin_data_export_manifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-export/library-system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Library System
+         * @description Generate a JSON export of the caller's library system metadata.
+         *
+         *     Scaffold: returns the system record, regions, branches, and a manifest.
+         *     Heavy sections (items, patrons, circulation) are exposed via follow-up
+         *     streaming endpoints (to be added).
+         */
+        post: operations["export_library_system_api_v1_admin_data_export_library_system_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -40150,7 +38544,7 @@ export interface paths {
         };
         /**
          * Get My Card
-         * @description Get the current user's active ebook access card.
+         * @description Get the current user's active ebook access card, or null if none.
          */
         get: operations["get_my_card_api_v1_ebook_access_cards_my_card_get"];
         put?: never;
@@ -42705,6 +41099,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/school-partnerships/ambassador-certifications/{school_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ambassador Certifications
+         * @description List reading ambassador certifications for a school. Staff only.
+         */
+        get: operations["list_ambassador_certifications_api_v1_school_partnerships_ambassador_certifications__school_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/ambassador-certifications/{cert_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Ambassador Certificate
+         * @description Download a reading ambassador certificate as PDF. Staff only.
+         */
+        get: operations["download_ambassador_certificate_api_v1_school_partnerships_ambassador_certifications__cert_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/ambassador-certifications/{cert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Ambassador Certification
+         * @description Update a reading ambassador certification. Staff only.
+         */
+        put: operations["update_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__put"];
+        post?: never;
+        /**
+         * Revoke Ambassador Certification
+         * @description Revoke (soft-delete) a reading ambassador certification. Staff only.
+         */
+        delete: operations["revoke_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/ambassador-certifications/{cert_id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew Ambassador Certification
+         * @description Renew an expired reading ambassador certification. Staff only.
+         */
+        post: operations["renew_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__renew_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/school-partnerships/consultation-slots/{school_id}": {
         parameters: {
             query?: never;
@@ -44626,26 +43104,6 @@ export interface paths {
         patch: operations["update_feedback_api_v1_beta_feedback__feedback_id__patch"];
         trace?: never;
     };
-    "/api/v1/board/meetings/{meeting_id}/prep": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Meeting Prep
-         * @description Get compiled meeting prep packet.
-         */
-        get: operations["get_meeting_prep_api_v1_board_meetings__meeting_id__prep_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/homepage/quick-links/": {
         parameters: {
             query?: never;
@@ -44859,6 +43317,84 @@ export interface paths {
         get: operations["get_pitch_pdf_api_v1_library_pitch_pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Library branding config
+         * @description Public endpoint returning library branding, contact info, and colors.
+         *
+         *     No authentication required -- this is public information the frontend
+         *     needs to render the site correctly.
+         */
+        get: operations["get_branding_config_api_v1_branding_get"];
+        /**
+         * Update Branding
+         * @description Save branding configuration. No auth during initial setup; admin-only after.
+         */
+        put: operations["update_branding_api_v1_branding_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/branding/setup-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Setup Status */
+        get: operations["get_setup_status_api_v1_branding_setup_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/branding/create-first-admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create First Admin */
+        post: operations["create_first_admin_api_v1_branding_create_first_admin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/branding/complete-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Setup */
+        post: operations["complete_setup_api_v1_branding_complete_setup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -45133,6 +43669,30 @@ export interface paths {
          *     This is a cached result — not a live check.
          */
         get: operations["drift_report_api_v1_health_drift_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/circulation-drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Circulation status drift report
+         * @description Detect mismatches between catalog_items.status and checkouts.status.
+         *
+         *     Returns items where an active checkout exists but the catalog item is not
+         *     marked 'checked_out', and items marked 'checked_out' with no active
+         *     checkout. Staff-only.
+         */
+        get: operations["circulation_drift_report_api_v1_health_circulation_drift_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -47698,194 +46258,6 @@ export interface paths {
          * @description Get found items approaching or past retention end date.
          */
         get: operations["get_retention_checkin_items_api_v1_found_items_checkin_retention_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/my-cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Collectible Cards
-         * @description List current user's collectible cards.
-         */
-        get: operations["get_my_collectible_cards_api_v1_indie_collectible_cards_my_cards_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/{card_id}/printed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Card Printed
-         * @description Record that a card was printed (for tracking).
-         */
-        post: operations["record_card_printed_api_v1_indie_collectible_cards__card_id__printed_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/admin/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Admin List All Cards
-         * @description List all collectible cards with optional search by title, author, or serial. Staff-only.
-         */
-        get: operations["admin_list_all_cards_api_v1_indie_collectible_cards_admin_all_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/admin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Admin Create Card
-         * @description Create a new collectible card manually. Staff-only.
-         *
-         *     Body fields: ebook_id (int), owner_id (int), edition (STANDARD|LIMITED|SIGNED), is_signed (bool).
-         */
-        post: operations["admin_create_card_api_v1_indie_collectible_cards_admin_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/admin/{card_id}/art": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Admin Upload Card Art
-         * @description Upload card art image for a collectible card. Staff-only.
-         */
-        post: operations["admin_upload_card_art_api_v1_indie_collectible_cards_admin__card_id__art_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/admin/{card_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Admin Delete Card
-         * @description Delete a collectible card. Staff-only.
-         */
-        delete: operations["admin_delete_card_api_v1_indie_collectible_cards_admin__card_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Admin Update Card
-         * @description Update card fields. Staff-only.
-         *
-         *     Updatable fields: cached_title, cached_author_name, edition, is_signed, owner_id.
-         */
-        patch: operations["admin_update_card_api_v1_indie_collectible_cards_admin__card_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/collectible-cards/gallery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Card Gallery
-         * @description Public gallery of collectible card designs (only cards with art).
-         */
-        get: operations["get_card_gallery_api_v1_indie_collectible_cards_gallery_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/digital-access/purchase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Purchase Digital Access
-         * @description Purchase a digital access card for an ebook ($20).
-         */
-        post: operations["purchase_digital_access_api_v1_indie_digital_access_purchase_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/digital-access/my-cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Digital Cards
-         * @description List current user's digital access cards.
-         */
-        get: operations["get_my_digital_cards_api_v1_indie_digital_access_my_cards_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -50522,6 +48894,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/journeys/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest journey events from frontend */
+        post: operations["ingest_journey_event_api_v1_analytics_journeys_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/journeys/events/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest batch of journey events */
+        post: operations["ingest_journey_events_batch_api_v1_analytics_journeys_events_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ws/patron/health": {
         parameters: {
             query?: never;
@@ -50536,6 +48942,46 @@ export interface paths {
          *     No authentication required - data is aggregate only, no PII.
          */
         get: operations["websocket_health_api_v1_ws_patron_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ncip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * NCIP message endpoint
+         * @description Process an incoming NCIP XML message and return XML response.
+         */
+        post: operations["handle_ncip_message_api_v1_ncip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ncip/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * NCIP service status
+         * @description Check if the NCIP endpoint is operational.
+         */
+        get: operations["ncip_status_api_v1_ncip_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -52956,1857 +51402,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/indie/application/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Application
-         * @description Submit a new indie author application with a manuscript.
-         *
-         *     The manuscript is watermarked for forensic traceability and stored
-         *     for staff review. Authors can only submit one application.
-         */
-        post: operations["submit_application_api_v1_indie_application_submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/my-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Application Status
-         * @description Return the current user's application status.
-         */
-        get: operations["get_my_application_status_api_v1_indie_application_my_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/resubmit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resubmit Application
-         * @description Resubmit an application after deferral.
-         *
-         *     Only allowed when the application status is DEFERRED. The author
-         *     can optionally update their statement, manuscript title, and/or
-         *     upload a new manuscript.
-         */
-        post: operations["resubmit_application_api_v1_indie_application_resubmit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Application Queue
-         * @description Get the staff application review queue.
-         *
-         *     Returns paginated applications in reviewable states, optionally
-         *     filtered by status. Includes patron real name and days waiting.
-         */
-        get: operations["get_application_queue_api_v1_indie_application_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/{author_id}/manuscript": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Download Manuscript
-         * @description Download the watermarked manuscript for staff review.
-         */
-        get: operations["download_manuscript_api_v1_indie_application__author_id__manuscript_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/{author_id}/schedule-call": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Schedule Call
-         * @description Schedule a review call with an applicant.
-         *
-         *     Only allowed for SUBMITTED or RESUBMITTED applications.
-         *     Sends an email notification to the author with call details.
-         */
-        post: operations["schedule_call_api_v1_indie_application__author_id__schedule_call_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/{author_id}/call-notes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Call Notes
-         * @description Record notes after a review call and mark it completed.
-         */
-        post: operations["record_call_notes_api_v1_indie_application__author_id__call_notes_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/{author_id}/no-show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark No Show
-         * @description Mark the applicant as a no-show for their review call.
-         *
-         *     Resets the application to SUBMITTED so they can be rescheduled.
-         */
-        post: operations["mark_no_show_api_v1_indie_application__author_id__no_show_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/application/{author_id}/decide": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decide Application
-         * @description Submit a final decision on an author application.
-         *
-         *     Three possible outcomes:
-         *     - **approved**: Author is verified, watermarked manuscript deleted, welcome email sent.
-         *     - **deferred**: Author notified of checklist failures with suggestions, can resubmit.
-         *     - **rejected**: Manuscript deleted, generic rejection email sent. Hard rejections only.
-         */
-        post: operations["decide_application_api_v1_indie_application__author_id__decide_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Dashboard
-         * @description Get author's complete dashboard with current metrics and configuration.
-         *     Returns dashboard config, latest metrics, and quick stats.
-         */
-        get: operations["get_author_dashboard_api_v1_indie_analytics_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/dashboard/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Dashboard Config
-         * @description Update author's dashboard configuration and preferences.
-         */
-        put: operations["update_dashboard_config_api_v1_indie_analytics_dashboard_config_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/metrics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Metrics
-         * @description Get author's aggregated metrics over time.
-         *     Filter by period and date range. Returns historical metrics data.
-         */
-        get: operations["get_author_metrics_api_v1_indie_analytics_metrics_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/books/{ebook_id}/analytics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Analytics
-         * @description Get analytics for a specific book.
-         *     Shows performance metrics, engagement, and discovery data.
-         */
-        get: operations["get_book_analytics_api_v1_indie_analytics_books__ebook_id__analytics_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/books/compare": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Compare Books Performance
-         * @description Compare performance across multiple books.
-         *     Returns side-by-side comparison of key metrics.
-         */
-        get: operations["compare_books_performance_api_v1_indie_analytics_books_compare_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/performance/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Content Performance
-         * @description Get detailed content performance analysis for a book.
-         *     Includes reading patterns, retention, and engagement timing.
-         */
-        get: operations["get_content_performance_api_v1_indie_analytics_performance__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/audience/demographics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Audience Demographics
-         * @description Get audience demographic analysis.
-         *     Shows who is reading the content and their characteristics.
-         */
-        get: operations["get_audience_demographics_api_v1_indie_analytics_audience_demographics_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/genre/analysis": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Genre Analysis
-         * @description Get genre-based competitive analysis.
-         *     Shows how author performs within genre categories.
-         */
-        get: operations["get_genre_analysis_api_v1_indie_analytics_genre_analysis_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/insights/retention": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Retention Insights
-         * @description Get reader retention insights and patterns.
-         *     Analyzes how readers engage over time.
-         */
-        get: operations["get_retention_insights_api_v1_indie_analytics_insights_retention_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/insights/trending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Trending Insights
-         * @description Get trending insights for author's content.
-         *     Shows what's hot and what's cooling off.
-         */
-        get: operations["get_trending_insights_api_v1_indie_analytics_insights_trending_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Analytics Reports
-         * @description List all analytics reports for the author.
-         *     Filter by status.
-         */
-        get: operations["list_analytics_reports_api_v1_indie_analytics_reports_get"];
-        put?: never;
-        /**
-         * Create Analytics Report
-         * @description Request generation of an analytics report.
-         *     Report is generated asynchronously and available for download.
-         */
-        post: operations["create_analytics_report_api_v1_indie_analytics_reports_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/reports/{report_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Report Status
-         * @description Get status and details of a specific report.
-         */
-        get: operations["get_report_status_api_v1_indie_analytics_reports__report_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/reports/{report_id}/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Download Report
-         * @description Download a completed analytics report.
-         *     Increments download counter.
-         */
-        get: operations["download_report_api_v1_indie_analytics_reports__report_id__download_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Recommendations
-         * @description Get AI-powered recommendations for the author.
-         *     Returns actionable insights to improve performance.
-         */
-        get: operations["get_recommendations_api_v1_indie_analytics_recommendations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/recommendations/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate Recommendations
-         * @description Trigger generation of new recommendations based on latest data.
-         *     Runs in background and creates recommendation records.
-         */
-        post: operations["generate_recommendations_api_v1_indie_analytics_recommendations_generate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/recommendations/{recommendation_id}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Submit Recommendation Feedback
-         * @description Submit feedback on a recommendation.
-         *     Helps improve future recommendations.
-         */
-        put: operations["submit_recommendation_feedback_api_v1_indie_analytics_recommendations__recommendation_id__feedback_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/recommendations/{recommendation_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Dismiss Recommendation
-         * @description Dismiss a recommendation.
-         *     Marks it as not relevant.
-         */
-        delete: operations["dismiss_recommendation_api_v1_indie_analytics_recommendations__recommendation_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/export/data": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Raw Data
-         * @description Export raw analytics data in requested format.
-         *     For advanced users who want to do their own analysis.
-         */
-        get: operations["export_raw_data_api_v1_indie_analytics_export_data_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/analytics/admin/aggregate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Aggregation
-         * @description Admin: manually trigger analytics aggregation across all authors.
-         */
-        post: operations["trigger_aggregation_api_v1_indie_analytics_admin_aggregate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/audiobooks/borrows/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Active Audiobook Borrows
-         * @description Get user's active audiobook borrows (wrapper to /indie/lending/borrows/active).
-         */
-        get: operations["get_active_audiobook_borrows_api_v1_indie_audiobooks_borrows_active_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Ebook
-         * @description Create a new ebook entry (metadata only). File is uploaded separately.
-         */
-        post: operations["create_ebook_api_v1_indie_ebooks_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Ebooks
-         * @description Get user's borrowed ebooks (wrapper to /indie/lending/borrows/active).
-         */
-        get: operations["get_my_ebooks_api_v1_indie_ebooks_mine_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Ebook
-         * @description Get details of a specific ebook owned by the author.
-         */
-        get: operations["get_my_ebook_api_v1_indie_ebooks_mine__ebook_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete My Ebook
-         * @description Delete an ebook and all associated files.
-         */
-        delete: operations["delete_my_ebook_api_v1_indie_ebooks_mine__ebook_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update My Ebook
-         * @description Update ebook metadata. Only allowed for draft/revision_requested status.
-         *     Creates a version history record before applying changes.
-         */
-        patch: operations["update_my_ebook_api_v1_indie_ebooks_mine__ebook_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Ebook File
-         * @description Upload the ebook file. Validates file type and size, scans for issues.
-         */
-        post: operations["upload_ebook_file_api_v1_indie_ebooks_mine__ebook_id__upload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/cover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Ebook Cover
-         * @description Upload a cover image for an indie ebook.
-         */
-        post: operations["upload_ebook_cover_api_v1_indie_ebooks_mine__ebook_id__cover_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Ebook For Review
-         * @description Submit ebook for review. Triggers AI review process.
-         */
-        post: operations["submit_ebook_for_review_api_v1_indie_ebooks_mine__ebook_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/lending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Ebook Lending Config
-         * @description Update lending configuration for an ebook.
-         */
-        patch: operations["update_ebook_lending_config_api_v1_indie_ebooks_mine__ebook_id__lending_patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/unpublish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Unpublish Ebook
-         * @description Unpublish an ebook (remove from catalog but keep data).
-         */
-        post: operations["unpublish_ebook_api_v1_indie_ebooks_mine__ebook_id__unpublish_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/versions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook Versions
-         * @description Get version history for an ebook.
-         */
-        get: operations["get_ebook_versions_api_v1_indie_ebooks_mine__ebook_id__versions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/versions/{version_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook Version
-         * @description Get a specific version record for an ebook.
-         */
-        get: operations["get_ebook_version_api_v1_indie_ebooks_mine__ebook_id__versions__version_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/ebooks/mine/{ebook_id}/versions/revert": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Revert Ebook To Version
-         * @description Revert an ebook to a previous version.
-         */
-        post: operations["revert_ebook_to_version_api_v1_indie_ebooks_mine__ebook_id__versions_revert_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/authors/{author_id}/follow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Follow Status
-         * @description Get follow status for an indie author
-         */
-        get: operations["get_follow_status_api_v1_indie_authors__author_id__follow_get"];
-        put?: never;
-        /**
-         * Follow Author
-         * @description Follow an indie author
-         */
-        post: operations["follow_author_api_v1_indie_authors__author_id__follow_post"];
-        /**
-         * Unfollow Author
-         * @description Unfollow an indie author
-         */
-        delete: operations["unfollow_author_api_v1_indie_authors__author_id__follow_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/followed-authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Followed Authors
-         * @description Get list of authors the current user is following
-         */
-        get: operations["get_followed_authors_api_v1_indie_followed_authors_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/books/{ebook_id}/rate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Rating Info
-         * @description Get rating information for an indie ebook
-         */
-        get: operations["get_rating_info_api_v1_indie_books__ebook_id__rate_get"];
-        put?: never;
-        /**
-         * Rate Book
-         * @description Rate and optionally review an indie ebook
-         */
-        post: operations["rate_book_api_v1_indie_books__ebook_id__rate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/books/{ebook_id}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Reviews
-         * @description Get reviews for an indie ebook
-         */
-        get: operations["get_book_reviews_api_v1_indie_books__ebook_id__reviews_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}/marc": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook Marc Data
-         * @description Get MARC cataloging data for an ebook.
-         *     Staff can view and prepare MARC data for export.
-         */
-        get: operations["get_ebook_marc_data_api_v1_indie_staff_ebooks__ebook_id__marc_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Ebook Marc Data
-         * @description Update MARC cataloging data for an ebook.
-         *     Staff can add LCSH subjects, call numbers, and notes before export.
-         */
-        patch: operations["update_ebook_marc_data_api_v1_indie_staff_ebooks__ebook_id__marc_patch"];
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}/marc/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Single Marc Record
-         * @description Export a single ebook's MARC record.
-         *
-         *     Formats:
-         *     - marc21: Binary MARC21 format (.mrc)
-         *     - marcxml: MARC XML format (.xml)
-         *     - dublin_core: Dublin Core XML format (.xml)
-         *
-         *     Rate Limit: 20 requests per hour (MARC file generation is CPU-intensive)
-         */
-        get: operations["export_single_marc_record_api_v1_indie_staff_ebooks__ebook_id__marc_export_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/marc/export-batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Export Batch Marc Records
-         * @description Export multiple ebook MARC records in a single file.
-         *
-         *     Useful for bulk import into ILS systems.
-         *
-         *     Rate Limit: 10 requests per hour (batch MARC file generation is CPU and memory-intensive)
-         */
-        post: operations["export_batch_marc_records_api_v1_indie_staff_marc_export_batch_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/marc/pending-cataloging": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pending Cataloging
-         * @description Get approved ebooks that haven't been cataloged or exported yet.
-         *
-         *     Helps staff find ebooks that need MARC enhancement before ILS import.
-         */
-        get: operations["get_pending_cataloging_api_v1_indie_staff_marc_pending_cataloging_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Personalized Recommendations
-         * @description Get personalized indie book recommendations based on:
-         *     1. Books by followed authors
-         *     2. Books with similar genres to user's borrow history
-         *     3. Highly rated books user hasn't borrowed
-         *
-         *     Note: This endpoint always uses local DB because it requires
-         *     user-specific data (borrow history, follows) that MetisLib
-         *     does not have access to.
-         */
-        get: operations["get_personalized_recommendations_api_v1_indie_recommendations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/top-rated": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Top Rated Indie Books
-         * @description Get top-rated indie books (with minimum rating count to ensure quality)
-         */
-        get: operations["get_top_rated_indie_books_api_v1_indie_top_rated_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/by-genre/{genre}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Indie Books By Genre
-         * @description Get indie books filtered by genre
-         */
-        get: operations["get_indie_books_by_genre_api_v1_indie_by_genre__genre__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/similar-to/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Similar Books
-         * @description Get books similar to a specified ebook (same genre/author)
-         */
-        get: operations["get_similar_books_api_v1_indie_similar_to__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/review-queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Staff Review Queue
-         * @description Get queue of ebooks awaiting staff review.
-         */
-        get: operations["get_staff_review_queue_api_v1_indie_staff_review_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/auto-returned": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Auto Returned Queue
-         * @description Get ebooks that were auto-returned by the vetting pipeline (red traffic light).
-         *     Spec Section 5.3: Staff can review, override, or confirm auto-returns.
-         */
-        get: operations["get_auto_returned_queue_api_v1_indie_staff_auto_returned_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}/override-return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Override Auto Return
-         * @description Override an auto-return decision, moving the ebook back to staff review.
-         *     Spec Section 5.3: Staff can override false positives.
-         */
-        post: operations["override_auto_return_api_v1_indie_staff_ebooks__ebook_id__override_return_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ebook For Review
-         * @description Get full ebook details for staff review.
-         */
-        get: operations["get_ebook_for_review_api_v1_indie_staff_ebooks__ebook_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/ebooks/{ebook_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Staff Review
-         * @description Submit staff review decision for an ebook.
-         */
-        post: operations["submit_staff_review_api_v1_indie_staff_ebooks__ebook_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/authors/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pending Author Verifications
-         * @description Get list of authors pending verification.
-         */
-        get: operations["get_pending_author_verifications_api_v1_indie_staff_authors_pending_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/staff/authors/{author_id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Verify Author
-         * @description Verify or reject an author application.
-         */
-        post: operations["verify_author_api_v1_indie_staff_authors__author_id__verify_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Orders
-         * @description List the current patron's digital access orders.
-         *
-         *     Returns a paginated list of orders sorted by creation date descending.
-         *     Each order includes its associated card if one has been issued.
-         */
-        get: operations["list_orders_api_v1_indie_vault_orders_get"];
-        put?: never;
-        /**
-         * Create Order
-         * @description Create a new digital access order for an ebook.
-         *
-         *     Validates that the ebook exists, is approved, and the patron does not
-         *     already hold an active access card for it. The order is created with
-         *     PENDING status and awaits payment or manual approval.
-         */
-        post: operations["create_order_api_v1_indie_vault_orders_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/orders/{order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Order Detail
-         * @description Get details for a specific order belonging to the current patron.
-         *
-         *     Returns the full order record including the linked card and ebook
-         *     information. Returns 404 if the order does not exist or does not
-         *     belong to the requesting user.
-         */
-        get: operations["get_order_detail_api_v1_indie_vault_orders__order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Cards
-         * @description List the current patron's active digital access cards.
-         *
-         *     Returns a paginated list of cards sorted by issue date descending.
-         *     Only active cards are included; expired or revoked cards are excluded.
-         */
-        get: operations["list_cards_api_v1_indie_vault_cards_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/cards/{card_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Card Detail
-         * @description Get details for a specific digital access card belonging to the current patron.
-         *
-         *     Returns the full card record including linked ebook and order data.
-         *     Returns 404 if the card does not exist or does not belong to the
-         *     requesting user.
-         */
-        get: operations["get_card_detail_api_v1_indie_vault_cards__card_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/cards/{card_id}/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Download Vault Ebook
-         * @description Download an ebook using a digital access card.
-         *
-         *     No download limits or expiration -- the patron owns perpetual access.
-         *     Updates last_accessed_at and access_count on each download.
-         */
-        get: operations["download_vault_ebook_api_v1_indie_vault_cards__card_id__download_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/test/orders/{order_id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Approve Order
-         * @description Approve a pending order and issue a digital access card without payment.
-         *
-         *     This endpoint exists for testing and demo purposes. It transitions a
-         *     PENDING order to COMPLETED and creates an active DigitalAccessCard.
-         *     Restricted to admin users only.
-         *     When Stripe integration is live, real approvals will happen via webhook.
-         */
-        post: operations["test_approve_order_api_v1_indie_vault_test_orders__order_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/admin/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Admin List Orders
-         * @description List all digital access orders across all patrons (admin only).
-         *
-         *     Supports optional filtering by order status. Returns a paginated list
-         *     sorted by creation date descending with user, ebook, and card data
-         *     eager-loaded.
-         */
-        get: operations["admin_list_orders_api_v1_indie_vault_admin_orders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/vault/admin/revenue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Admin Revenue Summary
-         * @description Get aggregated revenue summary for the digital access card program (admin only).
-         *
-         *     Returns total revenue, Stripe fees, author payouts, library share,
-         *     and order counts broken down by status.
-         */
-        get: operations["admin_revenue_summary_api_v1_indie_vault_admin_revenue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/book/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Detail
-         * @description Get full book details for SEO-friendly public page.
-         */
-        get: operations["get_book_detail_api_v1_indie_public_book__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/book/{slug}/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Recommendations
-         * @description Get recommended similar books
-         */
-        get: operations["get_book_recommendations_api_v1_indie_public_book__slug__recommendations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/author/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Profile
-         * @description Get full author profile for SEO-friendly public page.
-         */
-        get: operations["get_author_profile_api_v1_indie_public_author__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/author/{slug}/books": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Books
-         * @description Get all public books by an author
-         */
-        get: operations["get_author_books_api_v1_indie_public_author__slug__books_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/discover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Discovery Page
-         * @description Get discovery landing page data with featured, trending, and new arrivals.
-         */
-        get: operations["get_discovery_page_api_v1_indie_public_discover_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/genre/{genre}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Genre Page
-         * @description Get books by genre for SEO-friendly genre pages.
-         */
-        get: operations["get_genre_page_api_v1_indie_public_genre__genre__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/genres": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Genres
-         * @description List all genres with book counts
-         */
-        get: operations["list_genres_api_v1_indie_public_genres_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/collections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Collections
-         * @description List public curated collections
-         */
-        get: operations["list_collections_api_v1_indie_public_collections_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/collection/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Collection
-         * @description Get books in a collection
-         */
-        get: operations["get_collection_api_v1_indie_public_collection__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/feed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Discovery Feed
-         * @description Get infinite scroll discovery feed.
-         */
-        get: operations["get_discovery_feed_api_v1_indie_public_feed_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/feed.rss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Rss Feed
-         * @description Get RSS feed of new releases.
-         */
-        get: operations["get_rss_feed_api_v1_indie_public_feed_rss_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/feed.atom": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Atom Feed
-         * @description Get Atom feed of new releases.
-         */
-        get: operations["get_atom_feed_api_v1_indie_public_feed_atom_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/embed/book/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Embed Widget
-         * @description Get embeddable HTML widget for a book.
-         */
-        get: operations["get_book_embed_widget_api_v1_indie_public_embed_book__book_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/embed/author/{author_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Author Embed Widget
-         * @description Get embeddable HTML widget for an author.
-         */
-        get: operations["get_author_embed_widget_api_v1_indie_public_embed_author__author_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/sitemap.xml": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Sitemap
-         * @description Generate sitemap for all public indie pages.
-         */
-        get: operations["get_sitemap_api_v1_indie_public_sitemap_xml_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/public/book/{slug}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book Reviews
-         * @description Get public reviews for a book from borrow history ratings.
-         */
-        get: operations["get_book_reviews_api_v1_indie_public_book__slug__reviews_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/reading-lists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Indie Lists
-         * @description Get current user's indie reading lists with item counts and privacy status.
-         *
-         *     Returns only the user's own lists (private). Lists are returned with their
-         *     current privacy status clearly indicated.
-         */
-        get: operations["get_my_indie_lists_api_v1_indie_reading_lists_get"];
-        put?: never;
-        /**
-         * Create Indie List
-         * @description Create a new indie reading list.
-         *
-         *     Privacy-first: Lists default to private (is_public=False).
-         *     Users must explicitly make lists public if desired.
-         */
-        post: operations["create_indie_list_api_v1_indie_reading_lists_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/discovery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Indie Discovery Root */
-        get: operations["indie_discovery_root_api_v1_indie_discovery_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/indie/discovery/feed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Indie Discovery Feed Alias */
-        get: operations["indie_discovery_feed_alias_api_v1_indie_discovery_feed_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/legal/deadlines/rules": {
         parameters: {
             query?: never;
@@ -54969,7 +51564,7 @@ export interface paths {
         post?: never;
         /**
          * Cancel Registration
-         * @description Cancel a clinic registration.
+         * @description Cancel a clinic registration. Requires ownership or staff role.
          */
         delete: operations["cancel_registration_api_v1_legal_clinics_registrations__registration_id__delete"];
         options?: never;
@@ -60148,7 +56743,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Course
-         * @description Delete a course (staff/admin only).
+         * @description Soft-delete a course (staff/admin only).
          */
         delete: operations["delete_course_api_v1_learning_courses__course_id__delete"];
         options?: never;
@@ -60179,6 +56774,26 @@ export interface paths {
         get: operations["get_course_prerequisites_api_v1_learning_courses__course_id__prerequisites_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/courses/{course_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Course
+         * @description Restore a soft-deleted course (staff/admin only).
+         */
+        post: operations["restore_course_api_v1_learning_courses__course_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -61107,6 +57722,94 @@ export interface paths {
          *     - Recent activity feed (last 10 completions)
          */
         get: operations["get_comprehensive_analytics_api_v1_learning_gamification_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/modules/{module_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Module Sessions
+         * @description List sessions for a module.
+         */
+        get: operations["list_module_sessions_api_v1_learning_modules__module_id__sessions_get"];
+        put?: never;
+        /**
+         * Create Session
+         * @description Create a session for a module (staff/admin only).
+         */
+        post: operations["create_session_api_v1_learning_modules__module_id__sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Session
+         * @description Update a session (staff/admin only).
+         */
+        put: operations["update_session_api_v1_learning_sessions__session_id__put"];
+        post?: never;
+        /**
+         * Cancel Session
+         * @description Cancel a session (staff/admin only).
+         */
+        delete: operations["cancel_session_api_v1_learning_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/sessions/{session_id}/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rsvp To Session
+         * @description RSVP to a session.
+         */
+        post: operations["rsvp_to_session_api_v1_learning_sessions__session_id__rsvp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/sessions/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Upcoming Sessions
+         * @description List upcoming sessions the user has RSVP'd to.
+         */
+        get: operations["list_upcoming_sessions_api_v1_learning_sessions_upcoming_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -62155,6 +58858,27 @@ export interface paths {
          *     Staff only.
          */
         post: operations["create_manual_lifecycle_event_api_v1_lifecycle_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lifecycle/events/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Batch Lifecycle Events
+         * @description Create lifecycle events for multiple item copies in a single batch.
+         *     Staff only. Max 100 items per batch.
+         */
+        post: operations["create_batch_lifecycle_events_api_v1_lifecycle_events_batch_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -64175,82 +60899,6 @@ export interface paths {
          * @description Approve or reject a pending event review response.
          */
         post: operations["approve_event_review_response_api_v1_review_responses_event_response__response_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/review-responses/indie-ebook/{borrow_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Indie Ebook Review Responses
-         * @description Get responses for an indie ebook review.
-         *
-         *     By default, returns only approved responses.
-         */
-        get: operations["get_indie_ebook_review_responses_api_v1_review_responses_indie_ebook__borrow_id__get"];
-        put?: never;
-        /**
-         * Create Indie Ebook Review Response
-         * @description Create a response to an indie ebook review.
-         *
-         *     Only the ebook author or library staff can create responses.
-         */
-        post: operations["create_indie_ebook_review_response_api_v1_review_responses_indie_ebook__borrow_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/review-responses/indie-ebook-response/{response_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Indie Ebook Review Response
-         * @description Update an indie ebook review response.
-         *
-         *     Only the response author or staff can update.
-         */
-        put: operations["update_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__put"];
-        post?: never;
-        /**
-         * Delete Indie Ebook Review Response
-         * @description Delete an indie ebook review response.
-         *
-         *     Only the response author or staff can delete.
-         */
-        delete: operations["delete_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/review-responses/indie-ebook-response/{response_id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Approve Indie Ebook Review Response
-         * @description Approve or reject a pending indie ebook review response.
-         */
-        post: operations["approve_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -70780,29 +67428,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/test/cleanup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Cleanup Test Data
-         * @description Delete all test data tagged with the given run_id.
-         *
-         *     Records are identified by the prefix [TEST:{run_id}] in their
-         *     title, pen_name, or notes field. Deletes in FK-dependency order.
-         */
-        delete: operations["cleanup_test_data_api_v1_test_cleanup_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/health": {
         parameters: {
             query?: never;
@@ -71160,81 +67785,6 @@ export interface components {
          * @enum {string}
          */
         AccessLevel: "patron" | "staff" | "admin";
-        /** AccessibilityOverrideRequest */
-        AccessibilityOverrideRequest: {
-            /** Score */
-            score: number;
-            /** Notes */
-            notes: string;
-        };
-        /** AccessibilityReportResponse */
-        AccessibilityReportResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Score */
-            score?: number | null;
-            /** Error */
-            error?: string | null;
-            /**
-             * Violations
-             * @default []
-             */
-            violations: components["schemas"]["AccessibilityViolation"][];
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Violation Count
-             * @default 0
-             */
-            violation_count: number;
-            /**
-             * Critical Count
-             * @default 0
-             */
-            critical_count: number;
-            /**
-             * Serious Count
-             * @default 0
-             */
-            serious_count: number;
-            /**
-             * Minor Count
-             * @default 0
-             */
-            minor_count: number;
-        };
-        /** AccessibilitySummaryResponse */
-        AccessibilitySummaryResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Score */
-            score?: number | null;
-            /**
-             * Violation Count
-             * @default 0
-             */
-            violation_count: number;
-            /**
-             * Critical Count
-             * @default 0
-             */
-            critical_count: number;
-            /** Reviewed At */
-            reviewed_at?: string | null;
-        };
-        /** AccessibilityViolation */
-        AccessibilityViolation: {
-            /** Rule */
-            rule: string;
-            /** Severity */
-            severity: string;
-            /** Message */
-            message: string;
-            /** Location */
-            location?: string | null;
-        };
         /**
          * AccountAlert
          * @description Account alert (block, suspension, fines, etc.).
@@ -71497,10 +68047,7 @@ export interface components {
             /** Location */
             location?: string | null;
         };
-        /**
-         * ActiveBorrowResponse
-         * @description User's active borrow
-         */
+        /** ActiveBorrowResponse */
         ActiveBorrowResponse: {
             /** Id */
             id: number;
@@ -71509,22 +68056,17 @@ export interface components {
             /** Ebook Title */
             ebook_title: string;
             /** Ebook Cover Url */
-            ebook_cover_url?: string | null;
+            ebook_cover_url: string | null;
             /** Author Pen Name */
             author_pen_name: string;
-            /**
-             * Borrowed At
-             * Format: date-time
-             */
+            /** Borrowed At */
             borrowed_at: string;
-            /**
-             * Due At
-             * Format: date-time
-             */
+            /** Due At */
             due_at: string;
             /** Access Token */
-            access_token?: string | null;
-            status: components["schemas"]["BorrowStatus"];
+            access_token: string;
+            /** Status */
+            status: string;
             /** Download Count */
             download_count: number;
             /** Max Downloads */
@@ -71590,22 +68132,8 @@ export interface components {
              * Format: date-time
              */
             timestamp: string;
-            /** Patron Name */
-            patron_name?: string | null;
             /** Item Title */
             item_title?: string | null;
-        };
-        /** AddAuthorToList */
-        AddAuthorToList: {
-            /** Author Id */
-            author_id: number;
-            /** Staff Note */
-            staff_note?: string | null;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number;
         };
         /** AddInsightToSelectionRequest */
         AddInsightToSelectionRequest: {
@@ -71640,18 +68168,6 @@ export interface components {
         AddNoteRequest: {
             /** Note */
             note: string;
-        };
-        /** AddToListRequest */
-        AddToListRequest: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Metislib Content Id */
-            metislib_content_id?: string | null;
-            /**
-             * Source Type
-             * @default indie
-             */
-            source_type: string;
         };
         /** AddTrainingRequest */
         AddTrainingRequest: {
@@ -71790,6 +68306,50 @@ export interface components {
             /** Logs */
             logs: components["schemas"]["AdminAuditLogResponse"][];
         };
+        /** AdminReadingListItem */
+        AdminReadingListItem: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Is Public */
+            is_public: boolean;
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
+            /**
+             * Owner Name
+             * @default
+             */
+            owner_name: string;
+            /**
+             * Owner Email
+             * @default
+             */
+            owner_email: string;
+            /**
+             * Owner Id
+             * @default 0
+             */
+            owner_id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** AdminReadingListUpdate */
+        AdminReadingListUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Is Public */
+            is_public?: boolean | null;
+        };
         /**
          * AdvocacyEntriesResponse
          * @description Response for advocacy-flagged entries
@@ -71882,7 +68442,7 @@ export interface components {
              * Requires Action
              * @default false
              */
-            requires_action: boolean;
+            requires_action: boolean | null;
             /** Action Type */
             action_type?: string | null;
         };
@@ -71907,7 +68467,7 @@ export interface components {
              * Requires Action
              * @default false
              */
-            requires_action: boolean;
+            requires_action: boolean | null;
             /** Action Type */
             action_type?: string | null;
             /** Id */
@@ -71922,6 +68482,16 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /**
+         * AgendaPreviewItem
+         * @description Lightweight agenda item for meeting list cards.
+         */
+        AgendaPreviewItem: {
+            /** Title */
+            title: string;
+            /** Item Number */
+            item_number: string;
         };
         /** AgentBase */
         AgentBase: {
@@ -72199,23 +68769,11 @@ export interface components {
             patron_phone?: string | null;
         };
         /**
-         * AlertSeverity
-         * @description Alert severity levels
-         * @enum {string}
-         */
-        "AlertSeverity-Output": "info" | "warning" | "critical";
-        /**
          * AlertStatus
          * @description Status of compliance alerts.
          * @enum {string}
          */
-        "AlertStatus-Input": "active" | "acknowledged" | "resolved" | "dismissed" | "escalated";
-        /**
-         * AlertStatus
-         * @description Alert status
-         * @enum {string}
-         */
-        "AlertStatus-Output": "active" | "dismissed" | "resolved";
+        AlertStatus: "active" | "acknowledged" | "resolved" | "dismissed" | "escalated";
         /**
          * AlertThresholdUpdate
          * @description Update alert threshold.
@@ -72237,14 +68795,6 @@ export interface components {
          * @enum {string}
          */
         AlertType: "last_copy_checkout" | "high_demand_hold" | "low_inventory" | "non_circulating" | "long_hold_queue";
-        /** AnalyticsDashboard */
-        AnalyticsDashboard: {
-            overview: components["schemas"]["PlatformOverview"];
-            /** Top Books */
-            top_books: components["schemas"]["app__api__v1__indie_admin_analytics__TopBook"][];
-            /** Top Authors */
-            top_authors: components["schemas"]["TopAuthor"][];
-        };
         /**
          * AnnouncementCreate
          * @description Create a new announcement
@@ -72412,13 +68962,6 @@ export interface components {
             generated_at: string;
             /** Last Modified At */
             last_modified_at?: string | null;
-        };
-        /** AnomalyReviewRequest */
-        AnomalyReviewRequest: {
-            /** Decision */
-            decision: string;
-            /** Notes */
-            notes?: string | null;
         };
         /**
          * AnonymousPatternResponse
@@ -72735,45 +69278,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** AttendanceCheckIn */
-        AttendanceCheckIn: {
-            /**
-             * Attendance Status
-             * @default present
-             */
-            attendance_status: string;
-            /**
-             * Attended Remotely
-             * @default false
-             */
-            attended_remotely: boolean;
-            /** Remote Connection Method */
-            remote_connection_method?: string | null;
-        };
-        /** AttendanceCreate */
-        AttendanceCreate: {
-            /**
-             * Rsvp Status
-             * @default no_response
-             */
-            rsvp_status: string;
-            /** Rsvp Notes */
-            rsvp_notes?: string | null;
-            /**
-             * Is Voting Member
-             * @default true
-             */
-            is_voting_member: boolean;
-            /**
-             * Is Guest
-             * @default false
-             */
-            is_guest: boolean;
-            /** Guest Affiliation */
-            guest_affiliation?: string | null;
-            /** User Id */
-            user_id: number;
-        };
         /** AttendanceResponse */
         AttendanceResponse: {
             /**
@@ -72894,34 +69398,6 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
-        /** AudienceDemographicsResponse */
-        AudienceDemographicsResponse: {
-            /** Id */
-            id: number;
-            demographic_type: components["schemas"]["DemographicType"];
-            /**
-             * Analysis Date
-             * Format: date
-             */
-            analysis_date: string;
-            period: components["schemas"]["MetricPeriod"];
-            /** Demographic Data */
-            demographic_data: {
-                [key: string]: unknown;
-            };
-            /** Avg Rating By Demographic */
-            avg_rating_by_demographic?: {
-                [key: string]: number;
-            } | null;
-            /** Completion Rate By Demographic */
-            completion_rate_by_demographic?: {
-                [key: string]: number;
-            } | null;
-            /** Primary Segment */
-            primary_segment?: string | null;
-            /** Segment Percentage */
-            segment_percentage: number;
-        };
         /**
          * AuditActionType
          * @description Types of audit actions for law enforcement requests.
@@ -72957,27 +69433,26 @@ export interface components {
             /** Per Page */
             per_page: number;
         };
-        /** AuditLogEntry */
-        AuditLogEntry: {
+        /**
+         * AuditLogResponse
+         * @description Schema for audit log entry response.
+         */
+        AuditLogResponse: {
             /** Id */
             id: number;
-            /** Admin Username */
-            admin_username: string;
-            /** Action */
-            action: string;
-            /** Entity Type */
-            entity_type: string;
-            /** Entity Id */
-            entity_id?: number | null;
+            action: components["schemas"]["AuditActionType"];
+            /** Performed By Id */
+            performed_by_id?: number | null;
+            /** Performed By Name */
+            performed_by_name?: string | null;
             /** Details */
             details?: {
                 [key: string]: unknown;
             } | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
+            /** Ip Address */
+            ip_address?: string | null;
+            /** Created At */
+            created_at?: string | null;
         };
         /** AuditResponse */
         AuditResponse: {
@@ -73038,77 +69513,6 @@ export interface components {
              */
             scanned_at: string;
         };
-        /**
-         * AuthorApplicationResponse
-         * @description Full application state returned to the author
-         */
-        AuthorApplicationResponse: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Application Status */
-            application_status?: string | null;
-            /** Author Statement */
-            author_statement?: string | null;
-            /** Manuscript Title */
-            manuscript_title?: string | null;
-            /** Manuscript Page Count */
-            manuscript_page_count?: number | null;
-            /** Manuscript Word Count */
-            manuscript_word_count?: number | null;
-            /** Review Call Status */
-            review_call_status?: string | null;
-            /** Review Call Scheduled At */
-            review_call_scheduled_at?: string | null;
-            /** Review Call Meeting Url */
-            review_call_meeting_url?: string | null;
-            /** Readiness Checklist */
-            readiness_checklist?: {
-                [key: string]: unknown;
-            } | null;
-            /** Deferral Notes */
-            deferral_notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** AuthorBrief */
-        AuthorBrief: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-        };
-        /** AuthorBriefResponse */
-        AuthorBriefResponse: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /**
-             * Approved Books
-             * @default 0
-             */
-            approved_books: number;
-            /**
-             * Total Borrows
-             * @default 0
-             */
-            total_borrows: number;
-            /**
-             * Trust Level
-             * @default 0
-             */
-            trust_level: number;
-        };
         /** AuthorCreate */
         AuthorCreate: {
             /** Name */
@@ -73123,65 +69527,6 @@ export interface components {
             image_url?: string | null;
         };
         /**
-         * AuthorDashboardStats
-         * @description Statistics for author dashboard
-         */
-        AuthorDashboardStats: {
-            /** Total Books */
-            total_books: number;
-            /** Published Books */
-            published_books: number;
-            /** Pending Review */
-            pending_review: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Current Borrows */
-            current_borrows: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Total Ratings */
-            total_ratings: number;
-            /** Trust Level */
-            trust_level: number;
-            verification_status: components["schemas"]["AuthorVerificationStatus"];
-        };
-        /** AuthorEbookItem */
-        AuthorEbookItem: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Submission Status */
-            submission_status: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * AuthorEbookSummary
-         * @description Summary of an ebook for author dashboard
-         */
-        AuthorEbookSummary: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            submission_status: components["schemas"]["EbookSubmissionStatus"];
-            /** Total Borrows */
-            total_borrows: number;
-            /** Current Borrows */
-            current_borrows: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Rating Count */
-            rating_count: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
          * AuthorEmbeddingRebuildRequest
          * @description Request to rebuild author embeddings.
          */
@@ -73191,36 +69536,6 @@ export interface components {
              * @default 100
              */
             batch_size: number;
-        };
-        /** AuthorListItem */
-        AuthorListItem: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** User Id */
-            user_id: number;
-            /** Verification Status */
-            verification_status: string;
-            /** Stripe Account Id */
-            stripe_account_id?: string | null;
-            /** Total Ebooks */
-            total_ebooks: number;
-            /** Total Earnings */
-            total_earnings: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** AuthorListResponse */
-        AuthorListResponse: {
-            /** Authors */
-            authors: components["schemas"]["AuthorListItem"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
         };
         /**
          * AuthorSearchResultItem
@@ -73251,85 +69566,6 @@ export interface components {
             /** Results */
             results: components["schemas"]["AuthorSearchResultItem"][];
         };
-        /** AuthorUpdateCreate */
-        AuthorUpdateCreate: {
-            /** Update Type Id */
-            update_type_id: number;
-            /** Title */
-            title?: string | null;
-            /** Body */
-            body: string;
-            /** Image Url */
-            image_url?: string | null;
-            /** Linked Ebook Id */
-            linked_ebook_id?: number | null;
-            /** Linked Event Id */
-            linked_event_id?: number | null;
-        };
-        /** AuthorUpdateEdit */
-        AuthorUpdateEdit: {
-            /** Update Type Id */
-            update_type_id?: number | null;
-            /** Title */
-            title?: string | null;
-            /** Body */
-            body?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /** Linked Ebook Id */
-            linked_ebook_id?: number | null;
-            /** Linked Event Id */
-            linked_event_id?: number | null;
-        };
-        /** AuthorUpdateResponse */
-        AuthorUpdateResponse: {
-            /** Id */
-            id: number;
-            author: components["schemas"]["AuthorBrief"];
-            update_type: components["schemas"]["UpdateTypeBrief"];
-            /** Title */
-            title?: string | null;
-            /** Body */
-            body: string;
-            /** Image Url */
-            image_url?: string | null;
-            linked_ebook?: components["schemas"]["LinkedEbookBrief"] | null;
-            linked_event?: components["schemas"]["LinkedEventBrief"] | null;
-            /**
-             * Is Draft
-             * @default true
-             */
-            is_draft: boolean;
-            /**
-             * Staff Approved
-             * @default false
-             */
-            staff_approved: boolean;
-            /** Rejection Note */
-            rejection_note?: string | null;
-            /** Published At */
-            published_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-            /**
-             * Reaction Count
-             * @default 0
-             */
-            reaction_count: number;
-            /**
-             * User Reacted
-             * @default false
-             */
-            user_reacted: boolean;
-        };
-        /**
-         * AuthorVerificationStatus
-         * @description Status of author verification process
-         * @enum {string}
-         */
-        AuthorVerificationStatus: "pending" | "verified" | "rejected" | "suspended";
         /**
          * AuthorityLinkCreate
          * @description Schema for creating authority links.
@@ -74111,6 +70347,30 @@ export interface components {
             /** Errors */
             errors?: string[];
         };
+        /** BatchItemInput */
+        BatchItemInput: {
+            /** Item Copy Id */
+            item_copy_id: number;
+        };
+        /** BatchLifecycleEventCreate */
+        BatchLifecycleEventCreate: {
+            event_type: components["schemas"]["LifecycleEventType"];
+            /** Description */
+            description?: string | null;
+            /** Items */
+            items: components["schemas"]["BatchItemInput"][];
+        };
+        /** BatchLifecycleEventResponse */
+        BatchLifecycleEventResponse: {
+            /** Results */
+            results: components["schemas"]["BatchResultItem"][];
+            /** Total Processed */
+            total_processed: number;
+            /** Total Success */
+            total_success: number;
+            /** Total Errors */
+            total_errors: number;
+        };
         /**
          * BatchMergeResult
          * @description Result of merging notices in a batch
@@ -74166,6 +70426,22 @@ export interface components {
              */
             results: components["schemas"]["ReconciliationResult"][];
         };
+        /** BatchResultItem */
+        BatchResultItem: {
+            /** Item Copy Id */
+            item_copy_id: number;
+            /** Status */
+            status: string;
+            /** Event Id */
+            event_id?: number | null;
+            /** Message */
+            message?: string | null;
+        };
+        /**
+         * BetaFeedbackType
+         * @enum {string}
+         */
+        BetaFeedbackType: "bug" | "suggestion" | "confusion" | "praise" | "other";
         /**
          * BibframeExportRequest
          * @description Request to export BIBFRAME data in RDF format.
@@ -74214,6 +70490,204 @@ export interface components {
          * @enum {string}
          */
         BillingStatus: "pending" | "invoiced" | "paid" | "overdue" | "disputed" | "written_off";
+        /** BlogPostCreate */
+        BlogPostCreate: {
+            /** Title */
+            title: string;
+            /** Slug */
+            slug?: string | null;
+            /**
+             * Body
+             * @default
+             */
+            body: string;
+            /** Tldr */
+            tldr?: string | null;
+            /**
+             * Author Name
+             * @default
+             */
+            author_name: string;
+            /** Author Role */
+            author_role?: string | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Series Order */
+            series_order?: number | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Status
+             * @default draft
+             */
+            status: string;
+            /** Scheduled At */
+            scheduled_at?: string | null;
+        };
+        /** BlogPostListItem */
+        BlogPostListItem: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Tldr */
+            tldr: string | null;
+            /** Author Name */
+            author_name: string;
+            /** Author Role */
+            author_role: string | null;
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /** Scheduled At */
+            scheduled_at: string | null;
+            /** Series Name */
+            series_name: string | null;
+            /** Read Time Minutes */
+            read_time_minutes: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+        };
+        /** BlogPostListResponse */
+        BlogPostListResponse: {
+            /** Items */
+            items: components["schemas"]["BlogPostListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Draft Count */
+            draft_count?: number | null;
+            /** Published Count */
+            published_count?: number | null;
+            /** Scheduled Count */
+            scheduled_count?: number | null;
+        };
+        /** BlogPostResponse */
+        BlogPostResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Body */
+            body: string;
+            /** Tldr */
+            tldr: string | null;
+            /** Author Name */
+            author_name: string;
+            /** Author Role */
+            author_role: string | null;
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /** Scheduled At */
+            scheduled_at: string | null;
+            /** Series Name */
+            series_name: string | null;
+            /** Series Order */
+            series_order: number | null;
+            /** Read Time Minutes */
+            read_time_minutes: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at: string | null;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+        };
+        /** BlogPostUpdate */
+        BlogPostUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Body */
+            body?: string | null;
+            /** Tldr */
+            tldr?: string | null;
+            /** Author Name */
+            author_name?: string | null;
+            /** Author Role */
+            author_role?: string | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Series Order */
+            series_order?: number | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Status */
+            status?: string | null;
+            /** Scheduled At */
+            scheduled_at?: string | null;
+        };
+        /** BlogPostVersionListItem */
+        BlogPostVersionListItem: {
+            /** Id */
+            id: number;
+            /** Version Number */
+            version_number: number;
+            /** Title */
+            title: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+        };
+        /** BlogPostVersionResponse */
+        BlogPostVersionResponse: {
+            /** Id */
+            id: number;
+            /** Version Number */
+            version_number: number;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Tldr */
+            tldr: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+        };
         /** BoardDocumentCreate */
         BoardDocumentCreate: {
             /** Document Type */
@@ -74234,7 +70708,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Meeting Id */
             meeting_id?: number | null;
         };
@@ -74258,7 +70732,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Id */
             id: number;
             /** Meeting Id */
@@ -74321,7 +70795,7 @@ export interface components {
              * Is Virtual
              * @default false
              */
-            is_virtual: boolean;
+            is_virtual: boolean | null;
             /** Virtual Meeting Url */
             virtual_meeting_url?: string | null;
             /**
@@ -74337,14 +70811,14 @@ export interface components {
              * Has Executive Session
              * @default false
              */
-            has_executive_session: boolean;
+            has_executive_session: boolean | null;
             /** Executive Session Reason */
             executive_session_reason?: string | null;
             /**
              * Notice Lead Days Required
              * @default 2
              */
-            notice_lead_days_required: number;
+            notice_lead_days_required: number | null;
         };
         /** BoardMeetingResponse */
         BoardMeetingResponse: {
@@ -74372,7 +70846,7 @@ export interface components {
              * Is Virtual
              * @default false
              */
-            is_virtual: boolean;
+            is_virtual: boolean | null;
             /** Virtual Meeting Url */
             virtual_meeting_url?: string | null;
             /**
@@ -74388,21 +70862,21 @@ export interface components {
              * Has Executive Session
              * @default false
              */
-            has_executive_session: boolean;
+            has_executive_session: boolean | null;
             /** Executive Session Reason */
             executive_session_reason?: string | null;
             /**
              * Notice Lead Days Required
              * @default 2
              */
-            notice_lead_days_required: number;
+            notice_lead_days_required: number | null;
             /** Id */
             id: number;
             /**
              * Is Cancelled
              * @default false
              */
-            is_cancelled: boolean;
+            is_cancelled: boolean | null;
             /** Cancellation Reason */
             cancellation_reason?: string | null;
             /** Quorum Met */
@@ -74438,6 +70912,11 @@ export interface components {
             created_by_id?: number | null;
             /** Updated At */
             updated_at?: string | null;
+            /**
+             * Agenda Preview
+             * @default []
+             */
+            agenda_preview: components["schemas"]["AgendaPreviewItem"][];
         };
         /** BoardMeetingUpdate */
         BoardMeetingUpdate: {
@@ -74484,7 +70963,7 @@ export interface components {
              * Position
              * @default member
              */
-            position: string;
+            position: string | null;
             /**
              * Term Start Date
              * Format: date-time
@@ -74496,7 +70975,7 @@ export interface components {
              * Is Current
              * @default true
              */
-            is_current: boolean;
+            is_current: boolean | null;
             /** Bio */
             bio?: string | null;
             /** Photo Url */
@@ -74518,7 +70997,7 @@ export interface components {
              * Position
              * @default member
              */
-            position: string;
+            position: string | null;
             /**
              * Term Start Date
              * Format: date-time
@@ -74530,7 +71009,7 @@ export interface components {
              * Is Current
              * @default true
              */
-            is_current: boolean;
+            is_current: boolean | null;
             /** Bio */
             bio?: string | null;
             /** Photo Url */
@@ -74619,6 +71098,8 @@ export interface components {
             notes?: string | null;
             /** Public Notes */
             public_notes?: string | null;
+            /** Plain Language Summary */
+            plain_language_summary?: string | null;
             /** Meeting Id */
             meeting_id: number;
         };
@@ -74668,6 +71149,8 @@ export interface components {
             notes?: string | null;
             /** Public Notes */
             public_notes?: string | null;
+            /** Plain Language Summary */
+            plain_language_summary?: string | null;
             /** Id */
             id: number;
             /** Meeting Id */
@@ -74676,7 +71159,7 @@ export interface components {
              * Approved
              * @default false
              */
-            approved: boolean;
+            approved: boolean | null;
             /** Approved At */
             approved_at?: string | null;
             /** Approved By Id */
@@ -75043,11 +71526,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
-        /** Body_admin_upload_card_art_api_v1_indie_collectible_cards_admin__card_id__art_post */
-        Body_admin_upload_card_art_api_v1_indie_collectible_cards_admin__card_id__art_post: {
-            /** File */
-            file: string;
-        };
         /** Body_complete_review_cycle_api_v1_legal_reviews_cycles__cycle_id__complete_post */
         Body_complete_review_cycle_api_v1_legal_reviews_cycles__cycle_id__complete_post: {
             /** Recommendations */
@@ -75128,33 +71606,6 @@ export interface components {
             /** Ipp Endpoint */
             ipp_endpoint?: string | null;
         };
-        /** Body_resubmit_application_api_v1_indie_application_resubmit_post */
-        Body_resubmit_application_api_v1_indie_application_resubmit_post: {
-            /** Manuscript Title */
-            manuscript_title?: string | null;
-            /** Author Statement */
-            author_statement?: string | null;
-            /** Manuscript */
-            manuscript?: string | null;
-        };
-        /** Body_submit_application_api_v1_indie_application_submit_post */
-        Body_submit_application_api_v1_indie_application_submit_post: {
-            /** Pen Name */
-            pen_name: string;
-            /** Author Statement */
-            author_statement: string;
-            /** Manuscript Title */
-            manuscript_title: string;
-            /** Agreement Accepted */
-            agreement_accepted: boolean;
-            /** Manuscript */
-            manuscript: string;
-        };
-        /** Body_trace_watermark_api_v1_indie_watermark_trace_post */
-        Body_trace_watermark_api_v1_indie_watermark_trace_post: {
-            /** File */
-            file: string;
-        };
         /** Body_twilio_incoming_message_api_v1_sms_webhook_incoming_post */
         Body_twilio_incoming_message_api_v1_sms_webhook_incoming_post: {
             /** Messagesid */
@@ -75207,21 +71658,6 @@ export interface components {
              * File
              * @description CSV file exported from PEN America's index
              */
-            file: string;
-        };
-        /** Body_upload_ebook_cover_api_v1_indie_ebooks_mine__ebook_id__cover_post */
-        Body_upload_ebook_cover_api_v1_indie_ebooks_mine__ebook_id__cover_post: {
-            /** File */
-            file: string;
-        };
-        /** Body_upload_ebook_file_api_v1_indie_ebooks_mine__ebook_id__upload_post */
-        Body_upload_ebook_file_api_v1_indie_ebooks_mine__ebook_id__upload_post: {
-            /** File */
-            file: string;
-        };
-        /** Body_upload_evidence_file_api_v1_indie_verification_evidence_upload_post */
-        Body_upload_evidence_file_api_v1_indie_verification_evidence_upload_post: {
-            /** File */
             file: string;
         };
         /** Body_upload_import_file_api_v1_import_upload_post */
@@ -75297,11 +71733,6 @@ export interface components {
             /** File */
             file: string;
         };
-        /** Body_upload_pod_cover_api_v1_indie_pod_config__config_id__cover_post */
-        Body_upload_pod_cover_api_v1_indie_pod_config__config_id__cover_post: {
-            /** File */
-            file: string;
-        };
         /** Body_upload_text_document_api_v1_library_documents_upload_text_post */
         Body_upload_text_document_api_v1_library_documents_upload_text_post: {
             /** Title */
@@ -75324,93 +71755,6 @@ export interface components {
              * @default true
              */
             auto_embed: boolean;
-        };
-        /** BookAnalyticsResponse */
-        BookAnalyticsResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            period: components["schemas"]["MetricPeriod"];
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Unique Readers */
-            unique_readers: number;
-            /** Repeat Readers */
-            repeat_readers: number;
-            /** Avg Reading Time Minutes */
-            avg_reading_time_minutes: number;
-            /** Completion Rate */
-            completion_rate: number;
-            /** Abandon Rate */
-            abandon_rate: number;
-            /** Review Count */
-            review_count: number;
-            /** Avg Rating */
-            avg_rating: number;
-            /** Favorite Count */
-            favorite_count: number;
-            /** Share Count */
-            share_count: number;
-            /** Search Impressions */
-            search_impressions: number;
-            /** Click Through Rate */
-            click_through_rate: number;
-            /** Discovery Source */
-            discovery_source?: {
-                [key: string]: number;
-            } | null;
-            /** Waitlist Additions */
-            waitlist_additions: number;
-            /** Avg Wait Time Days */
-            avg_wait_time_days: number;
-            /** Genre Rank */
-            genre_rank?: number | null;
-            /** Platform Rank */
-            platform_rank?: number | null;
-        };
-        /**
-         * BookCardResponse
-         * @description Compact book card for lists
-         */
-        BookCardResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Genre */
-            genre?: string | null;
-            content_rating: components["schemas"]["ContentRating"];
-            /** Author Id */
-            author_id: number;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Available Copies */
-            available_copies: number;
-            /** Total Copies */
-            total_copies: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Rating Count */
-            rating_count: number;
-            /** Total Borrows */
-            total_borrows: number;
         };
         /**
          * BookChallengeCreate
@@ -75953,66 +72297,6 @@ export interface components {
             meeting_frequency?: string | null;
         };
         /**
-         * BookDetailResponse
-         * @description Full book detail for public SEO page
-         */
-        BookDetailResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[];
-            /** Language */
-            language: string;
-            /** Word Count */
-            word_count?: number | null;
-            /** Isbn */
-            isbn?: string | null;
-            /** Publication Year */
-            publication_year?: number | null;
-            content_rating: components["schemas"]["ContentRating"];
-            /** Content Warnings */
-            content_warnings?: string[];
-            /** Author Id */
-            author_id: number;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Author Bio */
-            author_bio?: string | null;
-            /** Author Profile Image */
-            author_profile_image?: string | null;
-            /** Author Verified */
-            author_verified: boolean;
-            /** Purchase Url */
-            purchase_url?: string | null;
-            /** Available Copies */
-            available_copies: number;
-            /** Total Copies */
-            total_copies: number;
-            /** Borrow Duration Days */
-            borrow_duration_days: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Rating Count */
-            rating_count: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /**
          * BookDropCheckInRequest
          * @description Request to process a book drop
          */
@@ -76123,7 +72407,7 @@ export interface components {
             /** Backdate Hours */
             backdate_hours: number | null;
             /** Backdate Days */
-            backdate_days: number[];
+            backdate_days?: number[] | null;
             /** Processing Start Time */
             processing_start_time: string | null;
             /** Processing End Time */
@@ -76137,7 +72421,7 @@ export interface components {
             /** Created At */
             created_at?: string | null;
             /** Updated At */
-            updated_at: string | null;
+            updated_at?: string | null;
         };
         /**
          * BookDropStatus
@@ -76174,36 +72458,6 @@ export interface components {
             max_backdate_hours?: number | null;
             /** Sip2 Device Id */
             sip2_device_id?: number | null;
-        };
-        /**
-         * BookRatingRequest
-         * @description Request to rate/review a book
-         */
-        BookRatingRequest: {
-            /**
-             * Rating
-             * @description Rating from 1-5 stars
-             */
-            rating: number;
-            /** Review Text */
-            review_text?: string | null;
-        };
-        /**
-         * BookRatingResponse
-         * @description Response for book rating
-         */
-        BookRatingResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Rating */
-            rating: number;
-            /** Review Text */
-            review_text?: string | null;
-            /**
-             * Rated At
-             * Format: date-time
-             */
-            rated_at: string;
         };
         /** BookResponse */
         BookResponse: {
@@ -76425,21 +72679,14 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /**
-         * BorrowRequest
-         * @description Request to borrow an ebook.  Accepts either ebook_id (indie ebook PK)
-         *     or catalog_item_id (general catalog PK linked to an indie ebook).
-         */
+        /** BorrowRequest */
         BorrowRequest: {
             /** Ebook Id */
             ebook_id?: number | null;
             /** Catalog Item Id */
             catalog_item_id?: number | null;
         };
-        /**
-         * BorrowResponse
-         * @description Response after borrowing
-         */
+        /** BorrowResponse */
         BorrowResponse: {
             /** Id */
             id: number;
@@ -76447,39 +72694,16 @@ export interface components {
             ebook_id: number;
             /** Ebook Title */
             ebook_title: string;
-            /**
-             * Borrowed At
-             * Format: date-time
-             */
+            /** Borrowed At */
             borrowed_at: string;
-            /**
-             * Due At
-             * Format: date-time
-             */
+            /** Due At */
             due_at: string;
             /** Access Token */
             access_token: string;
             /** Download Url */
             download_url: string;
-            status: components["schemas"]["BorrowStatus"];
-        };
-        /**
-         * BorrowStatus
-         * @description Status of an ebook borrow
-         * @enum {string}
-         */
-        BorrowStatus: "active" | "returned" | "expired";
-        /** BorrowTimeseries */
-        BorrowTimeseries: {
-            /** Period */
-            period: string;
-            /** Timeseries */
-            timeseries: components["schemas"]["TimeseriesPoint"][];
-            /**
-             * Total
-             * @default 0
-             */
-            total: number;
+            /** Status */
+            status: string;
         };
         /** Bottleneck */
         Bottleneck: {
@@ -77832,15 +74056,6 @@ export interface components {
          * @enum {string}
          */
         BulkCheckoutStatus: "active" | "returned" | "partially_returned" | "overdue" | "lost";
-        /** BulkCurationUpdate */
-        BulkCurationUpdate: {
-            /** Ebook Ids */
-            ebook_ids: number[];
-            /** Is Featured */
-            is_featured?: boolean | null;
-            /** Is Staff Pick */
-            is_staff_pick?: boolean | null;
-        };
         /** BulkDeclineRequest */
         BulkDeclineRequest: {
             /**
@@ -78684,20 +74899,6 @@ export interface components {
          */
         CardApplicationStatus: "pending" | "under_review" | "approved" | "denied";
         /**
-         * CardListResponse
-         * @description Paginated list of digital access cards.
-         */
-        CardListResponse: {
-            /** Items */
-            items: components["schemas"]["CardResponse"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total */
-            total: number;
-        };
-        /**
          * CardPrintHistory
          * @description History entry for card prints.
          */
@@ -78750,44 +74951,6 @@ export interface components {
             /** Print History */
             print_history: components["schemas"]["CardPrintHistory"][];
         };
-        /**
-         * CardResponse
-         * @description Response schema for a digital access card.
-         */
-        CardResponse: {
-            /** Id */
-            id: number;
-            /** Card Number */
-            card_number: string;
-            /** Order Id */
-            order_id: number;
-            /** User Id */
-            user_id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Ebook Title */
-            ebook_title?: string | null;
-            status: components["schemas"]["CardStatus"];
-            /**
-             * Issued At
-             * Format: date-time
-             */
-            issued_at: string;
-            /** Expires At */
-            expires_at?: string | null;
-            /** Last Accessed At */
-            last_accessed_at?: string | null;
-            /** Access Count */
-            access_count: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * CardStatus
-         * @description Status of a digital access card
-         * @enum {string}
-         */
-        CardStatus: "active" | "expired" | "revoked" | "suspended";
         /**
          * CareAssignmentStatus
          * @description Status of a care coordinator assignment.
@@ -79284,7 +75447,7 @@ export interface components {
             closed_by: number | null;
             /** Approved By */
             approved_by: number | null;
-            status: components["schemas"]["SessionStatus"];
+            status: components["schemas"]["CashSessionStatus"];
             /** Opening Float */
             opening_float: string;
             /** Expected Total */
@@ -79326,6 +75489,11 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /**
+         * CashSessionStatus
+         * @enum {string}
+         */
+        CashSessionStatus: "open" | "pending_approval" | "closed";
         /** CashTransactionResponse */
         CashTransactionResponse: {
             /** Id */
@@ -79526,6 +75694,8 @@ export interface components {
              * @default false
              */
             is_large_print: boolean;
+            /** Content Notes */
+            content_notes?: string | null;
             /** Series Name */
             series_name?: string | null;
             /** Series Number */
@@ -79620,6 +75790,8 @@ export interface components {
             location?: string | null;
             /** Is Large Print */
             is_large_print?: boolean | null;
+            /** Content Notes */
+            content_notes?: string | null;
             /** Series Name */
             series_name?: string | null;
             /** Series Number */
@@ -79666,7 +75838,7 @@ export interface components {
          *
          *     Extends paginated response with the days parameter used.
          * @example {
-         *       "days": 30,
+         *       "days": 14,
          *       "items": [
          *         {
          *           "id": 1,
@@ -79677,6 +75849,7 @@ export interface components {
          *       "page": 1,
          *       "pages": 1,
          *       "per_page": 20,
+         *       "period": "week",
          *       "total": 15
          *     }
          */
@@ -79713,6 +75886,12 @@ export interface components {
              * @description Days back to look for new arrivals
              */
             days: number;
+            /**
+             * Period
+             * @description Time period used: 'week' or 'month'
+             * @default week
+             */
+            period: string;
         };
         /**
          * CatalogPaginatedResponse
@@ -79761,6 +75940,21 @@ export interface components {
             pages: number;
             /** @description Facet counts for search result filtering */
             facets?: components["schemas"]["SearchFacets"] | null;
+        };
+        /**
+         * CatalogRandomResponse
+         * @description Response for random catalog item endpoint.
+         * @example {
+         *       "item": {
+         *         "id": 1,
+         *         "status": "available",
+         *         "title": "Random Book"
+         *       }
+         *     }
+         */
+        CatalogRandomResponse: {
+            /** @description Random catalog item, or null if nothing matches */
+            item?: components["schemas"]["app__schemas__catalog__CatalogItemResponse"] | null;
         };
         /** CatalogSearchResponse */
         CatalogSearchResponse: {
@@ -79820,6 +76014,17 @@ export interface components {
              * @description Total number of pages
              */
             pages: number;
+        };
+        /** CatalogStatsResponse */
+        CatalogStatsResponse: {
+            /** Status Counts */
+            status_counts: {
+                [key: string]: number;
+            };
+            /** Missing Covers */
+            missing_covers: number;
+            /** Added This Week */
+            added_this_week: number;
         };
         /**
          * CatalogStreamingAvailability
@@ -80152,12 +76357,6 @@ export interface components {
             /** New Password */
             new_password: string;
         };
-        /**
-         * ChangeType
-         * @description Type of regulatory change.
-         * @enum {string}
-         */
-        ChangeType: "new_regulation" | "amendment" | "repeal" | "interpretation" | "deadline_change" | "enforcement_update";
         /**
          * ChargesByTypeResponse
          * @description Charges broken down by type.
@@ -81644,18 +77843,6 @@ export interface components {
          * @enum {string}
          */
         ClassScheduleStatus: "planned" | "active" | "on_hold" | "completed" | "cancelled";
-        /** CleanupRequest */
-        CleanupRequest: {
-            /** Run Id */
-            run_id: string;
-        };
-        /** CleanupResponse */
-        CleanupResponse: {
-            /** Deleted */
-            deleted: {
-                [key: string]: number;
-            };
-        };
         /**
          * ClinicStatus
          * @description Status of a legal clinic session.
@@ -82041,8 +78228,8 @@ export interface components {
             /** Item Author */
             item_author?: string | null;
             alert_type: components["schemas"]["AlertType"];
-            severity: components["schemas"]["AlertSeverity-Output"];
-            status: components["schemas"]["AlertStatus-Output"];
+            severity: components["schemas"]["CollectionAlertSeverity"];
+            status: components["schemas"]["CollectionAlertStatus"];
             /** Location */
             location?: string | null;
             context?: components["schemas"]["AlertContextInfo"] | null;
@@ -82054,6 +78241,18 @@ export interface components {
             /** Dismissed At */
             dismissed_at?: string | null;
         };
+        /**
+         * CollectionAlertSeverity
+         * @description Alert severity levels
+         * @enum {string}
+         */
+        CollectionAlertSeverity: "info" | "warning" | "critical";
+        /**
+         * CollectionAlertStatus
+         * @description Alert status
+         * @enum {string}
+         */
+        CollectionAlertStatus: "active" | "dismissed" | "resolved";
         /**
          * CollectionAlertsResponse
          * @description Paginated collection alerts response
@@ -82095,7 +78294,7 @@ export interface components {
             title: string;
             /** Description */
             description?: string | null;
-            /** @default DRAFT */
+            /** @default draft */
             status: components["schemas"]["CollectionStatus"] | null;
         };
         /**
@@ -82274,6 +78473,35 @@ export interface components {
             metislib_ebook_id: number;
             /** Display Order */
             display_order: number;
+        };
+        /** CollectionResponse */
+        CollectionResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            status: components["schemas"]["CollectionStatus"];
+            /** Display Order */
+            display_order: number;
+            /** Created By Id */
+            created_by_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
         };
         /**
          * CollectionStatisticsCreate
@@ -82503,7 +78731,7 @@ export interface components {
          * CollectionStatus
          * @enum {string}
          */
-        CollectionStatus: "DRAFT" | "PUBLISHED";
+        CollectionStatus: "draft" | "published";
         /** CollectionUpdate */
         CollectionUpdate: {
             /** Title */
@@ -83172,6 +79400,163 @@ export interface components {
             /** Parent Id */
             parent_id?: number | null;
         };
+        /**
+         * CommentPeriodCreateBody
+         * @description Comment-period create body. meeting_id comes from the URL path.
+         */
+        CommentPeriodCreateBody: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /** Scheduled Start Time */
+            scheduled_start_time?: string | null;
+            /** Max Comments */
+            max_comments?: number | null;
+            /** Max Speakers */
+            max_speakers?: number | null;
+            /**
+             * Time Per Speaker Seconds
+             * @default 180
+             */
+            time_per_speaker_seconds: number;
+            /**
+             * Allow Written
+             * @default true
+             */
+            allow_written: boolean;
+            /**
+             * Allow In Person
+             * @default true
+             */
+            allow_in_person: boolean;
+            /**
+             * Allow Virtual
+             * @default true
+             */
+            allow_virtual: boolean;
+            /**
+             * Require Advance Signup
+             * @default false
+             */
+            require_advance_signup: boolean;
+            /** Agenda Item Id */
+            agenda_item_id?: number | null;
+        };
+        /** CommentPeriodResponse */
+        CommentPeriodResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /** Scheduled Start Time */
+            scheduled_start_time?: string | null;
+            /** Max Comments */
+            max_comments?: number | null;
+            /** Max Speakers */
+            max_speakers?: number | null;
+            /**
+             * Time Per Speaker Seconds
+             * @default 180
+             */
+            time_per_speaker_seconds: number;
+            /**
+             * Allow Written
+             * @default true
+             */
+            allow_written: boolean;
+            /**
+             * Allow In Person
+             * @default true
+             */
+            allow_in_person: boolean;
+            /**
+             * Allow Virtual
+             * @default true
+             */
+            allow_virtual: boolean;
+            /**
+             * Require Advance Signup
+             * @default false
+             */
+            require_advance_signup: boolean;
+            /** Id */
+            id: number;
+            /** Meeting Id */
+            meeting_id: number;
+            /** Agenda Item Id */
+            agenda_item_id?: number | null;
+            /** Actual Start Time */
+            actual_start_time?: string | null;
+            /** Actual End Time */
+            actual_end_time?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Created At */
+            created_at?: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** CommentPeriodUpdate */
+        CommentPeriodUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /** Opens At */
+            opens_at?: string | null;
+            /** Closes At */
+            closes_at?: string | null;
+            /** Scheduled Start Time */
+            scheduled_start_time?: string | null;
+            /** Max Comments */
+            max_comments?: number | null;
+            /** Max Speakers */
+            max_speakers?: number | null;
+            /** Time Per Speaker Seconds */
+            time_per_speaker_seconds?: number | null;
+            /** Allow Written */
+            allow_written?: boolean | null;
+            /** Allow In Person */
+            allow_in_person?: boolean | null;
+            /** Allow Virtual */
+            allow_virtual?: boolean | null;
+            /** Require Advance Signup */
+            require_advance_signup?: boolean | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /** CommentResponse */
         CommentResponse: {
             /** Id */
@@ -83209,6 +79594,24 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /**
+         * CommitteeMemberNested
+         * @description Nested member info for the with-members endpoint.
+         */
+        CommitteeMemberNested: {
+            /** Id */
+            id: number;
+            /** Board Member Id */
+            board_member_id: number;
+            /** Board Member Name */
+            board_member_name: string;
+            /** Board Member Position */
+            board_member_position: string;
+            /** Role */
+            role: string;
+            /** Is Active */
+            is_active: boolean;
+        };
         /** CommitteeMemberRemove */
         CommitteeMemberRemove: {
             /** Removal Reason */
@@ -83237,6 +79640,84 @@ export interface components {
          * @enum {string}
          */
         CommitteeStatus: "active" | "on_hold" | "completed" | "archived";
+        /**
+         * CommitteeWithMembersResponse
+         * @description Committee with nested members list for batch loading.
+         */
+        CommitteeWithMembersResponse: {
+            /** Name */
+            name: string;
+            /**
+             * Committee Type
+             * @default standing
+             */
+            committee_type: string;
+            /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /** Description */
+            description?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Responsibilities */
+            responsibilities?: string | null;
+            /** Meeting Schedule */
+            meeting_schedule?: string | null;
+            /** Default Meeting Location */
+            default_meeting_location?: string | null;
+            /**
+             * Min Members
+             * @default 3
+             */
+            min_members: number;
+            /** Max Members */
+            max_members?: number | null;
+            /**
+             * Quorum Requirement
+             * @default 2
+             */
+            quorum_requirement: number;
+            /**
+             * Chair Term Months
+             * @default 12
+             */
+            chair_term_months: number;
+            /**
+             * Member Term Months
+             * @default 24
+             */
+            member_term_months: number;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public: boolean | null;
+            /** Public Description */
+            public_description?: string | null;
+            /** Id */
+            id: number;
+            /** Parent Committee Id */
+            parent_committee_id?: number | null;
+            /** Established Date */
+            established_date?: string | null;
+            /** Dissolution Date */
+            dissolution_date?: string | null;
+            /** Dissolution Reason */
+            dissolution_reason?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Members
+             * @default []
+             */
+            members: components["schemas"]["CommitteeMemberNested"][];
+        };
         /**
          * CommunityArchiveSubmissionCreate
          * @description Create a new community archive submission.
@@ -83502,6 +79983,93 @@ export interface components {
             /** Last Contact Date */
             last_contact_date?: string | null;
         };
+        /** CommunityResourceLinkCreate */
+        CommunityResourceLinkCreate: {
+            /** Category */
+            category: string;
+            /** Category Label */
+            category_label: string;
+            /** Page Contexts */
+            page_contexts: string[];
+            /** Name */
+            name: string;
+            /** Url */
+            url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Icon Hint */
+            icon_hint?: string | null;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Is Active
+             * @default false
+             */
+            is_active: boolean;
+            /**
+             * Source
+             * @default manual
+             */
+            source: string;
+        };
+        /** CommunityResourceLinkResponse */
+        CommunityResourceLinkResponse: {
+            /** Category */
+            category: string;
+            /** Category Label */
+            category_label: string;
+            /** Page Contexts */
+            page_contexts: string[];
+            /** Name */
+            name: string;
+            /** Url */
+            url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Icon Hint */
+            icon_hint?: string | null;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Is Active
+             * @default false
+             */
+            is_active: boolean;
+            /**
+             * Source
+             * @default manual
+             */
+            source: string;
+            /** Id */
+            id: number;
+        };
+        /** CommunityResourceLinkUpdate */
+        CommunityResourceLinkUpdate: {
+            /** Category */
+            category?: string | null;
+            /** Category Label */
+            category_label?: string | null;
+            /** Page Contexts */
+            page_contexts?: string[] | null;
+            /** Name */
+            name?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Icon Hint */
+            icon_hint?: string | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /**
          * ComparisonStats
          * @description Comparison metrics between today and same day last week/year.
@@ -83754,6 +80322,53 @@ export interface components {
              */
             recent_activity: components["schemas"]["RecentActivityItem"][];
         };
+        /** ComputerCreateRequest */
+        ComputerCreateRequest: {
+            /** Name */
+            name: string;
+            /** Computer Number */
+            computer_number: string;
+            /**
+             * Computer Type
+             * @default adult
+             */
+            computer_type: string;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /** Description */
+            description?: string | null;
+            /** Branch Id */
+            branch_id?: number | null;
+            /** Branch Name */
+            branch_name?: string | null;
+            /** Os Type */
+            os_type?: string | null;
+            /**
+             * Has Internet
+             * @default true
+             */
+            has_internet: boolean;
+            /**
+             * Has Print Release
+             * @default true
+             */
+            has_print_release: boolean;
+            /**
+             * Max Session Minutes
+             * @default 60
+             */
+            max_session_minutes: number;
+            /** Installed Software */
+            installed_software?: string[] | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
         /**
          * ComputerListResponse
          * @description List of computers with pagination.
@@ -83912,6 +80527,42 @@ export interface components {
              * @description ID of policy acceptance record
              */
             policy_acceptance_id?: number | null;
+        };
+        /** ComputerStatusUpdate */
+        ComputerStatusUpdate: {
+            /** Status */
+            status: string;
+        };
+        /** ComputerUpdateRequest */
+        ComputerUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Computer Number */
+            computer_number?: string | null;
+            /** Computer Type */
+            computer_type?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Branch Id */
+            branch_id?: number | null;
+            /** Branch Name */
+            branch_name?: string | null;
+            /** Os Type */
+            os_type?: string | null;
+            /** Has Internet */
+            has_internet?: boolean | null;
+            /** Has Print Release */
+            has_print_release?: boolean | null;
+            /** Max Session Minutes */
+            max_session_minutes?: number | null;
+            /** Installed Software */
+            installed_software?: string[] | null;
+            /** Status */
+            status?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /**
          * ComputerUsageStatisticsCreate
@@ -85240,82 +81891,9 @@ export interface components {
             /** False Positive Rate */
             false_positive_rate: number;
         };
-        /** ContentItem */
-        ContentItem: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Author Id */
-            author_id: number;
-            /** Status */
-            status: string;
-            /** Content Rating */
-            content_rating?: string | null;
-            /** Submitted At */
-            submitted_at?: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** ContentListResponse */
-        ContentListResponse: {
-            /** Items */
-            items: components["schemas"]["ContentItem"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-        };
-        /** ContentPerformanceResponse */
-        ContentPerformanceResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /**
-             * Analysis Date
-             * Format: date
-             */
-            analysis_date: string;
-            /** Hourly Activity */
-            hourly_activity?: {
-                [key: string]: number;
-            } | null;
-            /** Daily Activity */
-            daily_activity?: {
-                [key: string]: number;
-            } | null;
-            /** Seasonal Index */
-            seasonal_index: number;
-            /** Day 1 Retention */
-            day_1_retention: number;
-            /** Day 7 Retention */
-            day_7_retention: number;
-            /** Day 30 Retention */
-            day_30_retention: number;
-            /** Progress Distribution */
-            progress_distribution?: {
-                [key: string]: number;
-            } | null;
-            /** Peak Session Minutes */
-            peak_session_minutes: number;
-            /** Avg Session Minutes */
-            avg_session_minutes: number;
-            /** Borrow Velocity */
-            borrow_velocity: number;
-            /** Virality Score */
-            virality_score: number;
-        };
         /**
          * ContentRating
-         * @description Content rating for age-appropriateness - uses standard MPAA-style ratings
+         * @description Content rating for movies, games, music
          * @enum {string}
          */
         ContentRating: "g" | "pg" | "pg13" | "r" | "nc17" | "e" | "e10" | "t" | "m" | "ao" | "explicit" | "clean" | "unrated" | "not_rated";
@@ -85325,19 +81903,6 @@ export interface components {
          * @enum {string}
          */
         ContentRatingSystem: "teen" | "young_adult" | "mature" | "explicit";
-        /** ContentStatsResponse */
-        ContentStatsResponse: {
-            /** Total Submissions */
-            total_submissions: number;
-            /** Pending Review */
-            pending_review: number;
-            /** Approved */
-            approved: number;
-            /** Rejected */
-            rejected: number;
-            /** Flagged */
-            flagged: number;
-        };
         /**
          * ContentType
          * @description Types of marketing content that can be generated.
@@ -85878,20 +82443,6 @@ export interface components {
             breakdown: {
                 [key: string]: unknown;
             }[];
-        };
-        /** CostEstimateResponse */
-        CostEstimateResponse: {
-            /** Print Cost Cents */
-            print_cost_cents: number;
-            /** Suggested Price Cents */
-            suggested_price_cents: number;
-            /** Min Price Cents */
-            min_price_cents: number;
-            /**
-             * Currency
-             * @default USD
-             */
-            currency: string;
         };
         /**
          * CostFactor
@@ -87054,13 +83605,6 @@ export interface components {
              */
             initialize_criteria: boolean;
         };
-        /** CreatedByBrief */
-        CreatedByBrief: {
-            /** Id */
-            id: number;
-            /** Display Name */
-            display_name?: string | null;
-        };
         /** CreatedPO */
         CreatedPO: {
             /** Po Number */
@@ -87343,16 +83887,31 @@ export interface components {
             /** Contact Phone */
             contact_phone?: string | null;
         };
-        /** CurationUpdate */
-        CurationUpdate: {
-            /** Is Featured */
-            is_featured?: boolean | null;
-            /** Is Staff Pick */
-            is_staff_pick?: boolean | null;
-            /** Featured Order */
-            featured_order?: number | null;
-            /** Staff Pick Order */
-            staff_pick_order?: number | null;
+        /** CurationAction */
+        CurationAction: {
+            /** Target Item Id */
+            target_item_id: number;
+            /** Action */
+            action: string;
+            /** Display Order */
+            display_order?: number | null;
+            /** Staff Note */
+            staff_note?: string | null;
+        };
+        /** CurationResponse */
+        CurationResponse: {
+            /** Id */
+            id: number;
+            /** Source Item Id */
+            source_item_id: number;
+            /** Target Item Id */
+            target_item_id: number;
+            /** Display Order */
+            display_order: number;
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Staff Note */
+            staff_note?: string | null;
         };
         /**
          * CurrentOnCallManager
@@ -87729,28 +84288,6 @@ export interface components {
              * @default false
              */
             notification_sent: boolean;
-        };
-        /** DashboardConfigUpdate */
-        DashboardConfigUpdate: {
-            default_period?: components["schemas"]["MetricPeriod"] | null;
-            /** Show Revenue */
-            show_revenue?: boolean | null;
-            /** Show Readership */
-            show_readership?: boolean | null;
-            /** Show Engagement */
-            show_engagement?: boolean | null;
-            /** Show Comparisons */
-            show_comparisons?: boolean | null;
-            /** Widget Config */
-            widget_config?: {
-                [key: string]: unknown;
-            } | null;
-            /** Notify Milestone */
-            notify_milestone?: boolean | null;
-            /** Notify Weekly Summary */
-            notify_weekly_summary?: boolean | null;
-            /** Notify Monthly Report */
-            notify_monthly_report?: boolean | null;
         };
         /**
          * DashboardMetricsResponse
@@ -90015,7 +86552,7 @@ export interface components {
             user_name?: string | null;
             /** User Email */
             user_email?: string | null;
-            status: components["schemas"]["VolunteerStatus"];
+            status: components["schemas"]["DeliveryVolunteerStatus"];
             /** Phone */
             phone: string;
             /** Emergency Contact Name */
@@ -90106,11 +86643,17 @@ export interface components {
             assigned_patrons_count?: number | null;
         };
         /**
+         * DeliveryVolunteerStatus
+         * @description Volunteer availability status.
+         * @enum {string}
+         */
+        DeliveryVolunteerStatus: "active" | "inactive" | "on_leave" | "pending_approval" | "terminated";
+        /**
          * DeliveryVolunteerStatusUpdate
          * @description Schema for updating volunteer status.
          */
         DeliveryVolunteerStatusUpdate: {
-            status: components["schemas"]["VolunteerStatus"];
+            status: components["schemas"]["DeliveryVolunteerStatus"];
             /** Background Check Completed */
             background_check_completed?: boolean | null;
             /** Background Check Date */
@@ -90154,12 +86697,6 @@ export interface components {
             /** Max Driving Distance */
             max_driving_distance?: number | null;
         };
-        /**
-         * DemographicType
-         * @description Type of demographic data
-         * @enum {string}
-         */
-        DemographicType: "age_range" | "location" | "reading_device" | "reading_time" | "patron_type";
         /**
          * DenialRecord
          * @description Schema for denying a request.
@@ -90559,27 +87096,29 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
-        /**
-         * DiscoveryPageResponse
-         * @description Discovery landing page data
-         */
-        DiscoveryPageResponse: {
-            /** Featured */
-            featured: components["schemas"]["BookCardResponse"][];
-            /** Trending */
-            trending: components["schemas"]["BookCardResponse"][];
-            /** New Arrivals */
-            new_arrivals: components["schemas"]["BookCardResponse"][];
-            /** Staff Picks */
-            staff_picks: components["schemas"]["BookCardResponse"][];
-            /** Popular Genres */
-            popular_genres: {
-                [key: string]: unknown;
-            }[];
-            /** Total Books */
-            total_books: number;
-            /** Total Authors */
-            total_authors: number;
+        /** DiscoveryResponse */
+        DiscoveryResponse: {
+            /** Suggestions */
+            suggestions: components["schemas"]["DiscoverySuggestion"][];
+            /** Zip Code */
+            zip_code: string;
+            /** City */
+            city: string;
+            /** State */
+            state: string;
+        };
+        /** DiscoverySuggestion */
+        DiscoverySuggestion: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+            /** Category */
+            category: string;
+            /** Category Label */
+            category_label: string;
+            /** Description */
+            description?: string | null;
         };
         /**
          * DiscussionGuideCreate
@@ -90753,123 +87292,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** DmcaAuditLogResponse */
-        DmcaAuditLogResponse: {
-            /** Id */
-            id: number;
-            /** Notice Id */
-            notice_id: number;
-            /** Action */
-            action: string;
-            /** Actor Type */
-            actor_type: string;
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            } | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** DmcaCounterNoticeCreate */
-        DmcaCounterNoticeCreate: {
-            /** Notice Id */
-            notice_id: number;
-            /** Statement */
-            statement: string;
-            /** Consent To Jurisdiction */
-            consent_to_jurisdiction: boolean;
-            /** Perjury Statement */
-            perjury_statement: boolean;
-            /** Signature */
-            signature: string;
-            /** Contact Info */
-            contact_info: string;
-        };
-        /** DmcaCounterNoticeResponse */
-        DmcaCounterNoticeResponse: {
-            /** Id */
-            id: number;
-            /** Notice Id */
-            notice_id: number;
-            /** Author Id */
-            author_id: number;
-            /** Statement */
-            statement: string;
-            /** Waiting Period Ends At */
-            waiting_period_ends_at?: string | null;
-            /** Resolved */
-            resolved: boolean;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** DmcaNoticeCreate */
-        DmcaNoticeCreate: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Complainant Name */
-            complainant_name: string;
-            /** Complainant Email */
-            complainant_email: string;
-            /** Complainant Address */
-            complainant_address?: string | null;
-            /** Complainant Phone */
-            complainant_phone?: string | null;
-            /** Copyrighted Work Description */
-            copyrighted_work_description: string;
-            /** Infringing Material Description */
-            infringing_material_description: string;
-            /** Good Faith Statement */
-            good_faith_statement: boolean;
-            /** Accuracy Statement */
-            accuracy_statement: boolean;
-            /** Perjury Statement */
-            perjury_statement: boolean;
-            /** Signature */
-            signature: string;
-        };
-        /** DmcaNoticeResponse */
-        DmcaNoticeResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Complainant Name */
-            complainant_name: string;
-            /** Complainant Email */
-            complainant_email: string;
-            /** Status */
-            status: string;
-            /** Copyrighted Work Description */
-            copyrighted_work_description: string;
-            /** Infringing Material Description */
-            infringing_material_description: string;
-            /** Review Notes */
-            review_notes?: string | null;
-            /** Reviewed At */
-            reviewed_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** DmcaReviewRequest */
-        DmcaReviewRequest: {
-            /** Decision */
-            decision: string;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** DmcaStrikeResponse */
-        DmcaStrikeResponse: {
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            /** Notice Id */
-            notice_id: number;
-            /** Reason */
-            reason?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
         /**
          * DocumentCategory
          * @description Category of legal document.
@@ -90966,6 +87388,12 @@ export interface components {
             updated_at?: string | null;
         };
         /**
+         * DocumentStatus
+         * @description Processing status of a document.
+         * @enum {string}
+         */
+        DocumentStatus: "uploaded" | "processing" | "ocr_complete" | "reviewed" | "verified" | "rejected";
+        /**
          * DocumentSummary
          * @description Summary document for lists.
          */
@@ -91013,7 +87441,7 @@ export interface components {
             tags?: string | null;
             /** Annotations */
             annotations?: string | null;
-            status?: components["schemas"]["app__models__genealogy_research__DocumentStatus"] | null;
+            status?: components["schemas"]["DocumentStatus"] | null;
         };
         /** DocumentVersionCreate */
         DocumentVersionCreate: {
@@ -91209,42 +87637,6 @@ export interface components {
             estimated_value?: number | null;
             /** Staff Notes */
             staff_notes?: string | null;
-        };
-        /** DownloadAnomalyResponse */
-        DownloadAnomalyResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Ebook Id */
-            ebook_id?: number | null;
-            /** Anomaly Type */
-            anomaly_type: string;
-            /** Status */
-            status: string;
-            /** Severity */
-            severity: number;
-            /** Details */
-            details?: string | null;
-            /** Review Notes */
-            review_notes?: string | null;
-            /** Reviewed At */
-            reviewed_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** DownloadStatsResponse */
-        DownloadStatsResponse: {
-            /** Total Downloads */
-            total_downloads: number;
-            /** Unique Users */
-            unique_users: number;
-            /** Unique Ebooks */
-            unique_ebooks: number;
-            /** Anomalies Open */
-            anomalies_open: number;
-            /** Period Days */
-            period_days: number;
         };
         /**
          * DrawerMode
@@ -92485,28 +88877,6 @@ export interface components {
          * @enum {string}
          */
         ESLLevel: "beginner" | "elementary" | "intermediate" | "upper_intermediate" | "advanced" | "proficiency";
-        /** EarningsPoint */
-        EarningsPoint: {
-            /** Date */
-            date: string;
-            /**
-             * Amount
-             * @default 0
-             */
-            amount: number;
-        };
-        /** EarningsTimeseries */
-        EarningsTimeseries: {
-            /** Period */
-            period: string;
-            /** Timeseries */
-            timeseries: components["schemas"]["EarningsPoint"][];
-            /**
-             * Total
-             * @default 0
-             */
-            total: number;
-        };
         /**
          * EbookCardPurchaseRequest
          * @description Request to purchase an ebook access card.
@@ -92623,211 +88993,6 @@ export interface components {
             max_monthly_borrows: number;
             /** Is Available */
             is_available: boolean;
-        };
-        /** EbookDownloadStats */
-        EbookDownloadStats: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Total Downloads */
-            total_downloads: number;
-            /** Unique Users */
-            unique_users: number;
-            /** Period Days */
-            period_days: number;
-        };
-        /**
-         * EbookFormat
-         * @description Supported ebook file formats
-         * @enum {string}
-         */
-        EbookFormat: "pdf" | "epub" | "mobi" | "azw3" | "other";
-        /**
-         * EbookSubmissionStatus
-         * @description Status of ebook submission in review pipeline
-         * @enum {string}
-         */
-        EbookSubmissionStatus: "draft" | "submitted" | "automated_review" | "staff_review" | "returned" | "approved" | "declined" | "unpublished";
-        /**
-         * EbookSummary
-         * @description Minimal ebook info for list items.
-         */
-        EbookSummary: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Cover Url */
-            cover_url: string | null;
-            /** Genre */
-            genre: string | null;
-            /** Content Rating */
-            content_rating: string;
-            /** Available Copies */
-            available_copies: number;
-            /** Total Copies */
-            total_copies: number;
-            /** Average Rating */
-            average_rating: number | null;
-        };
-        /** EditorialFeatureCreate */
-        EditorialFeatureCreate: {
-            /** Title */
-            title: string;
-            /** Subtitle */
-            subtitle?: string | null;
-            /** Body */
-            body: string;
-            /** Feature Type Id */
-            feature_type_id: number;
-            /** Cover Image Url */
-            cover_image_url?: string | null;
-            /** Linked Author Id */
-            linked_author_id?: number | null;
-            /**
-             * Linked Ebook Ids
-             * @default []
-             */
-            linked_ebook_ids: number[];
-            /**
-             * Metislib Content Ids
-             * @default []
-             */
-            metislib_content_ids: string[];
-            /**
-             * Is Published
-             * @default false
-             */
-            is_published: boolean;
-            /** Expires At */
-            expires_at?: string | null;
-        };
-        /** EditorialFeatureResponse */
-        EditorialFeatureResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Subtitle */
-            subtitle?: string | null;
-            /** Body */
-            body: string;
-            feature_type: components["schemas"]["EditorialFeatureTypeResponse"];
-            /** Cover Image Url */
-            cover_image_url?: string | null;
-            linked_author?: components["schemas"]["LinkedAuthorBrief"] | null;
-            /**
-             * Linked Ebook Ids
-             * @default []
-             */
-            linked_ebook_ids: unknown[];
-            /**
-             * Metislib Content Ids
-             * @default []
-             */
-            metislib_content_ids: unknown[];
-            /**
-             * Is Published
-             * @default false
-             */
-            is_published: boolean;
-            /** Published At */
-            published_at?: string | null;
-            /**
-             * Display Priority
-             * @default 0
-             */
-            display_priority: number;
-            /** Expires At */
-            expires_at?: string | null;
-            created_by?: components["schemas"]["CreatedByBrief"] | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** EditorialFeatureTypeCreate */
-        EditorialFeatureTypeCreate: {
-            /** Slug */
-            slug: string;
-            /** Label */
-            label: string;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Active
-             * @default true
-             */
-            is_active: boolean;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
-        };
-        /** EditorialFeatureTypeResponse */
-        EditorialFeatureTypeResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Label */
-            label: string;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Active
-             * @default true
-             */
-            is_active: boolean;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
-        };
-        /** EditorialFeatureTypeUpdate */
-        EditorialFeatureTypeUpdate: {
-            /** Slug */
-            slug?: string | null;
-            /** Label */
-            label?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Sort Order */
-            sort_order?: number | null;
-        };
-        /** EditorialFeatureUpdate */
-        EditorialFeatureUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Subtitle */
-            subtitle?: string | null;
-            /** Body */
-            body?: string | null;
-            /** Feature Type Id */
-            feature_type_id?: number | null;
-            /** Cover Image Url */
-            cover_image_url?: string | null;
-            /** Linked Author Id */
-            linked_author_id?: number | null;
-            /** Linked Ebook Ids */
-            linked_ebook_ids?: number[] | null;
-            /** Metislib Content Ids */
-            metislib_content_ids?: string[] | null;
-            /** Is Published */
-            is_published?: boolean | null;
-            /** Expires At */
-            expires_at?: string | null;
         };
         /**
          * EmbeddingGenerationRequest
@@ -92976,7 +89141,7 @@ export interface components {
          */
         EmergencyIncidentCreate: {
             incident_type: components["schemas"]["IncidentType"];
-            severity: components["schemas"]["app__models__emergency_routing__IncidentSeverity"];
+            severity: components["schemas"]["IncidentSeverity"];
             /** Location Description */
             location_description: string;
             /** Description */
@@ -93021,7 +89186,7 @@ export interface components {
             /** Id */
             id: number;
             incident_type: components["schemas"]["IncidentType"];
-            severity: components["schemas"]["app__models__emergency_routing__IncidentSeverity"];
+            severity: components["schemas"]["IncidentSeverity"];
             response_type: components["schemas"]["ResponseType"];
             /** Location Description */
             location_description?: string | null;
@@ -93040,7 +89205,7 @@ export interface components {
             /** Id */
             id: number;
             incident_type: components["schemas"]["IncidentType"];
-            severity: components["schemas"]["app__models__emergency_routing__IncidentSeverity"];
+            severity: components["schemas"]["IncidentSeverity"];
             response_type: components["schemas"]["ResponseType"];
             /** Location Description */
             location_description?: string | null;
@@ -93083,7 +89248,7 @@ export interface components {
          * @description Update emergency incident.
          */
         EmergencyIncidentUpdate: {
-            severity?: components["schemas"]["app__models__emergency_routing__IncidentSeverity"] | null;
+            severity?: components["schemas"]["IncidentSeverity"] | null;
             /** Location Description */
             location_description?: string | null;
             /** Description */
@@ -93265,29 +89430,6 @@ export interface components {
             status_code_distribution: {
                 [key: string]: unknown;
             };
-        };
-        /** EngagementSummary */
-        EngagementSummary: {
-            /**
-             * Favorites
-             * @default 0
-             */
-            favorites: number;
-            /**
-             * Reading List Appearances
-             * @default 0
-             */
-            reading_list_appearances: number;
-            /**
-             * Update Reactions
-             * @default 0
-             */
-            update_reactions: number;
-            /**
-             * New Followers
-             * @default 0
-             */
-            new_followers: number;
         };
         /**
          * EnhancedDashboardStats
@@ -93748,6 +89890,18 @@ export interface components {
             pages: number;
         };
         /**
+         * EquipmentMaintenanceStatus
+         * @description Status of maintenance records.
+         * @enum {string}
+         */
+        EquipmentMaintenanceStatus: "scheduled" | "in_progress" | "completed" | "cancelled";
+        /**
+         * EquipmentMaintenanceType
+         * @description Types of maintenance performed on equipment.
+         * @enum {string}
+         */
+        EquipmentMaintenanceType: "routine_check" | "cleaning" | "software_update" | "hardware_repair" | "battery_replacement" | "screen_repair" | "accessory_replacement" | "calibration" | "deep_clean" | "diagnostic" | "other";
+        /**
          * EquipmentOption
          * @description Equipment option available for a room.
          */
@@ -93788,6 +89942,12 @@ export interface components {
             /** Average Utilization Rate */
             average_utilization_rate: number;
         };
+        /**
+         * EquipmentReservationStatus
+         * @description Status of equipment reservations.
+         * @enum {string}
+         */
+        EquipmentReservationStatus: "pending" | "confirmed" | "ready_for_pickup" | "checked_out" | "completed" | "cancelled" | "no_show" | "expired";
         /**
          * EquipmentStatus
          * @description Status of equipment items.
@@ -94135,25 +90295,6 @@ export interface components {
             /** Registration Base Url */
             registration_base_url?: string | null;
         };
-        /** EventPerformance */
-        EventPerformance: {
-            /** Event Id */
-            event_id: number;
-            /** Event Title */
-            event_title: string;
-            /** Start Time */
-            start_time?: string | null;
-            /**
-             * Rsvp Count
-             * @default 0
-             */
-            rsvp_count: number;
-            /**
-             * Questions Count
-             * @default 0
-             */
-            questions_count: number;
-        };
         /** EventResponse */
         EventResponse: {
             /** Title */
@@ -94206,8 +90347,11 @@ export interface components {
             series_name?: string | null;
             /** Id */
             id: number;
-            /** Is Published */
-            is_published: boolean;
+            /**
+             * Is Published
+             * @default true
+             */
+            is_published: boolean | null;
             /** Created At */
             created_at?: string | null;
         };
@@ -94484,8 +90628,11 @@ export interface components {
             series_name?: string | null;
             /** Id */
             id: number;
-            /** Is Published */
-            is_published: boolean;
+            /**
+             * Is Published
+             * @default true
+             */
+            is_published: boolean | null;
             /** Created At */
             created_at?: string | null;
             /**
@@ -94528,41 +90675,6 @@ export interface components {
             deleted: number;
             /** Pattern */
             pattern: string;
-        };
-        /** EvidenceResponse */
-        EvidenceResponse: {
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            /** Evidence Type */
-            evidence_type: string;
-            /** Status */
-            status: string;
-            /** Url */
-            url?: string | null;
-            /** File Name */
-            file_name?: string | null;
-            /** Review Notes */
-            review_notes?: string | null;
-            /** Reviewed At */
-            reviewed_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** EvidenceReviewRequest */
-        EvidenceReviewRequest: {
-            /** Decision */
-            decision: string;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** EvidenceSubmitRequest */
-        EvidenceSubmitRequest: {
-            /** Evidence Type */
-            evidence_type: string;
-            /** Url */
-            url?: string | null;
         };
         /**
          * ExceptionOutcome
@@ -94608,7 +90720,7 @@ export interface components {
         ExpertiseRecognitionCreate: {
             /** Staff Id */
             staff_id: number;
-            recognition_type: components["schemas"]["RecognitionType-Input"];
+            recognition_type: components["schemas"]["ProfessionalRecognitionType"];
             /** Title */
             title: string;
             /** Description */
@@ -94633,7 +90745,7 @@ export interface components {
             organization_id: number;
             /** Staff Id */
             staff_id: number;
-            recognition_type: components["schemas"]["app__models__professional_judgment__RecognitionType"];
+            recognition_type: components["schemas"]["ProfessionalRecognitionType"];
             /** Title */
             title: string;
             /** Description */
@@ -94703,6 +90815,24 @@ export interface components {
          * @enum {string}
          */
         ExportFormat: "csv" | "xlsx" | "pdf";
+        /** ExportManifest */
+        ExportManifest: {
+            /** Library System Id */
+            library_system_id: number;
+            /** Library System Name */
+            library_system_name: string;
+            /** Library System Code */
+            library_system_code: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Counts */
+            counts: components["schemas"]["TableCount"][];
+            /** Notes */
+            notes: string[];
+        };
         /**
          * ExportResponse
          * @description Response for data export.
@@ -95372,22 +91502,15 @@ export interface components {
             /** Catalog Item Id */
             catalog_item_id: number;
         };
-        /** FavoritesListResponse */
-        FavoritesListResponse: {
-            /** Favorites */
-            favorites: components["schemas"]["app__schemas__indie_engagement__FavoriteResponse"][];
-            /** Total */
-            total: number;
-            /**
-             * Page
-             * @default 1
-             */
-            page: number;
-            /**
-             * Limit
-             * @default 20
-             */
-            limit: number;
+        /** FavoriteResponse */
+        FavoriteResponse: {
+            /** Id */
+            id: number;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            catalog_item: components["schemas"]["CatalogItemSummary"];
+            /** Created At */
+            created_at?: string | null;
         };
         /** FeaturedCreate */
         FeaturedCreate: {
@@ -95520,7 +91643,7 @@ export interface components {
         };
         /** FeedbackCreate */
         FeedbackCreate: {
-            type: components["schemas"]["app__models__beta_feedback__FeedbackType"];
+            type: components["schemas"]["BetaFeedbackType"];
             /** Subject */
             subject: string;
             /** Description */
@@ -95536,7 +91659,7 @@ export interface components {
          * FeedbackPriority
          * @enum {string}
          */
-        FeedbackPriority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+        FeedbackPriority: "low" | "medium" | "high" | "critical";
         /** FeedbackRequest */
         FeedbackRequest: {
             /** Conversation Id */
@@ -95550,7 +91673,7 @@ export interface components {
          * FeedbackStatus
          * @enum {string}
          */
-        FeedbackStatus: "NEW" | "REVIEWED" | "IN_PROGRESS" | "RESOLVED" | "WONT_FIX";
+        FeedbackStatus: "new" | "reviewed" | "in_progress" | "resolved" | "wont_fix";
         /**
          * FeedbackSubmitRequest
          * @description Submit post-event feedback.
@@ -95786,38 +91909,6 @@ export interface components {
             max_pages?: number | null;
         };
         /**
-         * FileCleanupDetail
-         * @description Details about file cleanup during ebook deletion
-         */
-        FileCleanupDetail: {
-            /**
-             * Ebook File Deleted
-             * @default false
-             */
-            ebook_file_deleted: boolean;
-            /**
-             * Cover File Deleted
-             * @default false
-             */
-            cover_file_deleted: boolean;
-            /**
-             * Version Files Deleted
-             * @default 0
-             */
-            version_files_deleted: number;
-            /**
-             * Files Moved To Trash
-             * @default 0
-             */
-            files_moved_to_trash: number;
-            /** Deleted Paths */
-            deleted_paths?: string[];
-            /** Trash Paths */
-            trash_paths?: string[];
-            /** Errors */
-            errors?: string[];
-        };
-        /**
          * FileIncidentRequest
          * @description Request to file incident report
          */
@@ -95845,25 +91936,6 @@ export interface components {
              * @default medium
              */
             severity: string | null;
-        };
-        /**
-         * FileUploadResponse
-         * @description Response after file upload
-         */
-        FileUploadResponse: {
-            /** Success */
-            success: boolean;
-            file_format: components["schemas"]["EbookFormat"];
-            /** File Size Bytes */
-            file_size_bytes: number;
-            /** File Hash */
-            file_hash: string;
-            /** Word Count */
-            word_count?: number | null;
-            /** Page Count Estimate */
-            page_count_estimate?: number | null;
-            /** Message */
-            message: string;
         };
         /**
          * FilterBypassListResponse
@@ -95967,21 +92039,6 @@ export interface components {
              * @description Reason for revocation
              */
             reason: string;
-        };
-        /** FinancialStatsResponse */
-        FinancialStatsResponse: {
-            /** Total Revenue */
-            total_revenue: number;
-            /** Total Paid Out */
-            total_paid_out: number;
-            /** Pending Payouts */
-            pending_payouts: number;
-            /** Platform Earnings */
-            platform_earnings: number;
-            /** Authors With Balance */
-            authors_with_balance: number;
-            /** Stripe Connected Authors */
-            stripe_connected_authors: number;
         };
         /**
          * FinancialSummaryResponse
@@ -96354,6 +92411,15 @@ export interface components {
             /** Grand Total Display */
             grand_total_display: string;
         };
+        /** FirstAdminCreate */
+        FirstAdminCreate: {
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
         /**
          * FirstAidKitInfo
          * @description First aid kit location information
@@ -96493,6 +92559,27 @@ export interface components {
              */
             notify_days_before: number;
         };
+        /** FollowResponse */
+        FollowResponse: {
+            /** Id */
+            id: number;
+            /** User Id */
+            user_id: number;
+            /**
+             * Author Id
+             * Format: uuid
+             */
+            author_id: string;
+            /** Profile Type */
+            profile_type: string;
+            /** Notify On Release */
+            notify_on_release: boolean;
+            /** Notify Days Before */
+            notify_days_before: number;
+            author?: components["schemas"]["app__schemas__release_tracker__AuthorResponse"] | null;
+            /** Created At */
+            created_at?: string | null;
+        };
         /**
          * FollowUpPeriodOption
          * @description Follow-up period option for check-in meeting scheduling.
@@ -96530,24 +92617,43 @@ export interface components {
              */
             notify_on_release: boolean;
         };
-        /** FollowerStats */
-        FollowerStats: {
-            /**
-             * Total
-             * @default 0
-             */
+        /**
+         * FollowedAuthorsResponse
+         * @description Response for listing followed authors.
+         */
+        FollowedAuthorsResponse: {
+            /** Items */
+            items: components["schemas"]["FollowedAuthorItem"][];
+            /** Total */
             total: number;
-            /**
-             * Timeseries
-             * @default []
-             */
-            timeseries: components["schemas"]["TimeseriesPoint"][];
         };
         /**
          * FontSize
          * @enum {string}
          */
         FontSize: "small" | "medium" | "large";
+        /** ForYouFeedResponse */
+        ForYouFeedResponse: {
+            /** Items */
+            items: components["schemas"]["ForYouItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+        };
+        /** ForYouItem */
+        ForYouItem: {
+            /** Type */
+            type: string;
+            /** Item */
+            item: {
+                [key: string]: unknown;
+            };
+            /** Feed Reason */
+            feed_reason: string;
+            /** Feed Reason Detail */
+            feed_reason_detail?: string | null;
+        };
         /** ForgotPasswordRequest */
         ForgotPasswordRequest: {
             /**
@@ -97593,47 +93699,6 @@ export interface components {
             /** Error */
             error?: string | null;
         };
-        /** GenreAnalysisResponse */
-        GenreAnalysisResponse: {
-            /** Id */
-            id: number;
-            /** Genre */
-            genre: string;
-            /**
-             * Analysis Date
-             * Format: date
-             */
-            analysis_date: string;
-            period: components["schemas"]["MetricPeriod"];
-            /** Author Books In Genre */
-            author_books_in_genre: number;
-            /** Author Total Borrows */
-            author_total_borrows: number;
-            /** Author Avg Rating */
-            author_avg_rating: number;
-            /** Author Genre Rank */
-            author_genre_rank?: number | null;
-            /** Genre Total Books */
-            genre_total_books: number;
-            /** Genre Avg Borrows */
-            genre_avg_borrows: number;
-            /** Genre Avg Rating */
-            genre_avg_rating: number;
-            /** Genre Top 10 Avg Borrows */
-            genre_top_10_avg_borrows: number;
-            /** Percentile Rank */
-            percentile_rank: number;
-            /** Competitive Index */
-            competitive_index: number;
-            /** Genre Growth Rate */
-            genre_growth_rate: number;
-            /** Genre Saturation */
-            genre_saturation: number;
-            /** Opportunity Score */
-            opportunity_score: number;
-            /** Trending Keywords */
-            trending_keywords?: string[] | null;
-        };
         /** GenreBreakdownResponse */
         GenreBreakdownResponse: {
             /**
@@ -97652,28 +93717,6 @@ export interface components {
             count: number;
             /** Percentage */
             percentage: number;
-        };
-        /**
-         * GenrePageResponse
-         * @description Genre page with books and metadata
-         */
-        GenrePageResponse: {
-            /** Genre */
-            genre: string;
-            /** Description */
-            description?: string | null;
-            /** Books */
-            books: components["schemas"]["BookCardResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Pages */
-            pages: number;
-            /** Related Genres */
-            related_genres: string[];
         };
         /** GoalCreate */
         GoalCreate: {
@@ -98790,6 +94833,29 @@ export interface components {
             /** Data Points */
             data_points: components["schemas"]["HistoricalAccuracyPoint"][];
         };
+        /** HistoryBorrowResponse */
+        HistoryBorrowResponse: {
+            /** Id */
+            id: number;
+            /** Ebook Id */
+            ebook_id: number;
+            /** Ebook Title */
+            ebook_title: string;
+            /** Ebook Cover Url */
+            ebook_cover_url: string | null;
+            /** Author Pen Name */
+            author_pen_name: string;
+            /** Borrowed At */
+            borrowed_at: string;
+            /** Returned At */
+            returned_at: string | null;
+            /** Due At */
+            due_at: string;
+            /** Status */
+            status: string;
+            /** Rating */
+            rating: number | null;
+        };
         /**
          * Hold
          * @description Hold information for household aggregation.
@@ -98895,7 +94961,9 @@ export interface components {
             item_id: number;
             status: components["schemas"]["HoldStatus"];
             /** Position */
-            position: number;
+            position?: number | null;
+            /** Queue Position */
+            queue_position?: number | null;
             /** Pickup Location Id */
             pickup_location_id?: number | null;
             /** Created At */
@@ -99417,7 +95485,7 @@ export interface components {
             volunteer_id: number;
             /** Volunteer Name */
             volunteer_name: string;
-            status: components["schemas"]["VolunteerStatus"];
+            status: components["schemas"]["DeliveryVolunteerStatus"];
             /** Total Deliveries */
             total_deliveries: number;
             /** Total Hours */
@@ -99906,10 +95974,16 @@ export interface components {
             outbound_tracking?: string | null;
             /** Return Tracking */
             return_tracking?: string | null;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /** Actual Cost */
-            actual_cost: string;
+            /**
+             * Estimated Cost
+             * @default 0
+             */
+            estimated_cost: string | null;
+            /**
+             * Actual Cost
+             * @default 0
+             */
+            actual_cost: string | null;
             /** Renewal Count */
             renewal_count: number;
             /** Max Renewals */
@@ -99961,7 +96035,7 @@ export interface components {
              * Estimated Cost
              * @default 0
              */
-            estimated_cost: number | string;
+            estimated_cost: number | string | null;
         };
         /**
          * ILLRequestStatus
@@ -100731,6 +96805,12 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * IncidentSeverity
+         * @description Incident severity levels.
+         * @enum {string}
+         */
+        IncidentSeverity: "low" | "medium" | "high" | "critical";
         /** IncidentStatusUpdate */
         IncidentStatusUpdate: {
             /** Status */
@@ -100744,638 +96824,6 @@ export interface components {
          * @enum {string}
          */
         IncidentType: "intrusion" | "alarm" | "fire" | "medical" | "suspicious" | "environmental" | "equipment" | "breach" | "other";
-        /**
-         * IndieAuthorCreate
-         * @description Schema for creating a new indie author profile
-         */
-        IndieAuthorCreate: {
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Amazon Author Url */
-            amazon_author_url?: string | null;
-            /**
-             * Agreement Accepted
-             * @description Must accept author agreement
-             */
-            agreement_accepted: boolean;
-        };
-        /**
-         * IndieAuthorInfo
-         * @description Minimal indie author info embedded in user profile.
-         */
-        IndieAuthorInfo: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-        };
-        /**
-         * IndieAuthorPublicResponse
-         * @description Public-facing author profile (limited info)
-         */
-        IndieAuthorPublicResponse: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Approved Books */
-            approved_books: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Trust Level */
-            trust_level: number;
-        };
-        /**
-         * IndieAuthorPublicWithStats
-         * @description Author profile with follower and rating stats
-         */
-        IndieAuthorPublicWithStats: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /**
-             * Total Followers
-             * @default 0
-             */
-            total_followers: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /**
-             * Rating Count
-             * @default 0
-             */
-            rating_count: number;
-            /**
-             * Monthly Borrows
-             * @default 0
-             */
-            monthly_borrows: number;
-            /**
-             * Approved Books
-             * @default 0
-             */
-            approved_books: number;
-            /**
-             * Is Followed
-             * @default false
-             */
-            is_followed: boolean;
-        };
-        /**
-         * IndieAuthorResponse
-         * @description Schema for author response
-         */
-        IndieAuthorResponse: {
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Amazon Author Url */
-            amazon_author_url?: string | null;
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            verification_status: components["schemas"]["AuthorVerificationStatus"];
-            /** Verification Score */
-            verification_score: number;
-            /** Agreement Accepted */
-            agreement_accepted: boolean;
-            /** Agreement Accepted At */
-            agreement_accepted_at?: string | null;
-            /** Total Submissions */
-            total_submissions: number;
-            /** Approved Books */
-            approved_books: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Trust Level */
-            trust_level: number;
-            /** Application Status */
-            application_status?: string | null;
-            /** Author Statement */
-            author_statement?: string | null;
-            /** Review Call Status */
-            review_call_status?: string | null;
-            /** Review Call Scheduled At */
-            review_call_scheduled_at?: string | null;
-            /** Readiness Checklist */
-            readiness_checklist?: {
-                [key: string]: unknown;
-            } | null;
-            /** Deferral Notes */
-            deferral_notes?: string | null;
-            /**
-             * Resubmission Count
-             * @default 0
-             */
-            resubmission_count: number;
-            /** Resubmission Cooldown Until */
-            resubmission_cooldown_until?: string | null;
-            /** Marca Data */
-            marca_data?: {
-                [key: string]: unknown;
-            } | null;
-            /** Marca Generated At */
-            marca_generated_at?: string | null;
-            /** Last Decline At */
-            last_decline_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /**
-         * IndieAuthorUpdate
-         * @description Schema for updating indie author profile
-         */
-        IndieAuthorUpdate: {
-            /** Pen Name */
-            pen_name?: string | null;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Amazon Author Url */
-            amazon_author_url?: string | null;
-        };
-        /**
-         * IndieAuthorVerificationRequest
-         * @description Staff request to verify/reject an author
-         */
-        IndieAuthorVerificationRequest: {
-            /** @description Verification decision */
-            decision: components["schemas"]["AuthorVerificationStatus"];
-            /** Notes */
-            notes?: string | null;
-        };
-        /**
-         * IndieEbookCreate
-         * @description Schema for creating a new ebook (metadata only, file uploaded separately)
-         */
-        IndieEbookCreate: {
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[];
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /**
-             * Isbn
-             * @description ISBN-10 or ISBN-13
-             */
-            isbn?: string | null;
-            /** Publication Year */
-            publication_year?: number | null;
-            /** @default g */
-            content_rating: components["schemas"]["ContentRating"];
-            /** Content Warnings */
-            content_warnings?: string[];
-            /**
-             * Purchase Url
-             * @description External URL where readers can buy the book
-             */
-            purchase_url?: string | null;
-        };
-        /**
-         * IndieEbookDeleteRequest
-         * @description Request to delete an ebook
-         */
-        IndieEbookDeleteRequest: {
-            /**
-             * Soft Delete
-             * @description If true, move files to trash instead of permanent deletion
-             * @default false
-             */
-            soft_delete: boolean;
-            /**
-             * Confirm
-             * @description Must be true to confirm deletion
-             */
-            confirm: boolean;
-        };
-        /**
-         * IndieEbookDeleteResponse
-         * @description Response after deleting an ebook
-         */
-        IndieEbookDeleteResponse: {
-            /** Success */
-            success: boolean;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Message */
-            message: string;
-            /**
-             * Soft Delete
-             * @default false
-             */
-            soft_delete: boolean;
-            file_cleanup: components["schemas"]["FileCleanupDetail"];
-        };
-        /**
-         * IndieEbookLendingConfig
-         * @description Schema for updating lending configuration
-         */
-        IndieEbookLendingConfig: {
-            /** Lending Enabled */
-            lending_enabled?: boolean | null;
-            /** Total Copies */
-            total_copies?: number | null;
-            /** Borrow Duration Days */
-            borrow_duration_days?: number | null;
-        };
-        /**
-         * IndieEbookListResponse
-         * @description Paginated list of ebooks
-         */
-        IndieEbookListResponse: {
-            /** Items */
-            items: components["schemas"]["IndieEbookPublicResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Pages */
-            pages: number;
-        };
-        /**
-         * IndieEbookPublicResponse
-         * @description Public catalog view of an ebook
-         */
-        IndieEbookPublicResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[];
-            /** Language */
-            language: string;
-            /** Word Count */
-            word_count?: number | null;
-            content_rating: components["schemas"]["ContentRating"];
-            /** Content Warnings */
-            content_warnings?: string[] | null;
-            /** Purchase Url */
-            purchase_url?: string | null;
-            /** Author Id */
-            author_id: number;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Available Copies */
-            available_copies: number;
-            /** Total Copies */
-            total_copies: number;
-            /** Borrow Duration Days */
-            borrow_duration_days: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Rating Count */
-            rating_count: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /**
-             * Is Preorder
-             * @default false
-             */
-            is_preorder: boolean;
-            /** Preorder Release Date */
-            preorder_release_date?: string | null;
-            /**
-             * Hold Count
-             * @default 0
-             */
-            hold_count: number;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /**
-             * Demand Level
-             * @default none
-             */
-            demand_level: string;
-            /**
-             * Demand Progress
-             * @default 0
-             */
-            demand_progress: number;
-            /**
-             * From Our Community
-             * @default false
-             */
-            from_our_community: boolean;
-            /**
-             * Source Label
-             * @default From the network
-             */
-            source_label: string;
-        };
-        /**
-         * IndieEbookResponse
-         * @description Full ebook response for author
-         */
-        IndieEbookResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[];
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /**
-             * Isbn
-             * @description ISBN-10 or ISBN-13
-             */
-            isbn?: string | null;
-            /** Publication Year */
-            publication_year?: number | null;
-            /** @default g */
-            content_rating: components["schemas"]["ContentRating"];
-            /** Content Warnings */
-            content_warnings?: string[];
-            /** Purchase Url */
-            purchase_url?: string | null;
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            /** Cover Url */
-            cover_url?: string | null;
-            file_format?: components["schemas"]["EbookFormat"] | null;
-            /** File Size Bytes */
-            file_size_bytes?: number | null;
-            /** Word Count */
-            word_count?: number | null;
-            /** Page Count Estimate */
-            page_count_estimate?: number | null;
-            submission_status: components["schemas"]["EbookSubmissionStatus"];
-            /** Submitted At */
-            submitted_at?: string | null;
-            /** Ai Quality Score */
-            ai_quality_score?: number | null;
-            /** Ai Flagged Issues */
-            ai_flagged_issues?: unknown[] | null;
-            /** Staff Review Notes */
-            staff_review_notes?: string | null;
-            /** Rejection Reason */
-            rejection_reason?: string | null;
-            /** Lending Enabled */
-            lending_enabled: boolean;
-            /** Total Copies */
-            total_copies: number;
-            /** Borrow Duration Days */
-            borrow_duration_days: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Current Borrows */
-            current_borrows: number;
-            /** Average Rating */
-            average_rating?: number | null;
-            /** Rating Count */
-            rating_count: number;
-            /**
-             * Is Preorder
-             * @default false
-             */
-            is_preorder: boolean;
-            /** Preorder Release Date */
-            preorder_release_date?: string | null;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /** Cover Art Origin */
-            cover_art_origin?: string | null;
-            /** Cover Proof Path */
-            cover_proof_path?: string | null;
-            /**
-             * Revision Count
-             * @default 0
-             */
-            revision_count: number;
-            /**
-             * License Type
-             * @default CC-BY-NC-ND-4.0
-             */
-            license_type: string;
-            /** Automated Review Results */
-            automated_review_results?: {
-                [key: string]: unknown;
-            } | null;
-            /** Traffic Light */
-            traffic_light?: string | null;
-            /** Content Text Hash */
-            content_text_hash?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /**
-         * IndieEbookRevertRequest
-         * @description Request to revert an ebook to a previous version
-         */
-        IndieEbookRevertRequest: {
-            /**
-             * Version Id
-             * @description ID of the version to revert to
-             */
-            version_id: number;
-            /**
-             * Reason
-             * @description Reason for reverting
-             */
-            reason?: string | null;
-        };
-        /**
-         * IndieEbookRevertResponse
-         * @description Response after reverting to a previous version
-         */
-        IndieEbookRevertResponse: {
-            /** Success */
-            success: boolean;
-            /** Reverted To Version */
-            reverted_to_version: number;
-            /** New Version Number */
-            new_version_number: number;
-            /** Restored Fields */
-            restored_fields: string[];
-            /** Message */
-            message: string;
-        };
-        /**
-         * IndieEbookReviewResponseCreate
-         * @description Schema for creating an indie ebook review response.
-         */
-        IndieEbookReviewResponseCreate: {
-            /**
-             * Content
-             * @description Response content from author or staff
-             */
-            content: string;
-        };
-        /**
-         * IndieEbookReviewResponseResponse
-         * @description Schema for indie ebook review response output.
-         */
-        IndieEbookReviewResponseResponse: {
-            /**
-             * Content
-             * @description Response content from author or staff
-             */
-            content: string;
-            /** Id */
-            id: number;
-            /** Borrow Id */
-            borrow_id: number;
-            /** Author Id */
-            author_id: number;
-            /** Author Name */
-            author_name: string | null;
-            /** Author Email */
-            author_email: string | null;
-            /** Is Staff Response */
-            is_staff_response: boolean;
-            /** Moderation Status */
-            moderation_status: string;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /**
-         * IndieEbookReviewResponseUpdate
-         * @description Schema for updating an indie ebook review response.
-         */
-        IndieEbookReviewResponseUpdate: {
-            /** Content */
-            content: string;
-        };
-        /**
-         * IndieEbookUpdate
-         * @description Schema for updating ebook metadata
-         */
-        IndieEbookUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[] | null;
-            /** Language */
-            language?: string | null;
-            /**
-             * Isbn
-             * @description ISBN-10 or ISBN-13
-             */
-            isbn?: string | null;
-            /** Publication Year */
-            publication_year?: number | null;
-            content_rating?: components["schemas"]["ContentRating"] | null;
-            /** Content Warnings */
-            content_warnings?: string[] | null;
-            /**
-             * Purchase Url
-             * @description External URL where readers can buy the book
-             */
-            purchase_url?: string | null;
-        };
-        /**
-         * IndieEbookVersionListResponse
-         * @description Paginated list of version history entries
-         */
-        IndieEbookVersionListResponse: {
-            /** Items */
-            items: components["schemas"]["IndieEbookVersionResponse"][];
-            /** Total */
-            total: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Current Version */
-            current_version: number;
-        };
-        /**
-         * IndieEbookVersionResponse
-         * @description Response schema for a single version history entry
-         */
-        IndieEbookVersionResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Version Number */
-            version_number: number;
-            /** Snapshot */
-            snapshot: {
-                [key: string]: unknown;
-            };
-            /** Changed Fields */
-            changed_fields: string[];
-            /** Changed By Id */
-            changed_by_id?: number | null;
-            /**
-             * Changed At
-             * Format: date-time
-             */
-            changed_at: string;
-            /** Change Reason */
-            change_reason?: string | null;
-        };
         /**
          * IngestionRequest
          * @description Request to ingest free ebook records into the general catalog.
@@ -102443,7 +97891,7 @@ export interface components {
          * InviteStatus
          * @enum {string}
          */
-        InviteStatus: "ACTIVE" | "USED" | "EXPIRED" | "REVOKED";
+        InviteStatus: "active" | "used" | "expired" | "revoked";
         /** InviteValidateResponse */
         InviteValidateResponse: {
             /** Valid */
@@ -103167,6 +98615,47 @@ export interface components {
              */
             timestamp?: string;
         };
+        /** JourneyEventBatchIngest */
+        JourneyEventBatchIngest: {
+            /** Events */
+            events: components["schemas"]["JourneyEventIngest"][];
+        };
+        /** JourneyEventIngest */
+        JourneyEventIngest: {
+            /**
+             * Journey Type
+             * @description One of: search_to_hold, register, renewal, account_self_service, staff_checkin
+             */
+            journey_type: string;
+            /**
+             * Session Id
+             * @description Client-generated session ID for this journey
+             */
+            session_id: string;
+            /**
+             * Stage Name
+             * @description Current stage name
+             */
+            stage_name: string;
+            /**
+             * Event Sequence
+             * @description Order within journey (1, 2, 3...)
+             */
+            event_sequence: number;
+            /**
+             * Time Since Journey Start Ms
+             * @description Milliseconds since journey began
+             */
+            time_since_journey_start_ms: number;
+            /** Time Since Previous Event Ms */
+            time_since_previous_event_ms?: number | null;
+            /** Properties */
+            properties?: {
+                [key: string]: unknown;
+            } | null;
+            /** Error Code */
+            error_code?: string | null;
+        };
         /**
          * JourneyFunnelResponse
          * @description Complete funnel for a single journey.
@@ -103423,8 +98912,11 @@ export interface components {
             languages_available: string[];
             /** Is Published */
             is_published: boolean;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
         };
         /**
          * KnowYourRightsGuideSummaryResponse
@@ -104252,6 +99744,18 @@ export interface components {
             enforce_prerequisites?: boolean | null;
         };
         /**
+         * LegalAlertSeverity
+         * @description Severity level of compliance alerts.
+         * @enum {string}
+         */
+        LegalAlertSeverity: "critical" | "high" | "medium" | "low" | "info" | "warning";
+        /**
+         * LegalChangeType
+         * @description Type of regulatory change.
+         * @enum {string}
+         */
+        LegalChangeType: "new_regulation" | "amendment" | "repeal" | "interpretation" | "deadline_change" | "enforcement_update";
+        /**
          * LegalClinicCreate
          * @description Schema for creating a legal clinic.
          */
@@ -104420,7 +99924,7 @@ export interface components {
             phone?: string | null;
             /** Preferred Contact */
             preferred_contact: string;
-            status: components["schemas"]["app__models__legal__enums__RegistrationStatus"];
+            status: components["schemas"]["RegistrationStatus"];
             /** Waitlist Position */
             waitlist_position?: number | null;
             /** Accessibility Needs */
@@ -104881,7 +100385,7 @@ export interface components {
             content_id: number;
             /** Page Url */
             page_url?: string | null;
-            feedback_type: components["schemas"]["app__models__legal__enums__FeedbackType"];
+            feedback_type: components["schemas"]["LegalFeedbackType"];
             /** Was Helpful */
             was_helpful?: boolean | null;
             /** Comments */
@@ -104904,7 +100408,7 @@ export interface components {
             content_type: string;
             /** Content Id */
             content_id: number;
-            feedback_type: components["schemas"]["app__models__legal__enums__FeedbackType"];
+            feedback_type: components["schemas"]["LegalFeedbackType"];
             /** Was Helpful */
             was_helpful?: boolean | null;
             /** Comments */
@@ -104930,6 +100434,18 @@ export interface components {
             /** Quick Exit Enabled */
             quick_exit_enabled: boolean;
         };
+        /**
+         * LegalDocumentStatus
+         * @description Status of a legal document.
+         * @enum {string}
+         */
+        LegalDocumentStatus: "draft" | "in_review" | "approved" | "active" | "archived" | "superseded" | "obsolete";
+        /**
+         * LegalFeedbackType
+         * @description Type of feedback on legal content.
+         * @enum {string}
+         */
+        LegalFeedbackType: "helpful" | "not_helpful" | "outdated" | "broken_link" | "suggestion" | "content_request";
         /**
          * LegalFormCreate
          * @description Schema for creating a legal form.
@@ -105426,8 +100942,11 @@ export interface components {
             id: number;
             /** Download Count */
             download_count: number;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -105703,8 +101222,11 @@ export interface components {
             is_active: boolean;
             /** Id */
             id: number;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -105939,8 +101461,11 @@ export interface components {
             is_featured: boolean;
             /** Id */
             id: number;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
             /** Helpful Count */
             helpful_count: number;
             /** Not Helpful Count */
@@ -106515,8 +102040,11 @@ export interface components {
             }[];
             /** Id */
             id: number;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -106572,8 +102100,11 @@ export interface components {
             }[];
             /** Id */
             id: number;
-            /** View Count */
-            view_count: number;
+            /**
+             * View Count
+             * @default 0
+             */
+            view_count: number | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -106636,6 +102167,8 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+            /** Facilitator Notes */
+            facilitator_notes?: string | null;
             /** Module Id */
             module_id: number;
         };
@@ -106682,6 +102215,8 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+            /** Facilitator Notes */
+            facilitator_notes?: string | null;
             /** Id */
             id: number;
             /** Module Id */
@@ -106721,6 +102256,8 @@ export interface components {
             sensory_notes?: string | null;
             /** Sort Order */
             sort_order?: number | null;
+            /** Facilitator Notes */
+            facilitator_notes?: string | null;
         };
         /** LessonVariantResponse */
         LessonVariantResponse: {
@@ -106751,6 +102288,8 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+            /** Facilitator Notes */
+            facilitator_notes?: string | null;
             /** Id */
             id: number;
             /** Module Id */
@@ -107059,6 +102598,35 @@ export interface components {
             timezone: string | null;
         };
         /**
+         * LibrarySystemExport
+         * @description Top-level JSON dump for a single library system.
+         *
+         *     This is the scaffold shape. Collection-heavy sections (items, patrons,
+         *     circulation) are returned as row counts with follow-up endpoints that
+         *     stream CSV/NDJSON — too large for one JSON response.
+         */
+        LibrarySystemExport: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Schema Version */
+            schema_version: string;
+            library_system: components["schemas"]["LibrarySystemSummary"];
+            /** Regions */
+            regions: {
+                [key: string]: unknown;
+            }[];
+            /** Branches */
+            branches: {
+                [key: string]: unknown;
+            }[];
+            manifest: components["schemas"]["ExportManifest"];
+            /** Wipe Instructions */
+            wipe_instructions: string;
+        };
+        /**
          * LibrarySystemResponse
          * @description Schema for library system response.
          */
@@ -107116,6 +102684,23 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** LibrarySystemSummary */
+        LibrarySystemSummary: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Legal Name */
+            legal_name: string | null;
+            /** Email */
+            email: string | null;
+            /** Website */
+            website: string | null;
+            /** Is Active */
+            is_active: boolean;
         };
         /**
          * LibrarySystemUpdate
@@ -107593,33 +103178,6 @@ export interface components {
             /** Purchase Order Id */
             purchase_order_id: number;
         };
-        /** LinkedAuthorBrief */
-        LinkedAuthorBrief: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-        };
-        /** LinkedEbookBrief */
-        LinkedEbookBrief: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Cover Url */
-            cover_url?: string | null;
-        };
-        /** LinkedEventBrief */
-        LinkedEventBrief: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Start Time */
-            start_time?: string | null;
-        };
         /** ListItemCreate */
         ListItemCreate: {
             /** Catalog Item Id */
@@ -108002,67 +103560,17 @@ export interface components {
             }[];
         };
         /**
-         * MARCDataResponse
-         * @description MARC cataloging data for an ebook
+         * MARCEnhancementRequest
+         * @description Request to enhance catalog item with Google Books data.
          */
-        MARCDataResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Control Number */
-            control_number: string;
-            /** Leader */
-            leader: string;
-            /** Field 008 */
-            field_008: string;
-            /** Lcsh Subjects */
-            lcsh_subjects?: string[];
-            /** Lc Call Number */
-            lc_call_number?: string | null;
-            /** Dewey Number */
-            dewey_number?: string | null;
-            /** Marc Notes */
-            marc_notes?: components["schemas"]["MARCNoteField"][];
-            /** Cataloged By */
-            cataloged_by?: string | null;
-            /** Cataloged At */
-            cataloged_at?: string | null;
+        MARCEnhancementRequest: {
+            /** Search Query */
+            search_query?: string | null;
             /**
-             * Marc Exported
+             * Overwrite Existing
              * @default false
              */
-            marc_exported: boolean;
-            /** Marc Exported At */
-            marc_exported_at?: string | null;
-        };
-        /**
-         * MARCExportRequest
-         * @description Request for MARC export
-         */
-        MARCExportRequest: {
-            /** Ebook Ids */
-            ebook_ids: number[];
-            /**
-             * Format
-             * @default marc21
-             */
-            format: string;
-        };
-        /**
-         * MARCNoteField
-         * @description A custom MARC note field
-         */
-        MARCNoteField: {
-            /**
-             * Field
-             * @description MARC field tag (e.g., 500)
-             */
-            field: string;
-            /** Value */
-            value: string;
+            overwrite_existing: boolean;
         };
         /**
          * MOUStatus
@@ -108104,15 +103612,21 @@ export interface components {
          * @description Status of maintenance task.
          * @enum {string}
          */
-        "MaintenanceStatus-Input": "scheduled" | "in_progress" | "completed" | "cancelled" | "overdue";
+        MaintenanceStatus: "scheduled" | "in_progress" | "completed" | "cancelled" | "overdue";
+        /**
+         * MaintenanceType
+         * @description Type of maintenance.
+         * @enum {string}
+         */
+        MaintenanceType: "preventive" | "corrective" | "emergency" | "calibration" | "cleaning" | "upgrade";
         /** MaintenanceWithDetails */
         MaintenanceWithDetails: {
             /** Id */
             id: number;
             /** Resource Id */
             resource_id: number;
-            maintenance_type: components["schemas"]["app__models__makerspace__MaintenanceType"];
-            status: components["schemas"]["app__models__makerspace__MaintenanceStatus"];
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            status: components["schemas"]["MaintenanceStatus"];
             /**
              * Scheduled Date
              * Format: date
@@ -108155,6 +103669,23 @@ export interface components {
             /** Performed By Name */
             performed_by_name?: string | null;
         };
+        /**
+         * MakerspaceIncidentSeverity
+         * @description Severity level of safety incidents.
+         * @enum {string}
+         */
+        MakerspaceIncidentSeverity: "minor" | "moderate" | "serious" | "critical";
+        /**
+         * MakerspaceRegistrationStatus
+         * @enum {string}
+         */
+        MakerspaceRegistrationStatus: "registered" | "waitlisted" | "confirmed" | "attended" | "no_show" | "cancelled";
+        /**
+         * MakerspaceReservationStatus
+         * @description Status of a makerspace reservation.
+         * @enum {string}
+         */
+        MakerspaceReservationStatus: "pending" | "confirmed" | "checked_in" | "completed" | "cancelled" | "no_show" | "expired";
         /** MakerspaceResourceCreate */
         MakerspaceResourceCreate: {
             /** Name */
@@ -108467,6 +103998,12 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /**
+         * MakerspaceWaitlistStatus
+         * @description Status of a waitlist entry.
+         * @enum {string}
+         */
+        MakerspaceWaitlistStatus: "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
         /**
          * MangaCatalogingStats
          * @description Statistics for manga cataloging
@@ -109490,47 +105027,6 @@ export interface components {
          * @enum {string}
          */
         MeetingFrequency: "weekly" | "biweekly" | "monthly";
-        /** MeetingPrepPacket */
-        MeetingPrepPacket: {
-            /** Meeting Id */
-            meeting_id: number;
-            /** Meeting Title */
-            meeting_title?: string | null;
-            /**
-             * Meeting Date
-             * Format: date-time
-             */
-            meeting_date: string;
-            /** Location */
-            location?: string | null;
-            /**
-             * Agenda Items
-             * @default []
-             */
-            agenda_items: components["schemas"]["PrepAgendaItem"][];
-            /**
-             * Pending Motions
-             * @default []
-             */
-            pending_motions: components["schemas"]["PrepMotionItem"][];
-            /**
-             * Open Action Items
-             * @default []
-             */
-            open_action_items: components["schemas"]["PrepActionItem"][];
-            financial_snapshot?: components["schemas"]["PrepFinancialSnapshot"] | null;
-            /**
-             * Compliance Items
-             * @default []
-             */
-            compliance_items: components["schemas"]["PrepComplianceItem"][];
-            previous_minutes?: components["schemas"]["PrepPreviousMinutes"] | null;
-            /**
-             * Generated At
-             * Format: date-time
-             */
-            generated_at: string;
-        };
         /**
          * MeetingSearchResponse
          * @description Paginated search results for meetings.
@@ -110015,53 +105511,6 @@ export interface components {
             schema_type?: string | null;
         };
         /**
-         * MetricPeriod
-         * @description Time period for metrics aggregation
-         * @enum {string}
-         */
-        MetricPeriod: "daily" | "weekly" | "monthly" | "quarterly" | "yearly" | "all_time";
-        /** MetricsResponse */
-        MetricsResponse: {
-            /** Id */
-            id: number;
-            period: components["schemas"]["MetricPeriod"];
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Unique Readers */
-            unique_readers: number;
-            /** Total Reading Time Minutes */
-            total_reading_time_minutes: number;
-            /** Avg Reading Time Minutes */
-            avg_reading_time_minutes: number;
-            /** Total Royalties */
-            total_royalties: number;
-            /** Avg Royalty Per Book */
-            avg_royalty_per_book: number;
-            /** Completion Rate */
-            completion_rate: number;
-            /** Review Count */
-            review_count: number;
-            /** Avg Rating */
-            avg_rating: number;
-            /** Favorite Count */
-            favorite_count: number;
-            /** Borrow Growth Rate */
-            borrow_growth_rate: number;
-            /** Reader Growth Rate */
-            reader_growth_rate: number;
-            trend: components["schemas"]["PerformanceTrend"];
-        };
-        /**
          * MigrationHistoryItem
          * @description One item in migration history.
          */
@@ -110206,7 +105655,7 @@ export interface components {
              * Display Order
              * @default 0
              */
-            display_order: number;
+            display_order: number | null;
             /**
              * Milestone Type
              * @default achievement
@@ -110478,6 +105927,91 @@ export interface components {
              */
             lessons: components["schemas"]["LessonResponse"][];
         };
+        /** ModuleSessionCreate */
+        ModuleSessionCreate: {
+            /** Module Id */
+            module_id: number;
+            /** Title */
+            title?: string | null;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Location */
+            location?: string | null;
+            /** Facilitator Id */
+            facilitator_id?: number | null;
+            /** Max Participants */
+            max_participants?: number | null;
+            /** Materials */
+            materials?: string[];
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ModuleSessionResponse */
+        ModuleSessionResponse: {
+            /** Id */
+            id: number;
+            /** Module Id */
+            module_id: number;
+            /** Title */
+            title?: string | null;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Location */
+            location?: string | null;
+            /** Facilitator Id */
+            facilitator_id?: number | null;
+            /** Max Participants */
+            max_participants?: number | null;
+            /** Materials */
+            materials?: string[];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Is Cancelled
+             * @default false
+             */
+            is_cancelled: boolean;
+            /**
+             * Rsvp Count
+             * @default 0
+             */
+            rsvp_count: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** ModuleSessionUpdate */
+        ModuleSessionUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Scheduled At */
+            scheduled_at?: string | null;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Location */
+            location?: string | null;
+            /** Facilitator Id */
+            facilitator_id?: number | null;
+            /** Max Participants */
+            max_participants?: number | null;
+            /** Materials */
+            materials?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Is Cancelled */
+            is_cancelled?: boolean | null;
+        };
         /** ModuleUpdate */
         ModuleUpdate: {
             /** Title */
@@ -110591,6 +106125,8 @@ export interface components {
             motion_text: string;
             /** Rationale */
             rationale?: string | null;
+            /** Plain Language Summary */
+            plain_language_summary?: string | null;
             /** Meeting Id */
             meeting_id: number;
             /** Moved By Id */
@@ -110622,6 +106158,8 @@ export interface components {
             motion_text: string;
             /** Rationale */
             rationale?: string | null;
+            /** Plain Language Summary */
+            plain_language_summary?: string | null;
             /** Id */
             id: number;
             /** Meeting Id */
@@ -110702,6 +106240,8 @@ export interface components {
             motion_text?: string | null;
             /** Rationale */
             rationale?: string | null;
+            /** Plain Language Summary */
+            plain_language_summary?: string | null;
             /** Discussion Notes */
             discussion_notes?: string | null;
             /** Outcome Notes */
@@ -110915,7 +106455,7 @@ export interface components {
             is_virtual: boolean;
             /** Virtual Meeting Url */
             virtual_meeting_url: string | null;
-            status: components["schemas"]["app__schemas__makerspace__RegistrationStatus"];
+            status: components["schemas"]["MakerspaceRegistrationStatus"];
             /** Waitlist Position */
             waitlist_position: number | null;
             /** Is Waitlisted */
@@ -111361,11 +106901,6 @@ export interface components {
         NotifyPartnersRequest: {
             /** Partner List */
             partner_list?: string[] | null;
-        };
-        /** OAuthLoginResponse */
-        OAuthLoginResponse: {
-            /** Authorization Url */
-            authorization_url: string;
         };
         /** ObjectiveCreate */
         ObjectiveCreate: {
@@ -112103,25 +107638,6 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["OperationsAuditEntry"][];
         };
-        /**
-         * OrderApproveResponse
-         * @description Response after manually approving an order and issuing a card.
-         */
-        OrderApproveResponse: {
-            order: components["schemas"]["OrderResponse"];
-            card: components["schemas"]["CardResponse"];
-        };
-        /**
-         * OrderCreate
-         * @description Request to create a new digital access order.
-         */
-        OrderCreate: {
-            /**
-             * Ebook Id
-             * @description ID of the indie ebook to purchase access to
-             */
-            ebook_id: number;
-        };
         /** OrderHistoryItem */
         OrderHistoryItem: {
             /** Po Number */
@@ -112139,64 +107655,6 @@ export interface components {
             /** Delivery Days */
             delivery_days?: number | null;
         };
-        /**
-         * OrderListResponse
-         * @description Paginated list of digital access orders.
-         */
-        OrderListResponse: {
-            /** Items */
-            items: components["schemas"]["OrderResponse"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * OrderResponse
-         * @description Response schema for a digital access order.
-         */
-        OrderResponse: {
-            /** Id */
-            id: number;
-            /** Order Number */
-            order_number: string;
-            /** User Id */
-            user_id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Amount */
-            amount: number;
-            /** Currency */
-            currency: string;
-            status: components["schemas"]["OrderStatus"];
-            /** Stripe Payment Intent Id */
-            stripe_payment_intent_id?: string | null;
-            /** Stripe Fee */
-            stripe_fee?: number | null;
-            /** Author Share */
-            author_share?: number | null;
-            /** Library Share */
-            library_share?: number | null;
-            /** Approved By Id */
-            approved_by_id?: number | null;
-            /** Approved At */
-            approved_at?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-            card?: components["schemas"]["CardResponse"] | null;
-        };
-        /**
-         * OrderStatus
-         * @description Status of a digital access order
-         * @enum {string}
-         */
-        OrderStatus: "pending" | "approved" | "completed" | "failed" | "cancelled" | "refunded";
         /** OrderStatusCount */
         OrderStatusCount: {
             /**
@@ -112545,6 +108003,11 @@ export interface components {
              * @default false
              */
             ama_enabled: boolean;
+            /**
+             * Community Outcomes Enabled
+             * @default true
+             */
+            community_outcomes_enabled: boolean;
             /** Enabled Focus Modes */
             enabled_focus_modes?: string[];
             /** Enabled Themes */
@@ -112681,6 +108144,8 @@ export interface components {
             printing_enabled?: boolean | null;
             /** Ama Enabled */
             ama_enabled?: boolean | null;
+            /** Community Outcomes Enabled */
+            community_outcomes_enabled?: boolean | null;
             /** Enabled Focus Modes */
             enabled_focus_modes?: string[] | null;
             /** Enabled Themes */
@@ -113032,7 +108497,7 @@ export interface components {
             /** @default school */
             partner_type: components["schemas"]["PartnerType"];
             /** @default active */
-            status: components["schemas"]["app__models__outreach__PartnerStatus"];
+            status: components["schemas"]["OutreachPartnerStatus"];
             /** Address Line1 */
             address_line1?: string | null;
             /** Address Line2 */
@@ -113238,6 +108703,12 @@ export interface components {
             pending_deposits: number;
         };
         /**
+         * OutreachPartnerStatus
+         * @description Status of partnership.
+         * @enum {string}
+         */
+        OutreachPartnerStatus: "prospect" | "active" | "inactive" | "suspended" | "terminated";
+        /**
          * OutreachPartnerSummary
          * @description Brief summary of an outreach partner.
          */
@@ -113263,7 +108734,7 @@ export interface components {
             /** Name */
             name?: string | null;
             partner_type?: components["schemas"]["PartnerType"] | null;
-            status?: components["schemas"]["app__models__outreach__PartnerStatus"] | null;
+            status?: components["schemas"]["OutreachPartnerStatus"] | null;
             /** Address Line1 */
             address_line1?: string | null;
             /** Address Line2 */
@@ -114451,6 +109922,17 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
+        };
+        /** PaginatedHistoryResponse */
+        PaginatedHistoryResponse: {
+            /** Items */
+            items: components["schemas"]["HistoryBorrowResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
         };
         /**
          * PaginatedLeaderboardsResponse
@@ -116126,7 +111608,7 @@ export interface components {
             contact_person_email: string | null;
             /** Contact Person Phone */
             contact_person_phone: string | null;
-            status: components["schemas"]["PartnerStatus-Output"];
+            status: components["schemas"]["PartnerStatus"];
             /** Annual Collaborations */
             annual_collaborations: number;
             /** Volunteer Hours Contributed */
@@ -116193,7 +111675,7 @@ export interface components {
             contact_person_email?: string | null;
             /** Contact Person Phone */
             contact_person_phone?: string | null;
-            status?: components["schemas"]["app__models__immigrant_services__PartnerStatus"] | null;
+            status?: components["schemas"]["PartnerStatus"] | null;
             /** Annual Collaborations */
             annual_collaborations?: number | null;
             /** Volunteer Hours Contributed */
@@ -116251,7 +111733,7 @@ export interface components {
             id: number;
             /** Partner Id */
             partner_id: number;
-            recognition_type: components["schemas"]["app__models__partner_collaboration__RecognitionType"];
+            recognition_type: components["schemas"]["RecognitionType"];
             /** Title */
             title: string;
             /** Reason */
@@ -116298,7 +111780,7 @@ export interface components {
          * @description Status of partner organization.
          * @enum {string}
          */
-        "PartnerStatus-Output": "active" | "inactive" | "under_review" | "suspended";
+        PartnerStatus: "active" | "inactive" | "under_review" | "suspended";
         /**
          * PartnerType
          * @description Type of outreach partner organization.
@@ -117104,7 +112586,6 @@ export interface components {
              * @default full
              */
             ui_mode: string;
-            indie_author?: components["schemas"]["IndieAuthorInfo"] | null;
             /** Card Type */
             card_type?: string | null;
             /** Card Trial Expires At */
@@ -118625,26 +114106,6 @@ export interface components {
          * @enum {string}
          */
         PaymentStatus: "pending" | "paid" | "waived" | "refunded" | "failed";
-        /** PayoutQueueItem */
-        PayoutQueueItem: {
-            /** Author Id */
-            author_id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Available Balance */
-            available_balance: number;
-            /** Stripe Connected */
-            stripe_connected: boolean;
-            /** Last Payout */
-            last_payout?: string | null;
-        };
-        /** PayoutQueueResponse */
-        PayoutQueueResponse: {
-            /** Queue */
-            queue: components["schemas"]["PayoutQueueItem"][];
-            /** Total */
-            total: number;
-        };
         /**
          * PayrollApproveRequest
          * @description Request to approve payroll records.
@@ -118985,12 +114446,6 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
-        /**
-         * PerformanceTrend
-         * @description Performance trend direction
-         * @enum {string}
-         */
-        PerformanceTrend: "increasing" | "decreasing" | "stable" | "volatile";
         /**
          * PeriodRange
          * @description Date range for report period.
@@ -119434,56 +114889,6 @@ export interface components {
             /** Percentage */
             percentage: number;
         };
-        /** PlatformOverview */
-        PlatformOverview: {
-            /** Total Authors */
-            total_authors: number;
-            /** Verified Authors */
-            verified_authors: number;
-            /** Total Ebooks */
-            total_ebooks: number;
-            /** Approved Ebooks */
-            approved_ebooks: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Active Borrows */
-            active_borrows: number;
-            /** Total Revenue */
-            total_revenue: number;
-        };
-        /** PlatformSettingsResponse */
-        PlatformSettingsResponse: {
-            /** Commission Rate */
-            commission_rate: number;
-            /** Royalty Per Checkout */
-            royalty_per_checkout: number;
-            /** Audiobook Royalty Per Checkout */
-            audiobook_royalty_per_checkout: number;
-            /** Min Payout Threshold */
-            min_payout_threshold: number;
-            /** Royalty Holdback Rate */
-            royalty_holdback_rate: number;
-            /** Backup Withholding Rate */
-            backup_withholding_rate: number;
-            /** Max Upload Size Mb */
-            max_upload_size_mb: number;
-            /** Auto Approve Verified */
-            auto_approve_verified: boolean;
-            /** Require Isbn */
-            require_isbn: boolean;
-            /** Max Active Submissions */
-            max_active_submissions: number;
-            /** Stripe Connected Count */
-            stripe_connected_count: number;
-            /** Total Authors */
-            total_authors: number;
-            /** Verified Authors */
-            verified_authors: number;
-            /** Pending Authors */
-            pending_authors: number;
-            /** Suspended Authors */
-            suspended_authors: number;
-        };
         /**
          * PlatformStatusResponse
          * @description Response for digital platform status check.
@@ -119496,160 +114901,6 @@ export interface components {
                 };
             };
         };
-        /** PodAvailabilityResponse */
-        PodAvailabilityResponse: {
-            /** Available */
-            available: boolean;
-            /** Binding Type */
-            binding_type?: string | null;
-            /** List Price Cents */
-            list_price_cents?: number | null;
-            /** Currency */
-            currency?: string | null;
-        };
-        /** PodConfigCreate */
-        PodConfigCreate: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** List Price Cents */
-            list_price_cents: number;
-            /**
-             * Binding Type
-             * @default paperback
-             */
-            binding_type: string;
-            /**
-             * Interior Type
-             * @default bw
-             */
-            interior_type: string;
-            /**
-             * Trim Size
-             * @default 6x9
-             */
-            trim_size: string;
-            /**
-             * Paper Type
-             * @default cream
-             */
-            paper_type: string;
-            /**
-             * Currency
-             * @default USD
-             */
-            currency: string;
-        };
-        /** PodConfigResponse */
-        PodConfigResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Author Id */
-            author_id: number;
-            /** Enabled */
-            enabled: boolean;
-            /** List Price Cents */
-            list_price_cents: number;
-            /** Binding Type */
-            binding_type: string;
-            /** Interior Type */
-            interior_type: string;
-            /** Trim Size */
-            trim_size: string;
-            /** Paper Type */
-            paper_type: string;
-            /** Currency */
-            currency: string;
-            /** Lulu Printable Id */
-            lulu_printable_id?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** PodConfigUpdate */
-        PodConfigUpdate: {
-            /** List Price Cents */
-            list_price_cents?: number | null;
-            /** Binding Type */
-            binding_type?: string | null;
-            /** Interior Type */
-            interior_type?: string | null;
-            /** Trim Size */
-            trim_size?: string | null;
-            /** Paper Type */
-            paper_type?: string | null;
-            /** Enabled */
-            enabled?: boolean | null;
-        };
-        /** PodOrderCreate */
-        PodOrderCreate: {
-            /** Ebook Id */
-            ebook_id: number;
-            shipping: components["schemas"]["ShippingAddress"];
-        };
-        /** PodOrderDetailResponse */
-        PodOrderDetailResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Status */
-            status: string;
-            /** List Price Cents */
-            list_price_cents: number;
-            /** Print Cost Cents */
-            print_cost_cents?: number | null;
-            /** Shipping Cost Cents */
-            shipping_cost_cents?: number | null;
-            /** Author Royalty Cents */
-            author_royalty_cents?: number | null;
-            /** Tracking Number */
-            tracking_number?: string | null;
-            /** Tracking Url */
-            tracking_url?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Shipped At */
-            shipped_at?: string | null;
-            /** Ebook Title */
-            ebook_title?: string | null;
-            /** Author Name */
-            author_name?: string | null;
-            /** Shipping Address */
-            shipping_address?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** PodOrderResponse */
-        PodOrderResponse: {
-            /** Id */
-            id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Status */
-            status: string;
-            /** List Price Cents */
-            list_price_cents: number;
-            /** Print Cost Cents */
-            print_cost_cents?: number | null;
-            /** Shipping Cost Cents */
-            shipping_cost_cents?: number | null;
-            /** Author Royalty Cents */
-            author_royalty_cents?: number | null;
-            /** Tracking Number */
-            tracking_number?: string | null;
-            /** Tracking Url */
-            tracking_url?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Shipped At */
-            shipped_at?: string | null;
-        };
-        /**
-         * PodOrderStatus
-         * @enum {string}
-         */
-        PodOrderStatus: "pending" | "submitted" | "printing" | "shipped" | "delivered" | "cancelled" | "failed";
         /**
          * PolicyAcceptanceCheck
          * @description Response when checking if policy acceptance is valid.
@@ -120610,239 +115861,6 @@ export interface components {
             interest_ids?: number[] | null;
         };
         /**
-         * PreorderCreateRequest
-         * @description Request to create a preorder catalog entry for an indie ebook
-         */
-        PreorderCreateRequest: {
-            /**
-             * Cover Url
-             * @description Cover image URL for the catalog listing
-             */
-            cover_url?: string | null;
-            /**
-             * Release Date
-             * @description Expected release/availability date
-             */
-            release_date?: string | null;
-            /**
-             * Generate Marc
-             * @description Generate MARC record for ILS import
-             * @default true
-             */
-            generate_marc: boolean;
-        };
-        /**
-         * PreorderHoldRequest
-         * @description Request to place a hold on a preorder indie ebook
-         */
-        PreorderHoldRequest: {
-            /**
-             * Pickup Location Id
-             * @description Preferred pickup branch ID
-             */
-            pickup_location_id?: number | null;
-        };
-        /**
-         * PreorderHoldResponse
-         * @description Response after placing a hold on a preorder
-         */
-        PreorderHoldResponse: {
-            /** Hold Id */
-            hold_id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Position */
-            position: number;
-            /** Release Date */
-            release_date?: string | null;
-            /** Message */
-            message: string;
-        };
-        /**
-         * PreorderPublicResponse
-         * @description Public preorder info shown in catalog
-         */
-        PreorderPublicResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Description */
-            description: string;
-            /** Genre */
-            genre?: string | null;
-            /** Release Date */
-            release_date?: string | null;
-            /**
-             * Hold Count
-             * @default 0
-             */
-            hold_count: number;
-            /**
-             * Content Rating
-             * @default g
-             */
-            content_rating: string;
-            /**
-             * Is Preorder
-             * @default true
-             */
-            is_preorder: boolean;
-        };
-        /**
-         * PreorderResponse
-         * @description Response after creating a preorder catalog entry
-         */
-        PreorderResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            /** Title */
-            title: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Release Date */
-            release_date?: string | null;
-            /**
-             * Hold Count
-             * @default 0
-             */
-            hold_count: number;
-            /**
-             * Marc Available
-             * @default false
-             */
-            marc_available: boolean;
-            /** Message */
-            message: string;
-        };
-        /** PrepActionItem */
-        PrepActionItem: {
-            /** Id */
-            id: number;
-            /** Description */
-            description: string;
-            /** Assigned To */
-            assigned_to?: string | null;
-            /** Due Date */
-            due_date?: string | null;
-            /**
-             * Status
-             * @default open
-             */
-            status: string;
-            /** From Meeting Date */
-            from_meeting_date?: string | null;
-        };
-        /** PrepAgendaItem */
-        PrepAgendaItem: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Presenter */
-            presenter?: string | null;
-            /** Duration Minutes */
-            duration_minutes?: number | null;
-            /**
-             * Order
-             * @default 0
-             */
-            order: number;
-            /**
-             * Attachments
-             * @default []
-             */
-            attachments: string[];
-        };
-        /** PrepComplianceItem */
-        PrepComplianceItem: {
-            /** Id */
-            id: number;
-            /** Area */
-            area: string;
-            /** Status */
-            status: string;
-            /** Description */
-            description: string;
-            /** Due Date */
-            due_date?: string | null;
-        };
-        /** PrepFinancialSnapshot */
-        PrepFinancialSnapshot: {
-            /**
-             * Total Revenue Ytd
-             * @default 0
-             */
-            total_revenue_ytd: number;
-            /**
-             * Total Expenses Ytd
-             * @default 0
-             */
-            total_expenses_ytd: number;
-            /**
-             * Net Balance
-             * @default 0
-             */
-            net_balance: number;
-            /**
-             * Budget Utilization Pct
-             * @default 0
-             */
-            budget_utilization_pct: number;
-            /**
-             * Key Line Items
-             * @default []
-             */
-            key_line_items: {
-                [key: string]: unknown;
-            }[];
-        };
-        /** PrepMotionItem */
-        PrepMotionItem: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Status */
-            status: string;
-            /** Proposed By */
-            proposed_by?: string | null;
-            /**
-             * Requires Vote
-             * @default true
-             */
-            requires_vote: boolean;
-        };
-        /** PrepPreviousMinutes */
-        PrepPreviousMinutes: {
-            /** Meeting Id */
-            meeting_id: number;
-            /**
-             * Meeting Date
-             * Format: date-time
-             */
-            meeting_date: string;
-            /** Summary */
-            summary?: string | null;
-            /**
-             * Key Decisions
-             * @default []
-             */
-            key_decisions: string[];
-        };
-        /**
          * PrerequisiteCourseInfo
          * @description Basic info about a prerequisite course.
          */
@@ -121708,6 +116726,12 @@ export interface components {
             /** Review Notes */
             review_notes?: string | null;
         };
+        /**
+         * ProfessionalRecognitionType
+         * @description Types of expertise recognition.
+         * @enum {string}
+         */
+        ProfessionalRecognitionType: "peer_recognition" | "conference_presentation" | "internal_training_led" | "publication" | "mentorship" | "project_leadership";
         /** ProgramBudgetItemCreate */
         ProgramBudgetItemCreate: {
             /** Plan Id */
@@ -123194,6 +118218,155 @@ export interface components {
             /** Requires Authentication */
             requires_authentication: boolean;
         };
+        /** PublicCategoryResponse */
+        PublicCategoryResponse: {
+            /** Category */
+            category: string;
+            /** Title */
+            title: string;
+            /** Icon Hint */
+            icon_hint?: string | null;
+            /** Links */
+            links: components["schemas"]["PublicLinkResponse"][];
+        };
+        /** PublicCommentModerate */
+        PublicCommentModerate: {
+            /** Status */
+            status: string;
+            /** Moderation Notes */
+            moderation_notes?: string | null;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+        };
+        /** PublicCommentReadIntoRecord */
+        PublicCommentReadIntoRecord: {
+            /** Reading Notes */
+            reading_notes?: string | null;
+            /** Time Allocated Seconds */
+            time_allocated_seconds?: number | null;
+        };
+        /** PublicCommentResponse */
+        PublicCommentResponse: {
+            /**
+             * Comment Type
+             * @default written
+             */
+            comment_type: string;
+            /** Commenter Name */
+            commenter_name: string;
+            /** Commenter Email */
+            commenter_email?: string | null;
+            /** Commenter Phone */
+            commenter_phone?: string | null;
+            /** Commenter Address */
+            commenter_address?: string | null;
+            /** Organization */
+            organization?: string | null;
+            /** Is Resident */
+            is_resident?: boolean | null;
+            /** Subject */
+            subject?: string | null;
+            /** Comment Text */
+            comment_text: string;
+            /** Id */
+            id: number;
+            /** Meeting Id */
+            meeting_id: number;
+            /** Agenda Item Id */
+            agenda_item_id?: number | null;
+            /** Status */
+            status: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Moderated By Id */
+            moderated_by_id?: number | null;
+            /** Moderated At */
+            moderated_at?: string | null;
+            /** Moderation Notes */
+            moderation_notes?: string | null;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+            /** Read At */
+            read_at?: string | null;
+            /** Read By Id */
+            read_by_id?: number | null;
+            /** Reading Notes */
+            reading_notes?: string | null;
+            /** Time Allocated Seconds */
+            time_allocated_seconds?: number | null;
+            /** Speaker Order */
+            speaker_order?: number | null;
+            /**
+             * Include In Minutes
+             * @default true
+             */
+            include_in_minutes: boolean;
+            /**
+             * Redact Contact Info
+             * @default true
+             */
+            redact_contact_info: boolean;
+            /** Staff Response */
+            staff_response?: string | null;
+            /** Staff Response By Id */
+            staff_response_by_id?: number | null;
+            /** Staff Response At */
+            staff_response_at?: string | null;
+            /** Board Response */
+            board_response?: string | null;
+            /** Board Response At */
+            board_response_at?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** PublicCommentStaffResponse */
+        PublicCommentStaffResponse: {
+            /** Staff Response */
+            staff_response: string;
+        };
+        /**
+         * PublicCommentSubmitBody
+         * @description Comment submission body. meeting_id comes from the URL path.
+         */
+        PublicCommentSubmitBody: {
+            /** Agenda Item Id */
+            agenda_item_id?: number | null;
+            /** Commenter Name */
+            commenter_name: string;
+            /** Commenter Email */
+            commenter_email?: string | null;
+            /** Commenter Phone */
+            commenter_phone?: string | null;
+            /** Organization */
+            organization?: string | null;
+            /** Is Resident */
+            is_resident?: boolean | null;
+            /** Subject */
+            subject?: string | null;
+            /** Comment Text */
+            comment_text: string;
+        };
+        /** PublicCommentUpdate */
+        PublicCommentUpdate: {
+            /** Subject */
+            subject?: string | null;
+            /** Comment Text */
+            comment_text?: string | null;
+            /** Include In Minutes */
+            include_in_minutes?: boolean | null;
+            /** Redact Contact Info */
+            redact_contact_info?: boolean | null;
+        };
+        /** PublicCommunityResourcesResponse */
+        PublicCommunityResourcesResponse: {
+            /** Categories */
+            categories: components["schemas"]["PublicCategoryResponse"][];
+        };
         /** PublicGoalProgress */
         PublicGoalProgress: {
             /** Id */
@@ -123208,6 +118381,15 @@ export interface components {
             progress: number;
             /** Status */
             status: string;
+        };
+        /** PublicLinkResponse */
+        PublicLinkResponse: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+            /** Description */
+            description?: string | null;
         };
         /** PublicMilestone */
         PublicMilestone: {
@@ -123731,15 +118913,6 @@ export interface components {
             expected_delivery?: string | null;
             /** Notes */
             notes?: string | null;
-        };
-        /** PurchaseRequest */
-        PurchaseRequest: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Copies */
-            copies: number;
-            /** Po Number */
-            po_number?: string | null;
         };
         /**
          * PurchaseRequestCreate
@@ -124316,6 +119489,11 @@ export interface components {
              * @default false
              */
             is_correct: boolean;
+            /**
+             * Weight
+             * @default 0
+             */
+            weight: number;
         };
         /** QuizQuestionResponse */
         QuizQuestionResponse: {
@@ -124777,6 +119955,14 @@ export interface components {
             /** Deactivation Reason */
             deactivation_reason?: string | null;
         };
+        /** RSVPCreate */
+        RSVPCreate: {
+            /**
+             * Status
+             * @default attending
+             */
+            status: string;
+        };
         /**
          * RallyPointResponse
          * @description Response with rally point details.
@@ -124917,6 +120103,42 @@ export interface components {
             certification_name: string;
         };
         /**
+         * ReadingAmbassadorCertificationListItem
+         * @description Enriched certification for list views -- includes resolved names and computed status.
+         */
+        ReadingAmbassadorCertificationListItem: {
+            /** Id */
+            id: number;
+            /** Teacher Name */
+            teacher_name: string;
+            /** School Name */
+            school_name: string;
+            /** Certification Level */
+            certification_level: string;
+            /** Certification Name */
+            certification_name: string;
+            /** Certification Number */
+            certification_number: string | null;
+            /** Date Earned */
+            date_earned: string | null;
+            /** Expires At */
+            expires_at: string | null;
+            /** Required Modules Completed */
+            required_modules_completed: number;
+            /** Total Modules Required */
+            total_modules_required: number;
+            /** Status */
+            status: string;
+        };
+        /**
+         * ReadingAmbassadorCertificationListResponse
+         * @description Wrapper for list endpoint.
+         */
+        ReadingAmbassadorCertificationListResponse: {
+            /** Certifications */
+            certifications: components["schemas"]["ReadingAmbassadorCertificationListItem"][];
+        };
+        /**
          * ReadingAmbassadorCertificationResponse
          * @description Schema for ambassador certification response.
          */
@@ -124943,6 +120165,18 @@ export interface components {
             is_active: boolean;
             /** Created At */
             created_at?: string | null;
+        };
+        /**
+         * ReadingAmbassadorCertificationUpdate
+         * @description Schema for updating ambassador certification.
+         */
+        ReadingAmbassadorCertificationUpdate: {
+            /** Certification Level */
+            certification_level?: string | null;
+            /** Certification Name */
+            certification_name?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /**
          * ReadingBalanceResponse
@@ -124995,32 +120229,47 @@ export interface components {
              */
             target_books: number;
         };
-        /**
-         * ReadingListItemAdd
-         * @description Schema for adding a book to a reading list.
-         */
-        ReadingListItemAdd: {
+        /** ReadingListCreate */
+        ReadingListCreate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
             /**
-             * Ebook Id
-             * @description ID of the ebook to add
+             * Is Public
+             * @default false
              */
-            ebook_id: number;
+            is_public: boolean;
+        };
+        /** ReadingListResponse */
+        ReadingListResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
             /**
-             * Notes
-             * @description Personal note about this book
+             * Is Public
+             * @default false
              */
-            notes?: string | null;
+            is_public: boolean;
+            /** Created At */
+            created_at?: string | null;
             /**
-             * Personal Tags
-             * @description Personal tags for this book
-             */
-            personal_tags?: string[];
-            /**
-             * Display Order
-             * @description Order in the list
+             * Item Count
              * @default 0
              */
-            display_order: number;
+            item_count: number;
+        };
+        /** ReadingListUpdate */
+        ReadingListUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Is Public */
+            is_public?: boolean | null;
         };
         /** ReadingListWithItems */
         ReadingListWithItems: {
@@ -125908,18 +121157,30 @@ export interface components {
         };
         /**
          * RecognitionType
-         * @description Types of expertise recognition.
+         * @description Types of partner recognition.
          * @enum {string}
          */
-        "RecognitionType-Input": "peer_recognition" | "conference_presentation" | "internal_training_led" | "publication" | "mentorship" | "project_leadership";
-        /** RecommendationFeedback */
-        RecommendationFeedback: {
-            /** Was Helpful */
-            was_helpful: boolean;
-            /** Author Feedback */
-            author_feedback?: string | null;
-            /** Is Implemented */
-            is_implemented?: boolean | null;
+        RecognitionType: "thank_you_letter" | "award" | "certificate" | "spotlight_feature" | "public_recognition" | "appreciation_event" | "gift" | "naming_opportunity";
+        /** RecommendationItem */
+        RecommendationItem: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author?: string | null;
+            /**
+             * Is Pinned
+             * @default false
+             */
+            is_pinned: boolean;
+            /** Cover Image */
+            cover_image?: string | null;
+            /**
+             * Available
+             * @default false
+             */
+            available: boolean;
         };
         /**
          * RecommendationReason
@@ -125927,12 +121188,30 @@ export interface components {
          * @enum {string}
          */
         RecommendationReason: "similar_genre" | "same_author" | "same_series" | "related_series" | "reading_history" | "popularity" | "editorial" | "user_followed";
-        /**
-         * RecommendationType
-         * @description Type of recommendation provided
-         * @enum {string}
-         */
-        RecommendationType: "pricing" | "promotion" | "content" | "scheduling" | "genre" | "targeting";
+        /** RecommendationResponse */
+        RecommendationResponse: {
+            /** Id */
+            id: number;
+            /** Course Id */
+            course_id: number;
+            /** Recommendation Source */
+            recommendation_source: string;
+            /** Relevance Score */
+            relevance_score: number;
+            /** Reason */
+            reason: string | null;
+            /** Is Viewed */
+            is_viewed: boolean;
+        };
+        /** RecommendationsResponse */
+        RecommendationsResponse: {
+            /** Items */
+            items: components["schemas"]["RecommendationItem"][];
+            /** Total Pinned */
+            total_pinned: number;
+            /** Algorithm Used */
+            algorithm_used: string;
+        };
         /**
          * ReconciliationResult
          * @description Result of invoice reconciliation
@@ -126479,6 +121758,12 @@ export interface components {
             conversion_rate: number;
         };
         /**
+         * RegistrationStatus
+         * @description Status of clinic registration.
+         * @enum {string}
+         */
+        RegistrationStatus: "pending" | "confirmed" | "waitlisted" | "cancelled" | "no_show" | "attended";
+        /**
          * RegistrationValidationRequest
          * @description Request to validate registration documents.
          */
@@ -126731,7 +122016,7 @@ export interface components {
          * @description Types of relationships between works.
          * @enum {string}
          */
-        "RelationshipType-Output": "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "PARENT_CHILD" | "SIBLING" | "OTHER" | "if_you_liked";
+        "RelationshipType-Output": "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "parent_child" | "sibling" | "other" | "if_you_liked";
         /**
          * ReleaseFeedItem
          * @description A book in the user's release feed
@@ -126826,6 +122111,11 @@ export interface components {
         ReorderGoalsRequest: {
             /** Goal Ids */
             goal_ids: number[];
+        };
+        /** ReorderResponse */
+        ReorderResponse: {
+            /** Updated */
+            updated: number;
         };
         /**
          * RepairCompletionResponse
@@ -127065,28 +122355,6 @@ export interface components {
             /** Content */
             content: string;
         };
-        /** ReportCreateRequest */
-        ReportCreateRequest: {
-            /** Report Name */
-            report_name: string;
-            /** Report Type */
-            report_type: string;
-            format: components["schemas"]["ReportFormat"];
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Configuration */
-            configuration?: {
-                [key: string]: unknown;
-            } | null;
-        };
         /**
          * ReportDamageRequest
          * @description Request to report damage to an item.
@@ -127140,12 +122408,6 @@ export interface components {
              */
             send_notification: boolean;
         };
-        /**
-         * ReportFormat
-         * @description Export format for reports
-         * @enum {string}
-         */
-        ReportFormat: "pdf" | "csv" | "json" | "xlsx";
         /** ReportGenerateRequest */
         ReportGenerateRequest: {
             /** Report Type */
@@ -127224,50 +122486,18 @@ export interface components {
             /** Count */
             count: number;
         };
-        /** ReportResponse */
-        ReportResponse: {
-            /** Id */
-            id: number;
-            /** Report Name */
-            report_name: string;
-            /** Report Type */
-            report_type: string;
-            format: components["schemas"]["ReportFormat"];
-            status: components["schemas"]["app__models__indie_analytics__ReportStatus"];
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** File Path */
-            file_path?: string | null;
-            /** File Size Bytes */
-            file_size_bytes?: number | null;
-            /** Download Count */
-            download_count: number;
-            /**
-             * Requested At
-             * Format: date-time
-             */
-            requested_at: string;
-            /** Generated At */
-            generated_at?: string | null;
-            /** Expires At */
-            expires_at?: string | null;
-            /** Error Message */
-            error_message?: string | null;
-        };
+        /**
+         * ReportStatus
+         * @description Status of report generation.
+         * @enum {string}
+         */
+        ReportStatus: "pending" | "generating" | "completed" | "failed";
         /**
          * ReportType
          * @description Available report types.
          * @enum {string}
          */
-        "ReportType-Input": "circulation" | "financial" | "patron_activity" | "collection" | "compliance";
+        "ReportType-Input": "circulation" | "financial" | "patron_activity" | "collection" | "compliance" | "community_outcomes";
         /**
          * ReportType
          * @description Types of statistical reports.
@@ -127738,12 +122968,6 @@ export interface components {
             /** Child Reservations */
             child_reservations?: components["schemas"]["ReservationBriefResponse"][] | null;
         };
-        /**
-         * ReservationStatus
-         * @description Status of a makerspace reservation.
-         * @enum {string}
-         */
-        "ReservationStatus-Input": "pending" | "confirmed" | "checked_in" | "completed" | "cancelled" | "no_show" | "expired";
         /** ReservationWithDetails */
         ReservationWithDetails: {
             /** Id */
@@ -127752,7 +122976,7 @@ export interface components {
             user_id: number | null;
             /** Resource Id */
             resource_id: number;
-            status: components["schemas"]["app__models__makerspace__ReservationStatus"];
+            status: components["schemas"]["MakerspaceReservationStatus"];
             /**
              * Start Time
              * Format: date-time
@@ -127839,7 +123063,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Originating Motion Id */
             originating_motion_id?: number | null;
             /** Meeting Id */
@@ -127885,7 +123109,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Id */
             id: number;
             /** Status */
@@ -128335,7 +123559,7 @@ export interface components {
          * @description Types of makerspace equipment/resources.
          * @enum {string}
          */
-        ResourceType: "3d_printer" | "laser_cutter" | "cnc_router" | "vinyl_cutter" | "embroidery_machine" | "sewing_machine" | "soldering_station" | "electronics_workbench" | "woodworking_station" | "recording_studio" | "video_editing_station" | "vr_station" | "other";
+        ResourceType: "printer_3d" | "laser_cutter" | "cnc_router" | "vinyl_cutter" | "embroidery_machine" | "sewing_machine" | "soldering_station" | "electronics_workbench" | "woodworking_station" | "recording_studio" | "video_editing_station" | "vr_station" | "other";
         /**
          * ResponseRecord
          * @description Schema for recording a response.
@@ -128543,20 +123767,11 @@ export interface components {
             /** Message */
             message: string;
         };
-        /**
-         * ReturnRequest
-         * @description Request to return an ebook
-         */
+        /** ReturnRequest */
         ReturnRequest: {
-            /**
-             * Rating
-             * @description Optional 1-5 star rating
-             */
+            /** Rating */
             rating?: number | null;
-            /**
-             * Review Text
-             * @description Optional review comments
-             */
+            /** Review Text */
             review_text?: string | null;
         };
         /**
@@ -128623,65 +123838,6 @@ export interface components {
              * @description Total amount collected
              */
             total: number;
-        };
-        /** RevenueReportResponse */
-        RevenueReportResponse: {
-            /** Total Orders */
-            total_orders: number;
-            /** Total Revenue Cents */
-            total_revenue_cents: number;
-            /** Total Author Royalties Cents */
-            total_author_royalties_cents: number;
-            /** Total Library Share Cents */
-            total_library_share_cents: number;
-            /** Period Days */
-            period_days: number;
-            /**
-             * Currency
-             * @default USD
-             */
-            currency: string;
-        };
-        /**
-         * RevenueResponse
-         * @description Revenue summary for admin dashboard.
-         */
-        RevenueResponse: {
-            /**
-             * Total Revenue
-             * @description Total revenue from completed orders
-             */
-            total_revenue: number;
-            /**
-             * Stripe Fees
-             * @description Total Stripe fees deducted
-             */
-            stripe_fees: number;
-            /**
-             * Author Total
-             * @description Total paid/owed to authors
-             */
-            author_total: number;
-            /**
-             * Library Total
-             * @description Total library share
-             */
-            library_total: number;
-            /**
-             * Completed Orders
-             * @description Number of completed orders
-             */
-            completed_orders: number;
-            /**
-             * Pending Orders
-             * @description Number of pending orders
-             */
-            pending_orders: number;
-            /**
-             * Currency
-             * @default USD
-             */
-            currency: string;
         };
         /**
          * RevenueSummaryResponse
@@ -128818,15 +123974,6 @@ export interface components {
              */
             reason: string | null;
         };
-        /** ReviewAction */
-        ReviewAction: {
-            /** Decision */
-            decision: string;
-            /** Notes */
-            notes?: string | null;
-            /** Content Rating Override */
-            content_rating_override?: string | null;
-        };
         /**
          * ReviewClaimRequest
          * @description Request to approve/reject a claim.
@@ -128836,23 +123983,6 @@ export interface components {
             approval_decision: boolean;
             /** Rejection Reason */
             rejection_reason?: string | null;
-        };
-        /**
-         * ReviewDecision
-         * @description Review decision types
-         * @enum {string}
-         */
-        ReviewDecision: "approve" | "decline" | "return" | "escalate";
-        /**
-         * ReviewDeleteRequest
-         * @description Request to delete a review
-         */
-        ReviewDeleteRequest: {
-            /**
-             * Reason
-             * @description Reason for deletion
-             */
-            reason?: string | null;
         };
         /**
          * ReviewFrequency
@@ -128898,26 +124028,19 @@ export interface components {
             /** Moderation Status */
             moderation_status: string;
         };
-        /**
-         * ReviewResponseApprovalRequest
-         * @description Schema for approving/rejecting a review response.
-         */
+        /** ReviewRequest */
+        ReviewRequest: {
+            /** Rating */
+            rating: number;
+            /** Review Text */
+            review_text?: string | null;
+        };
+        /** ReviewResponseApprovalRequest */
         ReviewResponseApprovalRequest: {
             /** Approved */
             approved: boolean;
             /** Reason */
             reason?: string | null;
-        };
-        /**
-         * ReviewRestoreRequest
-         * @description Request to restore a deleted review (staff only)
-         */
-        ReviewRestoreRequest: {
-            /**
-             * Restore Reason
-             * @description Reason for restoration
-             */
-            restore_reason?: string | null;
         };
         /**
          * ReviewStatus
@@ -129840,7 +124963,7 @@ export interface components {
             /** Created At */
             created_at?: string | null;
             /** Updated At */
-            updated_at: string | null;
+            updated_at?: string | null;
         };
         /**
          * SIP2DeviceStatus
@@ -129917,7 +125040,7 @@ export interface components {
              */
             incident_date: string;
             /** @default minor */
-            severity: components["schemas"]["app__models__makerspace__IncidentSeverity"];
+            severity: components["schemas"]["MakerspaceIncidentSeverity"];
             /** Title */
             title: string;
             /** Description */
@@ -129975,7 +125098,7 @@ export interface components {
              * Format: date-time
              */
             incident_date: string;
-            severity: components["schemas"]["app__models__makerspace__IncidentSeverity"];
+            severity: components["schemas"]["MakerspaceIncidentSeverity"];
             /** Title */
             title: string;
             /** Description */
@@ -130025,7 +125148,7 @@ export interface components {
         };
         /** SafetyIncidentUpdate */
         SafetyIncidentUpdate: {
-            severity?: components["schemas"]["app__models__makerspace__IncidentSeverity"] | null;
+            severity?: components["schemas"]["MakerspaceIncidentSeverity"] | null;
             /** Title */
             title?: string | null;
             /** Description */
@@ -131963,6 +127086,19 @@ export interface components {
             /** Tutor Notes */
             tutor_notes?: string | null;
         };
+        /** SessionRSVPResponse */
+        SessionRSVPResponse: {
+            /** Id */
+            id: number;
+            /** Session Id */
+            session_id: number;
+            /** User Id */
+            user_id: number;
+            /** Status */
+            status: string;
+            /** Responded At */
+            responded_at?: string | null;
+        };
         /**
          * SessionScheduleRequest
          * @description Schedule session request.
@@ -132009,11 +127145,6 @@ export interface components {
              */
             started_at: string;
         };
-        /**
-         * SessionStatus
-         * @enum {string}
-         */
-        SessionStatus: "open" | "pending_approval" | "closed";
         /** SessionSummary */
         SessionSummary: {
             /** Total Inflows */
@@ -132029,25 +127160,6 @@ export interface components {
             /** Outflow By Category */
             outflow_by_category: {
                 [key: string]: string;
-            };
-        };
-        /** SettingUpdate */
-        SettingUpdate: {
-            /** Key */
-            key: string;
-            /** Value */
-            value: unknown;
-        };
-        /** SettingsBulkUpdate */
-        SettingsBulkUpdate: {
-            /** Settings */
-            settings: components["schemas"]["SettingUpdate"][];
-        };
-        /** SettingsResponse */
-        SettingsResponse: {
-            /** Settings */
-            settings: {
-                [key: string]: unknown;
             };
         };
         /**
@@ -132468,6 +127580,55 @@ export interface components {
              */
             period_end: string;
         };
+        /** ShelfAdmin */
+        ShelfAdmin: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Sort Order */
+            sort_order: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
+        };
+        /** ShelfCreate */
+        ShelfCreate: {
+            /** Title */
+            title: string;
+        };
+        /** ShelfItem */
+        ShelfItem: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author?: string | null;
+            /**
+             * Item Type
+             * @default
+             */
+            item_type: string;
+            /**
+             * Status
+             * @default
+             */
+            status: string;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+        };
+        /** ShelfItemAdd */
+        ShelfItemAdd: {
+            /** Catalog Item Id */
+            catalog_item_id: number;
+        };
         /** ShelfPreferencesResponse */
         ShelfPreferencesResponse: {
             /** Show Reading Activity */
@@ -132487,6 +127648,18 @@ export interface components {
              * @default false
              */
             show_pace_stats: boolean;
+        };
+        /** ShelfPublic */
+        ShelfPublic: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["ShelfItem"][];
         };
         /**
          * ShelfReadRequest
@@ -132788,6 +127961,15 @@ export interface components {
          * @enum {string}
          */
         ShelfStatus: "want_to_read" | "currently_reading" | "on_hold" | "finished" | "did_not_finish";
+        /** ShelfUpdate */
+        ShelfUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
         /** ShiftChecklistSessionSchema */
         ShiftChecklistSessionSchema: {
             /** Id */
@@ -133131,42 +128313,6 @@ export interface components {
          * @enum {string}
          */
         ShiftType: "opening" | "closing" | "mid_day" | "full_day" | "partial";
-        /** ShippingAddress */
-        ShippingAddress: {
-            /** Name */
-            name: string;
-            /** Address 1 */
-            address_1: string;
-            /** Address 2 */
-            address_2?: string | null;
-            /** City */
-            city: string;
-            /** State */
-            state?: string | null;
-            /** Postal Code */
-            postal_code: string;
-            /**
-             * Country
-             * @default US
-             */
-            country: string;
-        };
-        /** ShippingEstimateRequest */
-        ShippingEstimateRequest: {
-            shipping: components["schemas"]["ShippingAddress"];
-        };
-        /** ShippingEstimateResponse */
-        ShippingEstimateResponse: {
-            /** Shipping Cost Cents */
-            shipping_cost_cents: number;
-            /** Estimated Days */
-            estimated_days: number;
-            /**
-             * Currency
-             * @default USD
-             */
-            currency: string;
-        };
         /**
          * ShippingMethod
          * @enum {string}
@@ -133828,6 +128974,11 @@ export interface components {
             description?: string | null;
             /** Category */
             category: string;
+            /**
+             * Proficiency Levels
+             * @default []
+             */
+            proficiency_levels: string[];
         };
         /** SkillGap */
         SkillGap: {
@@ -133876,11 +129027,28 @@ export interface components {
             /** Category */
             category: string;
             /** Id */
-            id: number;
+            id: string;
             /** Is Active */
             is_active: boolean;
             /** Created At */
             created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Proficiency Levels
+             * @default []
+             */
+            proficiency_levels: string[];
+            /**
+             * Assessments Count
+             * @default 0
+             */
+            assessments_count: number;
+            /**
+             * Associated Courses
+             * @default []
+             */
+            associated_courses: string[];
         };
         /** SkillUpdate */
         SkillUpdate: {
@@ -133892,6 +129060,8 @@ export interface components {
             category?: string | null;
             /** Is Active */
             is_active?: boolean | null;
+            /** Proficiency Levels */
+            proficiency_levels?: string[] | null;
         };
         /**
          * SocialMediaConfigResponse
@@ -134042,83 +129212,6 @@ export interface components {
             reason: string;
         };
         /**
-         * StaffApplicationQueueItem
-         * @description Application in the staff review queue
-         */
-        StaffApplicationQueueItem: {
-            /** Author Id */
-            author_id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Patron Name */
-            patron_name: string;
-            /** Author Statement */
-            author_statement: string;
-            /** Manuscript Title */
-            manuscript_title?: string | null;
-            /** Manuscript Page Count */
-            manuscript_page_count?: number | null;
-            /** Manuscript Word Count */
-            manuscript_word_count?: number | null;
-            /** Manuscript Format */
-            manuscript_format?: string | null;
-            /** Application Status */
-            application_status: string;
-            /** Review Call Status */
-            review_call_status?: string | null;
-            /** Review Call Scheduled At */
-            review_call_scheduled_at?: string | null;
-            /** Review Call Notes */
-            review_call_notes?: string | null;
-            /** Readiness Checklist */
-            readiness_checklist?: {
-                [key: string]: unknown;
-            } | null;
-            /** Submitted At */
-            submitted_at?: string | null;
-            /**
-             * Days Waiting
-             * @default 0
-             */
-            days_waiting: number;
-        };
-        /**
-         * StaffApplicationQueueResponse
-         * @description Paginated application queue
-         */
-        StaffApplicationQueueResponse: {
-            /** Items */
-            items: components["schemas"]["StaffApplicationQueueItem"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-        };
-        /**
-         * StaffApplicationReviewRequest
-         * @description Staff submits final decision after reviewing application + call
-         */
-        StaffApplicationReviewRequest: {
-            /**
-             * Checklist
-             * @description Publish-readiness checklist results
-             */
-            checklist: {
-                [key: string]: unknown;
-            };
-            /** Decision */
-            decision: string;
-            /**
-             * Notes
-             * @description Notes for author (shown on deferral) or internal (on rejection)
-             */
-            notes?: string | null;
-            /** Rejection Type */
-            rejection_type?: string | null;
-        };
-        /**
          * StaffAuditLogResponse
          * @description Response model for staff activity audit log entries.
          */
@@ -134158,100 +129251,6 @@ export interface components {
             total_pages: number;
             /** Logs */
             logs: components["schemas"]["StaffAuditLogResponse"][];
-        };
-        /** StaffAuthorListCreate */
-        StaffAuthorListCreate: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Active
-             * @default false
-             */
-            is_active: boolean;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number;
-        };
-        /** StaffAuthorListDetailResponse */
-        StaffAuthorListDetailResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Slug */
-            slug: string;
-            /** Is Active */
-            is_active: boolean;
-            /** Display Order */
-            display_order: number;
-            /**
-             * Items Count
-             * @default 0
-             */
-            items_count: number;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Items
-             * @default []
-             */
-            items: components["schemas"]["StaffAuthorListItemResponse"][];
-        };
-        /** StaffAuthorListItemResponse */
-        StaffAuthorListItemResponse: {
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            author: components["schemas"]["AuthorBriefResponse"];
-            /** Staff Note */
-            staff_note?: string | null;
-            /** Display Order */
-            display_order: number;
-            /**
-             * Added At
-             * Format: date-time
-             */
-            added_at: string;
-        };
-        /** StaffAuthorListResponse */
-        StaffAuthorListResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Slug */
-            slug: string;
-            /** Is Active */
-            is_active: boolean;
-            /** Display Order */
-            display_order: number;
-            /**
-             * Items Count
-             * @default 0
-             */
-            items_count: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** StaffAuthorListUpdate */
-        StaffAuthorListUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Display Order */
-            display_order?: number | null;
         };
         /**
          * StaffAuthorsResponse
@@ -134358,14 +129357,6 @@ export interface components {
             is_visible?: boolean | null;
             /** Sort Order */
             sort_order?: number | null;
-        };
-        /**
-         * StaffCallNotesRequest
-         * @description Staff records notes after the review call
-         */
-        StaffCallNotesRequest: {
-            /** Notes */
-            notes: string;
         };
         /**
          * StaffCertificationListItem
@@ -134638,7 +129629,7 @@ export interface components {
              * Format: date-time
              */
             incident_date: string;
-            severity: components["schemas"]["app__models__makerspace__IncidentSeverity"];
+            severity: components["schemas"]["MakerspaceIncidentSeverity"];
             /** Title */
             title: string;
             /** Description */
@@ -134927,8 +129918,8 @@ export interface components {
             id: number;
             /** Resource Id */
             resource_id: number;
-            maintenance_type: components["schemas"]["app__models__makerspace__MaintenanceType"];
-            status: components["schemas"]["app__models__makerspace__MaintenanceStatus"];
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            status: components["schemas"]["MaintenanceStatus"];
             /**
              * Scheduled Date
              * Format: date
@@ -135785,30 +130776,6 @@ export interface components {
             /** Answered At */
             answered_at?: string | null;
         };
-        /** StaffQueueItemResponse */
-        StaffQueueItemResponse: {
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Evidence Type */
-            evidence_type: string;
-            /** Status */
-            status: string;
-            /** Url */
-            url?: string | null;
-            /**
-             * Has File
-             * @default false
-             */
-            has_file: boolean;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
         /** StaffReadingMinutesResponse */
         StaffReadingMinutesResponse: {
             /** Message */
@@ -135823,11 +130790,6 @@ export interface components {
             minutes_remaining: number;
             /** Is Clear */
             is_clear: boolean;
-        };
-        /** StaffRejectRequest */
-        StaffRejectRequest: {
-            /** Note */
-            note: string;
         };
         /**
          * StaffReplyRequest
@@ -135936,89 +130898,6 @@ export interface components {
             };
             /** By Resource */
             by_resource: components["schemas"]["ResourceRevenueItem"][];
-        };
-        /**
-         * StaffReviewQueueItem
-         * @description Item in the staff review queue
-         */
-        StaffReviewQueueItem: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Author Trust Level */
-            author_trust_level: number;
-            /**
-             * Submitted At
-             * Format: date-time
-             */
-            submitted_at: string;
-            /** Ai Quality Score */
-            ai_quality_score?: number | null;
-            /** Ai Flagged Issues */
-            ai_flagged_issues?: unknown[] | null;
-            content_rating: components["schemas"]["ContentRating"];
-            file_format?: components["schemas"]["EbookFormat"] | null;
-            /** Word Count */
-            word_count?: number | null;
-            /**
-             * Is Preorder
-             * @default false
-             */
-            is_preorder: boolean;
-            /**
-             * Hold Count
-             * @default 0
-             */
-            hold_count: number;
-            /** Traffic Light */
-            traffic_light?: string | null;
-        };
-        /**
-         * StaffReviewQueueResponse
-         * @description Paginated staff review queue
-         */
-        StaffReviewQueueResponse: {
-            /** Items */
-            items: components["schemas"]["StaffReviewQueueItem"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-        };
-        /**
-         * StaffReviewRequest
-         * @description Staff review decision for an ebook
-         */
-        StaffReviewRequest: {
-            decision: components["schemas"]["ReviewDecision"];
-            /** Notes */
-            notes?: string | null;
-            /** Rejection Reason */
-            rejection_reason?: string | null;
-            /** @description Staff override for the author-assigned content rating */
-            content_rating_override?: components["schemas"]["ContentRating"] | null;
-        };
-        /**
-         * StaffScheduleCallRequest
-         * @description Staff schedules a review call with the applicant
-         */
-        StaffScheduleCallRequest: {
-            /**
-             * Scheduled At
-             * Format: date-time
-             * @description When the call is scheduled
-             */
-            scheduled_at: string;
-            /**
-             * Meeting Url
-             * @description Video/phone call link (Zoom, Meet, etc.)
-             */
-            meeting_url: string;
         };
         /**
          * StaffScheduleExplanation
@@ -136537,7 +131416,7 @@ export interface components {
             notes?: string | null;
             /** Id */
             id: number;
-            status: components["schemas"]["app__schemas__usage_statistics__ReportStatus"];
+            status: components["schemas"]["ReportStatus"];
             /** File Format */
             file_format?: string | null;
             /** File Path */
@@ -139541,6 +134420,13 @@ export interface components {
          * @enum {string}
          */
         SystemStatus: "operational" | "degraded" | "slow" | "partial_outage" | "major_outage" | "maintenance";
+        /** TableCount */
+        TableCount: {
+            /** Table */
+            table: string;
+            /** Rows */
+            rows: number;
+        };
         /** TagCreate */
         TagCreate: {
             /** Name */
@@ -139556,7 +134442,7 @@ export interface components {
         /** TagListResponse */
         TagListResponse: {
             /** Tags */
-            tags: components["schemas"]["TagResponse"][];
+            tags: components["schemas"]["app__api__v1__patron_segmentation__TagResponse"][];
             /** Total */
             total: number;
         };
@@ -139566,26 +134452,6 @@ export interface components {
             old_name: string;
             /** New Name */
             new_name: string;
-        };
-        /** TagResponse */
-        TagResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Color */
-            color: string;
-            /** Description */
-            description: string | null;
-            /** Is Custom */
-            is_custom: boolean;
-            /** Is Active */
-            is_active: boolean;
-            /**
-             * Patron Count
-             * @default 0
-             */
-            patron_count: number;
         };
         /** TagUpdate */
         TagUpdate: {
@@ -141073,16 +135939,6 @@ export interface components {
             /** Media Url */
             media_url?: string | null;
         };
-        /** TimeseriesPoint */
-        TimeseriesPoint: {
-            /** Date */
-            date: string;
-            /**
-             * Count
-             * @default 0
-             */
-            count: number;
-        };
         /**
          * TokenWithCookie
          * @description Token response when refresh token is sent via httpOnly cookie.
@@ -141097,19 +135953,6 @@ export interface components {
              * @default bearer
              */
             token_type: string;
-        };
-        /** TopAuthor */
-        TopAuthor: {
-            /** Id */
-            id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Ebook Count */
-            ebook_count: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Total Earnings */
-            total_earnings: number;
         };
         /**
          * TopEntriesResponse
@@ -141386,26 +136229,6 @@ export interface components {
          * @enum {string}
          */
         TransactionDirection: "inflow" | "outflow";
-        /** TransactionItem */
-        TransactionItem: {
-            /** Id */
-            id: number;
-            /** Author Id */
-            author_id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Amount */
-            amount: number;
-            /** Transaction Type */
-            transaction_type: string;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
         /**
          * TransactionStatsResponse
          * @description Schema for transaction statistics.
@@ -142650,13 +137473,6 @@ export interface components {
             /** Notification Emails */
             notification_emails?: string[] | null;
         };
-        /** UpdateEbookMetadata */
-        UpdateEbookMetadata: {
-            /** Genre */
-            genre?: string | null;
-            /** Subjects */
-            subjects?: string[] | null;
-        };
         /**
          * UpdateExternalServicesRequest
          * @description Request to update external services.
@@ -142709,29 +137525,6 @@ export interface components {
             /** Preferences */
             preferences: components["schemas"]["NotificationChannelPreference"][];
         };
-        /** UpdateSettingsRequest */
-        UpdateSettingsRequest: {
-            /** Commission Rate */
-            commission_rate?: number | null;
-            /** Royalty Per Checkout */
-            royalty_per_checkout?: number | null;
-            /** Audiobook Royalty Per Checkout */
-            audiobook_royalty_per_checkout?: number | null;
-            /** Min Payout Threshold */
-            min_payout_threshold?: number | null;
-            /** Royalty Holdback Rate */
-            royalty_holdback_rate?: number | null;
-            /** Backup Withholding Rate */
-            backup_withholding_rate?: number | null;
-            /** Max Upload Size Mb */
-            max_upload_size_mb?: number | null;
-            /** Auto Approve Verified */
-            auto_approve_verified?: boolean | null;
-            /** Require Isbn */
-            require_isbn?: boolean | null;
-            /** Max Active Submissions */
-            max_active_submissions?: number | null;
-        };
         /**
          * UpdateStatusRequest
          * @description Request to update status of an issue.
@@ -142755,110 +137548,6 @@ export interface components {
         UpdateStorageLocationRequest: {
             /** Storage Location Id */
             storage_location_id: number;
-        };
-        /** UpdateTypeBrief */
-        UpdateTypeBrief: {
-            /** Slug */
-            slug: string;
-            /** Label */
-            label: string;
-            /** Icon */
-            icon?: string | null;
-        };
-        /** UpdateTypeCreate */
-        UpdateTypeCreate: {
-            /** Slug */
-            slug: string;
-            /** Label */
-            label: string;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Requires Linked Ebook
-             * @default false
-             */
-            requires_linked_ebook: boolean;
-            /**
-             * Max Body Length
-             * @default 500
-             */
-            max_body_length: number;
-            /**
-             * Allow Image
-             * @default true
-             */
-            allow_image: boolean;
-            /**
-             * Is Active
-             * @default true
-             */
-            is_active: boolean;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
-        };
-        /** UpdateTypeEdit */
-        UpdateTypeEdit: {
-            /** Slug */
-            slug?: string | null;
-            /** Label */
-            label?: string | null;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Requires Linked Ebook */
-            requires_linked_ebook?: boolean | null;
-            /** Max Body Length */
-            max_body_length?: number | null;
-            /** Allow Image */
-            allow_image?: boolean | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Sort Order */
-            sort_order?: number | null;
-        };
-        /** UpdateTypeResponse */
-        UpdateTypeResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Label */
-            label: string;
-            /** Icon */
-            icon?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Requires Linked Ebook
-             * @default false
-             */
-            requires_linked_ebook: boolean;
-            /**
-             * Max Body Length
-             * @default 500
-             */
-            max_body_length: number;
-            /**
-             * Allow Image
-             * @default true
-             */
-            allow_image: boolean;
-            /**
-             * Is Active
-             * @default true
-             */
-            is_active: boolean;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
         };
         /**
          * UpdateVPATCriterionRequest
@@ -143275,6 +137964,12 @@ export interface components {
              * @default false
              */
             enable_break_reminders: boolean;
+            /** Ui State */
+            ui_state?: {
+                [key: string]: unknown;
+            };
+            /** Language Preference */
+            language_preference?: string | null;
             /** Id */
             id: number;
             /** User Id */
@@ -143345,6 +138040,12 @@ export interface components {
             enable_focus_timer?: boolean | null;
             /** Enable Break Reminders */
             enable_break_reminders?: boolean | null;
+            /** Ui State */
+            ui_state?: {
+                [key: string]: unknown;
+            } | null;
+            /** Language Preference */
+            language_preference?: string | null;
         };
         /**
          * UserRankResponse
@@ -143449,7 +138150,6 @@ export interface components {
              * @default full
              */
             ui_mode: string;
-            indie_author?: components["schemas"]["IndieAuthorInfo"] | null;
             /** Card Type */
             card_type?: string | null;
             /** Card Trial Expires At */
@@ -144010,23 +138710,6 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
-        /** VerificationLevelResponse */
-        VerificationLevelResponse: {
-            /** Author Id */
-            author_id: number;
-            /** Verification Level */
-            verification_level: number;
-            /** Level Name */
-            level_name: string;
-            /** Requirements Met */
-            requirements_met: {
-                [key: string]: unknown;
-            };
-            /** Next Level Requirements */
-            next_level_requirements?: {
-                [key: string]: unknown;
-            } | null;
-        };
         /**
          * VerifyClaimRequest
          * @description Request to verify a claim for a found item.
@@ -144437,12 +139120,6 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
-        /**
-         * VolunteerStatus
-         * @description Volunteer availability status.
-         * @enum {string}
-         */
-        VolunteerStatus: "active" | "inactive" | "on_leave" | "pending_approval" | "terminated";
         /** VoteCastCreate */
         VoteCastCreate: {
             /** Choice */
@@ -144492,12 +139169,6 @@ export interface components {
             /** Per Page */
             per_page: number;
         };
-        /**
-         * WaitlistStatus
-         * @description Status of a waitlist entry.
-         * @enum {string}
-         */
-        "WaitlistStatus-Input": "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
         /** WaitlistWithDetails */
         WaitlistWithDetails: {
             /** Id */
@@ -144705,37 +139376,6 @@ export interface components {
             walk_in_duration_minutes: number;
             /** Image Url */
             image_url: string | null;
-        };
-        /** WatermarkTraceResponse */
-        WatermarkTraceResponse: {
-            /** Watermark Id */
-            watermark_id: string;
-            /** Patron Hash */
-            patron_hash: string;
-            /** Library Id */
-            library_id?: string | null;
-            /** Borrow Id */
-            borrow_id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /**
-             * Ebook Title
-             * @default
-             */
-            ebook_title: string;
-            /** User Id */
-            user_id: number;
-            /** User Email */
-            user_email?: string | null;
-            /**
-             * Borrow Timestamp
-             * Format: date-time
-             */
-            borrow_timestamp: string;
-            /** File Format */
-            file_format: string;
-            /** File Sha256 */
-            file_sha256: string;
         };
         /**
          * WeatherAlertCreate
@@ -145761,7 +140401,7 @@ export interface components {
             workshop_id: number;
             /** User Id */
             user_id: number;
-            status: components["schemas"]["app__schemas__makerspace__RegistrationStatus"];
+            status: components["schemas"]["MakerspaceRegistrationStatus"];
             /** Waitlist Position */
             waitlist_position: number | null;
             /** Contact Email */
@@ -146175,7 +140815,7 @@ export interface components {
         app__api__v1__beta_feedback__FeedbackResponse: {
             /** Id */
             id: number;
-            type: components["schemas"]["app__models__beta_feedback__FeedbackType"];
+            type: components["schemas"]["BetaFeedbackType"];
             status: components["schemas"]["FeedbackStatus"];
             priority: components["schemas"]["FeedbackPriority"];
             /** Subject */
@@ -146213,215 +140853,31 @@ export interface components {
             /** Results */
             results: components["schemas"]["UnifiedBookResult"][];
         };
-        /** RecommendationResponse */
-        app__api__v1__indie__analytics__RecommendationResponse: {
-            /** Id */
-            id: number;
-            recommendation_type: components["schemas"]["RecommendationType"];
-            /** Priority */
-            priority: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Action Items */
-            action_items?: string[] | null;
-            /** Data Points */
-            data_points?: {
-                [key: string]: unknown;
-            } | null;
-            /** Expected Impact */
-            expected_impact?: string | null;
-            /** Confidence Score */
-            confidence_score: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Is Read */
-            is_read: boolean;
-            /** Is Dismissed */
-            is_dismissed: boolean;
-            /** Is Implemented */
-            is_implemented: boolean;
-            /**
-             * Generated At
-             * Format: date-time
-             */
-            generated_at: string;
-            /** Expires At */
-            expires_at?: string | null;
-        };
-        /**
-         * AuthorProfileResponse
-         * @description Full author profile for public page
-         */
-        app__api__v1__indie__discovery__AuthorProfileResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Amazon Author Url */
-            amazon_author_url?: string | null;
-            /** Verified */
-            verified: boolean;
-            /** Approved Books */
-            approved_books: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Follower Count */
-            follower_count: number;
-            /** Joined At */
-            joined_at?: string | null;
-        };
-        /**
-         * CollectionResponse
-         * @description Public collection
-         */
-        app__api__v1__indie__discovery__CollectionResponse: {
-            /** Id */
-            id: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Curator Name */
-            curator_name: string;
-            /** Book Count */
-            book_count: number;
-            /** Books */
-            books: components["schemas"]["BookCardResponse"][];
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /**
-         * CollectionResponse
-         * @description Public collection
-         */
-        app__api__v1__indie__discovery_collections__CollectionResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Curator Name */
-            curator_name: string;
-            /** Book Count */
-            book_count: number;
-            /** Books */
-            books: components["schemas"]["BookCardResponse"][];
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /**
-         * AuthorProfileResponse
-         * @description Full author profile for public page
-         */
-        app__api__v1__indie__discovery_search__AuthorProfileResponse: {
-            /** Id */
-            id: number;
-            /** Slug */
-            slug: string;
-            /** Pen Name */
-            pen_name: string;
-            /** Bio */
-            bio?: string | null;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /** Website Url */
-            website_url?: string | null;
-            /** Goodreads Url */
-            goodreads_url?: string | null;
-            /** Amazon Author Url */
-            amazon_author_url?: string | null;
-            /** Verified */
-            verified: boolean;
-            /** Approved Books */
-            approved_books: number;
-            /** Total Borrows */
-            total_borrows: number;
-            /** Follower Count */
-            follower_count: number;
-            /**
-             * Joined At
-             * Format: date-time
-             */
-            joined_at: string;
-        };
-        /**
-         * ReviewResponse
-         * @description Public review for a book
-         */
-        app__api__v1__indie__discovery_search__ReviewResponse: {
+        /** ReviewResponse */
+        app__api__v1__indie_lending__ReviewResponse: {
             /** Id */
             id: number;
             /** Rating */
             rating: number;
             /** Review Text */
-            review_text?: string | null;
+            review_text: string | null;
             /** Reviewer Name */
             reviewer_name: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
+            /** Created At */
             created_at: string;
         };
-        /** TopBook */
-        app__api__v1__indie_admin_analytics__TopBook: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Borrow Count */
-            borrow_count: number;
-        };
-        /** AuditLogResponse */
-        app__api__v1__indie_admin_audit__AuditLogResponse: {
-            /** Logs */
-            logs: components["schemas"]["AuditLogEntry"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-        };
-        /** TransactionListResponse */
-        app__api__v1__indie_admin_financials__TransactionListResponse: {
-            /** Transactions */
-            transactions: components["schemas"]["TransactionItem"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
+        /** WaitlistResponse */
+        app__api__v1__indie_lending__WaitlistResponse: {
+            /** Ebook Id */
+            ebook_id: number;
+            /** Ebook Title */
+            ebook_title: string;
+            /** Position */
+            position: number;
+            /** Estimated Wait Days */
+            estimated_wait_days: number;
+            /** Created At */
+            created_at: string;
         };
         /**
          * KnowledgeEntryResponse
@@ -146522,21 +140978,6 @@ export interface components {
             is_completed: boolean | null;
             /** Icon Url */
             icon_url: string | null;
-        };
-        /** RecommendationResponse */
-        app__api__v1__learning_platform__RecommendationResponse: {
-            /** Id */
-            id: number;
-            /** Course Id */
-            course_id: number;
-            /** Recommendation Source */
-            recommendation_source: string;
-            /** Relevance Score */
-            relevance_score: number;
-            /** Reason */
-            reason: string | null;
-            /** Is Viewed */
-            is_viewed: boolean;
         };
         /** MessageResponse */
         app__api__v1__library_agents__MessageResponse: {
@@ -146674,6 +141115,26 @@ export interface components {
             role: string | null;
             /** Notes */
             notes: string | null;
+        };
+        /** TagResponse */
+        app__api__v1__patron_segmentation__TagResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Color */
+            color: string;
+            /** Description */
+            description: string | null;
+            /** Is Custom */
+            is_custom: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Patron Count
+             * @default 0
+             */
+            patron_count: number;
         };
         /**
          * SuggestionItem
@@ -146975,47 +141436,10 @@ export interface components {
             /** Processing Time Ms */
             processing_time_ms: number | null;
         };
-        /**
-         * MARCEnhancementRequest
-         * @description Request to enhance catalog item with Google Books data.
-         */
-        app__api__v1__staff__catalog__MARCEnhancementRequest: {
-            /** Search Query */
-            search_query?: string | null;
-            /**
-             * Overwrite Existing
-             * @default false
-             */
-            overwrite_existing: boolean;
-        };
-        /** CollectionResponse */
-        app__api__v1__staff__ebook_curation__CollectionResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            status: components["schemas"]["CollectionStatus"];
-            /** Display Order */
-            display_order: number;
-            /** Created By Id */
-            created_by_id?: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /**
-             * Item Count
-             * @default 0
-             */
-            item_count: number;
+        /** ReorderRequest */
+        app__api__v1__staff__curated_recommendations__ReorderRequest: {
+            /** Item Ids */
+            item_ids: number[];
         };
         /** ReorderItem */
         app__api__v1__staff__ebook_curation__ReorderItem: {
@@ -147452,7 +141876,7 @@ export interface components {
              * Display Order
              * @default 0
              */
-            display_order: number;
+            display_order: number | null;
             /**
              * Milestone Type
              * @default achievement
@@ -147615,52 +142039,11 @@ export interface components {
             reset_link: string;
         };
         /**
-         * FeedbackType
-         * @enum {string}
-         */
-        app__models__beta_feedback__FeedbackType: "BUG" | "SUGGESTION" | "CONFUSION" | "PRAISE" | "OTHER";
-        /**
-         * AlertSeverity
-         * @description Alert severity levels
-         * @enum {string}
-         */
-        app__models__collection_alert__AlertSeverity: "info" | "warning" | "critical";
-        /**
-         * IncidentSeverity
-         * @description Incident severity levels.
-         * @enum {string}
-         */
-        app__models__emergency_routing__IncidentSeverity: "low" | "medium" | "high" | "critical";
-        /**
-         * MaintenanceStatus
-         * @description Status of maintenance records.
-         * @enum {string}
-         */
-        app__models__equipment__MaintenanceStatus: "scheduled" | "in_progress" | "completed" | "cancelled";
-        /**
-         * MaintenanceType
-         * @description Types of maintenance performed on equipment.
-         * @enum {string}
-         */
-        app__models__equipment__MaintenanceType: "routine_check" | "cleaning" | "software_update" | "hardware_repair" | "battery_replacement" | "screen_repair" | "accessory_replacement" | "calibration" | "deep_clean" | "diagnostic" | "other";
-        /**
-         * ReservationStatus
-         * @description Status of equipment reservations.
-         * @enum {string}
-         */
-        app__models__equipment__ReservationStatus: "pending" | "confirmed" | "ready_for_pickup" | "checked_out" | "completed" | "cancelled" | "no_show" | "expired";
-        /**
          * DisposalMethod
          * @description How a found item was disposed after retention period.
          * @enum {string}
          */
         app__models__found_items__DisposalMethod: "donated_to_charity" | "donated_to_school" | "donated_to_community" | "recycled" | "discarded" | "staff_benefit";
-        /**
-         * DocumentStatus
-         * @description Processing status of a document.
-         * @enum {string}
-         */
-        app__models__genealogy_research__DocumentStatus: "uploaded" | "processing" | "ocr_complete" | "reviewed" | "verified" | "rejected";
         /**
          * RelationshipType
          * @description Types of family relationships.
@@ -147668,95 +142051,11 @@ export interface components {
          */
         app__models__genealogy_research__RelationshipType: "parent_child" | "spouse" | "sibling" | "adopted" | "foster" | "guardian" | "godparent" | "step_parent" | "other";
         /**
-         * PartnerStatus
-         * @description Status of partner organization.
-         * @enum {string}
-         */
-        app__models__immigrant_services__PartnerStatus: "active" | "inactive" | "under_review" | "suspended";
-        /**
-         * ReportStatus
-         * @description Status of report generation
-         * @enum {string}
-         */
-        app__models__indie_analytics__ReportStatus: "pending" | "processing" | "completed" | "failed";
-        /**
-         * FeedbackType
-         * @description Type of feedback on legal content.
-         * @enum {string}
-         */
-        app__models__legal__enums__FeedbackType: "helpful" | "not_helpful" | "outdated" | "broken_link" | "suggestion" | "content_request";
-        /**
-         * RegistrationStatus
-         * @description Status of clinic registration.
-         * @enum {string}
-         */
-        app__models__legal__enums__RegistrationStatus: "pending" | "confirmed" | "waitlisted" | "cancelled" | "no_show" | "attended";
-        /**
-         * AlertSeverity
-         * @description Severity level of compliance alerts.
-         * @enum {string}
-         */
-        app__models__legal_compliance__AlertSeverity: "critical" | "high" | "medium" | "low" | "info";
-        /**
-         * DocumentStatus
-         * @description Status of a legal document.
-         * @enum {string}
-         */
-        app__models__legal_compliance__DocumentStatus: "draft" | "in_review" | "approved" | "active" | "archived" | "superseded" | "obsolete";
-        /**
-         * IncidentSeverity
-         * @description Severity level of safety incidents.
-         * @enum {string}
-         */
-        app__models__makerspace__IncidentSeverity: "minor" | "moderate" | "serious" | "critical";
-        /**
-         * MaintenanceStatus
-         * @description Status of maintenance task.
-         * @enum {string}
-         */
-        app__models__makerspace__MaintenanceStatus: "scheduled" | "in_progress" | "completed" | "cancelled" | "overdue";
-        /**
-         * MaintenanceType
-         * @description Type of maintenance.
-         * @enum {string}
-         */
-        app__models__makerspace__MaintenanceType: "preventive" | "corrective" | "emergency" | "calibration" | "cleaning" | "upgrade";
-        /**
-         * ReservationStatus
-         * @description Status of a makerspace reservation.
-         * @enum {string}
-         */
-        app__models__makerspace__ReservationStatus: "pending" | "confirmed" | "checked_in" | "completed" | "cancelled" | "no_show" | "expired";
-        /**
-         * PartnerStatus
-         * @description Status of partnership.
-         * @enum {string}
-         */
-        app__models__outreach__PartnerStatus: "prospect" | "active" | "inactive" | "suspended" | "terminated";
-        /**
-         * RecognitionType
-         * @description Types of partner recognition.
-         * @enum {string}
-         */
-        app__models__partner_collaboration__RecognitionType: "thank_you_letter" | "award" | "certificate" | "spotlight_feature" | "public_recognition" | "appreciation_event" | "gift" | "naming_opportunity";
-        /**
-         * RecognitionType
-         * @description Types of expertise recognition.
-         * @enum {string}
-         */
-        app__models__professional_judgment__RecognitionType: "peer_recognition" | "conference_presentation" | "internal_training_led" | "publication" | "mentorship" | "project_leadership";
-        /**
          * WaitlistStatus
          * @description Status of a series waitlist entry.
          * @enum {string}
          */
         app__models__series_management__WaitlistStatus: "active" | "notified" | "fulfilled" | "cancelled" | "expired";
-        /**
-         * ReportStatus
-         * @description Status of report generation.
-         * @enum {string}
-         */
-        app__models__usage_statistics__ReportStatus: "pending" | "generating" | "completed" | "failed";
         /**
          * DisposalMethod
          * @description Methods for disposing of weeded items
@@ -147768,7 +142067,7 @@ export interface components {
          * @description Types of relationships between works.
          * @enum {string}
          */
-        app__models__work_relationships__RelationshipType: "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "PARENT_CHILD" | "SIBLING" | "OTHER" | "if_you_liked";
+        app__models__work_relationships__RelationshipType: "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "parent_child" | "sibling" | "other" | "if_you_liked";
         /**
          * PopularItem
          * @description Popular item information.
@@ -147796,6 +142095,17 @@ export interface components {
             period_days: number;
             /** Total Unique Items */
             total_unique_items: number;
+        };
+        /** TagResponse */
+        app__schemas__blog__TagResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Post Count */
+            post_count?: number | null;
         };
         /**
          * BoardReportResponse
@@ -147910,7 +142220,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Public Description */
             public_description?: string | null;
             /** Parent Committee Id */
@@ -148029,7 +142339,7 @@ export interface components {
              * Is Public
              * @default true
              */
-            is_public: boolean;
+            is_public: boolean | null;
             /** Public Description */
             public_description?: string | null;
             /** Id */
@@ -148157,6 +142467,8 @@ export interface components {
              * @default false
              */
             is_large_print: boolean;
+            /** Content Notes */
+            content_notes?: string | null;
             /** Series Name */
             series_name?: string | null;
             /** Series Number */
@@ -148725,18 +143037,6 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** ReorderItem */
-        app__schemas__editorial__ReorderItem: {
-            /** Id */
-            id: number;
-            /** Display Priority */
-            display_priority: number;
-        };
-        /** ReorderRequest */
-        app__schemas__editorial__ReorderRequest: {
-            /** Items */
-            items: components["schemas"]["app__schemas__editorial__ReorderItem"][];
-        };
         /**
          * ProjectResponse
          * @description Collection recovery project response
@@ -149064,7 +143364,7 @@ export interface components {
         app__schemas__equipment__MaintenanceCreate: {
             /** Equipment Id */
             equipment_id: number;
-            maintenance_type: components["schemas"]["app__models__equipment__MaintenanceType"];
+            maintenance_type: components["schemas"]["EquipmentMaintenanceType"];
             /** Description */
             description?: string | null;
             /** Scheduled Date */
@@ -149079,8 +143379,8 @@ export interface components {
             id: number;
             /** Equipment Id */
             equipment_id: number;
-            maintenance_type: components["schemas"]["app__models__equipment__MaintenanceType"];
-            status: components["schemas"]["app__models__equipment__MaintenanceStatus"];
+            maintenance_type: components["schemas"]["EquipmentMaintenanceType"];
+            status: components["schemas"]["EquipmentMaintenanceStatus"];
             /** Description */
             description?: string | null;
             /** Issues Found */
@@ -149171,7 +143471,7 @@ export interface components {
             equipment_id: number;
             /** User Id */
             user_id: number;
-            status: components["schemas"]["app__models__equipment__ReservationStatus"];
+            status: components["schemas"]["EquipmentReservationStatus"];
             /**
              * Start Date
              * Format: date
@@ -149278,58 +143578,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
             review_content?: components["schemas"]["ContentFlagReviewContent"] | null;
-        };
-        /** FavoriteResponse */
-        app__schemas__favorites__FavoriteResponse: {
-            /** Id */
-            id: number;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            catalog_item: components["schemas"]["CatalogItemSummary"];
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** ReadingListCreate */
-        app__schemas__favorites__ReadingListCreate: {
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Public
-             * @default false
-             */
-            is_public: boolean;
-        };
-        /** ReadingListResponse */
-        app__schemas__favorites__ReadingListResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Public
-             * @default false
-             */
-            is_public: boolean;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Item Count
-             * @default 0
-             */
-            item_count: number;
-        };
-        /** ReadingListUpdate */
-        app__schemas__favorites__ReadingListUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Is Public */
-            is_public?: boolean | null;
         };
         /**
          * PaginationInfo
@@ -149489,367 +143737,6 @@ export interface components {
             /** Linked At */
             linked_at?: string | null;
         };
-        /** TopBook */
-        app__schemas__indie_analytics__TopBook: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /**
-             * Borrows
-             * @default 0
-             */
-            borrows: number;
-            /**
-             * Favorites
-             * @default 0
-             */
-            favorites: number;
-            /** Avg Rating */
-            avg_rating?: number | null;
-            /**
-             * Earnings
-             * @default 0
-             */
-            earnings: number;
-        };
-        /**
-         * MARCEnhancementRequest
-         * @description Staff request to enhance MARC cataloging data
-         */
-        app__schemas__indie_author__MARCEnhancementRequest: {
-            /**
-             * Lcsh Subjects
-             * @description Library of Congress Subject Headings
-             */
-            lcsh_subjects?: string[] | null;
-            /**
-             * Lc Call Number
-             * @description LC Call Number (e.g., PS3557.R3355)
-             */
-            lc_call_number?: string | null;
-            /**
-             * Dewey Number
-             * @description Dewey Decimal (e.g., 813.54)
-             */
-            dewey_number?: string | null;
-            /**
-             * Marc Notes
-             * @description Additional MARC notes
-             */
-            marc_notes?: components["schemas"]["MARCNoteField"][] | null;
-        };
-        /**
-         * WaitlistResponse
-         * @description Waitlist position response
-         */
-        app__schemas__indie_author__WaitlistResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Ebook Title */
-            ebook_title: string;
-            /** Position */
-            position: number;
-            /** Estimated Wait Days */
-            estimated_wait_days?: number | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** FavoriteResponse */
-        app__schemas__indie_engagement__FavoriteResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Cover Image Url */
-            cover_image_url?: string | null;
-            /** Author Pen Name */
-            author_pen_name?: string | null;
-            /**
-             * Favorited At
-             * Format: date-time
-             */
-            favorited_at: string;
-        };
-        /** FollowResponse */
-        app__schemas__indie_engagement__FollowResponse: {
-            /** Author Id */
-            author_id: number;
-            /** Pen Name */
-            pen_name: string;
-            /** Profile Image Url */
-            profile_image_url?: string | null;
-            /**
-             * Followed At
-             * Format: date-time
-             */
-            followed_at: string;
-        };
-        /** FollowedAuthorsResponse */
-        app__schemas__indie_engagement__FollowedAuthorsResponse: {
-            /** Authors */
-            authors: components["schemas"]["app__schemas__indie_engagement__FollowResponse"][];
-            /** Total */
-            total: number;
-        };
-        /** ReadingListCreate */
-        app__schemas__indie_engagement__ReadingListCreate: {
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-        };
-        /** ReadingListDetailResponse */
-        app__schemas__indie_engagement__ReadingListDetailResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Public
-             * @default false
-             */
-            is_public: boolean;
-            /** Share Token */
-            share_token?: string | null;
-            /**
-             * Item Count
-             * @default 0
-             */
-            item_count: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-            /**
-             * Items
-             * @default []
-             */
-            items: components["schemas"]["app__schemas__indie_engagement__ReadingListItemResponse"][];
-            /** Patron Display Name */
-            patron_display_name?: string | null;
-        };
-        /** ReadingListItemResponse */
-        app__schemas__indie_engagement__ReadingListItemResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Title */
-            title: string;
-            /** Cover Image Url */
-            cover_image_url?: string | null;
-            /** Author Pen Name */
-            author_pen_name?: string | null;
-            /**
-             * Source Type
-             * @default indie
-             */
-            source_type: string;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
-            /**
-             * Added At
-             * Format: date-time
-             */
-            added_at: string;
-        };
-        /** ReadingListResponse */
-        app__schemas__indie_engagement__ReadingListResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Is Public
-             * @default false
-             */
-            is_public: boolean;
-            /** Share Token */
-            share_token?: string | null;
-            /**
-             * Item Count
-             * @default 0
-             */
-            item_count: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** ReadingListUpdate */
-        app__schemas__indie_engagement__ReadingListUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Is Public */
-            is_public?: boolean | null;
-        };
-        /** ReorderItem */
-        app__schemas__indie_engagement__ReorderItem: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Sort Order */
-            sort_order: number;
-        };
-        /** ReorderRequest */
-        app__schemas__indie_engagement__ReorderRequest: {
-            /** Items */
-            items: components["schemas"]["app__schemas__indie_engagement__ReorderItem"][];
-        };
-        /**
-         * ReadingListCreate
-         * @description Schema for creating a new reading list.
-         */
-        app__schemas__indie_reading_list__ReadingListCreate: {
-            /**
-             * Title
-             * @description Title of the reading list
-             */
-            title: string;
-            /**
-             * Description
-             * @description Optional description of the list
-             */
-            description?: string | null;
-            /**
-             * Is Public
-             * @description Whether the list is publicly visible (defaults to private)
-             * @default false
-             */
-            is_public: boolean;
-        };
-        /**
-         * ReadingListDetailResponse
-         * @description Detailed reading list response including all items.
-         */
-        app__schemas__indie_reading_list__ReadingListDetailResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string | null;
-            /** Is Public */
-            is_public: boolean;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at: string | null;
-            /**
-             * Items
-             * @description Books in this list
-             */
-            items?: components["schemas"]["app__schemas__indie_reading_list__ReadingListItemResponse"][];
-        };
-        /**
-         * ReadingListItemResponse
-         * @description Response schema for a reading list item with ebook details.
-         */
-        app__schemas__indie_reading_list__ReadingListItemResponse: {
-            /** Id */
-            id: number;
-            /** List Id */
-            list_id: number;
-            /** Ebook Id */
-            ebook_id: number;
-            /**
-             * Added At
-             * Format: date-time
-             */
-            added_at: string;
-            /** Notes */
-            notes: string | null;
-            /** Personal Tags */
-            personal_tags?: string[];
-            /** Display Order */
-            display_order: number;
-            ebook: components["schemas"]["EbookSummary"];
-        };
-        /**
-         * ReadingListResponse
-         * @description Response schema for reading list without items.
-         */
-        app__schemas__indie_reading_list__ReadingListResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string | null;
-            /** Is Public */
-            is_public: boolean;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at: string | null;
-            /**
-             * Item Count
-             * @description Number of books in the list
-             * @default 0
-             */
-            item_count: number;
-            /**
-             * Privacy Status
-             * @description Privacy status of the list: 'private' (only owner) or 'public' (anyone can view)
-             * @default private
-             */
-            privacy_status: string;
-        };
-        /**
-         * ReadingListUpdate
-         * @description Schema for updating a reading list.
-         */
-        app__schemas__indie_reading_list__ReadingListUpdate: {
-            /**
-             * Title
-             * @description New title for the list
-             */
-            title?: string | null;
-            /**
-             * Description
-             * @description New description
-             */
-            description?: string | null;
-            /**
-             * Is Public
-             * @description Update public visibility
-             */
-            is_public?: boolean | null;
-        };
-        /**
-         * AuditLogResponse
-         * @description Schema for audit log entry response.
-         */
-        app__schemas__law_enforcement_request__AuditLogResponse: {
-            /** Id */
-            id: number;
-            action: components["schemas"]["AuditActionType"];
-            /** Performed By Id */
-            performed_by_id?: number | null;
-            /** Performed By Name */
-            performed_by_name?: string | null;
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            } | null;
-            /** Ip Address */
-            ip_address?: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
         /** CertificateResponse */
         app__schemas__learning__CertificateResponse: {
             /** Id */
@@ -149887,6 +143774,11 @@ export interface components {
             feedback: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Weighted Score
+             * @default 0
+             */
+            weighted_score: number;
         };
         /** QuizSubmission */
         app__schemas__learning__QuizSubmission: {
@@ -150075,7 +143967,7 @@ export interface components {
             /** Resource Id */
             resource_id: number;
             /** @default preventive */
-            maintenance_type: components["schemas"]["app__models__makerspace__MaintenanceType"];
+            maintenance_type: components["schemas"]["MaintenanceType"];
             /**
              * Scheduled Date
              * Format: date
@@ -150094,8 +143986,8 @@ export interface components {
             id: number;
             /** Resource Id */
             resource_id: number;
-            maintenance_type: components["schemas"]["app__models__makerspace__MaintenanceType"];
-            status: components["schemas"]["app__models__makerspace__MaintenanceStatus"];
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            status: components["schemas"]["MaintenanceStatus"];
             /**
              * Scheduled Date
              * Format: date
@@ -150152,11 +144044,6 @@ export interface components {
                 [key: string]: string | number;
             };
         };
-        /**
-         * RegistrationStatus
-         * @enum {string}
-         */
-        app__schemas__makerspace__RegistrationStatus: "registered" | "waitlisted" | "confirmed" | "attended" | "no_show" | "cancelled";
         /** ReservationCreate */
         app__schemas__makerspace__ReservationCreate: {
             /** Resource Id */
@@ -150186,7 +144073,7 @@ export interface components {
             user_id: number | null;
             /** Resource Id */
             resource_id: number;
-            status: components["schemas"]["app__models__makerspace__ReservationStatus"];
+            status: components["schemas"]["MakerspaceReservationStatus"];
             /**
              * Start Time
              * Format: date-time
@@ -150757,37 +144644,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** FollowResponse */
-        app__schemas__release_tracker__FollowResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /**
-             * Author Id
-             * Format: uuid
-             */
-            author_id: string;
-            /** Profile Type */
-            profile_type: string;
-            /** Notify On Release */
-            notify_on_release: boolean;
-            /** Notify Days Before */
-            notify_days_before: number;
-            author?: components["schemas"]["app__schemas__release_tracker__AuthorResponse"] | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * FollowedAuthorsResponse
-         * @description Response for listing followed authors.
-         */
-        app__schemas__release_tracker__FollowedAuthorsResponse: {
-            /** Items */
-            items: components["schemas"]["FollowedAuthorItem"][];
-            /** Total */
-            total: number;
-        };
         /** ReviewResponse */
         app__schemas__reviews__ReviewResponse: {
             /** Id */
@@ -151349,7 +145205,7 @@ export interface components {
              * Display Order
              * @default 0
              */
-            display_order: number;
+            display_order: number | null;
             /**
              * Milestone Type
              * @default achievement
@@ -151673,12 +145529,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /**
-         * ReportStatus
-         * @description Status of report generation.
-         * @enum {string}
-         */
-        app__schemas__usage_statistics__ReportStatus: "pending" | "generating" | "completed" | "failed";
         /** MessageResponse */
         app__schemas__user__MessageResponse: {
             /** Message */
@@ -152377,133 +146227,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatronResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_login_api_v1_auth_oauth__provider__login_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OAuthLoginResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_callback_api_v1_auth_oauth__provider__callback_get: {
-        parameters: {
-            query: {
-                code: string;
-                state: string;
-            };
-            header?: never;
-            path: {
-                provider: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_link_api_v1_auth_oauth__provider__link_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_unlink_api_v1_auth_oauth__provider__unlink_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -154046,13 +147769,47 @@ export interface operations {
             };
         };
     };
+    get_random_item_api_v1_catalog_special_random_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by item type */
+                item_type?: components["schemas"]["ItemType"] | null;
+                /** @description Filter by status */
+                status?: components["schemas"]["ItemStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRandomResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_new_arrivals_api_v1_catalog_special_new_arrivals_get: {
         parameters: {
             query?: {
                 /** @description Days back to look */
                 days?: number;
-                per_page?: number;
-                page?: number;
+                /** @description Max items to return */
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -155120,12 +148877,18 @@ export interface operations {
             query?: {
                 /** @description Search query */
                 q?: string | null;
+                /** @description Search query (alias) */
+                search?: string | null;
                 /** @description Filter by item type */
                 item_type?: string | null;
                 /** @description Filter by status */
                 status?: string | null;
+                /** @description Filter by cataloging status */
+                cataloging_status?: string | null;
                 page?: number;
                 per_page?: number;
+                /** @description Alias for per_page */
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -155162,6 +148925,8 @@ export interface operations {
                 item_type?: string | null;
                 /** @description Filter by status */
                 status?: string | null;
+                /** @description Filter by cataloging status */
+                cataloging_status?: string | null;
                 page?: number;
                 per_page?: number;
             };
@@ -155220,6 +148985,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_catalog_stats_api_v1_staff_catalog_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogStatsResponse"];
                 };
             };
         };
@@ -155330,7 +149115,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__staff__catalog__MARCEnhancementRequest"];
+                "application/json": components["schemas"]["MARCEnhancementRequest"];
             };
         };
         responses: {
@@ -155539,6 +149324,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recommendations_api_v1_catalog__item_id__recommendations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    curate_recommendation_api_v1_staff_catalog__item_id__recommendations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurationAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_recommendations_api_v1_staff_catalog__item_id__recommendations_reorder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__v1__staff__curated_recommendations__ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderResponse"];
                 };
             };
             /** @description Validation Error */
@@ -157131,7 +151019,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__release_tracker__FollowedAuthorsResponse"];
+                    "application/json": components["schemas"]["FollowedAuthorsResponse"];
                 };
             };
         };
@@ -157157,7 +151045,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__release_tracker__FollowResponse"];
+                    "application/json": components["schemas"]["FollowResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158318,8 +152206,44 @@ export interface operations {
     get_daily_stats_api_v1_reports_circulation_daily_get: {
         parameters: {
             query?: {
+                /** @description Start date (YYYY-MM-DD). Defaults to today. */
+                start_date?: string | null;
+                /** @description End date (YYYY-MM-DD). Defaults to today. */
+                end_date?: string | null;
                 /** @description Export format: csv, excel, pdf (omit for JSON) */
                 format?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_daily_details_api_v1_reports_circulation_daily_details_get: {
+        parameters: {
+            query: {
+                /** @description Date (YYYY-MM-DD) */
+                date: string;
             };
             header?: never;
             path?: never;
@@ -158398,6 +152322,10 @@ export interface operations {
             query?: {
                 days?: number;
                 limit?: number;
+                /** @description Start date (YYYY-MM-DD). Overrides days. */
+                start_date?: string | null;
+                /** @description End date (YYYY-MM-DD). Defaults to today. */
+                end_date?: string | null;
                 /** @description Export format: csv, excel, pdf (omit for JSON) */
                 format?: string | null;
             };
@@ -158462,6 +152390,10 @@ export interface operations {
     get_fine_stats_api_v1_reports_circulation_fines_get: {
         parameters: {
             query?: {
+                /** @description Start date (YYYY-MM-DD). Defaults to first of month. */
+                start_date?: string | null;
+                /** @description End date (YYYY-MM-DD). Defaults to today. */
+                end_date?: string | null;
                 /** @description Export format: csv, excel, pdf (omit for JSON) */
                 format?: string | null;
             };
@@ -158495,6 +152427,10 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                /** @description Start date (YYYY-MM-DD). Overrides days. */
+                start_date?: string | null;
+                /** @description End date (YYYY-MM-DD). Defaults to today. */
+                end_date?: string | null;
                 /** @description Export format: csv, excel, pdf (omit for JSON) */
                 format?: string | null;
             };
@@ -158675,6 +152611,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriftingItemsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_circulation_stats_api_v1_reports_analytics_circulation_get: {
+        parameters: {
+            query?: {
+                /** @description Number of days for stats */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_collection_health_api_v1_reports_analytics_collection_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_patron_engagement_api_v1_reports_analytics_patron_engagement_get: {
+        parameters: {
+            query?: {
+                /** @description Number of days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reading_stats_api_v1_reports_analytics_reading_get: {
+        parameters: {
+            query?: {
+                /** @description Number of days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fine_stats_api_v1_reports_analytics_fines_get: {
+        parameters: {
+            query?: {
+                /** @description Number of days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_analytics_dashboard_api_v1_reports_analytics_dashboard_get: {
+        parameters: {
+            query?: {
+                /** @description Number of days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -158922,6 +153038,46 @@ export interface operations {
             };
         };
     };
+    get_genre_list_api_v1_ebooks_genres_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_staff_picks_ebooks_api_v1_ebooks_staff_picks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     get_my_checkouts_api_v1_ebooks_me_checkouts_get: {
         parameters: {
             query?: never;
@@ -159070,10 +153226,7 @@ export interface operations {
     };
     cancel_overflow_purchase_api_v1_ebooks__ebook_id__buy_cancel_post: {
         parameters: {
-            query: {
-                /** @description Stripe checkout session ID */
-                session_id: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 ebook_id: number;
@@ -159166,7 +153319,468 @@ export interface operations {
             };
         };
     };
-    stripe_overflow_webhook_api_v1_webhooks_stripe_overflow_post: {
+    get_active_borrows_api_v1_indie_lending_borrows_active_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveBorrowResponse"][];
+                };
+            };
+        };
+    };
+    borrow_ebook_api_v1_indie_lending_borrow_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BorrowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BorrowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    return_ebook_api_v1_indie_lending_borrows__borrow_id__return_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                borrow_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveBorrowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_waitlist_api_v1_indie_lending_waitlist__ebook_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ebook_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__indie_lending__WaitlistResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_ebook_api_v1_indie_lending_download__access_token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                access_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ebook_reviews_api_v1_indie_lending_ebooks__ebook_id__reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ebook_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__indie_lending__ReviewResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_user_borrow_for_ebook_api_v1_indie_lending_borrows_by_ebook__ebook_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ebook_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_review_api_v1_indie_lending_borrows__borrow_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                borrow_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__indie_lending__ReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_borrow_api_v1_indie_lending_borrows__borrow_id__renew_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                borrow_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveBorrowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_borrow_history_api_v1_indie_lending_borrows_history_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_for_you_feed_api_v1_indie_lending_for_you_get: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForYouFeedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_posts_api_v1_blog_posts_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by tag slug */
+                tag?: string | null;
+                /** @description Search title and body */
+                q?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_post_api_v1_blog_posts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogPostCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tags_api_v1_blog_tags_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__schemas__blog__TagResponse"][];
+                };
+            };
+        };
+    };
+    get_series_api_v1_blog_series__series_name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_feed_api_v1_blog_feed_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -159186,7 +153800,103 @@ export interface operations {
             };
         };
     };
-    seo_author_profile_api_v1_seo_indie_author__slug__get: {
+    get_analytics_api_v1_blog_analytics_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_posts_admin_api_v1_blog_posts_admin_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                q?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_post_api_v1_blog_posts_admin__post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_post_api_v1_blog_posts__slug__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -159203,7 +153913,259 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/html": string;
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_related_posts_api_v1_blog_posts__slug__related_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_post_api_v1_blog_posts__post_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogPostUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_post_api_v1_blog_posts__post_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_post_api_v1_blog_posts__post_id__publish_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_post_api_v1_blog_posts__post_id__unpublish_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_blog_posts__post_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostVersionListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_version_api_v1_blog_posts__post_id__versions__version_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+                version_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostVersionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_version_api_v1_blog_posts__post_id__versions__version_id__restore_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+                version_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostResponse"];
                 };
             };
             /** @description Validation Error */
@@ -159223,37 +154185,6 @@ export interface operations {
             header?: never;
             path: {
                 ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    seo_book_detail_api_v1_seo_indie_book__slug__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
             };
             cookie?: never;
         };
@@ -161785,6 +156716,46 @@ export interface operations {
             };
         };
     };
+    meetings_ical_feed_api_v1_board_meetings_calendar_ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    meetings_rss_feed_api_v1_board_meetings_feed_xml_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     get_public_meeting_api_v1_board_meetings__meeting_id__get: {
         parameters: {
             query?: never;
@@ -162124,146 +157095,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_attendance_record_api_v1_board_meetings__meeting_id__attendance_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                meeting_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AttendanceCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    check_in_attendee_api_v1_board_meetings__meeting_id__attendance__attendance_id__checkin_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                meeting_id: number;
-                attendance_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AttendanceCheckIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    check_out_attendee_api_v1_board_meetings__meeting_id__attendance__attendance_id__checkout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                meeting_id: number;
-                attendance_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_absent_api_v1_board_meetings__meeting_id__attendance__attendance_id__absent_post: {
-        parameters: {
-            query?: {
-                /** @description Whether the absence is excused */
-                excused?: boolean;
-                /** @description Reason for absence */
-                reason?: string | null;
-            };
-            header?: never;
-            path: {
-                meeting_id: number;
-                attendance_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -163031,6 +157862,72 @@ export interface operations {
             };
         };
     };
+    submit_rsvp_api_v1_board_meetings__meeting_id__attendance_rsvp_post: {
+        parameters: {
+            query: {
+                /** @description attending, not_attending, tentative */
+                rsvp_status: string;
+                rsvp_notes?: string | null;
+            };
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meeting_rsvps_api_v1_board_meetings__meeting_id__attendance_rsvps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_meeting_action_items_api_v1_board_meetings__meeting_id__action_items_get: {
         parameters: {
             query?: {
@@ -163497,6 +158394,143 @@ export interface operations {
             };
         };
     };
+    list_all_motions_api_v1_board_motions_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by status */
+                status?: string | null;
+                /** @description Filter by meeting */
+                meeting_id?: number | null;
+                /** @description Filter by type */
+                motion_type?: string | null;
+                /** @description Include all statuses */
+                include_all?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotionResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_motion_api_v1_board_motions__motion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                motion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_motion_api_v1_board_motions__motion_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                motion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_motion_api_v1_board_motions__motion_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                motion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_meeting_motions_api_v1_board_meetings__meeting_id__motions_get: {
         parameters: {
             query?: {
@@ -163796,72 +158830,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MotionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_motion_api_v1_board_motions__motion_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                motion_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MotionUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MotionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_motion_api_v1_board_motions__motion_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                motion_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -164279,6 +159247,38 @@ export interface operations {
             };
         };
     };
+    get_committees_with_members_api_v1_board_committees_with_members_get: {
+        parameters: {
+            query?: {
+                /** @description Include inactive/dissolved committees */
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommitteeWithMembersResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_committee_api_v1_board_committees__committee_id__get: {
         parameters: {
             query?: never;
@@ -164594,6 +159594,592 @@ export interface operations {
             header?: never;
             path: {
                 committee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meeting_comment_periods_api_v1_board_meetings__meeting_id__comment_periods_get: {
+        parameters: {
+            query?: {
+                active_only?: boolean;
+            };
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPeriodResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_comment_period_api_v1_board_meetings__meeting_id__comment_periods_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentPeriodCreateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPeriodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_active_comment_periods_api_v1_board_comment_periods_active_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPeriodResponse"][];
+                };
+            };
+        };
+    };
+    submit_public_comment_api_v1_board_meetings__meeting_id__public_comments_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentSubmitBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_meeting_comments_api_v1_board_meetings__meeting_id__public_comments_get: {
+        parameters: {
+            query?: {
+                status_filter?: string | null;
+                comment_type?: string | null;
+            };
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pending_comments_api_v1_board_public_comments_pending_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_comment_api_v1_board_public_comments__comment_id__moderate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentModerate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_comment_into_record_api_v1_board_public_comments__comment_id__read_into_record_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentReadIntoRecord"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_staff_response_api_v1_board_public_comments__comment_id__staff_response_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentStaffResponse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_comment_api_v1_board_public_comments__comment_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_comment_api_v1_board_public_comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_speaker_api_v1_board_meetings__meeting_id__public_comments_register_speaker_post: {
+        parameters: {
+            query?: {
+                comment_type?: string;
+            };
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicCommentSubmitBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_speaking_api_v1_board_public_comments__comment_id__start_speaking_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_speaking_api_v1_board_public_comments__comment_id__stop_speaking_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_comment_period_api_v1_board_comment_periods__period_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentPeriodUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPeriodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_comment_period_api_v1_board_comment_periods__period_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_comment_period_api_v1_board_comment_periods__period_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_comment_period_api_v1_board_comment_periods__period_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: number;
             };
             cookie?: never;
         };
@@ -171097,9 +166683,12 @@ export interface operations {
             };
         };
     };
-    get_registration_info_api_v1_indie_authors_register_get: {
+    get_community_resources_api_v1_community_resources_get: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description Page context filter */
+                page_context: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -171112,33 +166701,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    register_as_author_api_v1_indie_authors_register_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieAuthorCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorResponse"];
+                    "application/json": components["schemas"]["PublicCommunityResourcesResponse"];
                 };
             };
             /** @description Validation Error */
@@ -171152,7 +166715,7 @@ export interface operations {
             };
         };
     };
-    get_my_author_profile_api_v1_indie_authors_me_get: {
+    list_resources_api_v1_admin_community_resources_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -171167,12 +166730,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["IndieAuthorResponse"];
+                    "application/json": components["schemas"]["CommunityResourceLinkResponse"][];
                 };
             };
         };
     };
-    update_my_author_profile_api_v1_indie_authors_me_patch: {
+    create_resource_api_v1_admin_community_resources_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -171181,566 +166744,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IndieAuthorUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_dashboard_api_v1_indie_authors_me_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorDashboardStats"];
-                };
-            };
-        };
-    };
-    browse_indie_catalog_api_v1_indie_catalog_get: {
-        parameters: {
-            query?: {
-                q?: string | null;
-                genre?: string | null;
-                content_rating?: components["schemas"]["ContentRating"] | null;
-                author_id?: number | null;
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_catalog_ebook_api_v1_indie_catalog__ebook_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_profile_api_v1_indie_authors__author_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorPublicWithStats"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_recommendations_api_v1_indie_catalog__ebook_id__recommendations_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_trending_indie_books_api_v1_indie_trending_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_cache_metrics_api_v1_indie_cache_metrics_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_patron_type_api_v1_indie_patron_type_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_buy_now_status_api_v1_indie_ebook__ebook_id__buy_now_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_borrow_info_api_v1_indie_lending_borrow_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    borrow_ebook_api_v1_indie_lending_borrow_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BorrowRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BorrowResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_active_borrows_api_v1_indie_lending_borrows_active_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveBorrowResponse"][];
-                };
-            };
-        };
-    };
-    return_ebook_api_v1_indie_lending_borrows__borrow_id__return_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                borrow_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReturnRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveBorrowResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    join_waitlist_api_v1_indie_lending_waitlist__ebook_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_author__WaitlistResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_ebook_api_v1_indie_lending_download__access_token__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                access_token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_review_api_v1_indie_lending_borrows__borrow_id__review_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                borrow_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewDeleteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    restore_review_api_v1_indie_lending_borrows__borrow_id__review_restore_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                borrow_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewRestoreRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    trace_watermark_api_v1_indie_watermark_trace_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_trace_watermark_api_v1_indie_watermark_trace_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WatermarkTraceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_pod_config_api_v1_indie_pod_config_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PodConfigCreate"];
+                "application/json": components["schemas"]["CommunityResourceLinkCreate"];
             };
         };
         responses: {
@@ -171750,7 +166754,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PodConfigResponse"];
+                    "application/json": components["schemas"]["CommunityResourceLinkResponse"];
                 };
             };
             /** @description Validation Error */
@@ -171764,1181 +166768,12 @@ export interface operations {
             };
         };
     };
-    update_pod_config_api_v1_indie_pod_config__config_id__put: {
+    delete_resource_api_v1_admin_community_resources__link_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                config_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PodConfigUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodConfigResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_pod_cover_api_v1_indie_pod_config__config_id__cover_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                config_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_pod_cover_api_v1_indie_pod_config__config_id__cover_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_cost_estimate_api_v1_indie_pod_config__config_id__cost_estimate_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                config_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CostEstimateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    publish_to_lulu_api_v1_indie_pod_config__config_id__publish_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                config_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodConfigResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_author_pod_titles_api_v1_indie_pod_my_titles_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodConfigResponse"][];
-                };
-            };
-        };
-    };
-    get_pod_availability_api_v1_indie_pod_book__ebook_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodAvailabilityResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    calculate_shipping_api_v1_indie_pod_book__ebook_id__shipping_estimate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShippingEstimateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShippingEstimateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_pod_order_api_v1_indie_pod_order_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PodOrderCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodOrderResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_patron_orders_api_v1_indie_pod_orders_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodOrderResponse"][];
-                };
-            };
-        };
-    };
-    get_order_detail_api_v1_indie_pod_orders__order_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                order_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    lulu_webhook_api_v1_indie_pod_webhooks_lulu_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    stripe_pod_webhook_api_v1_indie_pod_webhooks_stripe_pod_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    admin_list_orders_api_v1_indie_pod_admin_orders_get: {
-        parameters: {
-            query?: {
-                status_filter?: components["schemas"]["PodOrderStatus"] | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PodOrderResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_revenue_report_api_v1_indie_pod_admin_revenue_get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RevenueReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_takedown_notice_api_v1_indie_dmca_notices_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DmcaNoticeCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaNoticeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_pending_notices_api_v1_indie_dmca_staff_notices_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                status?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_notice_detail_api_v1_indie_dmca_staff_notices__notice_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                notice_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaNoticeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    review_notice_api_v1_indie_dmca_staff_notices__notice_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                notice_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DmcaReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaNoticeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_audit_trail_api_v1_indie_dmca_notices__notice_id__audit_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                notice_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaAuditLogResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    file_counter_notice_api_v1_indie_dmca_counter_notices_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DmcaCounterNoticeCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaCounterNoticeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    restore_content_api_v1_indie_dmca_staff_notices__notice_id__restore_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                notice_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaNoticeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_strikes_api_v1_indie_dmca_authors__author_id__strikes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DmcaStrikeResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_level_api_v1_indie_verification_my_level_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VerificationLevelResponse"];
-                };
-            };
-        };
-    };
-    submit_evidence_api_v1_indie_verification_evidence_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EvidenceSubmitRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_evidence_file_api_v1_indie_verification_evidence_upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_evidence_file_api_v1_indie_verification_evidence_upload_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_my_evidence_api_v1_indie_verification_my_evidence_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceResponse"][];
-                };
-            };
-        };
-    };
-    staff_evidence_queue_api_v1_indie_verification_staff_queue_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffQueueItemResponse"][];
-                };
-            };
-        };
-    };
-    review_evidence_api_v1_indie_verification_staff_evidence__evidence_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                evidence_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EvidenceReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_download_stats_api_v1_indie_downloads_stats_get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DownloadStatsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_download_stats_api_v1_indie_downloads_stats__ebook_id__get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EbookDownloadStats"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_anomalies_api_v1_indie_downloads_anomalies_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DownloadAnomalyResponse"][];
-                };
-            };
-        };
-    };
-    review_anomaly_api_v1_indie_downloads_anomalies__anomaly_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                anomaly_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnomalyReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DownloadAnomalyResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_accessibility_report_api_v1_indie_accessibility__ebook_id__report_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccessibilityReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_accessibility_summary_api_v1_indie_accessibility__ebook_id__summary_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccessibilitySummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    recheck_accessibility_api_v1_indie_accessibility__ebook_id__recheck_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccessibilityReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    override_accessibility_score_api_v1_indie_accessibility__ebook_id__override_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AccessibilityOverrideRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccessibilitySummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_staff_author_lists_api_v1_indie_staff_author_lists_get: {
-        parameters: {
-            query?: {
-                active_only?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffAuthorListResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_staff_author_list_api_v1_indie_staff_author_lists_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffAuthorListCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffAuthorListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_staff_author_list_api_v1_indie_staff_author_lists__list_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffAuthorListDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_staff_author_list_api_v1_indie_staff_author_lists__list_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
+                link_id: number;
             };
             cookie?: never;
         };
@@ -172962,18 +166797,18 @@ export interface operations {
             };
         };
     };
-    update_staff_author_list_api_v1_indie_staff_author_lists__list_id__patch: {
+    update_resource_api_v1_admin_community_resources__link_id__patch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                list_id: number;
+                link_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffAuthorListUpdate"];
+                "application/json": components["schemas"]["CommunityResourceLinkUpdate"];
             };
         };
         responses: {
@@ -172983,7 +166818,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffAuthorListResponse"];
+                    "application/json": components["schemas"]["CommunityResourceLinkResponse"];
                 };
             };
             /** @description Validation Error */
@@ -172997,72 +166832,7 @@ export interface operations {
             };
         };
     };
-    add_author_to_list_api_v1_indie_staff_author_lists__list_id__authors_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddAuthorToList"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffAuthorListItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_author_from_list_api_v1_indie_staff_author_lists__list_id__authors__author_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_public_author_lists_api_v1_indie_author_lists_get: {
+    discover_resources_api_v1_admin_community_resources_discover_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -173077,52 +166847,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffAuthorListDetailResponse"][];
+                    "application/json": components["schemas"]["DiscoveryResponse"];
                 };
             };
         };
     };
-    get_public_platform_settings_api_v1_indie_settings_public_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsResponse"];
-                };
-            };
-        };
-    };
-    get_all_platform_settings_api_v1_indie_settings_all_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsResponse"];
-                };
-            };
-        };
-    };
-    update_platform_settings_api_v1_indie_settings_put: {
+    save_discovered_resources_api_v1_admin_community_resources_discover_save_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -173131,7 +166861,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SettingsBulkUpdate"];
+                "application/json": components["schemas"]["DiscoverySuggestion"][];
             };
         };
         responses: {
@@ -173141,7 +166871,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["CommunityResourceLinkResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -173151,1605 +166881,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    follow_author_api_v1_indie_follows__author_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unfollow_author_api_v1_indie_follows__author_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_followed_authors_api_v1_indie_follows__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_engagement__FollowedAuthorsResponse"];
-                };
-            };
-        };
-    };
-    check_follow_status_api_v1_indie_follows__author_id__status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_follower_count_api_v1_indie_follows__author_id__count_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    favorite_ebook_api_v1_indie_favorites__ebook_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unfavorite_ebook_api_v1_indie_favorites__ebook_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_favorites_api_v1_indie_favorites__get: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FavoritesListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    check_favorite_status_api_v1_indie_favorites__ebook_id__status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_favorite_count_api_v1_indie_favorites__ebook_id__count_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_my_reading_lists_api_v1_indie_reading_lists__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListResponse"][];
-                };
-            };
-        };
-    };
-    create_reading_list_api_v1_indie_reading_lists__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_indie_list_api_v1_indie_reading_lists__list_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_reading_list_api_v1_indie_reading_lists__list_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_indie_list_api_v1_indie_reading_lists__list_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_indie_list_api_v1_indie_reading_lists__list_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_to_indie_list_api_v1_indie_reading_lists__list_id__items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReadingListItemAdd"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_from_indie_list_api_v1_indie_reading_lists__list_id__items__ebook_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reorder_list_items_api_v1_indie_reading_lists__list_id__items_reorder_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                list_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_engagement__ReorderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_shared_list_api_v1_indie_lists__share_token__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                share_token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_engagement__ReadingListDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_update_api_v1_indie_updates__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthorUpdateCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_my_updates_api_v1_indie_updates_mine_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"][];
-                };
-            };
-        };
-    };
-    edit_update_api_v1_indie_updates__update_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthorUpdateEdit"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_update_api_v1_indie_updates__update_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    publish_update_api_v1_indie_updates__update_id__publish_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_update_feed_api_v1_indie_updates_feed_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    react_to_update_api_v1_indie_updates__update_id__react_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unreact_to_update_api_v1_indie_updates__update_id__react_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_updates_public_api_v1_indie_updates_author__author_id__get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recent_updates_api_v1_indie_updates_recent_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_pending_updates_api_v1_indie_updates_pending_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"][];
-                };
-            };
-        };
-    };
-    approve_update_api_v1_indie_updates__update_id__approve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorUpdateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reject_update_api_v1_indie_updates__update_id__reject_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                update_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffRejectRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_update_types_api_v1_indie_updates_types_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpdateTypeResponse"][];
-                };
-            };
-        };
-    };
-    create_update_type_api_v1_indie_updates_types_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTypeCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpdateTypeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    edit_update_type_api_v1_indie_updates_types__type_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                type_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTypeEdit"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpdateTypeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_borrows_api_v1_indie_author_analytics_borrows_get: {
-        parameters: {
-            query?: {
-                period?: string;
-                book_id?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BorrowTimeseries"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_followers_api_v1_indie_author_analytics_followers_get: {
-        parameters: {
-            query?: {
-                period?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FollowerStats"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_top_books_api_v1_indie_author_analytics_top_books_get: {
-        parameters: {
-            query?: {
-                sort_by?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_analytics__TopBook"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_engagement_api_v1_indie_author_analytics_engagement_get: {
-        parameters: {
-            query?: {
-                period?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EngagementSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_earnings_api_v1_indie_author_analytics_earnings_get: {
-        parameters: {
-            query?: {
-                period?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EarningsTimeseries"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_events_api_v1_indie_author_analytics_events_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventPerformance"][];
-                };
-            };
-        };
-    };
-    list_published_features_api_v1_indie_editorial__get: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                type_slug?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_feature_api_v1_indie_editorial__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EditorialFeatureCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_feature_detail_api_v1_indie_editorial__feature_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                feature_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_feature_api_v1_indie_editorial__feature_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                feature_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EditorialFeatureUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_feature_api_v1_indie_editorial__feature_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                feature_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reorder_features_api_v1_indie_editorial_reorder_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__editorial__ReorderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_feature_types_api_v1_indie_editorial_types_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureTypeResponse"][];
-                };
-            };
-        };
-    };
-    create_feature_type_api_v1_indie_editorial_types_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EditorialFeatureTypeCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureTypeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_feature_type_api_v1_indie_editorial_types__type_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                type_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EditorialFeatureTypeUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorialFeatureTypeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_for_you_feed_api_v1_indie_discovery_feed_for_you_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    happening_now_api_v1_indie_discovery_feed_happening_now_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
         };
@@ -175340,6 +167471,335 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SharingDashboardResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_all_reading_lists_api_v1_admin_reading_lists_get: {
+        parameters: {
+            query?: {
+                public_only?: boolean;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReadingListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reading_list_api_v1_admin_reading_lists__list_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_reading_list_api_v1_admin_reading_lists__list_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminReadingListUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReadingListItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shelves_public_api_v1_curated_shelves_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfPublic"][];
+                };
+            };
+        };
+    };
+    list_shelves_admin_api_v1_admin_curated_shelves_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdmin"][];
+                };
+            };
+        };
+    };
+    create_shelf_api_v1_admin_curated_shelves_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShelfCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdmin"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shelf_api_v1_admin_curated_shelves__shelf_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_shelf_api_v1_admin_curated_shelves__shelf_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShelfUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdmin"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_shelf_items_api_v1_admin_curated_shelves__shelf_id__items_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_shelf_item_api_v1_admin_curated_shelves__shelf_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShelfItemAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_shelf_item_api_v1_admin_curated_shelves__shelf_id__items__catalog_item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+                catalog_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -187446,7 +179906,7 @@ export interface operations {
     list_volunteers_api_v1_home_delivery_volunteers_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["VolunteerStatus"] | null;
+                status?: components["schemas"]["DeliveryVolunteerStatus"] | null;
                 /** @description Search by name or email */
                 search?: string | null;
                 /** @description Filter by availability on date */
@@ -194647,876 +187107,6 @@ export interface operations {
             };
         };
     };
-    indie_admin_overview_api_v1_indie_admin_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_annual_tax_summary_api_v1_indie_admin_tax_reporting_annual_summary__year__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                year: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_1099_nec_data_api_v1_indie_admin_tax_reporting_1099_data__author_id___year__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-                year: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_1099_csv_api_v1_indie_admin_tax_reporting_export_csv__year__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                year: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_trending_books_api_v1_indie_admin_analytics_author__author_id__trending_books_get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_earnings_projection_api_v1_indie_admin_analytics_author__author_id__earnings_projection_get: {
-        parameters: {
-            query?: {
-                months_ahead?: number;
-            };
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_program_benchmarks_api_v1_indie_admin_analytics_benchmarks_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    export_all_authors_earnings_api_v1_indie_admin_reports_all_authors_earnings__year__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                year: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_dashboard_api_v1_indie_author_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_payout_settings_api_v1_indie_author_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    update_payout_settings_api_v1_indie_author_settings_post: {
-        parameters: {
-            query?: {
-                payout_frequency?: string | null;
-                minimum_payout_amount?: number | null;
-                notify_on_payout?: boolean | null;
-                notify_on_checkout?: boolean | null;
-                notify_earnings_summary?: boolean | null;
-                notification_email?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_payout_history_api_v1_indie_author_payouts_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_payout_detail_api_v1_indie_author_payouts__payout_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                payout_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_monthly_earnings_report_api_v1_indie_author_earnings_monthly_get: {
-        parameters: {
-            query?: {
-                year?: number;
-                month?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_earnings_api_v1_indie_author_earnings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_earnings_by_ebook_api_v1_indie_author_earnings_by_ebook_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown[];
-                };
-            };
-        };
-    };
-    get_earnings_transactions_api_v1_indie_author_earnings_transactions_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    verify_tax_id_api_v1_indie_tax_verify_tax_id_post: {
-        parameters: {
-            query: {
-                tax_id_type: string;
-                tax_id: string;
-                verification_method: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    sign_w9_form_api_v1_indie_tax_sign_w9_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_compliance_status_api_v1_indie_tax_compliance_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_1099_status_api_v1_indie_tax_1099_status_get: {
-        parameters: {
-            query?: {
-                tax_year?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generate_1099_report_api_v1_indie_admin_1099_report_get: {
-        parameters: {
-            query: {
-                tax_year: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    enable_backup_withholding_api_v1_indie_admin_backup_withholding_enable_post: {
-        parameters: {
-            query: {
-                author_id: number;
-                reason: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    disable_backup_withholding_api_v1_indie_admin_backup_withholding_disable_post: {
-        parameters: {
-            query: {
-                author_id: number;
-                reason: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_preorder_entry_api_v1_indie_staff_ebooks__ebook_id__preorder_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PreorderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PreorderResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_preorder_entry_api_v1_indie_staff_ebooks__ebook_id__preorder_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PreorderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PreorderResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    place_preorder_hold_api_v1_indie_ebooks__ebook_id__preorder_hold_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PreorderHoldRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PreorderHoldResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_preorder_ebooks_api_v1_indie_preorders_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PreorderPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_preorder_interest_api_v1_indie_staff_preorders_interest_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
     get_available_milestones_api_v1_learning_platform_milestones_get: {
         parameters: {
             query?: {
@@ -196090,7 +187680,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__learning_platform__RecommendationResponse"][];
+                    "application/json": components["schemas"]["RecommendationResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -197016,7 +188606,7 @@ export interface operations {
     list_partners_api_v1_outreach_partners_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["app__models__outreach__PartnerStatus"] | null;
+                status?: components["schemas"]["OutreachPartnerStatus"] | null;
                 partner_type?: components["schemas"]["PartnerType"] | null;
                 search?: string | null;
                 limit?: number;
@@ -198327,7 +189917,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TagResponse"];
+                    "application/json": components["schemas"]["app__api__v1__patron_segmentation__TagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -198362,7 +189952,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TagResponse"];
+                    "application/json": components["schemas"]["app__api__v1__patron_segmentation__TagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -201445,7 +193035,7 @@ export interface operations {
             query?: {
                 user_id?: number | null;
                 resource_id?: number | null;
-                status?: components["schemas"]["ReservationStatus-Input"] | null;
+                status?: components["schemas"]["MakerspaceReservationStatus"] | null;
                 start_date?: string | null;
                 end_date?: string | null;
                 page?: number;
@@ -202074,7 +193664,7 @@ export interface operations {
         parameters: {
             query?: {
                 resource_id?: number | null;
-                severity?: components["schemas"]["app__models__makerspace__IncidentSeverity"] | null;
+                severity?: components["schemas"]["MakerspaceIncidentSeverity"] | null;
                 is_resolved?: boolean | null;
                 start_date?: string | null;
                 end_date?: string | null;
@@ -202214,8 +193804,8 @@ export interface operations {
         parameters: {
             query?: {
                 resource_id?: number | null;
-                maintenance_type?: components["schemas"]["app__models__makerspace__MaintenanceType"] | null;
-                status?: components["schemas"]["MaintenanceStatus-Input"] | null;
+                maintenance_type?: components["schemas"]["MaintenanceType"] | null;
+                status?: components["schemas"]["MaintenanceStatus"] | null;
                 start_date?: string | null;
                 end_date?: string | null;
                 page?: number;
@@ -205324,6 +196914,148 @@ export interface operations {
             };
         };
     };
+    get_volunteer_program_overview_api_v1_volunteers_program_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_active_volunteers_api_v1_volunteers_roster_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_teen_volunteers_api_v1_teen_volunteers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_teen_volunteer_api_v1_teen_volunteers__volunteer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                volunteer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_teen_volunteer_api_v1_teen_volunteers__volunteer_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                volunteer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_advisory_board_api_v1_teen_volunteers_advisory_board_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     get_available_walkin_rooms_endpoint_api_v1_walk_in_rooms_available_get: {
         parameters: {
             query?: never;
@@ -205562,752 +197294,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QueueDisplayResponse"][];
-                };
-            };
-        };
-    };
-    get_analytics_dashboard_api_v1_indie_admin_analytics_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsDashboard"];
-                };
-            };
-        };
-    };
-    list_audit_logs_api_v1_indie_admin_audit_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                action?: string | null;
-                start_date?: string | null;
-                end_date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_admin_audit__AuditLogResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_authors_api_v1_indie_admin_authors_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                search?: string | null;
-                status?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_author_ebooks_api_v1_indie_admin_authors__author_id__ebooks_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorEbookItem"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    verify_author_api_v1_indie_admin_authors__author_id__verify_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    suspend_author_api_v1_indie_admin_authors__author_id__suspend_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reinstate_author_api_v1_indie_admin_authors__author_id__reinstate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_content_stats_api_v1_indie_admin_content_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentStatsResponse"];
-                };
-            };
-        };
-    };
-    list_content_api_v1_indie_admin_content_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                status?: string | null;
-                search?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    review_content_api_v1_indie_admin_content__ebook_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewAction"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ebook_metadata_api_v1_indie_admin_content__ebook_id__metadata_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateEbookMetadata"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_financial_stats_api_v1_indie_admin_financials_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinancialStatsResponse"];
-                };
-            };
-        };
-    };
-    get_payout_queue_api_v1_indie_admin_financials_payout_queue_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayoutQueueResponse"];
-                };
-            };
-        };
-    };
-    list_transactions_api_v1_indie_admin_financials_transactions_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_admin_financials__TransactionListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_transactions_csv_api_v1_indie_admin_financials_export_csv_get: {
-        parameters: {
-            query?: {
-                start_date?: string | null;
-                end_date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_author_summary_csv_api_v1_indie_admin_financials_export_summary_csv_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    export_financial_report_api_v1_indie_admin_financials_export_pdf_get: {
-        parameters: {
-            query?: {
-                start_date?: string | null;
-                end_date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_platform_settings_api_v1_indie_admin_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlatformSettingsResponse"];
-                };
-            };
-        };
-    };
-    update_platform_settings_api_v1_indie_admin_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSettingsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    browse_available_api_v1_indie_procurement_catalog_get: {
-        parameters: {
-            query?: {
-                q?: string | null;
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    purchase_copies_api_v1_indie_procurement_purchase_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    purchase_history_api_v1_indie_procurement_history_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_curation_dashboard_api_v1_indie_admin_curation_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    update_curation_api_v1_indie_admin_curation__ebook_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CurationUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    bulk_update_curation_api_v1_indie_admin_curation_bulk_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkCurationUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -218028,6 +209014,110 @@ export interface operations {
             };
         };
     };
+    get_dashboard_api_v1_community_outcomes_dashboard_get: {
+        parameters: {
+            query?: {
+                /** @description Start date YYYY-MM-DD */
+                start_date?: string | null;
+                /** @description End date YYYY-MM-DD */
+                end_date?: string | null;
+                /** @description Branch ID filter */
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trends_api_v1_community_outcomes_trends_get: {
+        parameters: {
+            query: {
+                /** @description Category name */
+                category: string;
+                /** @description Number of monthly periods */
+                periods?: number;
+                /** @description Branch ID filter */
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_community_outcomes_summary_get: {
+        parameters: {
+            query?: {
+                /** @description Branch ID filter */
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_workflows_api_v1_staff_workflows_get: {
         parameters: {
             query?: {
@@ -222556,6 +213646,110 @@ export interface operations {
             };
         };
     };
+    staff_floor_view_api_v1_computers_staff_floor_view_get: {
+        parameters: {
+            query?: {
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_reservations_api_v1_computers_staff_reservations_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                date?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_guest_passes_api_v1_computers_staff_guest_passes_get: {
+        parameters: {
+            query?: {
+                active_only?: boolean;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_computer_api_v1_computers__computer_id__get: {
         parameters: {
             query?: never;
@@ -222619,6 +213813,211 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_computers_api_v1_admin_computers_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_computer_api_v1_admin_computers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputerCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_computer_api_v1_admin_computers__computer_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                computer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_computer_api_v1_admin_computers__computer_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                computer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_computer_status_api_v1_admin_computers__computer_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                computer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputerStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_export_manifest_api_v1_admin_data_export_manifest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportManifest"];
+                };
+            };
+        };
+    };
+    export_library_system_api_v1_admin_data_export_library_system_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibrarySystemExport"];
                 };
             };
         };
@@ -222691,7 +214090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EbookCardResponse"];
+                    "application/json": components["schemas"]["EbookCardResponse"] | null;
                 };
             };
         };
@@ -227546,6 +218945,163 @@ export interface operations {
             };
         };
     };
+    list_ambassador_certifications_api_v1_school_partnerships_ambassador_certifications__school_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingAmbassadorCertificationListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_ambassador_certificate_api_v1_school_partnerships_ambassador_certifications__cert_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingAmbassadorCertificationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingAmbassadorCertificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_ambassador_certification_api_v1_school_partnerships_ambassador_certifications__cert_id__renew_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cert_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingAmbassadorCertificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_consultation_slots_api_v1_school_partnerships_consultation_slots__school_id__get: {
         parameters: {
             query?: never;
@@ -230916,7 +222472,7 @@ export interface operations {
     list_feedback_api_v1_beta_feedback__get: {
         parameters: {
             query?: {
-                type?: components["schemas"]["app__models__beta_feedback__FeedbackType"] | null;
+                type?: components["schemas"]["BetaFeedbackType"] | null;
                 status?: components["schemas"]["FeedbackStatus"] | null;
                 limit?: number;
                 offset?: number;
@@ -231022,37 +222578,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__api__v1__beta_feedback__FeedbackResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_meeting_prep_api_v1_board_meetings__meeting_id__prep_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                meeting_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeetingPrepPacket"];
                 };
             };
             /** @description Validation Error */
@@ -231444,6 +222969,134 @@ export interface operations {
             };
         };
     };
+    get_branding_config_api_v1_branding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    update_branding_api_v1_branding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_setup_status_api_v1_branding_setup_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    create_first_admin_api_v1_branding_create_first_admin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstAdminCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_setup_api_v1_branding_complete_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     cache_stats_api_v1_admin_cache_stats_get: {
         parameters: {
             query?: never;
@@ -231730,6 +223383,28 @@ export interface operations {
         };
     };
     drift_report_api_v1_health_drift_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    circulation_drift_report_api_v1_health_circulation_drift_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -236141,354 +227816,6 @@ export interface operations {
             };
         };
     };
-    get_my_collectible_cards_api_v1_indie_collectible_cards_my_cards_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_card_printed_api_v1_indie_collectible_cards__card_id__printed_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_list_all_cards_api_v1_indie_collectible_cards_admin_all_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_create_card_api_v1_indie_collectible_cards_admin_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_upload_card_art_api_v1_indie_collectible_cards_admin__card_id__art_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_admin_upload_card_art_api_v1_indie_collectible_cards_admin__card_id__art_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_delete_card_api_v1_indie_collectible_cards_admin__card_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_update_card_api_v1_indie_collectible_cards_admin__card_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_card_gallery_api_v1_indie_collectible_cards_gallery_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    purchase_digital_access_api_v1_indie_digital_access_purchase_post: {
-        parameters: {
-            query: {
-                ebook_id: number;
-                utm_source?: string;
-                utm_medium?: string;
-                utm_campaign?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_digital_cards_api_v1_indie_digital_access_my_cards_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_edi_profiles_api_v1_edi_profiles_get: {
         parameters: {
             query?: {
@@ -240816,6 +232143,76 @@ export interface operations {
             };
         };
     };
+    ingest_journey_event_api_v1_analytics_journeys_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyEventIngest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_journey_events_batch_api_v1_analytics_journeys_events_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyEventBatchIngest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     websocket_health_api_v1_ws_patron_health_get: {
         parameters: {
             query?: never;
@@ -240832,6 +232229,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    handle_ncip_message_api_v1_ncip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ncip_status_api_v1_ncip_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -245397,2942 +236834,6 @@ export interface operations {
             };
         };
     };
-    submit_application_api_v1_indie_application_submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_submit_application_api_v1_indie_application_submit_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_application_status_api_v1_indie_application_my_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-        };
-    };
-    resubmit_application_api_v1_indie_application_resubmit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_resubmit_application_api_v1_indie_application_resubmit_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_application_queue_api_v1_indie_application_queue_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-                status_filter?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffApplicationQueueResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_manuscript_api_v1_indie_application__author_id__manuscript_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    schedule_call_api_v1_indie_application__author_id__schedule_call_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffScheduleCallRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_call_notes_api_v1_indie_application__author_id__call_notes_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffCallNotesRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_no_show_api_v1_indie_application__author_id__no_show_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    decide_application_api_v1_indie_application__author_id__decide_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffApplicationReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthorApplicationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_dashboard_api_v1_indie_analytics_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    update_dashboard_config_api_v1_indie_analytics_dashboard_config_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DashboardConfigUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_metrics_api_v1_indie_analytics_metrics_get: {
-        parameters: {
-            query?: {
-                period?: components["schemas"]["MetricPeriod"] | null;
-                start_date?: string | null;
-                end_date?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MetricsResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_analytics_api_v1_indie_analytics_books__ebook_id__analytics_get: {
-        parameters: {
-            query?: {
-                period?: components["schemas"]["MetricPeriod"] | null;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookAnalyticsResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    compare_books_performance_api_v1_indie_analytics_books_compare_get: {
-        parameters: {
-            query: {
-                /** @description Book IDs to compare */
-                ebook_ids: number[];
-                period?: components["schemas"]["MetricPeriod"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_content_performance_api_v1_indie_analytics_performance__ebook_id__get: {
-        parameters: {
-            query?: {
-                analysis_date?: string | null;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentPerformanceResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_audience_demographics_api_v1_indie_analytics_audience_demographics_get: {
-        parameters: {
-            query?: {
-                /** @description Specific book or null for all */
-                ebook_id?: number | null;
-                demographic_type?: components["schemas"]["DemographicType"] | null;
-                period?: components["schemas"]["MetricPeriod"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AudienceDemographicsResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_genre_analysis_api_v1_indie_analytics_genre_analysis_get: {
-        parameters: {
-            query?: {
-                genre?: string | null;
-                period?: components["schemas"]["MetricPeriod"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenreAnalysisResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_retention_insights_api_v1_indie_analytics_insights_retention_get: {
-        parameters: {
-            query?: {
-                ebook_id?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_trending_insights_api_v1_indie_analytics_insights_trending_get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_analytics_reports_api_v1_indie_analytics_reports_get: {
-        parameters: {
-            query?: {
-                status?: components["schemas"]["app__models__indie_analytics__ReportStatus"] | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_analytics_report_api_v1_indie_analytics_reports_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_report_status_api_v1_indie_analytics_reports__report_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                report_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_report_api_v1_indie_analytics_reports__report_id__download_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                report_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recommendations_api_v1_indie_analytics_recommendations_get: {
-        parameters: {
-            query?: {
-                recommendation_type?: components["schemas"]["RecommendationType"] | null;
-                is_active?: boolean;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie__analytics__RecommendationResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generate_recommendations_api_v1_indie_analytics_recommendations_generate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    submit_recommendation_feedback_api_v1_indie_analytics_recommendations__recommendation_id__feedback_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recommendation_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecommendationFeedback"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    dismiss_recommendation_api_v1_indie_analytics_recommendations__recommendation_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recommendation_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_raw_data_api_v1_indie_analytics_export_data_get: {
-        parameters: {
-            query: {
-                format?: components["schemas"]["ReportFormat"];
-                start_date: string;
-                end_date: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    trigger_aggregation_api_v1_indie_analytics_admin_aggregate_post: {
-        parameters: {
-            query?: {
-                start_date?: string;
-                end_date?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_active_audiobook_borrows_api_v1_indie_audiobooks_borrows_active_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    create_ebook_api_v1_indie_ebooks_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_ebooks_api_v1_indie_ebooks_mine_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_my_ebook_api_v1_indie_ebooks_mine__ebook_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_my_ebook_api_v1_indie_ebooks_mine__ebook_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookDeleteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookDeleteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_my_ebook_api_v1_indie_ebooks_mine__ebook_id__patch: {
-        parameters: {
-            query?: {
-                change_reason?: string | null;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_ebook_file_api_v1_indie_ebooks_mine__ebook_id__upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_ebook_file_api_v1_indie_ebooks_mine__ebook_id__upload_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FileUploadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_ebook_cover_api_v1_indie_ebooks_mine__ebook_id__cover_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_ebook_cover_api_v1_indie_ebooks_mine__ebook_id__cover_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_ebook_for_review_api_v1_indie_ebooks_mine__ebook_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ebook_lending_config_api_v1_indie_ebooks_mine__ebook_id__lending_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookLendingConfig"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unpublish_ebook_api_v1_indie_ebooks_mine__ebook_id__unpublish_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_versions_api_v1_indie_ebooks_mine__ebook_id__versions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookVersionListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_version_api_v1_indie_ebooks_mine__ebook_id__versions__version_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-                version_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookVersionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revert_ebook_to_version_api_v1_indie_ebooks_mine__ebook_id__versions_revert_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookRevertRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookRevertResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_follow_status_api_v1_indie_authors__author_id__follow_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    follow_author_api_v1_indie_authors__author_id__follow_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unfollow_author_api_v1_indie_authors__author_id__follow_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_followed_authors_api_v1_indie_followed_authors_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorPublicWithStats"][];
-                };
-            };
-        };
-    };
-    get_rating_info_api_v1_indie_books__ebook_id__rate_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    rate_book_api_v1_indie_books__ebook_id__rate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookRatingRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookRatingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_reviews_api_v1_indie_books__ebook_id__reviews_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_marc_data_api_v1_indie_staff_ebooks__ebook_id__marc_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MARCDataResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ebook_marc_data_api_v1_indie_staff_ebooks__ebook_id__marc_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_author__MARCEnhancementRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MARCDataResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_single_marc_record_api_v1_indie_staff_ebooks__ebook_id__marc_export_get: {
-        parameters: {
-            query?: {
-                format?: string;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_batch_marc_records_api_v1_indie_staff_marc_export_batch_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MARCExportRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_pending_cataloging_api_v1_indie_staff_marc_pending_cataloging_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_personalized_recommendations_api_v1_indie_recommendations_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_top_rated_indie_books_api_v1_indie_top_rated_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                min_ratings?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_indie_books_by_genre_api_v1_indie_by_genre__genre__get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                sort_by?: string;
-            };
-            header?: never;
-            path: {
-                genre: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_similar_books_api_v1_indie_similar_to__ebook_id__get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookPublicResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_staff_review_queue_api_v1_indie_staff_review_queue_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffReviewQueueResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_auto_returned_queue_api_v1_indie_staff_auto_returned_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffReviewQueueResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    override_auto_return_api_v1_indie_staff_ebooks__ebook_id__override_return_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ebook_for_review_api_v1_indie_staff_ebooks__ebook_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_staff_review_api_v1_indie_staff_ebooks__ebook_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ebook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StaffReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_pending_author_verifications_api_v1_indie_staff_authors_pending_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorResponse"][];
-                };
-            };
-        };
-    };
-    verify_author_api_v1_indie_staff_authors__author_id__verify_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieAuthorVerificationRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieAuthorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_orders_api_v1_indie_vault_orders_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_order_api_v1_indie_vault_orders_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrderCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_order_detail_api_v1_indie_vault_orders__order_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                order_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_cards_api_v1_indie_vault_cards_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_card_detail_api_v1_indie_vault_cards__card_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_vault_ebook_api_v1_indie_vault_cards__card_id__download_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_approve_order_api_v1_indie_vault_test_orders__order_id__approve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                order_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderApproveResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_list_orders_api_v1_indie_vault_admin_orders_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                /** @description Filter by order status (pending, completed, failed) */
-                status?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_revenue_summary_api_v1_indie_vault_admin_revenue_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RevenueResponse"];
-                };
-            };
-        };
-    };
-    get_book_detail_api_v1_indie_public_book__slug__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_recommendations_api_v1_indie_public_book__slug__recommendations_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookCardResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_profile_api_v1_indie_public_author__slug__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie__discovery_search__AuthorProfileResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_books_api_v1_indie_public_author__slug__books_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookCardResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_discovery_page_api_v1_indie_public_discover_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscoveryPageResponse"];
-                };
-            };
-        };
-    };
-    get_genre_page_api_v1_indie_public_genre__genre__get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-                sort?: string;
-            };
-            header?: never;
-            path: {
-                genre: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenrePageResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_genres_api_v1_indie_public_genres_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
-                };
-            };
-        };
-    };
-    list_collections_api_v1_indie_public_collections_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
-                };
-            };
-        };
-    };
-    get_collection_api_v1_indie_public_collection__slug__get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie__discovery_collections__CollectionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_discovery_feed_api_v1_indie_public_feed_get: {
-        parameters: {
-            query?: {
-                /** @description Last seen book ID for pagination */
-                cursor?: number | null;
-                limit?: number;
-                genre?: string | null;
-                content_rating?: components["schemas"]["ContentRating"] | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookCardResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_rss_feed_api_v1_indie_public_feed_rss_get: {
-        parameters: {
-            query?: {
-                genre?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_atom_feed_api_v1_indie_public_feed_atom_get: {
-        parameters: {
-            query?: {
-                genre?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_embed_widget_api_v1_indie_public_embed_book__book_id__get: {
-        parameters: {
-            query?: {
-                theme?: string;
-            };
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_author_embed_widget_api_v1_indie_public_embed_author__author_id__get: {
-        parameters: {
-            query?: {
-                theme?: string;
-            };
-            header?: never;
-            path: {
-                author_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_sitemap_api_v1_indie_public_sitemap_xml_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    get_book_reviews_api_v1_indie_public_book__slug__reviews_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__indie__discovery_search__ReviewResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_indie_lists_api_v1_indie_reading_lists_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListResponse"][];
-                };
-            };
-        };
-    };
-    create_indie_list_api_v1_indie_reading_lists_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__indie_reading_list__ReadingListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    indie_discovery_root_api_v1_indie_discovery_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    indie_discovery_feed_alias_api_v1_indie_discovery_feed_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
     list_deadline_rules_api_v1_legal_deadlines_rules_get: {
         parameters: {
             query?: {
@@ -249444,7 +237945,7 @@ export interface operations {
     list_documents_api_v1_legal_documents_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["app__models__legal_compliance__DocumentStatus"] | null;
+                status?: components["schemas"]["LegalDocumentStatus"] | null;
                 category?: components["schemas"]["DocumentCategory"] | null;
                 document_type?: string | null;
                 search?: string | null;
@@ -251135,8 +239636,8 @@ export interface operations {
     list_alerts_api_v1_legal_reporting_alerts_get: {
         parameters: {
             query?: {
-                severity?: components["schemas"]["app__models__legal_compliance__AlertSeverity"] | null;
-                status?: components["schemas"]["AlertStatus-Input"] | null;
+                severity?: components["schemas"]["LegalAlertSeverity"] | null;
+                status?: components["schemas"]["AlertStatus"] | null;
                 alert_type?: string | null;
                 assigned_to_me?: boolean;
                 limit?: number;
@@ -251173,7 +239674,7 @@ export interface operations {
             query: {
                 title: string;
                 message: string;
-                severity: components["schemas"]["app__models__legal_compliance__AlertSeverity"];
+                severity: components["schemas"]["LegalAlertSeverity"];
                 alert_type: string;
                 document_id?: number | null;
                 requirement_id?: number | null;
@@ -251274,7 +239775,7 @@ export interface operations {
     list_regulatory_changes_api_v1_legal_reporting_regulatory_changes_get: {
         parameters: {
             query?: {
-                change_type?: components["schemas"]["ChangeType"] | null;
+                change_type?: components["schemas"]["LegalChangeType"] | null;
                 jurisdiction?: string | null;
                 impact_level?: string | null;
                 is_reviewed?: boolean | null;
@@ -251312,7 +239813,7 @@ export interface operations {
         parameters: {
             query: {
                 title: string;
-                change_type: components["schemas"]["ChangeType"];
+                change_type: components["schemas"]["LegalChangeType"];
                 description: string;
                 announcement_date: string;
                 jurisdiction?: string | null;
@@ -251942,7 +240443,7 @@ export interface operations {
                 /** @description Filter by alert type */
                 alert_type?: components["schemas"]["AlertType"] | null;
                 /** @description Filter by severity */
-                severity?: components["schemas"]["app__models__collection_alert__AlertSeverity"] | null;
+                severity?: components["schemas"]["CollectionAlertSeverity"] | null;
                 /** @description Filter by branch location */
                 location?: string | null;
                 /** @description Page number */
@@ -254007,7 +242508,7 @@ export interface operations {
     bulk_update_partner_status_api_v1_staff_outreach_partners_bulk_status_update_post: {
         parameters: {
             query: {
-                new_status: components["schemas"]["app__models__outreach__PartnerStatus"];
+                new_status: components["schemas"]["OutreachPartnerStatus"];
             };
             header?: never;
             path?: never;
@@ -254187,7 +242688,7 @@ export interface operations {
     export_partners_csv_api_v1_staff_outreach_export_partners_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["app__models__outreach__PartnerStatus"] | null;
+                status?: components["schemas"]["OutreachPartnerStatus"] | null;
                 partner_type?: string | null;
             };
             header?: never;
@@ -257859,6 +246360,39 @@ export interface operations {
             };
         };
     };
+    restore_course_api_v1_learning_courses__course_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_all_courses_admin_api_v1_learning_admin_courses_get: {
         parameters: {
             query?: never;
@@ -259751,6 +248285,193 @@ export interface operations {
             };
         };
     };
+    list_module_sessions_api_v1_learning_modules__module_id__sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSessionResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_session_api_v1_learning_modules__module_id__sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_session_api_v1_learning_sessions__session_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleSessionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_session_api_v1_learning_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rsvp_to_session_api_v1_learning_sessions__session_id__rsvp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RSVPCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRSVPResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_upcoming_sessions_api_v1_learning_sessions_upcoming_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSessionResponse"][];
+                };
+            };
+        };
+    };
     browse_public_reading_lists_api_v1_reading_lists_public_get: {
         parameters: {
             query?: {
@@ -260271,7 +248992,7 @@ export interface operations {
     get_my_reservations_api_v1_makerspace_my_reservations_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["ReservationStatus-Input"] | null;
+                status?: components["schemas"]["MakerspaceReservationStatus"] | null;
                 start_date?: string | null;
                 end_date?: string | null;
                 page?: number;
@@ -260725,7 +249446,7 @@ export interface operations {
     get_my_waitlist_entries_api_v1_makerspace_my_waitlist_get: {
         parameters: {
             query?: {
-                status?: components["schemas"]["WaitlistStatus-Input"] | null;
+                status?: components["schemas"]["MakerspaceWaitlistStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -261473,6 +250194,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LifecycleEventResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_batch_lifecycle_events_api_v1_lifecycle_events_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchLifecycleEventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchLifecycleEventResponse"];
                 };
             };
             /** @description Validation Error */
@@ -263021,7 +251775,7 @@ export interface operations {
         parameters: {
             query?: {
                 report_type?: string | null;
-                status?: components["schemas"]["app__models__usage_statistics__ReportStatus"] | null;
+                status?: components["schemas"]["ReportStatus"] | null;
                 limit?: number;
             };
             header?: never;
@@ -265099,175 +253853,6 @@ export interface operations {
             };
         };
     };
-    get_indie_ebook_review_responses_api_v1_review_responses_indie_ebook__borrow_id__get: {
-        parameters: {
-            query?: {
-                approved_only?: boolean;
-            };
-            header?: never;
-            path: {
-                borrow_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookReviewResponseResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_indie_ebook_review_response_api_v1_review_responses_indie_ebook__borrow_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                borrow_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookReviewResponseCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookReviewResponseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                response_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IndieEbookReviewResponseUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookReviewResponseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                response_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    approve_indie_ebook_review_response_api_v1_review_responses_indie_ebook_response__response_id__approve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                response_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewResponseApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IndieEbookReviewResponseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_health_stats_api_v1_link_health_stats_get: {
         parameters: {
             query?: never;
@@ -265856,7 +254441,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__FavoriteResponse"][];
+                    "application/json": components["schemas"]["FavoriteResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -265889,7 +254474,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__FavoriteResponse"];
+                    "application/json": components["schemas"]["FavoriteResponse"];
                 };
             };
             /** @description Validation Error */
@@ -265947,7 +254532,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__ReadingListResponse"][];
+                    "application/json": components["schemas"]["ReadingListResponse"][];
                 };
             };
         };
@@ -265961,7 +254546,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__favorites__ReadingListCreate"];
+                "application/json": components["schemas"]["ReadingListCreate"];
             };
         };
         responses: {
@@ -265971,7 +254556,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__ReadingListResponse"];
+                    "application/json": components["schemas"]["ReadingListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -266056,7 +254641,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__favorites__ReadingListUpdate"];
+                "application/json": components["schemas"]["ReadingListUpdate"];
             };
         };
         responses: {
@@ -266066,7 +254651,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__ReadingListResponse"];
+                    "application/json": components["schemas"]["ReadingListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -273179,7 +261764,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"][];
+                    "application/json": components["schemas"]["AuditLogResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -273214,7 +261799,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"];
+                    "application/json": components["schemas"]["AuditLogResponse"];
                 };
             };
             /** @description Validation Error */
@@ -276067,7 +264652,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__staff__ebook_curation__CollectionResponse"][];
+                    "application/json": components["schemas"]["CollectionResponse"][];
                 };
             };
         };
@@ -276091,7 +264676,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__staff__ebook_curation__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -276155,7 +264740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__staff__ebook_curation__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -277166,39 +265751,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cleanup_test_data_api_v1_test_cleanup_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CleanupRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CleanupResponse"];
                 };
             };
             /** @description Validation Error */
