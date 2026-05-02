@@ -1,7 +1,7 @@
 """add search_query_log and search_click_log tables + catalog FTS index
 
 Revision ID: search_analytics_001
-Revises: blog_views_001
+Revises: blog_ver_001
 Create Date: 2026-05-02
 
 Adds:
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "search_analytics_001"
-down_revision: Union[str, None] = "blog_views_001"
+down_revision: Union[str, None] = "blog_ver_001"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
