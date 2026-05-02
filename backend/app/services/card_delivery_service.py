@@ -150,7 +150,7 @@ async def process_card_delivery(
             result["message"] = "Card PDF generated. Ready to print at checkout."
             result["pdf_available"] = True
 
-            logger.info(f"Generated card PDF for {first_name} {last_name}")
+            logger.info("Generated card PDF for patron")
 
         elif delivery_method == CardDeliveryMethod.TEXT:
             # Send SMS

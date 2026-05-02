@@ -95,7 +95,7 @@ async def register(
     try:
         await send_verification_email(user.email, verification_token, user.first_name)
     except Exception as e:
-        logger.warning(f"Failed to send verification email to {user.email}: {e}")
+        logger.warning(f"Failed to send verification email for user_id={user.id}: {e}")
 
     # Send welcome email
     try:
@@ -114,7 +114,7 @@ async def register(
             db=db,
         )
     except Exception as e:
-        logger.warning(f"Failed to send welcome email to {user.email}: {e}")
+        logger.warning(f"Failed to send welcome email for user_id={user.id}: {e}")
 
     return user
 

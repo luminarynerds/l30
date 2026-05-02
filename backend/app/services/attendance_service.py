@@ -476,7 +476,7 @@ class AttendanceService:
                 ci.survey_status = SurveyStatus.SENT
                 ci.survey_sent_at = now
                 sent += 1
-                logger.info(f"Survey sent to {email} for session {session_id}")
+                logger.info(f"Survey sent for session {session_id}")
             else:
                 no_email += 1
 

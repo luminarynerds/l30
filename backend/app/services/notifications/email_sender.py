@@ -52,7 +52,7 @@ class EmailSenderService:
             from ..organization_features_service import OrganizationFeaturesService
             enabled = await OrganizationFeaturesService.is_feature_enabled(db, "email_notifications_enabled")
             if not enabled:
-                logger.info(f"Email notifications disabled - skipping {notification_type} to {recipient_email}")
+                logger.info(f"Email notifications disabled - skipping {notification_type}")
                 return None
 
         if scheduled_for is None:
@@ -78,7 +78,7 @@ class EmailSenderService:
                 html_content=html_body,
             )
             if not success:
-                logger.error(f"Failed to send {notification_type} to {recipient_email}")
+                logger.error(f"Failed to send {notification_type}")
             return None
 
     async def send_templated(
@@ -117,9 +117,9 @@ class EmailSenderService:
                 categories=categories,
             )
             if success:
-                logger.info(f"Sent {notification_type.value} to {recipient_email}")
+                logger.info(f"Sent {notification_type.value}")
             else:
-                logger.error(f"Failed to send {notification_type.value} to {recipient_email}")
+                logger.error(f"Failed to send {notification_type.value}")
             return success
 
     # =========================================================================
