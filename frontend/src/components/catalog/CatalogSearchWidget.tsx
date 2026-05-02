@@ -5,6 +5,7 @@ import { pgSearch, type PgSearchResponse } from '@/api/domains/catalog/pg-search
 import { getRandomLoadingMessageKey } from '@/constants/brandMessages'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/i18n'
+import DOMPurify from 'dompurify'
 
 // ==================== Types ====================
 
@@ -629,7 +630,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                         <h3
                           className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2"
                           title={item.title}
-                          dangerouslySetInnerHTML={{ __html: item.highlight_title }}
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.highlight_title) }}
                         />
                       ) : (
                         <h3
