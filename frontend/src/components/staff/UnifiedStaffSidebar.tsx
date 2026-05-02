@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Shield, LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
@@ -12,7 +12,7 @@ import {
   UserCog, Megaphone,
   ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
   FolderInput, RefreshCw, Newspaper, TrendingUp,
-  Search,
+  Search, Star,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -370,6 +370,31 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     [filteredCategories, searchQuery],
   )
 
+  const [favoritePaths, setFavoritePaths] = usePersistedState<string[]>(
+    'staff-sidebar-favorites',
+    [],
+  )
+
+  const toggleFavorite = useCallback((path: string) => {
+    setFavoritePaths((prev) => {
+      if (prev.includes(path)) return prev.filter((p) => p !== path)
+      if (prev.length >= 8) return prev
+      return [...prev, path]
+    })
+  }, [setFavoritePaths])
+
+  const favoriteItems = useMemo(() => {
+    if (favoritePaths.length === 0) return []
+    const allItems = filteredCategories.flatMap((cat) => {
+      if (cat.items) return cat.items
+      if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items)
+      return []
+    })
+    return favoritePaths
+      .map((path) => allItems.find((item) => item.path === path))
+      .filter(Boolean) as MenuItem[]
+  }, [favoritePaths, filteredCategories])
+
   // Collect all paths for precise active-route matching
   const allPaths = useMemo(
     () => filteredCategories.flatMap((c) => {
@@ -478,26 +503,43 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     return labels[effectiveRole] || 'Staff'
   }, [effectiveRole])
 
-  const renderItem = (item: MenuItem) => {
+  const renderItem = (item: MenuItem, showStar = false) => {
     const ItemIcon = item.icon
     const active = isActive(item.path)
+    const isFav = favoritePaths.includes(item.path)
     return (
-      <Link
-        key={item.path}
-        to={item.path}
-        onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
-        className={clsx(
-          'flex items-center rounded-xl text-sm font-medium transition-colors',
-          collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
-          active
-            ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
-            : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
+      <div key={item.path} className="flex items-center group">
+        <Link
+          to={item.path}
+          onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
+          className={clsx(
+            'flex-1 flex items-center rounded-xl text-sm font-medium transition-colors',
+            collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
+            active
+              ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
+              : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
+          )}
+          title={collapsed ? item.label : undefined}
+        >
+          <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+          {!collapsed && <span className="whitespace-normal">{item.label}</span>}
+        </Link>
+        {showStar && !collapsed && (
+          <button
+            onClick={() => toggleFavorite(item.path)}
+            className={clsx(
+              'p-1 rounded transition-colors flex-shrink-0',
+              isFav
+                ? 'text-lsc-orange'
+                : 'text-lsc-dark/20 dark:text-lsc-cream/20 opacity-0 group-hover:opacity-100',
+            )}
+            aria-label={isFav ? `Remove ${item.label} from favorites` : `Add ${item.label} to favorites`}
+            title={isFav ? 'Remove from favorites' : 'Add to favorites'}
+          >
+            <Star className={clsx('w-3.5 h-3.5', isFav && 'fill-current')} />
+          </button>
         )}
-        title={collapsed ? item.label : undefined}
-      >
-        <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-        {!collapsed && <span className="whitespace-normal">{item.label}</span>}
-      </Link>
+      </div>
     )
   }
 
@@ -553,6 +595,19 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 placeholder="Find a page..."
                 className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
+            </div>
+          </div>
+        )}
+        {!collapsed && searchResults === null && favoriteItems.length > 0 && (
+          <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-2 px-3 py-1.5">
+              <Star className="w-3.5 h-3.5 text-lsc-orange fill-current" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50">
+                Favorites
+              </span>
+            </div>
+            <div className="space-y-0.5">
+              {favoriteItems.map((item) => renderItem(item))}
             </div>
           </div>
         )}
@@ -633,7 +688,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 )}
               >
                 {/* Render flat items */}
-                {category.items?.map(renderItem)}
+                {category.items?.map((item) => renderItem(item, true))}
 
                 {/* Render sub-groups */}
                 {category.subGroups?.map((sg) => {
@@ -664,7 +719,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                           sgCollapsed ? 'max-h-0 opacity-0' : 'max-h-[800px] opacity-100',
                         )}
                       >
-                        {sg.items.map(renderItem)}
+                        {sg.items.map((item) => renderItem(item, true))}
                       </div>
                     </div>
                   )
