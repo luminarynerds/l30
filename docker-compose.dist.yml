@@ -5,7 +5,7 @@ name: l30
 
 services:
   init:
-    image: l30/init:latest
+    image: ghcr.io/luminarynerds/l30-init:latest
     volumes:
       - secrets:/secrets
     restart: "no"
@@ -72,7 +72,7 @@ services:
           cpus: "0.5"
 
   backend:
-    image: l30/backend:latest
+    image: ghcr.io/luminarynerds/l30-backend:latest
     volumes:
       - secrets:/secrets:ro
       - media:/app/media
@@ -107,7 +107,7 @@ services:
           cpus: "2.0"
 
   frontend:
-    image: l30/frontend:latest
+    image: ghcr.io/luminarynerds/l30-frontend:latest
     depends_on:
       backend:
         condition: service_healthy
@@ -131,7 +131,7 @@ services:
           cpus: "0.5"
 
   proxy:
-    image: l30/proxy:latest
+    image: ghcr.io/luminarynerds/l30-proxy:latest
     ports:
       - "80:80"
       - "443:443"
