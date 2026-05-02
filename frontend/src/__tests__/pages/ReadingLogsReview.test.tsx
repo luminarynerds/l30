@@ -39,13 +39,6 @@ vi.mock("../../contexts/AuthContext", () => ({
   })),
 }))
 
-// Mock StaffSidebar component
-vi.mock("../../pages/StaffDashboardPage", () => ({
-  StaffSidebar: ({ activeTab }: { activeTab: string }) => (
-    <div data-testid="staff-sidebar">Sidebar: {activeTab}</div>
-  ),
-}))
-
 // Mock reading log data
 const mockLogs = [
   {

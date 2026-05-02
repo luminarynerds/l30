@@ -23,10 +23,6 @@ vi.mock('../../contexts/AuthContext', () => ({
   }),
 }))
 
-vi.mock('../../pages/StaffDashboardPage', () => ({
-  StaffSidebar: () => <div data-testid="staff-sidebar" />,
-}))
-
 vi.mock('../../components/staff/BulkOperationsPanel', () => ({
   default: () => null,
   useBulkSelection: () => ({
