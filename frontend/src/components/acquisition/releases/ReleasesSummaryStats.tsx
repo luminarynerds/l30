@@ -1,0 +1,45 @@
+import { BookOpen, Calendar, Clock, TrendingUp } from "lucide-react"
+
+interface Props {
+  total: number
+  thisWeek: number
+  thisMonth: number
+  highDemand: number
+  newOnly: number
+}
+
+export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highDemand, newOnly }: Props) {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <BookOpen aria-hidden="true" className="w-4 h-4" />
+          Total Upcoming
+        </div>
+        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{total}</p>
+      </div>
+      <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
+          <Clock aria-hidden="true" className="w-4 h-4" />
+          This Week
+        </div>
+        <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">{thisWeek}</p>
+      </div>
+      <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+          <Calendar aria-hidden="true" className="w-4 h-4" />
+          This Month
+        </div>
+        <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{thisMonth}</p>
+      </div>
+      <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm text-lsc-orange">
+          <TrendingUp aria-hidden="true" className="w-4 h-4" />
+          High Demand
+        </div>
+        <p className="text-2xl font-bold text-lsc-orange mt-1">{highDemand}</p>
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{newOnly} not in library</p>
+      </div>
+    </div>
+  )
+}
