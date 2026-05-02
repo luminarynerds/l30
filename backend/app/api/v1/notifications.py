@@ -218,6 +218,8 @@ async def _fetch_panic_alert_notifications(
     user_id: int,
     db: AsyncSession,
     unread_only: bool = False,
+    limit: int = 100,
+    offset: int = 0,
 ) -> list[Notification]:
     """Fetch panic-alert in-app notifications for the user."""
     conditions = [
@@ -231,8 +233,28 @@ async def _fetch_panic_alert_notifications(
         select(Notification)
         .where(and_(*conditions))
         .order_by(Notification.created_at.desc())
+        .limit(limit)
+        .offset(offset)
     )
     return list(result.scalars().all())
+
+
+async def _count_panic_alerts(
+    user_id: int,
+    db: AsyncSession,
+    unread_only: bool = False,
+) -> int:
+    """Count panic-alert notifications for the user."""
+    conditions = [
+        Notification.user_id == user_id,
+        Notification.notification_type == NotificationType.PANIC_ALERT,
+    ]
+    if unread_only:
+        conditions.append(Notification.read_at.is_(None))
+    result = await db.execute(
+        select(func.count(Notification.id)).where(and_(*conditions))
+    )
+    return result.scalar() or 0
 
 
 def _parse_panic_alert_id(notification_id: str) -> Optional[int]:
@@ -261,44 +283,61 @@ async def get_live_notifications(
     hold available, due date reminders, overdue notices, and fines.
     Also includes high-priority panic alerts dispatched to staff.
     """
-    # Patron notifications (existing path)
+    # Panic-alert-only filter: simple paginated query
+    if category == "panic_alert":
+        panic_total = await _count_panic_alerts(
+            user_id=current_user.id, db=db, unread_only=unread_only
+        )
+        panic_alerts = await _fetch_panic_alert_notifications(
+            user_id=current_user.id, db=db, unread_only=unread_only,
+            limit=limit, offset=offset,
+        )
+        return {
+            "items": [_serialize_panic_alert(n) for n in panic_alerts],
+            "total": panic_total,
+            "limit": limit,
+            "offset": offset,
+            "has_more": (offset + limit) < panic_total,
+        }
+
+    # Mixed feed: get totals from both sources, then fetch only what the
+    # current page needs so pagination works correctly across the merge.
+    panic_total = await _count_panic_alerts(
+        user_id=current_user.id, db=db, unread_only=unread_only,
+    ) if category is None else 0
+
     patron_items: list[dict] = []
     patron_total = 0
-    # Panic alerts are not a PatronNotificationCategory, so when a specific
-    # category is requested we only hit the patron-notification path.
     if category != "panic_alert":
+        patron_offset = max(0, offset - panic_total)
         notifications, patron_total = await patron_notification_service.get_notifications(
             patron_id=current_user.id,
             db=db,
             unread_only=unread_only,
             category=category,
             limit=limit,
-            offset=offset,
+            offset=patron_offset,
         )
         patron_items = [_serialize_notification(n) for n in notifications]
 
-    # Panic alert notifications (only when no category filter, or panic_alert)
-    panic_items: list[dict] = []
-    if category in (None, "panic_alert"):
-        panic_alerts = await _fetch_panic_alert_notifications(
-            user_id=current_user.id, db=db, unread_only=unread_only
-        )
-        panic_items = [_serialize_panic_alert(n) for n in panic_alerts]
+    total = patron_total + panic_total
 
-    # Merge: surface unread panic alerts at the top so emergencies are
-    # impossible to miss; otherwise sort by created_at desc.
-    if category == "panic_alert":
-        merged = panic_items
-        total = len(panic_items)
-    else:
-        unread_panic = [p for p in panic_items if not p["is_read"]]
-        rest = [p for p in panic_items if p["is_read"]] + patron_items
-        rest.sort(key=lambda x: x.get("created_at") or "", reverse=True)
-        merged = unread_panic + rest
-        total = patron_total + len(panic_items)
+    # Panic alerts come first in the feed. If offset falls within the panic
+    # range, fetch the slice we need; otherwise skip them entirely.
+    panic_items: list[dict] = []
+    if panic_total > 0 and offset < panic_total:
+        panic_slice = await _fetch_panic_alert_notifications(
+            user_id=current_user.id, db=db, unread_only=unread_only,
+            limit=min(limit, panic_total - offset), offset=offset,
+        )
+        panic_items = [_serialize_panic_alert(n) for n in panic_slice]
+
+    # Fill remaining page slots with patron items
+    remaining = limit - len(panic_items)
+    merged = panic_items + patron_items[:remaining]
 
     return {
-        "items": merged[: limit],
+        "items": merged,
         "total": total,
         "limit": limit,
         "offset": offset,
