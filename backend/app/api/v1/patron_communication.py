@@ -213,10 +213,7 @@ class MessageTemplateResponse(BaseModel):
     id: str
     name: str
     subject: str
-    body: str
-
-
-# =============================================================================
+    body: str# =============================================================================
 # Message Templates
 # =============================================================================
 
@@ -298,6 +295,60 @@ Thank you,
 """ + _LIBRARY_NAME,
     },
 }
+
+
+# =============================================================================
+# Message Templates
+# =============================================================================
+
+
+class MessageTemplateResponse(BaseModel):
+    id: str
+    name: str
+    subject: str
+    body: str
+
+
+@router.get("/messages/templates", response_model=List[MessageTemplateResponse])
+async def get_message_templates(
+    current_user: User = Depends(require_staff),
+):
+    """Return predefined message templates for staff to use when messaging patrons."""
+    return [
+        {
+            "id": "overdue_notice",
+            "name": "Overdue Notice",
+            "subject": "Overdue Item Reminder",
+            "body": "This is a friendly reminder that you have one or more items past their due date. Please return them at your earliest convenience to avoid additional fees.",
+        },
+        {
+            "id": "hold_ready",
+            "name": "Hold Ready for Pickup",
+            "subject": "Your Hold is Ready",
+            "body": "Great news! An item you placed on hold is now available for pickup. Please visit the circulation desk within 7 days to collect your item.",
+        },
+        {
+            "id": "fine_reminder",
+            "name": "Fine Reminder",
+            "subject": "Outstanding Balance Reminder",
+            "body": "Our records indicate you have an outstanding balance on your library account. Please visit the circulation desk or pay online to resolve your balance.",
+        },
+        {
+            "id": "account_blocked",
+            "name": "Account Blocked Notice",
+            "subject": "Library Account Status Update",
+            "body": "Your library account has been temporarily restricted. Please contact the circulation desk to resolve this issue and restore full access to library services.",
+        },
+        {
+            "id": "welcome_new_patron",
+            "name": "Welcome New Patron",
+            "subject": "Welcome to the Library!",
+            "body": "Welcome to our library! We are excited to have you as a member. Your library card gives you access to our full collection, events, and digital resources. Visit us anytime!",
+        },
+    ]
+
+
+
 
 
 # =============================================================================
@@ -966,3 +1017,5 @@ async def send_patron_message(
         delivered=message.delivered,
         delivery_error=message.delivery_error,
     )
+
+
