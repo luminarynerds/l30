@@ -4,7 +4,6 @@ import { getSuccessMetrics } from '@/api/program-planning-api'
 import { BarChart3, Download, LayoutGrid, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
-import { AdminShell } from '@/components/shells/AdminShell'
 import { PROGRAM_TYPES } from '../constants'
 
 function SuccessMetricsTab() {
@@ -144,8 +143,7 @@ function SuccessMetricsTab() {
   }
 
   return (
-
-    <AdminShell title="Program Planning">    <div>
+    <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Success Metrics Comparison
@@ -294,7 +292,6 @@ function SuccessMetricsTab() {
         </div>
       )}
     </div>
-  </AdminShell>
   )
 }
 
