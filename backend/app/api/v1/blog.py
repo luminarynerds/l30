@@ -55,7 +55,7 @@ async def list_posts(
         select(BlogPost).where(
             BlogPost.status == BlogPostStatus.scheduled,
             BlogPost.scheduled_at <= now,
-        )
+        ).with_for_update(skip_locked=True)
     )
     for post in scheduled_result.scalars().all():
         post.status = BlogPostStatus.published
@@ -139,6 +139,28 @@ async def get_series(series_name: str, db: AsyncSession = Depends(get_db)):
     return [_post_to_list_item(p) for p in posts]
 
 
+@router.get("/sitemap.xml")
+async def get_sitemap(db: AsyncSession = Depends(get_db)):
+    site_url = get_settings().frontend_url.rstrip("/")
+    query = select(BlogPost).where(BlogPost.status == BlogPostStatus.published).order_by(BlogPost.published_at.desc())
+    result = await db.execute(query)
+    posts = result.scalars().all()
+    urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    url = SubElement(urlset, "url")
+    SubElement(url, "loc").text = f"{site_url}/blog"
+    SubElement(url, "changefreq").text = "daily"
+    SubElement(url, "priority").text = "0.8"
+    for post in posts:
+        url = SubElement(urlset, "url")
+        SubElement(url, "loc").text = f"{site_url}/blog/{post.slug}"
+        if post.updated_at or post.published_at:
+            SubElement(url, "lastmod").text = (post.updated_at or post.published_at).strftime("%Y-%m-%d")
+        SubElement(url, "changefreq").text = "monthly"
+        SubElement(url, "priority").text = "0.6"
+    xml_bytes = tostring(urlset, encoding="unicode", xml_declaration=True)
+    return Response(content=xml_bytes, media_type="application/xml")
+
+
 @router.get("/feed")
 async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
     """Atom XML feed of 20 most recent published posts."""
@@ -150,7 +172,7 @@ async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
         select(BlogPost).where(
             BlogPost.status == BlogPostStatus.scheduled,
             BlogPost.scheduled_at <= now,
-        )
+        ).with_for_update(skip_locked=True)
     )
     for post in scheduled_result.scalars().all():
         post.status = BlogPostStatus.published
@@ -355,6 +377,16 @@ async def get_admin_post(
 # ============================================================================
 
 
+@router.get("/posts/preview/{slug}", response_model=BlogPostResponse)
+async def preview_post(slug: str, db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.slug == slug)
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return _post_to_response(post)
+
+
 @router.get("/posts/{slug}", response_model=BlogPostResponse)
 async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_db)):
     """Get a single published post by slug."""
@@ -458,6 +490,7 @@ async def create_post(
         slug=slug,
         body=post_in.body,
         tldr=post_in.tldr,
+        featured_image=post_in.featured_image,
         author_name=post_in.author_name,
         author_role=post_in.author_role,
         status=BlogPostStatus(post_in.status),
@@ -704,6 +737,56 @@ async def restore_version(
     return _post_to_response(post)
 
 
+@router.get("/media")
+async def list_media(current_user=Depends(require_staff)):
+    import os as _os
+    upload_dir = "/app/uploads/blog"
+    if not _os.path.exists(upload_dir):
+        return []
+    files = []
+    for f in sorted(_os.listdir(upload_dir), key=lambda x: _os.path.getmtime(_os.path.join(upload_dir, x)), reverse=True):
+        filepath = _os.path.join(upload_dir, f)
+        if _os.path.isfile(filepath):
+            stat = _os.stat(filepath)
+            files.append({"filename": f, "url": f"/uploads/blog/{f}", "size": stat.st_size, "uploaded_at": stat.st_mtime})
+    return files
+
+
+@router.delete("/media/{filename}")
+async def delete_media(filename: str, current_user=Depends(require_staff)):
+    import os as _os
+    filepath = _os.path.join("/app/uploads/blog", filename)
+    if not _os.path.isfile(filepath):
+        raise HTTPException(404, "File not found")
+    _os.remove(filepath)
+    return {"message": "Deleted"}
+
+
+@router.post("/posts/bulk/publish")
+async def bulk_publish(post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+    for pid in post_ids:
+        result = await db.execute(select(BlogPost).where(BlogPost.id == pid))
+        post = result.scalar_one_or_none()
+        if post and post.status != BlogPostStatus.published:
+            post.status = BlogPostStatus.published
+            if not post.published_at:
+                post.published_at = datetime.now(timezone.utc)
+    await db.commit()
+    return {"published": len(post_ids)}
+
+
+@router.post("/posts/bulk/delete")
+async def bulk_delete(post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+    for pid in post_ids:
+        result = await db.execute(select(BlogPost).where(BlogPost.id == pid))
+        post = result.scalar_one_or_none()
+        if post:
+            await db.delete(post)
+    await db.commit()
+    await _cleanup_orphan_tags(db)
+    return {"deleted": len(post_ids)}
+
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -749,6 +832,7 @@ def _post_to_response(post: BlogPost) -> BlogPostResponse:
         slug=post.slug,
         body=post.body,
         tldr=post.tldr,
+        featured_image=post.featured_image,
         author_name=post.author_name,
         author_role=post.author_role,
         status=post.status.value,
@@ -770,6 +854,7 @@ def _post_to_list_item(post: BlogPost) -> BlogPostListItem:
         title=post.title,
         slug=post.slug,
         tldr=post.tldr,
+        featured_image=post.featured_image,
         author_name=post.author_name,
         author_role=post.author_role,
         status=post.status.value,

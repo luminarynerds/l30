@@ -16,47 +16,59 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
     : null
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors">
-      <Link to={`/blog/${post.slug}`} className="block space-y-3">
-        <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
-          {post.title}
-        </h3>
-
-        {post.tldr && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
-            {post.tldr}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-          <span className="flex items-center gap-1">
-            <User className="w-3.5 h-3.5" aria-hidden="true" />
-            {post.author_name}
-          </span>
-          {publishedDate && (
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-              {publishedDate}
-            </span>
-          )}
-          <span className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-            {post.read_time_minutes} min read
-          </span>
-        </div>
-
-        {post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {post.tags.map((tag) => (
-              <span
-                key={tag.id}
-                className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
-              >
-                {tag.name}
-              </span>
-            ))}
+    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-orange/40 transition-colors">
+      <Link to={`/blog/${post.slug}`} className="block">
+        {post.featured_image && (
+          <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
+            <img
+              src={post.featured_image}
+              alt=""
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
           </div>
         )}
+        <div className="p-5 space-y-3">
+          <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+            {post.title}
+          </h3>
+
+          {post.tldr && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+              {post.tldr}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="flex items-center gap-1">
+              <User className="w-3.5 h-3.5" aria-hidden="true" />
+              {post.author_name}
+            </span>
+            {publishedDate && (
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                {publishedDate}
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              {post.read_time_minutes} min read
+            </span>
+          </div>
+
+          {post.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {post.tags.map((tag) => (
+                <span
+                  key={tag.id}
+                  className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </Link>
     </article>
   )
