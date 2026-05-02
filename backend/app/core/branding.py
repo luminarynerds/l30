@@ -88,7 +88,7 @@ class BrandingSettings(BaseSettings):
 
     # URLs and identifiers
     PRODUCT_URL: str = "https://library2030.org"
-    SUPPORT_EMAIL: str = "hello@library2030.org"
+    SUPPORT_EMAIL: str = "hello@l30.org"
     DOCS_URL: str = "https://library2030.org/docs"
 
     # API metadata
