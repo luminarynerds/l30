@@ -1,0 +1,305 @@
+import { useEffect, useState } from "react"
+import { useParams, Link } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
+import { ArrowLeft, Calendar, Clock, User, ChevronLeft, ChevronRight, Share2, Copy, Link2, Mail, Check } from "lucide-react"
+import DOMPurify from "dompurify"
+import { getBlogPost, getBlogSeries } from "@/services/blog-api"
+import RelatedPosts from "@/components/RelatedPosts"
+import { usePageMeta } from "@/hooks/usePageMeta"
+
+function ShareBar({ title }: { title: string }): React.ReactElement {
+  const [copied, setCopied] = useState(false)
+  const url = window.location.href
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  const openShare = (shareUrl: string) => {
+    window.open(shareUrl, "_blank", "noopener,noreferrer,width=600,height=400")
+  }
+
+  const btnClass =
+    "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 hover:text-lsc-orange transition-colors"
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1">
+        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+        Share
+      </span>
+      <button onClick={copyLink} className={btnClass} type="button">
+        {copied ? (
+          <>
+            <Check className="w-3.5 h-3.5 text-green-600" aria-hidden="true" />
+            Copied!
+          </>
+        ) : (
+          <>
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+            Copy link
+          </>
+        )}
+      </button>
+      <button
+        onClick={() =>
+          openShare(
+            `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+          )
+        }
+        className={btnClass}
+        type="button"
+      >
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+        X
+      </button>
+      <button
+        onClick={() =>
+          openShare(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+          )
+        }
+        className={btnClass}
+        type="button"
+      >
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+        </svg>
+        Facebook
+      </button>
+      <button
+        onClick={() =>
+          openShare(
+            `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`
+          )
+        }
+        className={btnClass}
+        type="button"
+      >
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </svg>
+        LinkedIn
+      </button>
+      <a
+        href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}
+        className={btnClass}
+      >
+        <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+        Email
+      </a>
+    </div>
+  )
+}
+
+export default function BlogDetailPage(): React.ReactElement {
+  const { slug } = useParams<{ slug: string }>()
+
+  const { data: post, isLoading, error } = useQuery({
+    queryKey: ["blog", "post", slug],
+    queryFn: () => getBlogPost(slug!),
+    enabled: !!slug,
+  })
+
+  const { data: seriesPosts } = useQuery({
+    queryKey: ["blog", "series", post?.series_name],
+    queryFn: () => getBlogSeries(post!.series_name!),
+    enabled: !!post?.series_name,
+  })
+
+  usePageMeta({
+    title: post ? `${post.title}` : "Blog Post",
+    description: post?.tldr || "Read this post on the L/30 Community Library blog.",
+    canonicalPath: slug ? `/blog/${slug}` : "/blog",
+    ogType: "article",
+  })
+
+  // RSS feed auto-discovery
+  useEffect(() => {
+    const link = document.createElement("link")
+    link.rel = "alternate"
+    link.type = "application/atom+xml"
+    link.title = "L30 Library Blog"
+    link.href = "/api/v1/blog/feed"
+    document.head.appendChild(link)
+    return () => {
+      document.head.removeChild(link)
+    }
+  }, [])
+
+  if (isLoading) {
+    return (
+      <div className="max-w-3xl mx-auto animate-pulse space-y-4">
+        <div className="h-8 bg-lsc-cream dark:bg-earth-800 rounded w-3/4" />
+        <div className="h-4 bg-lsc-cream dark:bg-earth-800 rounded w-1/2" />
+        <div className="h-64 bg-lsc-cream dark:bg-earth-800 rounded" />
+      </div>
+    )
+  }
+
+  if (error || !post) {
+    return (
+      <div className="max-w-3xl mx-auto text-center py-12">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Post not found.</p>
+        <Link to="/blog" className="text-lsc-orange hover:underline mt-2 inline-block">
+          Back to blog
+        </Link>
+      </div>
+    )
+  }
+
+  const publishedDate = post.published_at
+    ? new Date(post.published_at).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null
+
+  const currentIndex = seriesPosts?.findIndex((p) => p.slug === post.slug) ?? -1
+  const prevPost = currentIndex > 0 ? seriesPosts?.[currentIndex - 1] : null
+  const nextPost = currentIndex >= 0 && seriesPosts ? seriesPosts[currentIndex + 1] : null
+
+  const sanitizedBody = DOMPurify.sanitize(post.body)
+
+  return (
+    <article className="max-w-3xl mx-auto space-y-8">
+      {/* Back link */}
+      <Link
+        to="/blog"
+        className="inline-flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+        Back to blog
+      </Link>
+
+      {/* Header */}
+      <header className="space-y-4">
+        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+          {post.title}
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="flex items-center gap-1.5">
+            <User className="w-4 h-4" aria-hidden="true" />
+            {post.author_name}
+            {post.author_role && `, ${post.author_role}`}
+          </span>
+          {publishedDate && (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4" aria-hidden="true" />
+              <time dateTime={post.published_at!}>{publishedDate}</time>
+            </span>
+          )}
+          <span className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4" aria-hidden="true" />
+            {post.read_time_minutes} min read
+          </span>
+        </div>
+
+        {/* Tags */}
+        {post.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <Link
+                key={tag.id}
+                to={`/blog?tag=${tag.slug}`}
+                className="px-2.5 py-1 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10 transition-colors"
+              >
+                {tag.name}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Series indicator */}
+        {post.series_name && (
+          <div className="px-4 py-3 bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-sm">
+            Part of the series: <strong>{post.series_name}</strong>
+            {post.series_order != null && ` (Part ${post.series_order})`}
+          </div>
+        )}
+      </header>
+
+      {/* Share buttons */}
+      <ShareBar title={post.title} />
+
+      {/* TL;DR */}
+      {post.tldr && (
+        <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-orange">
+          <p className="text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-1">
+            Quick version
+          </p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{post.tldr}</p>
+        </aside>
+      )}
+
+      {/* Body */}
+      <div
+        className="prose prose-lg dark:prose-invert max-w-none
+          prose-headings:font-serif prose-headings:text-lsc-dark dark:prose-headings:text-lsc-cream
+          prose-p:text-lsc-dark/80 dark:prose-p:text-lsc-cream/80
+          prose-a:text-lsc-orange hover:prose-a:underline
+          prose-blockquote:border-lsc-orange prose-blockquote:text-lsc-dark/70 dark:prose-blockquote:text-lsc-cream/70
+          prose-code:bg-lsc-cream dark:prose-code:bg-earth-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded"
+        dangerouslySetInnerHTML={{ __html: sanitizedBody }}
+      />
+
+      {/* Series navigation */}
+      {(prevPost || nextPost) && (
+        <nav className="flex items-stretch gap-4 pt-6 border-t border-lsc-border dark:border-earth-700" aria-label="Series navigation">
+          {prevPost ? (
+            <Link
+              to={`/blog/${prevPost.slug}`}
+              className="flex-1 flex items-center gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5 shrink-0 text-lsc-dark/40" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Previous in series</p>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{prevPost.title}</p>
+              </div>
+            </Link>
+          ) : (
+            <div className="flex-1" />
+          )}
+          {nextPost ? (
+            <Link
+              to={`/blog/${nextPost.slug}`}
+              className="flex-1 flex items-center justify-end gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors text-right"
+            >
+              <div className="min-w-0">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Next in series</p>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{nextPost.title}</p>
+              </div>
+              <ChevronRight className="w-5 h-5 shrink-0 text-lsc-dark/40" aria-hidden="true" />
+            </Link>
+          ) : (
+            <div className="flex-1" />
+          )}
+        </nav>
+      )}
+
+
+      {/* Author bio */}
+      <div className="flex items-start gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700">
+        <div className="w-14 h-14 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
+          <User className="w-7 h-7 text-lsc-orange" />
+        </div>
+        <div>
+          <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
+          {post.author_role && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{post.author_role}</p>}
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+            Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
+          </p>
+        </div>
+      </div>
+
+      {/* Related posts */}
+      <RelatedPosts slug={post.slug} />
+    </article>
+  )
+}

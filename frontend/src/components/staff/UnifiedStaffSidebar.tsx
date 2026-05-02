@@ -722,6 +722,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 )}
               </button>
               <div
+                {...(!isExpanded && { inert: "" })}
                 className={clsx(
                   'ml-2 mt-1 space-y-0.5 overflow-hidden motion-safe:transition-all motion-safe:duration-200',
                   isExpanded ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0',
@@ -754,6 +755,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                         )}
                       </button>
                       <div
+                        {...(sgCollapsed && { inert: "" })}
                         className={clsx(
                           'space-y-0.5 overflow-hidden motion-safe:transition-all motion-safe:duration-200',
                           sgCollapsed ? 'max-h-0 opacity-0' : 'max-h-[800px] opacity-100',

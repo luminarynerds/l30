@@ -90,7 +90,7 @@ async def trending_queries(
             """
             SELECT normalized_query AS q,
                    COUNT(*) AS n,
-                   AVG(result_count)::int AS avg_results
+                   AVG(result_count) AS avg_results
             FROM search_query_log
             WHERE created_at >= :since
               AND result_count > 0
