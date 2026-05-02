@@ -10,6 +10,7 @@ import { I18nProvider } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
+import DemoModeDetector from './components/setup/DemoModeDetector'
 import { AccessibilityOverlay } from './features/accessibility/components/AccessibilityOverlay'
 
 const queryClient = new QueryClient({
@@ -49,6 +50,7 @@ export default function App(): React.ReactElement {
                 <UnifiedAccessibilityProvider enableLegacyMigration={true}>
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
+                      <DemoModeDetector />
                       <AppRoutes />
                       <AccessibilityOverlay />
                     </AdvancedSearchProvider>

@@ -81,6 +81,9 @@ if _trusted and _trusted != ["*"]:
 # Proxy headers: trust X-Forwarded-Proto so redirects use https
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 
+from .core.first_boot import FirstBootMiddleware
+app.add_middleware(FirstBootMiddleware)
+
 # =====================================================================
 # Router registration — delegated to registry.py (single source of truth)
 # =====================================================================
