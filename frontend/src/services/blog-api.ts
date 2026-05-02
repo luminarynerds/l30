@@ -102,7 +102,21 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || `Request failed: ${res.status}`)
+    let message: string
+    if (Array.isArray(err.detail)) {
+      message = err.detail
+        .map((e: { msg?: string; loc?: (string | number)[] }) => {
+          const field = Array.isArray(e.loc) ? e.loc.slice(1).join(".") : ""
+          return field ? `${field}: ${e.msg ?? ""}` : (e.msg ?? "")
+        })
+        .filter(Boolean)
+        .join("; ")
+    } else if (typeof err.detail === "string") {
+      message = err.detail
+    } else {
+      message = `Request failed: ${res.status}`
+    }
+    throw new Error(message || `Request failed: ${res.status}`)
   }
   if (res.status === 204) return undefined as T
   return res.json()

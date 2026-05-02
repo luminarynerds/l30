@@ -479,11 +479,18 @@ async def create_post(
     current_user=Depends(require_staff),
 ):
     """Create a new blog post (staff only)."""
-    slug = post_in.slug or slugify(post_in.title)
-
-    existing = await db.execute(select(BlogPost).where(BlogPost.slug == slug))
-    if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Slug already exists")
+    user_provided_slug = bool((post_in.slug or "").strip())
+    base_slug = (post_in.slug or "").strip() or slugify(post_in.title) or "post"
+    slug = base_slug
+    suffix = 2
+    while True:
+        existing = await db.execute(select(BlogPost).where(BlogPost.slug == slug))
+        if not existing.scalar_one_or_none():
+            break
+        if user_provided_slug:
+            raise HTTPException(status_code=400, detail="Slug already exists")
+        slug = f"{base_slug}-{suffix}"
+        suffix += 1
 
     post = BlogPost(
         title=post_in.title,
