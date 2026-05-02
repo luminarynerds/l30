@@ -16,16 +16,22 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const isInitialMount = useRef(true)
 
   useEffect(() => {
     const greeting = agent.greeting_message ||
       `Hi! I'm ${agent.name}, ${agent.role}. ${agent.bio} How can I help you today?`
     setMessages([{ role: 'agent', content: greeting, timestamp: new Date() }])
     setSessionId(undefined)
+    isInitialMount.current = true
   }, [agent.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [messages, isLoading])
 
   const sendMessage = async (text: string) => {
