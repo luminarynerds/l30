@@ -67,6 +67,14 @@ const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
 const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
+const FairSchedulingDashboardPage = lazy(() => import("../pages/FairSchedulingDashboardPage"))
+const FairSchedulingGeneratePage = lazy(() => import("../pages/FairSchedulingGeneratePage"))
+const FairSchedulingExplanationsPage = lazy(() => import("../pages/FairSchedulingExplanationsPage"))
+const FairSchedulingCallOutsPage = lazy(() => import("../pages/FairSchedulingCallOutsPage"))
+const FairSchedulingFatiguePage = lazy(() => import("../pages/FairSchedulingFatiguePage"))
+const FairSchedulingPayrollPage = lazy(() => import("../pages/FairSchedulingPayrollPage"))
+const FairSchedulingProfilesPage = lazy(() => import("../pages/FairSchedulingProfilesPage"))
+const FairSchedulingPreferencesPage = lazy(() => import("../pages/FairSchedulingPreferencesPage"))
 const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
 const EndOfDayPage = lazyWithRetry(() => import('../pages/EndOfDayPage'), 'staff-end-of-day')
 const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
@@ -242,6 +250,14 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="audit-reversal" element={<Auth><StaffAuditReversalPage /></Auth>} />
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingDashboardPage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/generate" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingGeneratePage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/explanations" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingExplanationsPage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/call-outs" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingCallOutsPage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/fatigue" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingFatiguePage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/payroll" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingPayrollPage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/profiles" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingProfilesPage /></Auth></RequireFeature>} />
+      <Route path="fair-scheduling/preferences" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingPreferencesPage /></Auth></RequireFeature>} />
       <Route path="focus-time" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffFocusTimePage /></Auth></RequireFeature>} />
       <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><StaffComputersPage /></Auth></RequireFeature>} />
       <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
