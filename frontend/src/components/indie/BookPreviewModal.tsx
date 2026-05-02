@@ -6,6 +6,7 @@ import { BookOpen, Loader2, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useEffect } from 'react'
 import { getEbookPreview } from '@/api/indie-catalog-api'
+import DOMPurify from 'dompurify'
 
 interface BookPreviewModalProps {
   ebookId: number
@@ -89,7 +90,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
             {data && (
               <div
                 className="prose dark:prose-invert prose-sm max-w-none text-lsc-dark/90 dark:text-lsc-cream/90 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: data.preview_html }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.preview_html) }}
               />
             )}
           </div>

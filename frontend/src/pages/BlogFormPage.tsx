@@ -498,7 +498,7 @@ export default function BlogFormPage(): React.ReactElement {
                   <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/40 uppercase tracking-wide">Content</span>
                   <div
                     className="mt-1 prose prose-sm dark:prose-invert max-w-none p-4 rounded-xl bg-lsc-cream/30 dark:bg-earth-900/50 border border-lsc-border dark:border-earth-700"
-                    dangerouslySetInnerHTML={{ __html: selectedVersion.body }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedVersion.body) }}
                   />
                 </div>
               </div>
