@@ -482,6 +482,28 @@ async def get_catalog_item_by_barcode(
             raise HTTPException(status_code=404, detail="Item not found with that barcode")
 
     response_data = CatalogItemResponse.model_validate(item)
+
+    # Calculate real availability from copies/checkouts instead of stale status field
+    total_copies_q = (
+        select(func.count(ItemCopy.id))
+        .where(ItemCopy.catalog_item_id == item_id)
+    )
+    active_checkouts_q = (
+        select(func.count(Checkout.id))
+        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+        .where(ItemCopy.catalog_item_id == item_id)
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+    )
+    total_copies = (await db.execute(total_copies_q)).scalar() or 0
+    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
+
+    if total_copies > 0:
+        available = total_copies - on_loan
+        if available > 0:
+            response_data.status = ItemStatus.available
+        else:
+            response_data.status = ItemStatus.checked_out
+
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
 
@@ -520,6 +542,28 @@ async def get_catalog_item_by_id(
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)
+
+    # Calculate real availability from copies/checkouts instead of stale status field
+    total_copies_q = (
+        select(func.count(ItemCopy.id))
+        .where(ItemCopy.catalog_item_id == item_id)
+    )
+    active_checkouts_q = (
+        select(func.count(Checkout.id))
+        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+        .where(ItemCopy.catalog_item_id == item_id)
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+    )
+    total_copies = (await db.execute(total_copies_q)).scalar() or 0
+    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
+
+    if total_copies > 0:
+        available = total_copies - on_loan
+        if available > 0:
+            response_data.status = ItemStatus.available
+        else:
+            response_data.status = ItemStatus.checked_out
+
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
 
@@ -658,6 +702,28 @@ async def get_catalog_item(
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)
+
+    # Calculate real availability from copies/checkouts instead of stale status field
+    total_copies_q = (
+        select(func.count(ItemCopy.id))
+        .where(ItemCopy.catalog_item_id == item_id)
+    )
+    active_checkouts_q = (
+        select(func.count(Checkout.id))
+        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+        .where(ItemCopy.catalog_item_id == item_id)
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+    )
+    total_copies = (await db.execute(total_copies_q)).scalar() or 0
+    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
+
+    if total_copies > 0:
+        available = total_copies - on_loan
+        if available > 0:
+            response_data.status = ItemStatus.available
+        else:
+            response_data.status = ItemStatus.checked_out
+
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
 

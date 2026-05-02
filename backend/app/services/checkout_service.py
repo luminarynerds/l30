@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # From circulation_config - uses time_config
 from ..core.circulation_config import LOAN_PERIOD_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
+from ..models.inventory import ItemCopy
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.lifecycle import LifecycleEventType
 from ..models.user import User
@@ -306,7 +307,21 @@ async def create_checkout(
             status=CheckoutStatus.active,
         )
         db.add(checkout)
-        item.status = ItemStatus.checked_out
+        await db.flush()
+
+        # Calculate real availability from copy counts
+        total_copies = (await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
+        )).scalar() or 0
+        active_loans = (await db.execute(
+            select(func.count(Checkout.id))
+            .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+            .where(ItemCopy.catalog_item_id == item_id)
+            .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+        )).scalar() or 0
+        if total_copies > 0 and active_loans >= total_copies:
+            item.status = ItemStatus.checked_out
+        # If copies remain available, leave status as-is
 
         # Use atomic SQL increment to avoid lost updates on the counter
         await db.execute(
@@ -422,7 +437,18 @@ async def return_checkout(
                 expires_at=expires_at_formatted,
             )
     else:
-        item.status = ItemStatus.available
+        # Calculate real availability from copy counts
+        total_copies = (await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+        )).scalar() or 0
+        active_loans = (await db.execute(
+            select(func.count(Checkout.id))
+            .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+            .where(ItemCopy.catalog_item_id == item.id)
+            .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+        )).scalar() or 0
+        if total_copies == 0 or active_loans < total_copies:
+            item.status = ItemStatus.available
 
     # Audit: record the return for long-term forensic analysis
     await ops_audit.log_checkout_returned(
