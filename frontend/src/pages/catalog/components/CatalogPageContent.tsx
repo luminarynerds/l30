@@ -10,7 +10,7 @@ import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
 import FilterChip from '@/pages/catalog/components/FilterChip'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Re-export for backward compatibility
 export type { CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
@@ -139,6 +139,33 @@ export default function CatalogPage(): React.ReactElement {
 
   const shelfStatusMap = useShelfStatusMap()
 
+  // Announce filter chip add/remove for screen readers. The general results
+  // live region only reports counts; this tells the user which filter changed.
+  // Uses the "store info from previous renders" pattern (setState during render
+  // when an input changes) instead of useEffect, per react-hooks/set-state-in-effect.
+  const [prevChipsKey, setPrevChipsKey] = useState('')
+  const [filterAnnouncement, setFilterAnnouncement] = useState('')
+  const currentChipLabels = activeFilterChips.map((c) => c.label)
+  const currentChipsKey = currentChipLabels.join('|')
+  if (currentChipsKey !== prevChipsKey) {
+    setPrevChipsKey(currentChipsKey)
+    const previous = prevChipsKey ? prevChipsKey.split('|') : []
+    const added = currentChipLabels.filter((label) => !previous.includes(label))
+    const removed = previous.filter((label) => !currentChipLabels.includes(label))
+    const messages: string[] = []
+    if (currentChipLabels.length === 0 && previous.length > 0) {
+      messages.push(t('catalog.filterAnnouncements.allCleared', 'All filters cleared.'))
+    } else {
+      added.forEach((label) =>
+        messages.push(t('catalog.filterAnnouncements.added', '{{label}} filter added.').replace('{{label}}', label)),
+      )
+      removed.forEach((label) =>
+        messages.push(t('catalog.filterAnnouncements.removed', '{{label}} filter removed.').replace('{{label}}', label)),
+      )
+    }
+    if (messages.length > 0) setFilterAnnouncement(messages.join(' '))
+  }
+
   return (
     <div className={clsx('bg-lsc-cream dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
 
@@ -162,13 +189,18 @@ export default function CatalogPage(): React.ReactElement {
         reduceMotion={reduceMotion}
       />
 
-      {/* Screen reader live region */}
+      {/* Screen reader live region for result counts */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
           ? t('catalog.loadingResults')
           : data && (activeQuery || hasActiveFilters)
             ? getGentleResultsMessage(data.total, hasActiveFilters, t)
             : ''}
+      </div>
+
+      {/* Screen reader live region for filter add/remove */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {filterAnnouncement}
       </div>
 
       {showQuietBanner && !effectiveQuietMode && (
