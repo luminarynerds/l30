@@ -584,8 +584,8 @@ class CommitteeBase(BaseModel):
     min_members: int = 3
     max_members: Optional[int] = None
     quorum_requirement: int = 2
-    chair_term_months: int = 12
-    member_term_months: int = 24
+    chair_term_months: Optional[int] = 12
+    member_term_months: Optional[int] = 24
     is_public: Optional[bool] = True
     public_description: Optional[str] = None
 

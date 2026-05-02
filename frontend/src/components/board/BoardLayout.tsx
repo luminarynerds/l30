@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, Outlet } from 'react-router-dom'
+import Footer from '../Footer'
 import { Menu, X, Building2, Users, Calendar, ScrollText, Gavel, FileText, MessageSquare } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
@@ -132,6 +133,7 @@ function PublicBoardLayout() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <Outlet />
       </div>
+      <Footer />
     </div>
   )
 }

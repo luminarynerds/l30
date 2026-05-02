@@ -498,6 +498,10 @@
   opacity: 0.12;
 }
 
+.quiet-mode .font-serif {
+  font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+}
+
 /* Quiet mode lite — keeps functional animations, gentler palette */
 .quiet-mode-lite {
   --accent-orange: #B88888;
