@@ -395,6 +395,11 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       .filter(Boolean) as MenuItem[]
   }, [favoritePaths, filteredCategories])
 
+  const [showFullNav, setShowFullNav] = usePersistedState<boolean>(
+    'staff-sidebar-show-full-nav',
+    true,
+  )
+
   // Collect all paths for precise active-route matching
   const allPaths = useMemo(
     () => filteredCategories.flatMap((c) => {
@@ -646,6 +651,24 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           </div>
         ) : (
         <>
+        {favoriteItems.length > 0 && (
+          <button
+            onClick={() => setShowFullNav((prev) => !prev)}
+            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
+            aria-expanded={showFullNav}
+          >
+            <span>Browse All</span>
+            {showFullNav ? (
+              <ChevronDown className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3 h-3" aria-hidden="true" />
+            )}
+          </button>
+        )}
+        <div className={clsx(
+          'overflow-hidden motion-safe:transition-all motion-safe:duration-200',
+          favoriteItems.length > 0 && !showFullNav ? 'max-h-0 opacity-0' : 'max-h-[5000px] opacity-100',
+        )}>
         {filteredCategories.map((category) => {
           const CatIcon = category.icon
           const isExpanded = expandedId === category.id
@@ -728,6 +751,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             </div>
           )
         })}
+        </div>
         </>
         )}
       </nav>
