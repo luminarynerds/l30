@@ -23,7 +23,7 @@ const RUSH_ACTIVITY_THRESHOLD = 4
 
 
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges" | "blog"
 
 interface SidebarCategory {
   id: string
@@ -51,6 +51,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
         { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
         { id: "cash-drawer", label: "Cash Drawer", icon: <Banknote aria-hidden="true" className="w-5 h-5" />, path: "/staff/cash-drawer" },
+        { id: "blog" as StaffTab, label: "Blog", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/blog" },
       ]
     },
     {

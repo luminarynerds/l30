@@ -1,0 +1,783 @@
+import hashlib
+import re
+from datetime import datetime, timedelta, timezone
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from sqlalchemy import and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.core.database import get_db
+from app.models.blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
+from app.schemas.blog import (
+    BlogPostCreate,
+    BlogPostListItem,
+    BlogPostListResponse,
+    BlogPostResponse,
+    BlogPostUpdate,
+    BlogPostVersionListItem,
+    BlogPostVersionResponse,
+    TagResponse,
+)
+from app.api.v1.dependencies import require_staff
+from app.core.config import get_settings
+
+router = APIRouter(prefix="/blog", tags=["blog"])
+
+
+def slugify(text: str) -> str:
+    """Generate URL-safe slug from text."""
+    text = text.lower().strip()
+    text = re.sub(r"[^\w\s-]", "", text)
+    text = re.sub(r"[\s_]+", "-", text)
+    text = re.sub(r"-+", "-", text)
+    return text.strip("-")
+
+
+# ============================================================================
+# Public Endpoints
+# ============================================================================
+
+
+@router.get("/posts", response_model=BlogPostListResponse)
+async def list_posts(
+    tag: str | None = Query(None, description="Filter by tag slug"),
+    q: str | None = Query(None, description="Search title and body"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(12, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """List published blog posts, newest first."""
+    # Auto-publish any scheduled posts whose time has arrived
+    now = datetime.now(timezone.utc)
+    scheduled_result = await db.execute(
+        select(BlogPost).where(
+            BlogPost.status == BlogPostStatus.scheduled,
+            BlogPost.scheduled_at <= now,
+        )
+    )
+    for post in scheduled_result.scalars().all():
+        post.status = BlogPostStatus.published
+        if not post.published_at:
+            post.published_at = post.scheduled_at
+    await db.commit()
+
+    base_query = select(BlogPost).where(BlogPost.status == BlogPostStatus.published)
+    count_query = select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.published)
+
+    if tag:
+        base_query = base_query.join(BlogPostTag).join(BlogTag).where(BlogTag.slug == tag)
+        count_query = count_query.join(BlogPostTag).join(BlogTag).where(BlogTag.slug == tag)
+
+    if q:
+        search = f"%{q}%"
+        base_query = base_query.where(
+            BlogPost.title.ilike(search) | BlogPost.body.ilike(search)
+        )
+        count_query = count_query.where(
+            BlogPost.title.ilike(search) | BlogPost.body.ilike(search)
+        )
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = (
+        base_query.options(selectinload(BlogPost.tags))
+        .order_by(BlogPost.published_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+    result = await db.execute(query)
+    posts = result.scalars().unique().all()
+
+    return BlogPostListResponse(
+        items=[_post_to_list_item(p) for p in posts],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
+@router.get("/tags", response_model=list[TagResponse])
+async def list_tags(db: AsyncSession = Depends(get_db)):
+    """List all tags with published post counts."""
+    query = (
+        select(BlogTag, func.count(BlogPost.id).label("post_count"))
+        .join(BlogPostTag, BlogTag.id == BlogPostTag.tag_id)
+        .join(BlogPost, and_(BlogPostTag.post_id == BlogPost.id, BlogPost.status == BlogPostStatus.published))
+        .group_by(BlogTag.id)
+        .order_by(BlogTag.name)
+    )
+    result = await db.execute(query)
+    rows = result.all()
+    return [
+        TagResponse(id=tag.id, name=tag.name, slug=tag.slug, post_count=count)
+        for tag, count in rows
+    ]
+
+
+@router.get("/series/{series_name}", response_model=list[BlogPostListItem])
+async def get_series(series_name: str, db: AsyncSession = Depends(get_db)):
+    """Get all published posts in a series, ordered."""
+    query = (
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(
+            and_(
+                BlogPost.series_name == series_name,
+                BlogPost.status == BlogPostStatus.published,
+            )
+        )
+        .order_by(BlogPost.series_order.asc())
+    )
+    result = await db.execute(query)
+    posts = result.scalars().unique().all()
+    if not posts:
+        raise HTTPException(status_code=404, detail="Series not found")
+    return [_post_to_list_item(p) for p in posts]
+
+
+@router.get("/feed")
+async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
+    """Atom XML feed of 20 most recent published posts."""
+    site_url = get_settings().frontend_url.rstrip("/")
+    api_url = str(request.base_url).rstrip("/")
+    # Auto-publish any scheduled posts whose time has arrived
+    now = datetime.now(timezone.utc)
+    scheduled_result = await db.execute(
+        select(BlogPost).where(
+            BlogPost.status == BlogPostStatus.scheduled,
+            BlogPost.scheduled_at <= now,
+        )
+    )
+    for post in scheduled_result.scalars().all():
+        post.status = BlogPostStatus.published
+        if not post.published_at:
+            post.published_at = post.scheduled_at
+    await db.commit()
+
+    query = (
+        select(BlogPost)
+        .where(BlogPost.status == BlogPostStatus.published)
+        .order_by(BlogPost.published_at.desc())
+        .limit(20)
+    )
+    result = await db.execute(query)
+    posts = result.scalars().all()
+
+    feed = Element("feed", xmlns="http://www.w3.org/2005/Atom")
+    SubElement(feed, "title").text = "L30 Library Blog"
+    SubElement(feed, "id").text = f"{site_url}/blog"
+    SubElement(feed, "link", href=f"{site_url}/blog")
+    SubElement(feed, "link", rel="self", href=f"{api_url}/api/v1/blog/feed")
+
+    if posts:
+        SubElement(feed, "updated").text = posts[0].published_at.isoformat() if posts[0].published_at else ""
+
+    for post in posts:
+        entry = SubElement(feed, "entry")
+        SubElement(entry, "title").text = post.title
+        SubElement(entry, "id").text = f"{site_url}/blog/{post.slug}"
+        SubElement(entry, "link", href=f"{site_url}/blog/{post.slug}")
+        SubElement(entry, "published").text = post.published_at.isoformat() if post.published_at else ""
+        SubElement(entry, "updated").text = (post.updated_at or post.published_at or post.created_at).isoformat()
+        author = SubElement(entry, "author")
+        SubElement(author, "name").text = post.author_name
+        if post.tldr:
+            SubElement(entry, "summary").text = post.tldr
+
+    xml_bytes = tostring(feed, encoding="unicode", xml_declaration=True)
+    return Response(content=xml_bytes, media_type="application/atom+xml")
+
+
+# NOTE: /posts/admin must be registered before /posts/{slug} to avoid
+# FastAPI treating "admin" as a slug parameter.
+
+
+# ============================================================================
+# Staff/Admin Endpoints
+# ============================================================================
+
+
+@router.get("/analytics")
+async def get_analytics(
+    days: int = Query(30, ge=1, le=365),
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Get blog analytics for staff dashboard."""
+    now = datetime.now(timezone.utc)
+
+    total_views_result = await db.execute(select(func.count(BlogPostView.id)))
+    total_views = total_views_result.scalar() or 0
+
+    total_posts_result = await db.execute(select(func.count(BlogPost.id)))
+    total_posts = total_posts_result.scalar() or 0
+
+    published_posts_result = await db.execute(
+        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.published)
+    )
+    published_posts = published_posts_result.scalar() or 0
+
+    views_7d_result = await db.execute(
+        select(func.count(BlogPostView.id)).where(
+            BlogPostView.viewed_at > now - timedelta(days=7)
+        )
+    )
+    views_7d = views_7d_result.scalar() or 0
+
+    views_30d_result = await db.execute(
+        select(func.count(BlogPostView.id)).where(
+            BlogPostView.viewed_at > now - timedelta(days=30)
+        )
+    )
+    views_30d = views_30d_result.scalar() or 0
+
+    top_posts_result = await db.execute(
+        select(BlogPost.id, BlogPost.title, BlogPost.slug, BlogPost.view_count)
+        .where(BlogPost.status == BlogPostStatus.published)
+        .order_by(BlogPost.view_count.desc())
+        .limit(10)
+    )
+    top_posts = [
+        {"id": r.id, "title": r.title, "slug": r.slug, "view_count": r.view_count}
+        for r in top_posts_result
+    ]
+
+    views_by_day_result = await db.execute(
+        select(
+            func.date(BlogPostView.viewed_at).label("date"),
+            func.count(BlogPostView.id).label("count"),
+        )
+        .where(BlogPostView.viewed_at > now - timedelta(days=days))
+        .group_by(func.date(BlogPostView.viewed_at))
+        .order_by(func.date(BlogPostView.viewed_at))
+    )
+    views_by_day = [
+        {"date": str(r.date), "count": r.count}
+        for r in views_by_day_result
+    ]
+
+    return {
+        "total_views": total_views,
+        "total_posts": total_posts,
+        "published_posts": published_posts,
+        "views_last_7_days": views_7d,
+        "views_last_30_days": views_30d,
+        "top_posts": top_posts,
+        "views_by_day": views_by_day,
+    }
+
+
+@router.get("/posts/admin", response_model=BlogPostListResponse)
+async def list_posts_admin(
+    status_filter: str | None = Query(None, alias="status"),
+    q: str | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """List all posts including drafts (staff only)."""
+    base_query = select(BlogPost)
+    count_query = select(func.count(BlogPost.id))
+
+    if status_filter:
+        try:
+            status_enum = BlogPostStatus(status_filter)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Invalid status: {status_filter}")
+        base_query = base_query.where(BlogPost.status == status_enum)
+        count_query = count_query.where(BlogPost.status == status_enum)
+
+    if q:
+        search = f"%{q}%"
+        base_query = base_query.where(BlogPost.title.ilike(search))
+        count_query = count_query.where(BlogPost.title.ilike(search))
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = (
+        base_query.options(selectinload(BlogPost.tags))
+        .order_by(BlogPost.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+    result = await db.execute(query)
+    posts = result.scalars().unique().all()
+
+    # Global counts (unaffected by filters) for the staff dashboard header
+    draft_result = await db.execute(
+        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.draft)
+    )
+    published_result = await db.execute(
+        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.published)
+    )
+    scheduled_result = await db.execute(
+        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.scheduled)
+    )
+
+    return BlogPostListResponse(
+        items=[_post_to_list_item(p) for p in posts],
+        total=total,
+        page=page,
+        per_page=per_page,
+        draft_count=draft_result.scalar() or 0,
+        published_count=published_result.scalar() or 0,
+        scheduled_count=scheduled_result.scalar() or 0,
+    )
+
+
+@router.get("/posts/admin/{post_id}", response_model=BlogPostResponse)
+async def get_admin_post(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Get a single post by ID (including drafts) for staff editing."""
+    result = await db.execute(
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(BlogPost.id == post_id)
+    )
+    post = result.scalar_one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return _post_to_response(post)
+
+
+# ============================================================================
+# Public Endpoints (slug-based - must come after /posts/admin)
+# ============================================================================
+
+
+@router.get("/posts/{slug}", response_model=BlogPostResponse)
+async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Get a single published post by slug."""
+    query = (
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published))
+    )
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    # Record view with 1-hour dedup per visitor
+    viewer_hash = hashlib.sha256(
+        f"{request.client.host}:{request.headers.get('user-agent', '')}".encode()
+    ).hexdigest()
+    one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    existing = await db.execute(
+        select(BlogPostView).where(
+            BlogPostView.post_id == post.id,
+            BlogPostView.viewer_hash == viewer_hash,
+            BlogPostView.viewed_at > one_hour_ago,
+        )
+    )
+    if not existing.scalar_one_or_none():
+        db.add(BlogPostView(post_id=post.id, viewer_hash=viewer_hash))
+        post.view_count = (post.view_count or 0) + 1
+        await db.commit()
+        await db.refresh(post, ["tags"])
+
+    return _post_to_response(post)
+
+
+@router.get("/posts/{slug}/related", response_model=list[BlogPostListItem])
+async def get_related_posts(slug: str, db: AsyncSession = Depends(get_db)):
+    """Get 3-5 published posts with the most tag overlap."""
+    post_query = (
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published))
+    )
+    result = await db.execute(post_query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    tag_ids = [t.id for t in post.tags]
+    if not tag_ids:
+        return []
+
+    query = (
+        select(BlogPost, func.count(BlogPostTag.tag_id).label("overlap"))
+        .join(BlogPostTag)
+        .where(
+            and_(
+                BlogPostTag.tag_id.in_(tag_ids),
+                BlogPost.id != post.id,
+                BlogPost.status == BlogPostStatus.published,
+            )
+        )
+        .group_by(BlogPost.id)
+        .order_by(func.count(BlogPostTag.tag_id).desc())
+        .limit(5)
+    )
+    result = await db.execute(query)
+    rows = result.all()
+
+    if not rows:
+        return []
+    related_ids = [r[0].id for r in rows]
+    reload_query = (
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(BlogPost.id.in_(related_ids))
+    )
+    reload_result = await db.execute(reload_query)
+    related_posts = reload_result.scalars().unique().all()
+
+    id_order = {rid: i for i, rid in enumerate(related_ids)}
+    related_posts = sorted(related_posts, key=lambda p: id_order.get(p.id, 0))
+
+    return [_post_to_list_item(p) for p in related_posts]
+
+
+@router.post("/posts", response_model=BlogPostResponse, status_code=status.HTTP_201_CREATED)
+async def create_post(
+    post_in: BlogPostCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Create a new blog post (staff only)."""
+    slug = post_in.slug or slugify(post_in.title)
+
+    existing = await db.execute(select(BlogPost).where(BlogPost.slug == slug))
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Slug already exists")
+
+    post = BlogPost(
+        title=post_in.title,
+        slug=slug,
+        body=post_in.body,
+        tldr=post_in.tldr,
+        author_name=post_in.author_name,
+        author_role=post_in.author_role,
+        status=BlogPostStatus(post_in.status),
+        series_name=post_in.series_name,
+        series_order=post_in.series_order,
+    )
+    post.read_time_minutes = post.calculate_read_time()
+
+    if post_in.status == "published":
+        post.published_at = datetime.now(timezone.utc)
+    elif post_in.status == "scheduled" and post_in.scheduled_at:
+        post.scheduled_at = post_in.scheduled_at
+
+    await _sync_tags(db, post, post_in.tags)
+
+    db.add(post)
+    await db.commit()
+    await db.refresh(post, ["tags"])
+
+    return _post_to_response(post)
+
+
+@router.put("/posts/{post_id}", response_model=BlogPostResponse)
+async def update_post(
+    post_id: int,
+    post_in: BlogPostUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Update a blog post (staff only)."""
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    # Save current state as a version before applying changes
+    version_count = await db.execute(
+        select(func.count()).where(BlogPostVersion.post_id == post_id)
+    )
+    next_version = version_count.scalar() + 1
+    version = BlogPostVersion(
+        post_id=post_id,
+        title=post.title,
+        body=post.body,
+        tldr=post.tldr,
+        version_number=next_version,
+        created_by=current_user.full_name if hasattr(current_user, "full_name") else None,
+    )
+    db.add(version)
+
+    update_data = post_in.model_dump(exclude_unset=True)
+    tags_data = update_data.pop("tags", None)
+
+    if "slug" in update_data and update_data["slug"] != post.slug:
+        existing = await db.execute(select(BlogPost).where(BlogPost.slug == update_data["slug"]))
+        if existing.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="Slug already exists")
+
+    if "status" in update_data:
+        update_data["status"] = BlogPostStatus(update_data["status"])
+
+    for field, value in update_data.items():
+        setattr(post, field, value)
+
+    if "body" in update_data:
+        post.read_time_minutes = post.calculate_read_time()
+
+    if tags_data is not None:
+        await _sync_tags(db, post, tags_data)
+
+    await db.commit()
+    await db.refresh(post, ["tags"])
+
+    return _post_to_response(post)
+
+
+@router.delete("/posts/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_post(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Delete a blog post (staff only)."""
+    query = select(BlogPost).where(BlogPost.id == post_id)
+    result = await db.execute(query)
+    post = result.scalar_one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    await db.delete(post)
+    await db.commit()
+    await _cleanup_orphan_tags(db)
+
+
+@router.put("/posts/{post_id}/publish", response_model=BlogPostResponse)
+async def publish_post(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Publish a draft post (staff only)."""
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    post.status = BlogPostStatus.published
+    if not post.published_at:
+        post.published_at = datetime.now(timezone.utc)
+
+    await db.commit()
+    await db.refresh(post, ["tags"])
+
+    return _post_to_response(post)
+
+
+@router.put("/posts/{post_id}/unpublish", response_model=BlogPostResponse)
+async def unpublish_post(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Unpublish a post back to draft (staff only)."""
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    post.status = BlogPostStatus.draft
+    await db.commit()
+    await db.refresh(post, ["tags"])
+
+    return _post_to_response(post)
+
+
+# ============================================================================
+# Version History Endpoints
+# ============================================================================
+
+
+@router.get("/posts/{post_id}/versions", response_model=list[BlogPostVersionListItem])
+async def list_versions(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    post = await db.execute(select(BlogPost).where(BlogPost.id == post_id))
+    if not post.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    query = (
+        select(BlogPostVersion)
+        .where(BlogPostVersion.post_id == post_id)
+        .order_by(BlogPostVersion.version_number.desc())
+    )
+    result = await db.execute(query)
+    versions = result.scalars().all()
+    return [
+        BlogPostVersionListItem(
+            id=v.id,
+            version_number=v.version_number,
+            title=v.title,
+            created_at=v.created_at,
+            created_by=v.created_by,
+        )
+        for v in versions
+    ]
+
+
+@router.get("/posts/{post_id}/versions/{version_id}", response_model=BlogPostVersionResponse)
+async def get_version(
+    post_id: int,
+    version_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    query = select(BlogPostVersion).where(
+        BlogPostVersion.id == version_id,
+        BlogPostVersion.post_id == post_id,
+    )
+    result = await db.execute(query)
+    version = result.scalar_one_or_none()
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+    return BlogPostVersionResponse(
+        id=version.id,
+        version_number=version.version_number,
+        title=version.title,
+        body=version.body,
+        tldr=version.tldr,
+        created_at=version.created_at,
+        created_by=version.created_by,
+    )
+
+
+@router.put("/posts/{post_id}/versions/{version_id}/restore", response_model=BlogPostResponse)
+async def restore_version(
+    post_id: int,
+    version_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    post_query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    result = await db.execute(post_query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    version_query = select(BlogPostVersion).where(
+        BlogPostVersion.id == version_id,
+        BlogPostVersion.post_id == post_id,
+    )
+    version_result = await db.execute(version_query)
+    version = version_result.scalar_one_or_none()
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+
+    # Save current state as a new version before restoring
+    version_count = await db.execute(
+        select(func.count()).where(BlogPostVersion.post_id == post_id)
+    )
+    next_version = version_count.scalar() + 1
+    snapshot = BlogPostVersion(
+        post_id=post_id,
+        title=post.title,
+        body=post.body,
+        tldr=post.tldr,
+        version_number=next_version,
+        created_by=current_user.full_name if hasattr(current_user, "full_name") else None,
+    )
+    db.add(snapshot)
+
+    # Restore fields from the selected version
+    post.title = version.title
+    post.body = version.body
+    post.tldr = version.tldr
+    post.read_time_minutes = post.calculate_read_time()
+
+    await db.commit()
+    await db.refresh(post, ["tags"])
+    return _post_to_response(post)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+async def _sync_tags(db: AsyncSession, post: BlogPost, tag_names: list[str]):
+    """Sync post tags: create missing tags, update relationship."""
+    post.tags = []
+    for name in tag_names:
+        name = name.strip()
+        if not name:
+            continue
+        tag_slug = slugify(name)
+        result = await db.execute(select(BlogTag).where(BlogTag.slug == tag_slug))
+        tag = result.scalar_one_or_none()
+        if not tag:
+            tag = BlogTag(name=name, slug=tag_slug)
+            db.add(tag)
+            await db.flush()
+        post.tags.append(tag)
+
+
+async def _cleanup_orphan_tags(db: AsyncSession):
+    """Remove tags with no associated posts."""
+    orphan_query = (
+        select(BlogTag)
+        .outerjoin(BlogPostTag)
+        .group_by(BlogTag.id)
+        .having(func.count(BlogPostTag.post_id) == 0)
+    )
+    result = await db.execute(orphan_query)
+    orphans = result.scalars().all()
+    for tag in orphans:
+        await db.delete(tag)
+    if orphans:
+        await db.commit()
+
+
+def _post_to_response(post: BlogPost) -> BlogPostResponse:
+    return BlogPostResponse(
+        id=post.id,
+        title=post.title,
+        slug=post.slug,
+        body=post.body,
+        tldr=post.tldr,
+        author_name=post.author_name,
+        author_role=post.author_role,
+        status=post.status.value,
+        published_at=post.published_at,
+        scheduled_at=post.scheduled_at,
+        series_name=post.series_name,
+        series_order=post.series_order,
+        read_time_minutes=post.read_time_minutes,
+        view_count=post.view_count or 0,
+        created_at=post.created_at,
+        updated_at=post.updated_at,
+        tags=[TagResponse(id=t.id, name=t.name, slug=t.slug) for t in post.tags],
+    )
+
+
+def _post_to_list_item(post: BlogPost) -> BlogPostListItem:
+    return BlogPostListItem(
+        id=post.id,
+        title=post.title,
+        slug=post.slug,
+        tldr=post.tldr,
+        author_name=post.author_name,
+        author_role=post.author_role,
+        status=post.status.value,
+        published_at=post.published_at,
+        scheduled_at=post.scheduled_at,
+        series_name=post.series_name,
+        read_time_minutes=post.read_time_minutes,
+        view_count=post.view_count or 0,
+        created_at=post.created_at,
+        tags=[TagResponse(id=t.id, name=t.name, slug=t.slug) for t in post.tags],
+    )
