@@ -12,11 +12,13 @@ import {
   UserCog, Megaphone,
   ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
   FolderInput, RefreshCw, Newspaper, TrendingUp,
+  Search,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
 import { usePersistedState } from '@/hooks/usePersistedState'
+import { filterMenuItems } from '@/hooks/useStaffSidebarSearch'
 import { t } from '@/i18n'
 
 type FeatureFlag = keyof OrganizationFeatures
@@ -362,6 +364,12 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       })
   }, [profileAbilities, isFeatureEnabled])
 
+  const [searchQuery, setSearchQuery] = useState('')
+  const searchResults = useMemo(
+    () => searchQuery ? filterMenuItems(filteredCategories, searchQuery) : null,
+    [filteredCategories, searchQuery],
+  )
+
   // Collect all paths for precise active-route matching
   const allPaths = useMemo(
     () => filteredCategories.flatMap((c) => {
@@ -534,6 +542,55 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
 
       {/* Navigation */}
       <nav className="p-2 flex-1">
+        {!collapsed && (
+          <div className="px-2 pb-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Find a page..."
+                className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+          </div>
+        )}
+        {searchResults !== null ? (
+          <div className="space-y-0.5 px-1">
+            {searchResults.length === 0 ? (
+              <p className="px-3 py-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No results</p>
+            ) : (
+              searchResults.map((result) => {
+                const ResultIcon = result.icon
+                const active = isActive(result.path)
+                return (
+                  <Link
+                    key={result.path}
+                    to={result.path}
+                    onClick={() => {
+                      setSearchQuery('')
+                      if (isMobile && onClose) setTimeout(onClose, 0)
+                    }}
+                    className={clsx(
+                      'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
+                        : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
+                    )}
+                  >
+                    <ResultIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                    <div className="flex flex-col min-w-0">
+                      <span className="whitespace-normal">{result.label}</span>
+                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">{result.categoryLabel}</span>
+                    </div>
+                  </Link>
+                )
+              })
+            )}
+          </div>
+        ) : (
+        <>
         {filteredCategories.map((category) => {
           const CatIcon = category.icon
           const isExpanded = expandedId === category.id
@@ -616,6 +673,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             </div>
           )
         })}
+        </>
+        )}
       </nav>
 
       {/* Collapse toggle — desktop only */}
