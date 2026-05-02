@@ -2,6 +2,7 @@ import json
 import logging
 from typing import Optional
 
+from app.core.cache_strategies import CacheTTL
 from app.services.ollama_service import OllamaService
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ class QAExtractionService:
         self.ollama = OllamaService()
 
     async def _call_ollama(self, prompt: str) -> Optional[str]:
-        result = await self.ollama.generate(prompt)
+        result = await self.ollama.generate(prompt, cache_ttl=CacheTTL.LONG)
         return result.get("response") if isinstance(result, dict) else None
 
     async def extract_from_text(self, text: str) -> list[dict]:
