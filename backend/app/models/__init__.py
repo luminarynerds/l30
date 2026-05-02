@@ -708,6 +708,7 @@ from .joy_capture import (
 )
 from .organization_features import OrganizationFeatures
 from .recent_search import RecentSearch
+from .search_analytics import SearchClickLog, SearchQueryLog
 
 # --- Batch registration: 44 previously unregistered model files ---
 

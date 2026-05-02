@@ -1,12 +1,27 @@
-"""Site-wide search service - aggregates results across multiple catalogs."""
+"""Site-wide search service - aggregates results across multiple catalogs.
 
+Adds (May 2026):
+  * PostgreSQL FTS with English stemming + popularity-weighted catalog ranking
+  * Facet counts by entity_type
+  * Optional cursor-based pagination (alongside legacy page-based)
+  * CTR-boosted scoring from historical click logs
+  * Did-you-mean suggestion for low-result queries
+  * Per-query logging into search_query_log
+
+All new behavior is gracefully degraded on SQLite / when pg_trgm or FTS index
+isn't available.
+"""
+
+import base64
+import json
 import logging
-import re
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -15,6 +30,7 @@ from ..models.announcements import Announcement, AnnouncementStatus
 from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
 from ..services.organization_features_service import OrganizationFeaturesService
+from . import search_analytics_service as analytics
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +72,12 @@ _STATIC_PAGES: list[tuple[str, str, str, list[str], str | None]] = [
     ("Learning Paths", "/learning-paths", "Structured learning paths and courses", ["learning", "courses", "education", "training", "skills"], "learning_platform_enabled"),
 ]
 
+# Caps the popularity contribution to score so a popular item can't drown out
+# a clearly more-relevant unpopular item. ln(1+checkouts) * coeff, capped.
+_POPULARITY_COEFF = 0.05
+_POPULARITY_CAP = 0.4
+
+
 @dataclass
 class SiteSearchResult:
     """Normalized result item for site search."""
@@ -90,6 +112,9 @@ class SiteSearchResponse:
     page: int
     per_page: int
     has_more: bool
+    facets: dict[str, int] = field(default_factory=dict)
+    next_cursor: str | None = None
+    did_you_mean: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -99,7 +124,27 @@ class SiteSearchResponse:
             "page": self.page,
             "per_page": self.per_page,
             "has_more": self.has_more,
+            "facets": self.facets,
+            "next_cursor": self.next_cursor,
+            "did_you_mean": self.did_you_mean,
         }
+
+
+def _encode_cursor(score: float, result_id: str) -> str:
+    payload = json.dumps({"s": round(score, 6), "id": result_id})
+    return base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+
+
+def _decode_cursor(cursor: str | None) -> tuple[float, str] | None:
+    if not cursor:
+        return None
+    try:
+        padding = "=" * (-len(cursor) % 4)
+        raw = base64.urlsafe_b64decode((cursor + padding).encode()).decode()
+        data = json.loads(raw)
+        return float(data["s"]), str(data["id"])
+    except Exception:
+        return None
 
 
 class SiteSearchService:
@@ -107,6 +152,7 @@ class SiteSearchService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
+        self._is_postgres = db.bind.dialect.name == "postgresql" if db.bind else True
 
     async def search(
         self,
@@ -114,6 +160,9 @@ class SiteSearchService:
         *,
         page: int = 1,
         per_page: int = 20,
+        cursor: str | None = None,
+        entity_types: list[str] | None = None,
+        user_id: int | None = None,
     ) -> SiteSearchResponse:
         query = query.strip()
         if not query:
@@ -160,19 +209,82 @@ class SiteSearchService:
             else:
                 deduped.append(item)
         deduped.extend(seen_ebook_titles.values())
-        deduped.sort(key=lambda item: item.score, reverse=True)
 
+        # Apply CTR boosts from past clicks on this query.
+        boosts = await analytics.ctr_boosts_for_query(self.db, query)
+        if boosts:
+            for item in deduped:
+                bump = boosts.get(item.id)
+                if bump:
+                    item.score += bump
+
+        # Facets are computed BEFORE entity_type filtering so the user can
+        # see counts in other buckets they could click into.
+        facets = dict(Counter(item.entity_type for item in deduped))
+
+        if entity_types:
+            allowed = set(entity_types)
+            deduped = [item for item in deduped if item.entity_type in allowed]
+
+        deduped.sort(key=lambda item: (-item.score, item.id))
         total = len(deduped)
-        offset = (page - 1) * per_page
-        paginated = deduped[offset: offset + per_page]
+
+        # Pagination: cursor takes precedence over page when supplied.
+        decoded = _decode_cursor(cursor)
+        if decoded is not None:
+            anchor_score, anchor_id = decoded
+            page_items: list[SiteSearchResult] = []
+            for item in deduped:
+                if (-item.score, item.id) > (-anchor_score, anchor_id):
+                    page_items.append(item)
+                    if len(page_items) >= per_page:
+                        break
+            paginated = page_items
+            has_more = False
+            if paginated:
+                last = paginated[-1]
+                # has_more if any item ranks strictly after the last returned item
+                has_more = any(
+                    (-i.score, i.id) > (-last.score, last.id) for i in deduped
+                )
+            next_cursor = (
+                _encode_cursor(paginated[-1].score, paginated[-1].id)
+                if paginated and has_more
+                else None
+            )
+            response_page = page
+        else:
+            offset = (page - 1) * per_page
+            paginated = deduped[offset: offset + per_page]
+            has_more = total > (offset + per_page)
+            next_cursor = (
+                _encode_cursor(paginated[-1].score, paginated[-1].id)
+                if paginated and has_more
+                else None
+            )
+            response_page = page
+
+        # Suggest a similar past query when this one underperformed.
+        suggestion: str | None = None
+        if total < 3:
+            suggestion = await analytics.did_you_mean(self.db, query)
+            if suggestion and suggestion == analytics.normalize_query(query):
+                suggestion = None
+
+        await analytics.log_query(
+            self.db, query=query, result_count=total, user_id=user_id
+        )
 
         return SiteSearchResponse(
             query=query,
             total_results=total,
             results=paginated,
-            page=page,
+            page=response_page,
             per_page=per_page,
-            has_more=total > (offset + per_page),
+            has_more=has_more,
+            facets=facets,
+            next_cursor=next_cursor,
+            did_you_mean=suggestion,
         )
 
     async def _search_pages(self, query: str) -> list[SiteSearchResult]:
@@ -203,12 +315,90 @@ class SiteSearchService:
         return results
 
     async def _search_catalog(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+        if self._is_postgres:
+            try:
+                return await self._search_catalog_fts(query, limit=limit)
+            except SQLAlchemyError:
+                logger.debug("FTS catalog search failed, falling back to ILIKE", exc_info=True)
+        return await self._search_catalog_ilike(search_term, query, limit=limit)
+
+    async def _search_catalog_fts(self, query: str, *, limit: int) -> list[SiteSearchResult]:
+        """English-stemmed FTS with ts_rank_cd, blended with checkout popularity.
+
+        Uses websearch_to_tsquery so users can write phrases with quotes,
+        boolean operators, and exclusions naturally.
+        """
+        stmt = text(
+            """
+            WITH q AS (SELECT websearch_to_tsquery('english', :query) AS tsq)
+            SELECT
+                ci.id,
+                ci.title,
+                ci.author,
+                ci.description,
+                ci.total_checkouts,
+                ts_rank_cd(
+                    to_tsvector(
+                        'english',
+                        coalesce(ci.title, '') || ' ' ||
+                        coalesce(ci.author, '') || ' ' ||
+                        coalesce(ci.description, '')
+                    ),
+                    q.tsq
+                ) AS rank
+            FROM catalog_items ci, q
+            WHERE ci.cataloging_status = 'cataloged'
+              AND (
+                to_tsvector(
+                    'english',
+                    coalesce(ci.title, '') || ' ' ||
+                    coalesce(ci.author, '') || ' ' ||
+                    coalesce(ci.description, '')
+                ) @@ q.tsq
+              )
+            ORDER BY rank DESC, ci.total_checkouts DESC NULLS LAST
+            LIMIT :limit
+            """
+        )
+        rows = (await self.db.execute(stmt, {"query": query, "limit": limit})).all()
+
+        import math
+
+        results: list[SiteSearchResult] = []
+        for row in rows:
+            popularity = min(
+                _POPULARITY_CAP,
+                math.log1p(int(row.total_checkouts or 0)) * _POPULARITY_COEFF,
+            )
+            # ts_rank_cd is unbounded but typically <1 — clamp into a stable range,
+            # and add the base 0.8 prefix used by the legacy ILIKE path so cross-source
+            # ordering stays consistent.
+            base = 0.8 + min(0.5, float(row.rank or 0.0))
+            snippet = row.description or row.author
+            results.append(
+                SiteSearchResult(
+                    id=f"catalog:{row.id}",
+                    entity_type="catalog",
+                    title=row.title,
+                    snippet=_truncate(snippet),
+                    url=f"/catalog/{row.id}",
+                    score=base + popularity,
+                    source="catalog",
+                )
+            )
+
+        if not results:
+            return []
+        return results
+
+    async def _search_catalog_ilike(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
         stmt = (
             select(
                 CatalogItem.id,
                 CatalogItem.title,
                 CatalogItem.author,
-                CatalogItem.description
+                CatalogItem.description,
+                CatalogItem.total_checkouts,
             )
             .where(
                 and_(
@@ -220,13 +410,19 @@ class SiteSearchService:
                     ),
                 )
             )
-            .order_by(CatalogItem.title.asc())
+            .order_by(CatalogItem.total_checkouts.desc().nullslast(), CatalogItem.title.asc())
             .limit(limit)
         )
         rows = (await self.db.execute(stmt)).all()
 
+        import math
+
         results: list[SiteSearchResult] = []
         for row in rows:
+            popularity = min(
+                _POPULARITY_CAP,
+                math.log1p(int(row.total_checkouts or 0)) * _POPULARITY_COEFF,
+            )
             snippet = row.description or row.author
             results.append(
                 SiteSearchResult(
@@ -235,7 +431,7 @@ class SiteSearchService:
                     title=row.title,
                     snippet=_truncate(snippet),
                     url=f"/catalog/{row.id}",
-                    score=0.8 + _score_text(query, row.title, row.description),
+                    score=0.8 + _score_text(query, row.title, row.description) + popularity,
                     source="catalog",
                 )
             )
