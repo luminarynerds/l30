@@ -247,7 +247,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
       <Route path="teen-volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffTeenVolunteersPage /></Auth></RequireFeature>} />
       <Route path="transit" element={<Auth><StaffTransitPage /></Auth>} />
-      <Route path="computers" element={<Auth><AdminComputersPage /></Auth>} />
+      <Route path="admin/computers" element={<Auth><AdminComputersPage /></Auth>} />
       <Route path="onboarding" element={<Auth><StaffOnboardingPage /></Auth>} />
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
