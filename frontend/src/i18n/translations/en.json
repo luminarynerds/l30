@@ -7884,7 +7884,11 @@
       "reasonInappropriateContent": "Inappropriate content",
       "reasonThreateningBehavior": "Threatening behavior",
       "reasonMedicalEmergency": "Medical emergency",
-      "reasonSuspiciousActivity": "Suspicious activity"
+      "reasonSuspiciousActivity": "Suspicious activity",
+      "alertSent": "Alert sent — managers have been notified",
+      "alertFailed": "Couldn't send alert. Please try again.",
+      "alertCancelled": "Alert cancelled",
+      "cancelFailed": "Couldn't cancel alert"
     },
     "headerSearch": {
       "searchingPatronsItemsOrdersAnd": "Searching patrons, items, orders, and events…",
