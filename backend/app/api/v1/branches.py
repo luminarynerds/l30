@@ -21,6 +21,7 @@ from ...core.cache_strategies import CacheStrategy, CacheKeyBuilder, CacheTTL
 from ...core.cache import get_cached_with_lock
 from ...core.database import get_db
 from ...core.authorization import require_role
+from ...core.http_cache import cache_for
 from ...models.user import User, UserRole
 from ...models.multi_branch import (
     BranchStatus,
@@ -230,7 +231,11 @@ async def create_region(
     return await service.create_region(**data.model_dump())
 
 
-@router.get("/systems/{system_id}/regions", response_model=list[RegionResponse])
+@router.get(
+    "/systems/{system_id}/regions",
+    response_model=list[RegionResponse],
+    dependencies=[Depends(cache_for(CacheTTL.LONG))],
+)
 async def list_regions(
     system_id: int,
     active_only: bool = Query(True),
@@ -300,7 +305,11 @@ async def create_branch(
     return await service.create_branch(**data.model_dump())
 
 
-@router.get("", response_model=list[BranchResponse])
+@router.get(
+    "",
+    response_model=list[BranchResponse],
+    dependencies=[Depends(cache_for(CacheTTL.MEDIUM))],
+)
 async def list_branches(
     library_system_id: int | None = Query(None, description="Filter by library system"),
     region_id: int | None = Query(None, description="Filter by region"),
@@ -319,7 +328,11 @@ async def list_branches(
     )
 
 
-@router.get("/{branch_id}", response_model=BranchDetailResponse)
+@router.get(
+    "/{branch_id}",
+    response_model=BranchDetailResponse,
+    dependencies=[Depends(cache_for(CacheTTL.MEDIUM))],
+)
 async def get_branch(
     branch_id: int,
     service: BranchService = Depends(get_branch_service),
@@ -380,7 +393,11 @@ async def check_branch_open(
 # BRANCH HOURS ENDPOINTS
 # =============================================================================
 
-@router.get("/{branch_id}/hours", response_model=list[BranchHoursResponse])
+@router.get(
+    "/{branch_id}/hours",
+    response_model=list[BranchHoursResponse],
+    dependencies=[Depends(cache_for(CacheTTL.LONG))],
+)
 async def get_branch_hours(
     branch_id: int,
     effective_date: date | None = Query(None, description="Get hours effective on this date"),
