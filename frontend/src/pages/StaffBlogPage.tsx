@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useAuth } from "@/contexts/AuthContext"
+import { AdminShell } from "@/components/shells/AdminShell"
 import {
   getAdminPosts,
   getBlogAnalytics,
@@ -216,7 +217,7 @@ export default function StaffBlogPage(): React.ReactElement {
   const scheduledCount = postsData?.scheduled_count ?? 0
 
   return (
-    <div className="space-y-6">
+    <AdminShell title="Blog Management">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -483,6 +484,6 @@ export default function StaffBlogPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   )
 }

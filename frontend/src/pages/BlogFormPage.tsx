@@ -29,6 +29,7 @@ import {
 import toast from "react-hot-toast"
 import DOMPurify from "dompurify"
 import { useAuth } from "@/contexts/AuthContext"
+import { AdminShell } from "@/components/shells/AdminShell"
 import {
   createBlogPost,
   updateBlogPost,
@@ -337,7 +338,7 @@ export default function BlogFormPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <AdminShell title={isEdit ? "Edit Post" : "New Post"} maxWidth="max-w-4xl">
       {/* Header */}
       <div className="flex items-center justify-between">
         <button
@@ -782,7 +783,7 @@ export default function BlogFormPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   )
 }
 
