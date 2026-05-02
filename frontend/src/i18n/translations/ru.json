@@ -2398,7 +2398,10 @@
     "staff": "Персонал",
     "techSupport": "Tech Support",
     "techSupportDesc": "Device help, digital skills, and tech classes",
-    "visit": "Visit"
+    "visit": "Visit",
+    "exploreReadAndDiscover": "Читать и открывать",
+    "exploreLearnAndCreate": "Учиться и создавать",
+    "exploreCommunity": "Сообщество"
   },
   "notFound": {
     "backToHome": "Back to Home",

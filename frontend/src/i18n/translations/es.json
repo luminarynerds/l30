@@ -2447,7 +2447,10 @@
     "techSupportDesc": "Ayuda con dispositivos, habilidades digitales y clases de tecnología",
     "visit": "Visitar",
     "staffDashboard": "Panel del personal",
-    "admin": "Administración"
+    "admin": "Administración",
+    "exploreReadAndDiscover": "Leer y descubrir",
+    "exploreLearnAndCreate": "Aprender y crear",
+    "exploreCommunity": "Comunidad"
   },
   "notFound": {
     "backToHome": "Volver al inicio",

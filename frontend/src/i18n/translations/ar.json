@@ -2398,7 +2398,10 @@
     "staff": "الموظفون",
     "techSupport": "Tech Support",
     "techSupportDesc": "Device help, digital skills, and tech classes",
-    "visit": "Visit"
+    "visit": "Visit",
+    "exploreReadAndDiscover": "اقرأ واكتشف",
+    "exploreLearnAndCreate": "تعلّم وأنشئ",
+    "exploreCommunity": "المجتمع"
   },
   "notFound": {
     "backToHome": "Back to Home",

@@ -22,6 +22,7 @@ import {
   DoorOpen,
   Wrench,
   Gavel,
+  Sparkles,
   Truck,
   VolumeX,
   Volume2,
@@ -145,15 +146,26 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     [t]
   )
 
-  // Explore — browse, discover, learn
-  const exploreItems = useMemo(
+  // Explore — browse, discover, learn (grouped to match desktop)
+  const exploreReadItems = useMemo(
     () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-      ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
-      ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
-      ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
       ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon }] : []),
+      ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
+    ],
+    [t, isFeatureEnabled]
+  )
+  const exploreLearnItems = useMemo(
+    () => [
+      ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles }] : []),
+      ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
+    ],
+    [t, isFeatureEnabled]
+  )
+  const exploreCommunityItems = useMemo(
+    () => [
       ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
+      ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
     ],
     [t, isFeatureEnabled]
   )
@@ -363,12 +375,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Explore */}
+                {/* Explore — Read & Discover */}
                 <div>
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.explore')}
+                    {t('navigation.exploreReadAndDiscover')}
                   </h3>
-                  {exploreItems.map(({ to, label, icon: Icon }) => (
+                  {exploreReadItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -380,6 +392,46 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     </Link>
                   ))}
                 </div>
+
+                {/* Explore — Learn & Create */}
+                {exploreLearnItems.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.exploreLearnAndCreate')}
+                  </h3>
+                  {exploreLearnItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={linkClasses(to)}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+                )}
+
+                {/* Explore — Community */}
+                {exploreCommunityItems.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.exploreCommunity')}
+                  </h3>
+                  {exploreCommunityItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={linkClasses(to)}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+                )}
 
                 {/* Community */}
                 <div>

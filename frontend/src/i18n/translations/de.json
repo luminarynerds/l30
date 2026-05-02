@@ -2398,7 +2398,10 @@
     "staff": "Personal",
     "techSupport": "Tech Support",
     "techSupportDesc": "Device help, digital skills, and tech classes",
-    "visit": "Visit"
+    "visit": "Visit",
+    "exploreReadAndDiscover": "Lesen & Entdecken",
+    "exploreLearnAndCreate": "Lernen & Gestalten",
+    "exploreCommunity": "Gemeinschaft"
   },
   "notFound": {
     "backToHome": "Back to Home",

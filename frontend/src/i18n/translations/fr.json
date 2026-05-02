@@ -2447,7 +2447,10 @@
     "techSupportDesc": "Aide avec les appareils, compétences numériques et cours d'informatique",
     "visit": "Visiter",
     "staffDashboard": "Tableau de bord du personnel",
-    "admin": "Admin"
+    "admin": "Admin",
+    "exploreReadAndDiscover": "Lire et découvrir",
+    "exploreLearnAndCreate": "Apprendre et créer",
+    "exploreCommunity": "Communauté"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",
