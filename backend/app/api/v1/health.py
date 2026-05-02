@@ -376,13 +376,20 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     Returns 503 if any critical dependency is unhealthy.
     """
     checks: Dict[str, Any] = {}
-    checks["database"] = await _check_postgres(db)
-    checks["redis"] = await _check_redis()
-    checks["scheduler"] = await _check_scheduler()
+    # Run async checks concurrently, sync checks inline
+    db_result, redis_result, sched_result, metislib_result = await asyncio.gather(
+        _check_postgres(db),
+        _check_redis(),
+        _check_scheduler(),
+        _check_metislib(),
+    )
+    checks["database"] = db_result
+    checks["redis"] = redis_result
+    checks["scheduler"] = sched_result
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
-    checks["metislib"] = await _check_metislib()
+    checks["metislib"] = metislib_result
 
     overall = _overall_status(checks)
 
@@ -459,12 +466,17 @@ async def detailed_health_check(
         logger.debug("Could not retrieve PostgreSQL version", exc_info=True)
     checks["database"] = pg
 
-    checks["redis"] = await _check_redis()
-    checks["scheduler"] = await _check_scheduler()
+    redis_result, sched_result, metislib_result = await asyncio.gather(
+        _check_redis(),
+        _check_scheduler(),
+        _check_metislib(),
+    )
+    checks["redis"] = redis_result
+    checks["scheduler"] = sched_result
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
-    checks["metislib"] = await _check_metislib()
+    checks["metislib"] = metislib_result
 
     # Email safeguard stats
     try:

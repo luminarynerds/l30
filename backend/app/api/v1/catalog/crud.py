@@ -68,6 +68,18 @@ async def _sync_to_bibframe_background(item_id: int):
         logger.exception("Failed to sync catalog item %d to BIBFRAME", item_id)
 
 
+async def _update_bibframe_background(item_id: int):
+    """Background task: update BIBFRAME linked data for catalog item."""
+    try:
+        async with AsyncSessionLocal() as db:
+            item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+            await CatalogBibframeSync.update_from_catalog(db, item)
+            await db.commit()
+            logger.info("Updated BIBFRAME for catalog item %d", item_id)
+    except Exception:
+        logger.exception("Failed to update BIBFRAME for catalog item %d", item_id)
+
+
 router = APIRouter()
 
 
@@ -245,6 +257,7 @@ async def create_catalog_item(
 @router.patch("/{item_id}", response_model=CatalogItemResponse)
 async def update_catalog_item(
     item_id: int,
+    background_tasks: BackgroundTasks,
     item_in: CatalogItemUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
@@ -260,13 +273,8 @@ async def update_catalog_item(
     # Re-fetch with images eagerly loaded to avoid MissingGreenlet
     item = await _get_catalog_item_with_images(db, item_id)
 
-    # Sync to BIBFRAME (async would be better but doing inline for consistency)
-    try:
-        await CatalogBibframeSync.update_from_catalog(db, item)
-        await db.commit()
-    except Exception as e:
-        logger.error(f"Failed to update BIBFRAME for item {item_id}: {e}")
-        # Don't fail the catalog update if BIBFRAME sync fails
+    # Sync to BIBFRAME linked data in background
+    background_tasks.add_task(_update_bibframe_background, item.id)
 
     # Invalidate catalog search cache since item data may have changed
     await invalidate_catalog_cache()

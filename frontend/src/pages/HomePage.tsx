@@ -98,6 +98,7 @@ export default function HomePage(): React.ReactElement {
   const { data: eventsData, isLoading: eventsLoading } = useQuery({
     queryKey: ['events', { upcoming: true, per_page: 6 }],
     queryFn: () => getEvents({ upcoming: true, per_page: 6 }),
+    staleTime: 120_000,
     enabled: !isEssentialsMode,
   })
 
@@ -105,6 +106,7 @@ export default function HomePage(): React.ReactElement {
   const { data: recentItems, isLoading: recentItemsLoading } = useQuery({
     queryKey: ['catalog', { per_page: 3, sort_by: 'year', sort_direction: 'desc' }],
     queryFn: () => searchCatalog({ per_page: 3, sort_by: 'year', sort_direction: 'desc' }),
+    staleTime: 120_000,
     enabled: !isEssentialsMode,
   })
 
@@ -113,6 +115,7 @@ export default function HomePage(): React.ReactElement {
   const { data: blogPostsData, isLoading: blogLoading } = useQuery({
     queryKey: ['blog', 'posts', { page: 1, per_page: 3 }],
     queryFn: () => getBlogPosts({ page: 1, per_page: 3 }),
+    staleTime: 120_000,
     enabled: !isEssentialsMode,
   })
 
@@ -120,8 +123,8 @@ export default function HomePage(): React.ReactElement {
   const { data: openStatus } = useQuery({
     queryKey: ['library-is-open'],
     queryFn: getIsOpen,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
+    staleTime: 300_000,
+    refetchInterval: 300_000,
     enabled: !isEssentialsMode,
   })
 
@@ -146,6 +149,7 @@ export default function HomePage(): React.ReactElement {
   const { data: announcementsData } = useQuery({
     queryKey: ['announcements-homepage'],
     queryFn: () => getAnnouncements({ active_only: true, homepage_only: true, per_page: 5 }),
+    staleTime: 300_000,
     enabled: !isEssentialsMode,
   })
 
