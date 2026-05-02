@@ -79,7 +79,6 @@ const TIERS: Tier[] = [
       { id: 'book_clubs', name: 'Book Clubs', description: 'Discussion groups with reading schedules', href: '/book-clubs' },
       { id: 'reading_programs', name: 'Reading Programs', description: 'Summer reading, challenges, and badges', href: '/programs' },
       { id: 'youth_services', name: 'Youth Services', description: 'Homework help, coding tracks, teen mentors', href: '/youth' },
-      { id: 'seed_library', name: 'Seed Library', description: 'Community seed exchange and botanical lending', href: '/seed-library' },
     ],
   },
   {
@@ -103,12 +102,12 @@ const TIERS: Tier[] = [
     description: 'Let your staff focus on people, not paperwork',
     locked: false,
     features: [
-      { id: 'workflows', name: 'Workflows', description: 'Automated task routing and approval chains', href: '/staff' },
-      { id: 'analytics', name: 'Analytics', description: 'Usage stats, collection analysis, and reports', href: '/staff' },
-      { id: 'scheduling', name: 'Scheduling', description: 'Staff scheduling with shift swap board', href: '/staff' },
-      { id: 'inventory', name: 'Inventory', description: 'Barcode scanning, weeding, and shelf reading', href: '/staff' },
-      { id: 'staff_messaging', name: 'Staff Messaging', description: 'Internal message board and announcements', href: '/staff' },
-      { id: 'shift_swap', name: 'Shift Swap', description: 'Peer-to-peer shift trading with approval', href: '/shift-swap' },
+      { id: 'workflows', name: 'Workflows', description: 'Automated task routing and approval chains' },
+      { id: 'analytics', name: 'Analytics', description: 'Usage stats, collection analysis, and reports' },
+      { id: 'scheduling', name: 'Scheduling', description: 'Staff scheduling with shift swap board' },
+      { id: 'inventory', name: 'Inventory', description: 'Barcode scanning, weeding, and shelf reading' },
+      { id: 'staff_messaging', name: 'Staff Messaging', description: 'Internal message board and announcements' },
+      { id: 'shift_swap', name: 'Shift Swap', description: 'Peer-to-peer shift trading with approval' },
     ],
   },
   {
