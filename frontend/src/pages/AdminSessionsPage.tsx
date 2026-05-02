@@ -7,6 +7,7 @@ import { Calendar, MapPin, Clock, Users, Plus, Trash2, ArrowLeft } from 'lucide-
 import { getModuleSessions, createModuleSession, cancelModuleSession, type ModuleSession } from '@/api/domains/learning/sessions-api'
 import { getAllCoursesAdmin, getCourse } from '@/api/domains/learning/courses-api'
 import toast from 'react-hot-toast'
+import { AdminShell } from '../components/shells/AdminShell'
 
 interface CourseInfo { id: number; title: string; modules: { id: number; title: string }[] }
 
@@ -97,13 +98,14 @@ export default function AdminSessionsPage() {
     setFormNotes('')
   }
 
-  if (loading) return <div className="p-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">Loading...</div>
+  if (loading) return <AdminShell title="Course Sessions" icon={<Calendar className="w-5 h-5" />} loading={true}><div /></AdminShell>
 
   const inputClass = "w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <div className="flex items-center gap-3 mb-6">
+    <AdminShell title="Course Sessions" icon={<Calendar className="w-5 h-5" />}>
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="flex items-center gap-3 mb-6">
         <button onClick={() => selectedCourse ? setSelectedCourse(null) : navigate('/staff/admin/courses')} aria-label="Go back" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange">
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -204,6 +206,7 @@ export default function AdminSessionsPage() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </AdminShell>
   )
 }
