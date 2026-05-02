@@ -67,7 +67,7 @@ export default function FeaturedBookHero({
               <img
                 src={book.cover_url}
                 alt={`Cover of ${book.title}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover" decoding="async"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = 'none'
                 }}
