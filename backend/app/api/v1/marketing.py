@@ -927,3 +927,119 @@ async def create_interest_category(
     await db.refresh(category)
 
     return InterestCategoryResponse.model_validate(category)
+
+
+@router.get("/admin/analytics")
+async def get_marketing_analytics(
+    days: int = Query(30, ge=1, le=365),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get marketing analytics (admin only)."""
+    from sqlalchemy import func
+
+    from ...models.user import UserRole
+
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+
+    now = datetime.now(timezone.utc)
+    start_date = now - timedelta(days=days)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    # Total and active subscribers
+    total_result = await db.execute(
+        select(func.count()).select_from(NewsletterSubscription)
+    )
+    total_subscribers = total_result.scalar() or 0
+
+    active_result = await db.execute(
+        select(func.count())
+        .select_from(NewsletterSubscription)
+        .where(NewsletterSubscription.status == SubscriptionStatus.ACTIVE)
+    )
+    active_subscribers = active_result.scalar() or 0
+
+    # New subscribers this month
+    new_this_month_result = await db.execute(
+        select(func.count())
+        .select_from(NewsletterSubscription)
+        .where(NewsletterSubscription.created_at >= month_start)
+    )
+    new_subscribers_this_month = new_this_month_result.scalar() or 0
+
+    # Unsubscribed this month
+    unsub_this_month_result = await db.execute(
+        select(func.count())
+        .select_from(NewsletterSubscription)
+        .where(
+            and_(
+                NewsletterSubscription.status == SubscriptionStatus.UNSUBSCRIBED,
+                NewsletterSubscription.updated_at >= month_start,
+            )
+        )
+    )
+    unsubscribed_this_month = unsub_this_month_result.scalar() or 0
+
+    # Growth rate (avoid division by zero)
+    prev_total = total_subscribers - new_subscribers_this_month + unsubscribed_this_month
+    subscriber_growth_rate = (
+        ((new_subscribers_this_month - unsubscribed_this_month) / prev_total * 100)
+        if prev_total > 0
+        else 0.0
+    )
+
+    # Subscribers by frequency
+    freq_result = await db.execute(
+        select(
+            NewsletterSubscription.frequency,
+            func.count(),
+        )
+        .where(NewsletterSubscription.status == SubscriptionStatus.ACTIVE)
+        .group_by(NewsletterSubscription.frequency)
+    )
+    subscribers_by_frequency = {row[0].value: row[1] for row in freq_result.all()}
+
+    # Subscribers by interest
+    interest_result = await db.execute(
+        select(
+            InterestCategory.name,
+            func.count(SubscriberInterest.id),
+        )
+        .join(SubscriberInterest, SubscriberInterest.interest_id == InterestCategory.id)
+        .group_by(InterestCategory.name)
+        .order_by(func.count(SubscriberInterest.id).desc())
+    )
+    subscribers_by_interest = [
+        {"interest": row[0], "count": row[1]} for row in interest_result.all()
+    ]
+
+    # Subscriber trend (daily counts over the period)
+    trend_result = await db.execute(
+        select(
+            func.date(NewsletterSubscription.created_at).label("date"),
+            func.count(),
+        )
+        .where(NewsletterSubscription.created_at >= start_date)
+        .group_by(func.date(NewsletterSubscription.created_at))
+        .order_by(func.date(NewsletterSubscription.created_at))
+    )
+    subscriber_trend = [
+        {"date": str(row[0]), "count": row[1]} for row in trend_result.all()
+    ]
+
+    return {
+        "total_subscribers": total_subscribers,
+        "active_subscribers": active_subscribers,
+        "new_subscribers_this_month": new_subscribers_this_month,
+        "unsubscribed_this_month": unsubscribed_this_month,
+        "subscriber_growth_rate": round(subscriber_growth_rate, 2),
+        "average_open_rate": 0.0,
+        "average_click_rate": 0.0,
+        "subscribers_by_frequency": subscribers_by_frequency,
+        "subscribers_by_interest": subscribers_by_interest,
+        "subscriber_trend": subscriber_trend,
+    }
