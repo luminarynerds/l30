@@ -1,7 +1,7 @@
 // frontend/src/pages/StaffBlogPage.tsx
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3 } from "lucide-react"
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3, CheckSquare, Square } from "lucide-react"
 import toast from "react-hot-toast"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
@@ -125,6 +125,8 @@ export default function StaffBlogPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(true)
   const [deleteConfirm, setDeleteConfirm] = useState<BlogPostListItem | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false)
   const [scheduleConfirm, setScheduleConfirm] = useState<BlogPostListItem | null>(null)
   const [scheduleDate, setScheduleDate] = useState<string>("")
 
@@ -140,6 +142,7 @@ export default function StaffBlogPage(): React.ReactElement {
           per_page: 20,
         })
         setPostsData(data)
+        setSelectedIds(new Set())
       } catch {
         toast.error("Failed to load posts")
       } finally {
@@ -209,6 +212,47 @@ export default function StaffBlogPage(): React.ReactElement {
       loadPosts()
     } catch {
       toast.error("Failed to delete")
+    }
+  }
+
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = () => {
+    if (!postsData) return
+    if (selectedIds.size === postsData.items.length) {
+      setSelectedIds(new Set())
+    } else {
+      setSelectedIds(new Set(postsData.items.map((p) => p.id)))
+    }
+  }
+
+  const handleBulkPublish = async () => {
+    if (!token || selectedIds.size === 0) return
+    try {
+      await Promise.all(Array.from(selectedIds).map((id) => publishBlogPost(token, id)))
+      toast.success(`${selectedIds.size} post(s) published`)
+      loadPosts()
+    } catch {
+      toast.error("Failed to publish some posts")
+    }
+  }
+
+  const handleBulkDelete = async () => {
+    if (!token || selectedIds.size === 0) return
+    try {
+      await Promise.all(Array.from(selectedIds).map((id) => deleteBlogPost(token, id)))
+      toast.success(`${selectedIds.size} post(s) deleted`)
+      setBulkDeleteConfirm(false)
+      loadPosts()
+    } catch {
+      toast.error("Failed to delete some posts")
     }
   }
 
@@ -291,6 +335,35 @@ export default function StaffBlogPage(): React.ReactElement {
         </select>
       </div>
 
+      {/* Bulk action bar */}
+      {selectedIds.size > 0 && (
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-orange/30">
+          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            {selectedIds.size} selected
+          </span>
+          <button
+            onClick={handleBulkPublish}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-forest-600 text-white hover:bg-forest-700 transition-colors"
+          >
+            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+            Publish selected
+          </button>
+          <button
+            onClick={() => setBulkDeleteConfirm(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Delete selected
+          </button>
+          <button
+            onClick={() => setSelectedIds(new Set())}
+            className="ml-auto text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
       {/* Table */}
       {isLoading ? (
         <div className="animate-pulse space-y-3">
@@ -303,6 +376,15 @@ export default function StaffBlogPage(): React.ReactElement {
           <table className="w-full">
             <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
               <tr>
+                <th className="px-4 py-3 w-10">
+                  <button onClick={toggleSelectAll} className="p-0.5" aria-label="Select all">
+                    {postsData && selectedIds.size === postsData.items.length ? (
+                      <CheckSquare className="w-4 h-4 text-lsc-orange" />
+                    ) : (
+                      <Square className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    )}
+                  </button>
+                </th>
                 <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
                   Title
                 </th>
@@ -322,7 +404,16 @@ export default function StaffBlogPage(): React.ReactElement {
             </thead>
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
               {postsData?.items.map((post) => (
-                <tr key={post.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50">
+                <tr key={post.id} className={`hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50 ${selectedIds.has(post.id) ? "bg-lsc-orange/5" : ""}`}>
+                  <td className="px-4 py-3">
+                    <button onClick={() => toggleSelect(post.id)} className="p-0.5" aria-label={`Select ${post.title}`}>
+                      {selectedIds.has(post.id) ? (
+                        <CheckSquare className="w-4 h-4 text-lsc-orange" />
+                      ) : (
+                        <Square className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      )}
+                    </button>
+                  </td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{post.title}</p>
                     <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">
@@ -479,6 +570,31 @@ export default function StaffBlogPage(): React.ReactElement {
                 className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Bulk delete confirmation */}
+      {bulkDeleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete {selectedIds.size} post(s)?</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              This will permanently delete the selected posts. This cannot be undone.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setBulkDeleteConfirm(false)}
+                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleBulkDelete}
+                className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
+              >
+                Delete all
               </button>
             </div>
           </div>

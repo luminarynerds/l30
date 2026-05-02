@@ -42,6 +42,8 @@ import {
   type BlogPostFormData,
   type BlogPostVersionListItem,
   type BlogPostVersionResponse,
+  getBlogTags,
+  type BlogTag,
 } from "@/services/blog-api"
 
 export default function BlogFormPage(): React.ReactElement {
@@ -55,6 +57,7 @@ export default function BlogFormPage(): React.ReactElement {
     slug: "",
     body: "",
     tldr: "",
+    featured_image: "",
     author_name: "Sam Chada, Director",
     author_role: "Director",
     status: "draft",
@@ -64,6 +67,11 @@ export default function BlogFormPage(): React.ReactElement {
   })
   const [tagInput, setTagInput] = useState("")
   const [isSaving, setIsSaving] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+  const [allTags, setAllTags] = useState<BlogTag[]>([])
+  const [showTagSuggestions, setShowTagSuggestions] = useState(false)
+  const [showPublishChecklist, setShowPublishChecklist] = useState(false)
+  const initialFormRef = useRef<string>("")
   const [showPreview, setShowPreview] = useState(false)
   const [scheduleDate, setScheduleDate] = useState<string>("")
   const [loadingPost, setLoadingPost] = useState(false)
@@ -100,6 +108,7 @@ export default function BlogFormPage(): React.ReactElement {
           slug: post.slug,
           body: post.body,
           tldr: post.tldr || "",
+          featured_image: post.featured_image || "",
           author_name: post.author_name,
           author_role: post.author_role || "",
           status: post.status,
@@ -127,6 +136,32 @@ export default function BlogFormPage(): React.ReactElement {
       setFormData((prev) => ({ ...prev, slug }))
     }
   }, [formData.title, isEdit])
+
+  // Fetch existing tags for autocomplete
+  useEffect(() => {
+    getBlogTags().then(setAllTags).catch(() => {})
+  }, [])
+
+  // Track dirty state
+  useEffect(() => {
+    const current = JSON.stringify(formData)
+    if (!initialFormRef.current) {
+      initialFormRef.current = current
+      return
+    }
+    setIsDirty(current !== initialFormRef.current)
+  }, [formData])
+
+  // Unsaved changes warning
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener("beforeunload", handler)
+    return () => window.removeEventListener("beforeunload", handler)
+  }, [isDirty])
 
   const loadVersions = async () => {
     if (!token || !id) return
@@ -161,6 +196,7 @@ export default function BlogFormPage(): React.ReactElement {
         slug: restored.slug,
         body: restored.body,
         tldr: restored.tldr || "",
+        featured_image: restored.featured_image || "",
         author_name: restored.author_name,
         author_role: restored.author_role || "",
         status: restored.status,
@@ -177,11 +213,16 @@ export default function BlogFormPage(): React.ReactElement {
     }
   }
 
-  const handleAddTag = () => {
-    const tag = tagInput.trim()
+  const filteredTagSuggestions = allTags.filter(
+    (t) => t.name.toLowerCase().includes(tagInput.toLowerCase()) && !formData.tags.includes(t.name)
+  ).slice(0, 8)
+
+  const handleAddTag = (tagName?: string) => {
+    const tag = (tagName || tagInput).trim()
     if (tag && !formData.tags.includes(tag)) {
       setFormData((prev) => ({ ...prev, tags: [...prev.tags, tag] }))
       setTagInput("")
+      setShowTagSuggestions(false)
     }
   }
 
@@ -203,6 +244,7 @@ export default function BlogFormPage(): React.ReactElement {
         series_name: formData.series_name || undefined,
         series_order: formData.series_order ?? undefined,
         tldr: formData.tldr || undefined,
+        featured_image: formData.featured_image || undefined,
         author_role: formData.author_role || undefined,
       }
 
@@ -292,7 +334,8 @@ export default function BlogFormPage(): React.ReactElement {
       setIsUploading(true)
       try {
         const result = await uploadBlogMedia(token, file)
-        editor.chain().focus().setImage({ src: result.url }).run()
+        const alt = window.prompt("Image alt text (for accessibility):", file.name.replace(/\.[^.]+$/, "")) || ""
+        editor.chain().focus().setImage({ src: result.url, alt }).run()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Upload failed")
       } finally {
@@ -378,7 +421,7 @@ export default function BlogFormPage(): React.ReactElement {
             Save draft
           </button>
           <button
-            onClick={() => handleSave(true)}
+            onClick={() => setShowPublishChecklist(true)}
             disabled={isSaving}
             className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90"
           >
@@ -552,6 +595,26 @@ export default function BlogFormPage(): React.ReactElement {
             />
           </div>
 
+          {/* Featured Image */}
+          <div>
+            <label htmlFor="featured_image" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Featured image URL (optional)
+            </label>
+            <input
+              id="featured_image"
+              type="url"
+              value={formData.featured_image || ""}
+              onChange={(e) => setFormData((prev) => ({ ...prev, featured_image: e.target.value }))}
+              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+              placeholder="https://..."
+            />
+            {formData.featured_image && (
+              <div className="mt-2 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700 max-h-48">
+                <img src={formData.featured_image} alt="Featured image preview" loading="lazy" className="w-full h-full object-cover max-h-48" />
+              </div>
+            )}
+          </div>
+
           {/* Body -- TipTap Editor */}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -673,28 +736,51 @@ export default function BlogFormPage(): React.ReactElement {
                 </span>
               ))}
             </div>
-            <div className="flex gap-2">
-              <input
-                id="tags"
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    handleAddTag()
-                  }
-                }}
-                className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-                placeholder="Add a tag and press Enter"
-              />
-              <button
-                type="button"
-                onClick={handleAddTag}
-                className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-sm hover:border-lsc-orange/40"
-              >
-                Add
-              </button>
+            <div className="relative">
+              <div className="flex gap-2">
+                <input
+                  id="tags"
+                  type="text"
+                  value={tagInput}
+                  onChange={(e) => { setTagInput(e.target.value); setShowTagSuggestions(true) }}
+                  onFocus={() => setShowTagSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowTagSuggestions(false), 200)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      handleAddTag()
+                    }
+                  }}
+                  className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  placeholder="Add a tag and press Enter"
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddTag()}
+                  className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-sm hover:border-lsc-orange/40"
+                >
+                  Add
+                </button>
+              </div>
+              {showTagSuggestions && tagInput && filteredTagSuggestions.length > 0 && (
+                <div className="absolute z-10 mt-1 w-full bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg max-h-40 overflow-y-auto">
+                  {filteredTagSuggestions.map((tag) => (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleAddTag(tag.name)}
+                      className="w-full text-left px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                    >
+                      {tag.name}
+                      {tag.post_count != null && (
+                        <span className="ml-2 text-xs text-lsc-dark/40 dark:text-lsc-cream/40">({tag.post_count})</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -780,6 +866,62 @@ export default function BlogFormPage(): React.ReactElement {
                 Will publish at {new Date(scheduleDate).toLocaleString()}. Use the Schedule button to save.
               </p>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Pre-publish checklist */}
+      {showPublishChecklist && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-md mx-4 space-y-4">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Pre-publish checklist</h2>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center gap-2">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.title.trim() ? "bg-forest-100 text-forest-700" : "bg-red-100 text-red-700"}`}>
+                  {formData.title.trim() ? "\u2713" : "!"}
+                </span>
+                <span className="text-lsc-dark dark:text-lsc-cream">Title is set</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.body.trim().length > 50 ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                  {formData.body.trim().length > 50 ? "\u2713" : "!"}
+                </span>
+                <span className="text-lsc-dark dark:text-lsc-cream">Body has content</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.tldr?.trim() ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                  {formData.tldr?.trim() ? "\u2713" : "!"}
+                </span>
+                <span className="text-lsc-dark dark:text-lsc-cream">TL;DR summary</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.author_name.trim() ? "bg-forest-100 text-forest-700" : "bg-red-100 text-red-700"}`}>
+                  {formData.author_name.trim() ? "\u2713" : "!"}
+                </span>
+                <span className="text-lsc-dark dark:text-lsc-cream">Author name</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${!formData.body.includes("<img") || formData.body.includes('alt="') ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                  {!formData.body.includes("<img") || formData.body.includes('alt="') ? "\u2713" : "!"}
+                </span>
+                <span className="text-lsc-dark dark:text-lsc-cream">Image alt text</span>
+              </li>
+            </ul>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                onClick={() => setShowPublishChecklist(false)}
+                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => { setShowPublishChecklist(false); handleSave(true) }}
+                disabled={!formData.title.trim() || !formData.author_name.trim()}
+                className="px-4 py-2 text-sm rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 disabled:opacity-50"
+              >
+                Publish anyway
+              </button>
+            </div>
           </div>
         </div>
       )}

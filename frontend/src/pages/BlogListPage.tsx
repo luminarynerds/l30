@@ -1,19 +1,26 @@
 // frontend/src/pages/BlogListPage.tsx
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useParams, useSearchParams } from "react-router-dom"
+import { useSearchParams } from "react-router-dom"
 import { Search, Tag as TagIcon, ChevronLeft, ChevronRight } from "lucide-react"
 import { getBlogPosts, getBlogTags } from "@/services/blog-api"
 import BlogCard from "@/components/BlogCard"
+import { usePageMeta } from "@/hooks/usePageMeta"
 
 export default function BlogListPage(): React.ReactElement {
-  const { tagSlug } = useParams<{ tagSlug?: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeTag = tagSlug || searchParams.get("tag") || undefined
+  const activeTag = searchParams.get("tag") || undefined
   const searchQuery = searchParams.get("q") || ""
   const page = parseInt(searchParams.get("page") || "1", 10)
 
   const [searchInput, setSearchInput] = useState(searchQuery)
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+
+  usePageMeta({
+    title: "Blog",
+    description: "Practical insights on library technology, vendor strategy, and digital literacy from the L30 Library team.",
+    canonicalPath: "/blog",
+  })
 
   const { data: postsData, isLoading } = useQuery({
     queryKey: ["blog", "posts", { tag: activeTag, q: searchQuery, page }],
@@ -38,17 +45,29 @@ export default function BlogListPage(): React.ReactElement {
     }
   }, [])
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const params = new URLSearchParams(searchParams)
-    if (searchInput) {
-      params.set("q", searchInput)
-    } else {
-      params.delete("q")
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchInput(value)
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+      debounceRef.current = setTimeout(() => {
+        const params = new URLSearchParams(searchParams)
+        if (value.trim()) {
+          params.set("q", value.trim())
+        } else {
+          params.delete("q")
+        }
+        params.delete("page")
+        setSearchParams(params)
+      }, 300)
+    },
+    [searchParams, setSearchParams]
+  )
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-    params.delete("page")
-    setSearchParams(params)
-  }
+  }, [])
 
   const handleTagClick = (slug: string) => {
     const params = new URLSearchParams(searchParams)
@@ -81,26 +100,20 @@ export default function BlogListPage(): React.ReactElement {
         </p>
       </div>
 
-      {/* Search */}
-      <form onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto">
-        <div className="relative flex-1">
+      {/* Search -- live debounced */}
+      <div className="max-w-md mx-auto">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" aria-hidden="true" />
           <input
             type="search"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search posts..."
             className="w-full pl-9 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             aria-label="Search blog posts"
           />
         </div>
-        <button
-          type="submit"
-          className="px-4 py-2 bg-lsc-orange text-white rounded-2xl font-medium hover:bg-lsc-orange/90 transition-colors"
-        >
-          Search
-        </button>
-      </form>
+      </div>
 
       {/* Tags */}
       {tags && tags.length > 0 && (

@@ -16,6 +16,7 @@ export interface BlogPostListItem {
   title: string
   slug: string
   tldr: string | null
+  featured_image: string | null
   author_name: string
   author_role: string | null
   status: string
@@ -51,6 +52,7 @@ export interface BlogPostFormData {
   tldr?: string
   author_name: string
   author_role?: string
+  featured_image?: string
   status: string
   scheduled_at?: string
   series_name?: string
@@ -230,6 +232,37 @@ export async function uploadBlogMedia(token: string, file: File): Promise<{ url:
     throw new Error(err.detail || "Upload failed")
   }
   return res.json()
+}
+
+// ==================== Media Library ====================
+
+export async function listBlogMedia(token: string): Promise<{ filename: string; url: string; size: number; uploaded_at: number }[]> {
+  return apiFetch("/media", { headers: authHeaders(token) })
+}
+
+export async function deleteBlogMedia(token: string, filename: string): Promise<void> {
+  return apiFetch(`/media/${encodeURIComponent(filename)}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  })
+}
+
+// ==================== Bulk Operations ====================
+
+export async function bulkPublishPosts(token: string, postIds: number[]): Promise<{ published: number }> {
+  return apiFetch("/posts/bulk/publish", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(postIds),
+  })
+}
+
+export async function bulkDeletePosts(token: string, postIds: number[]): Promise<{ deleted: number }> {
+  return apiFetch("/posts/bulk/delete", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(postIds),
+  })
 }
 
 // ==================== Version History ====================

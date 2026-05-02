@@ -82,7 +82,6 @@ export default function AppRoutes(): React.ReactElement {
 
               {/* Blog */}
               <Route path="blog" element={<BlogListPage />} />
-              <Route path="blog/tag/:tagSlug" element={<BlogListPage />} />
               <Route path="blog/:slug" element={<BlogDetailPage />} />
               {renderGenealogyRoutesFragment()}
               {legalRoutes}

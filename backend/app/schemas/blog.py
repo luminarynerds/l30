@@ -27,6 +27,7 @@ class BlogPostBase(BaseModel):
     series_name: str | None = Field(None, max_length=255)
     series_order: int | None = None
     tags: list[str] = Field(default_factory=list)
+    featured_image: str | None = None
 
 
 class BlogPostCreate(BlogPostBase):
@@ -46,6 +47,7 @@ class BlogPostUpdate(BaseModel):
     tags: list[str] | None = None
     status: str | None = None
     scheduled_at: datetime | None = None
+    featured_image: str | None = None
 
 
 class BlogPostResponse(BaseModel):
@@ -54,6 +56,7 @@ class BlogPostResponse(BaseModel):
     slug: str
     body: str
     tldr: str | None
+    featured_image: str | None = None
     author_name: str
     author_role: str | None
     status: str
@@ -76,6 +79,7 @@ class BlogPostListItem(BaseModel):
     title: str
     slug: str
     tldr: str | None
+    featured_image: str | None = None
     author_name: str
     author_role: str | None
     status: str

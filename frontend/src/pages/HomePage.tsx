@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
+import { getBlogPosts } from '@/services/blog-api'
+import BlogCard from '@/components/BlogCard'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
@@ -9,7 +11,7 @@ import { listBranches, formatBranchAddress } from '@/api/branch-api'
 import {
   BookOpen, Heart, Search as SearchIcon, HelpCircle,
   AlertCircle, Info, X,
-  ArrowRight, Phone, Calendar, Clock, MapPin,
+  ArrowRight, Phone, Calendar, Clock, MapPin, Newspaper,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import CommunityHeartbeat from '@/components/CommunityHeartbeat'
@@ -103,6 +105,14 @@ export default function HomePage(): React.ReactElement {
   const { data: recentItems, isLoading: recentItemsLoading } = useQuery({
     queryKey: ['catalog', { per_page: 3, sort_by: 'year', sort_direction: 'desc' }],
     queryFn: () => searchCatalog({ per_page: 3, sort_by: 'year', sort_direction: 'desc' }),
+    enabled: !isEssentialsMode,
+  })
+
+
+  // Fetch latest blog posts for homepage
+  const { data: blogPostsData, isLoading: blogLoading } = useQuery({
+    queryKey: ['blog', 'posts', { page: 1, per_page: 3 }],
+    queryFn: () => getBlogPosts({ page: 1, per_page: 3 }),
     enabled: !isEssentialsMode,
   })
 
@@ -586,6 +596,43 @@ export default function HomePage(): React.ReactElement {
           )}
         </div>
       </section>
+
+
+      {/* Latest from the Blog */}
+      <section>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2">
+              <Newspaper className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
+                Latest from the Blog
+              </h2>
+            </div>
+            <Link to="/blog" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+              View all posts <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          {blogLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-2xl h-48 animate-pulse" />
+              ))}
+            </div>
+          ) : blogPostsData && blogPostsData.items?.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {blogPostsData.items.slice(0, 3).map((post) => (
+                <BlogCard key={post.id} post={post} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-6">
+              No blog posts yet.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <SectionDivider />
 
       {/* Bottom — the feeling you leave with */}
       <section >
