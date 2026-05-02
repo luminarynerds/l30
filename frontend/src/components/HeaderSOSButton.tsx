@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useRef, useEffect } from 'react'
+import toast from 'react-hot-toast'
 import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
 import { useTranslation} from '@/i18n'
@@ -80,6 +81,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       }))
       alertIdRef.current = alert.id
       setState('sent')
+      toast.success(t('components.headerSOSButton.alertSent'))
 
       // Auto-reset after 30 seconds
       cancelTimerRef.current = setTimeout(() => {
@@ -88,6 +90,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       }, 30000)
     } catch (err) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      toast.error(t('components.headerSOSButton.alertFailed'))
       setState('idle')
     }
   }
@@ -101,8 +104,10 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current)
       alertIdRef.current = null
       setState('idle')
+      toast.success(t('components.headerSOSButton.alertCancelled'))
     } catch (err) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      toast.error(t('components.headerSOSButton.cancelFailed'))
       setState('idle')
     }
   }
