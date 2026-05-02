@@ -158,6 +158,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
   const handleReserveEquipment = (equipmentId: string) => {
     setSelectedEquipment(equipmentId)
     setShowReservationForm(true)
+    setActiveTab('reservations')
   }
 
   const handleReservationSubmit = (e: React.FormEvent<HTMLFormElement>) => {
