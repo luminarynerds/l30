@@ -206,7 +206,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           setIsOpen(true)
         }}
         className={clsx(
-          'flex flex-col items-center justify-center gap-1.5 px-2 sm:px-4 py-2.5 min-w-[56px] sm:min-w-[68px] min-h-[60px] flex-1 rounded-none transition-colors touch-manipulation',
+          'flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-4 py-2.5 min-w-[48px] sm:min-w-[68px] min-h-[56px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation',
           isOpen
             ? 'text-lsc-orange dark:text-lsc-orange-light'
             : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
@@ -519,7 +519,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   {isAuthenticated && (
                     <button
                       onClick={handleSignOut}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 transition-colors touch-manipulation"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors touch-manipulation"
                     >
                       <LogOut aria-hidden="true" className="w-5 h-5" />
                       <span className="text-base font-medium">{t('navigation.logout')}</span>
