@@ -6,12 +6,14 @@ import { ActivityItem } from "../api/api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import { BookOpen, BookPlus, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, LogIn, LogOut, Package, BarChart3, Bell, X, Monitor, EyeOff, MoreVertical, Zap } from "lucide-react"
+import { BookOpen, BookPlus, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, LogIn, LogOut, Package, BarChart3, Bell, X, Monitor, EyeOff, MoreVertical, Zap, Shield } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
 import { usePreferences } from "../contexts/PreferencesContext"
+import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
+import PanicAlertTracking from "../components/staff/dashboard/PanicAlertTracking"
 import { useStaffDashboardData } from "../hooks/useStaffDashboardData"
 
 export default function StaffDashboardPage(): React.ReactElement {
@@ -20,6 +22,9 @@ export default function StaffDashboardPage(): React.ReactElement {
   const navigate = useNavigate()
   const [showMoreToolbar, setShowMoreToolbar] = useState(false)
   const moreMenuRef = useRef<HTMLDivElement | null>(null)
+
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const emergencyServicesEnabled = isFeatureEnabled('emergency_services_enabled')
 
   const { preferences, updatePreferences } = usePreferences()
   const isDeskMode = !!preferences.dashboard_layout?.desk_mode
@@ -158,6 +163,12 @@ export default function StaffDashboardPage(): React.ReactElement {
           {!isDeskMode && !isSectionHidden("item-lifecycle") && (
             <DashboardSection id="item-lifecycle" title="Item Lifecycle Pipeline" collapsed={isSectionCollapsed("item-lifecycle")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
               <ItemLifecyclePipeline />
+            </DashboardSection>
+          )}
+
+          {!isDeskMode && emergencyServicesEnabled && !isSectionHidden("panic-alerts") && (
+            <DashboardSection id="panic-alerts" title="Panic Alert Tracking" icon={<Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />} collapsed={isSectionCollapsed("panic-alerts")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+              <PanicAlertTracking />
             </DashboardSection>
           )}
 
