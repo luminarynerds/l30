@@ -338,9 +338,12 @@ class SiteSearchService:
                 ci.description,
                 ci.total_checkouts,
                 ts_rank_cd(
-                    setweight(to_tsvector('english', coalesce(ci.title, '')), 'A')
-                    || setweight(to_tsvector('english', coalesce(ci.author, '')), 'B')
-                    || setweight(to_tsvector('english', coalesce(ci.description, '')), 'C'),
+                    to_tsvector(
+                        'english',
+                        coalesce(ci.title, '') || ' ' ||
+                        coalesce(ci.author, '') || ' ' ||
+                        coalesce(ci.description, '')
+                    ),
                     q.tsq
                 ) AS rank
             FROM catalog_items ci, q
