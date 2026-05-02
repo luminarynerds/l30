@@ -97,6 +97,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Holds Shelf', path: '/staff/holds/shelf', icon: Package },
       { label: 'Book Drop', path: '/staff/book-drop', icon: ArrowRightLeft },
       { label: 'Cash Drawer', path: '/staff/cash-drawer', icon: Wallet },
+      { label: 'Blog', path: '/staff/blog', icon: FileText },
       { label: 'Lost & Found', path: '/staff/found-items', icon: Package },
       { label: 'Panic Alert', path: '/staff/panic-alerts', icon: Shield, featureFlag: 'emergency_services_enabled' },
     ],
