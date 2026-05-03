@@ -65,7 +65,7 @@ function formatDate(dateString: string): string {
 
 function DetailSkeleton({ isDark }: { isDark: boolean }) {
   return (
-    <div className="animate-pulse">
+    <div className="motion-safe:animate-pulse">
       <div className={clsx('h-8 rounded w-1/3 mb-4', isDark ? 'bg-earth-700' : 'bg-earth-200')} />
       <div className={clsx('h-5 rounded w-1/4 mb-6', isDark ? 'bg-earth-700' : 'bg-earth-200')} />
       <div className={clsx('h-20 rounded mb-8', isDark ? 'bg-earth-700' : 'bg-earth-200')} />

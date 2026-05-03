@@ -77,7 +77,7 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
           {hasActiveFilter && (
-            <span className="w-2 h-2 rounded-full bg-lsc-orange animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
+            <span className="w-2 h-2 rounded-full bg-lsc-orange motion-safe:animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
           )}
         </div>
         <ChevronDown

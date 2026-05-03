@@ -129,7 +129,7 @@ export default function StaffReferenceChatPage() {
             {isLoadingSessions ? (
               <div className="p-4 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 bg-lsc-border dark:bg-earth-700 rounded animate-pulse" />
+                  <div key={i} className="h-16 bg-lsc-border dark:bg-earth-700 rounded motion-safe:animate-pulse" />
                 ))}
               </div>
             ) : sessions.length === 0 ? (

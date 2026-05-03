@@ -299,7 +299,7 @@ export function ReleasesTab({
                         {release.book.cover_url ? (
                           <img
                             src={release.book.cover_url}
-                            alt=""
+                            alt={`Cover of ${release.book.title}`}
                             className="w-10 h-14 object-cover rounded shadow-sm"
                           />
                         ) : (

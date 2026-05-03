@@ -63,7 +63,7 @@ export default function LetterComposerSection({
 
       {templatesLoading ? (
         <div className="flex items-center gap-2 py-6 text-lsc-dark/60 dark:text-lsc-cream/60">
-          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
           <span className="text-sm">Loading templates...</span>
         </div>
       ) : templates.length > 0 ? (

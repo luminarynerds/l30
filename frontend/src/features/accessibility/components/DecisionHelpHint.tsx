@@ -206,7 +206,7 @@ export function DecisionHelpHint({
                     id="hint-details"
                     className={clsx(
                       'mt-2 pt-2 border-t border-current/20 text-xs leading-relaxed',
-                      !settings.reduceMotion && 'animate-fade-in'
+                      !settings.reduceMotion && 'motion-safe:animate-fade-in'
                     )}
                   >
                     {typeof details === 'string' ? <p>{details}</p> : details}
@@ -245,7 +245,7 @@ export function DecisionHelpHint({
             'absolute left-0 top-full mt-2 z-50',
             'w-64 p-3 rounded-xl border shadow-lg',
             hintColors,
-            !settings.reduceMotion && 'animate-fade-in'
+            !settings.reduceMotion && 'motion-safe:animate-fade-in'
           )}
         >
           <div className="text-xs space-y-2">

@@ -61,7 +61,7 @@ export default function CourseThumbnail({ title, thumbnailUrl, className = '', s
       <div className={`${s.container} ${className} overflow-hidden`}>
         <img
           src={thumbnailUrl}
-          alt=""
+          alt={title}
           className="w-full h-full object-cover"
           loading="lazy"
         />

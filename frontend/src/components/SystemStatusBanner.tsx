@@ -22,13 +22,14 @@ import {
 } from 'lucide-react'
 import { getHealthSummary, getSystemStatus, getRecentRecoveries } from '@/api/system-status-api'
 import type { HealthLevel } from '@/api/system-status-api'
-import { t } from '@/i18n'
+import { t, useTranslation } from '@/i18n'
 
 // Polling interval: 30 seconds when there are issues, 2 minutes when healthy
 const HEALTHY_POLL_INTERVAL = 120_000
 const ISSUE_POLL_INTERVAL = 30_000
 
 export default function SystemStatusBanner() {
+  const { language } = useTranslation()
   const [dismissed, setDismissed] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [showRecovery, setShowRecovery] = useState(false)
@@ -200,7 +201,7 @@ export default function SystemStatusBanner() {
                     <div className="flex items-center gap-1 text-xs flex-shrink-0 ml-4">
                       <Clock className="w-3 h-3" aria-hidden="true" />
                       <span>
-                        Est. fix: {new Date(issue.estimated_fix_time).toLocaleTimeString([], {
+                        Est. fix: {new Date(issue.estimated_fix_time).toLocaleTimeString(language, {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}

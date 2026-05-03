@@ -2,6 +2,7 @@ import { BookOpen, Calendar, Users, CheckCircle, Pause, Clock, TrendingUp, Flame
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { Button } from '@/components/ui/Button'
 import { getProgramTypeConfig } from '@/config/program-types'
+import { useTranslation } from '@/i18n'
 
 interface ProgramCardProps {
   program: ReadingProgram
@@ -20,8 +21,10 @@ export default function ProgramCard({
   onClick,
   isFeatured = false,
 }: ProgramCardProps): React.ReactElement {
+  const { language } = useTranslation()
+
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    return new Date(dateStr).toLocaleDateString(language, { month: 'short', day: 'numeric' })
   }
 
   const getDaysRemaining = () => {
@@ -168,7 +171,7 @@ export default function ProgramCard({
             </Button>
           ) : (
             <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-lg text-center">
-              Registration opens {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              Registration opens {start.toLocaleDateString(language, { month: 'short', day: 'numeric' })}
             </div>
           )
         })()}

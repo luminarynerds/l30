@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 import { HelpCircle } from 'lucide-react'
 
 interface GlossaryTermLinkProps {
@@ -19,6 +19,7 @@ export default function GlossaryTermLink({
   const [position, setPosition] = useState<'top' | 'bottom'>('bottom')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const tooltipId = useId()
 
   useEffect(() => {
     if (isOpen && triggerRef.current && popoverRef.current) {
@@ -34,16 +35,30 @@ export default function GlossaryTermLink({
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
+
   return (
     <div className="relative inline-block">
       <button
+        type="button"
         ref={triggerRef}
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
+        onFocus={() => setIsOpen(true)}
+        onBlur={() => setIsOpen(false)}
         onClick={() => setIsOpen(!isOpen)}
+        aria-describedby={isOpen ? tooltipId : undefined}
         className={`inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium cursor-help ${className}`}
-        title={`Definition: ${definition}`}
-        aria-label={`${term}: ${definition}`}
       >
         {children || term}
         <HelpCircle className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
@@ -51,11 +66,12 @@ export default function GlossaryTermLink({
 
       {isOpen && (
         <div
+          id={tooltipId}
           ref={popoverRef}
+          role="tooltip"
           className={`absolute z-50 w-64 p-3 bg-lsc-dark dark:bg-earth-900 text-lsc-cream dark:text-earth-50 rounded-lg shadow-lg border border-lsc-orange/20 ${
             position === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
           } left-1/2 -translate-x-1/2 text-sm`}
-          role="tooltip"
         >
           <div className="font-semibold text-lsc-orange dark:text-lsc-orange-light mb-1">
             {term}

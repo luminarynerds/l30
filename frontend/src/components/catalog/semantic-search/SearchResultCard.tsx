@@ -86,7 +86,7 @@ export function SearchResultCard({
           {result.cover_url ? (
             <img
               src={result.cover_url}
-              alt=""
+              alt={`Cover of ${result.title}`}
               className="w-full h-full object-cover"
               loading="lazy"
             />

@@ -463,7 +463,7 @@ export default function BoardMeetingsPage() {
               )}
             </h2>
             {searchLoading && (
-              <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 animate-pulse">Searching...</span>
+              <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 motion-safe:animate-pulse">Searching...</span>
             )}
           </div>
 

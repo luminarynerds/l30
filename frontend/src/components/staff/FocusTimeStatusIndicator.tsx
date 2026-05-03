@@ -39,7 +39,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
 
   return (
     <div className="flex items-center gap-1">
-      <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
+      <div className="w-2 h-2 bg-red-600 rounded-full motion-safe:animate-pulse" />
       <span className="text-xs font-semibold text-red-600">In Focus Time</span>
       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({minutesLeft}m)</span>
     </div>
@@ -69,7 +69,7 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   return (
     <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg space-y-2">
       <div className="flex items-center gap-2">
-        <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse" />
+        <div className="w-3 h-3 bg-red-600 rounded-full motion-safe:animate-pulse" />
         <span className="font-bold text-red-900 dark:text-red-200">IN FOCUS TIME</span>
       </div>
       <div className="text-sm space-y-1">
@@ -110,7 +110,7 @@ const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const workType = status.block?.work_type || 'Focus Work'
 
   return (
-    <div className="w-full p-6 bg-red-600 rounded-lg text-center text-white animate-pulse">
+    <div className="w-full p-6 bg-red-600 rounded-lg text-center text-white motion-safe:animate-pulse">
       <div className="text-4xl font-black mb-2">🚫</div>
       <div className="text-xl font-bold mb-2">IN FOCUS TIME</div>
       <div className="text-sm mb-1 opacity-90">{workType}</div>
@@ -134,7 +134,7 @@ const StatusLight: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
       <div
         className={`w-6 h-6 rounded-full ${
           status.in_focus_time
-            ? 'bg-red-600 shadow-lg shadow-red-600/50 animate-pulse'
+            ? 'bg-red-600 shadow-lg shadow-red-600/50 motion-safe:animate-pulse'
             : 'bg-green-600 shadow-lg shadow-green-600/50'
         }`}
       />
@@ -204,7 +204,7 @@ export const FocusTimeStatusBadge: React.FC<{ userId: number }> = ({ userId }) =
   const minutesLeft = endTime ? Math.ceil((endTime.getTime() - now) / 60000) : 0
 
   return (
-    <Badge variant="destructive" className="animate-pulse">
+    <Badge variant="destructive" className="motion-safe:animate-pulse">
       <AlertCircle className="w-3 h-3 mr-1" />
       Focus Time ({minutesLeft}m)
     </Badge>

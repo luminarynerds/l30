@@ -255,21 +255,21 @@ export default function AboutPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
               <Library className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
-                {libraryNumbers ? formatNumber(libraryNumbers.total_items) : overview ? formatNumber(overview.total_items_in_collection) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
+                {libraryNumbers ? formatNumber(libraryNumbers.total_items) : overview ? formatNumber(overview.total_items_in_collection) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse" />}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.totalItems')}</div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center">
               <Users className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
-                {libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : overview ? formatNumber(overview.total_cardholders) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
+                {libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : overview ? formatNumber(overview.total_cardholders) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse" />}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.cardHolders')}</div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 text-center col-span-2 md:col-span-1">
               <TrendingUp className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
               <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
-                {overview ? formatNumber(overview.checkouts_this_year) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
+                {overview ? formatNumber(overview.checkouts_this_year) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse" />}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.checkoutsYear', 'Checkouts This Year')}</div>
             </div>
@@ -678,7 +678,7 @@ export default function AboutPage(): React.ReactElement {
           {staffLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="bg-lsc-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 animate-pulse">
+                <div key={i} className="bg-lsc-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse">
                   <div className="w-14 h-14 bg-earth-200 dark:bg-earth-600 rounded-full mx-auto mb-3" />
                   <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3 mx-auto mb-2" />
                   <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-1/2 mx-auto mb-2" />
@@ -734,7 +734,7 @@ export default function AboutPage(): React.ReactElement {
           {branchesLoading ? (
             <div className="space-y-3" aria-busy="true">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 animate-pulse">
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse">
                   <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
                   <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
                 </div>

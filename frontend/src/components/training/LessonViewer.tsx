@@ -288,7 +288,7 @@ export function LessonViewer({
     switch (activeFocusTab) {
       case "quick-scan":
         return (
-          <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
+          <div className="prose prose-earth dark:prose-invert max-w-prose mx-auto mb-8">
             <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800/50 rounded-xl">
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-orange-light mt-0 mb-3 flex items-center gap-2">
                 <Eye aria-hidden="true" className="w-5 h-5" />
@@ -304,7 +304,7 @@ export function LessonViewer({
 
       case "listen":
         return (
-          <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
+          <div className="prose prose-earth dark:prose-invert max-w-prose mx-auto mb-8">
             <div className="p-6 bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-lsc-dark/50 rounded-xl">
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream/70 mt-0 mb-4 flex items-center gap-2">
                 <Headphones aria-hidden="true" className="w-5 h-5" />
@@ -329,7 +329,7 @@ export function LessonViewer({
       default: {
         const contentAsRecord = content as Record<string, unknown>;
         return (
-          <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
+          <div className="prose prose-earth dark:prose-invert max-w-prose mx-auto mb-8">
             {typeof contentAsRecord.body === "string" && (
               <MarkdownContent content={contentAsRecord.body as string} />
             )}

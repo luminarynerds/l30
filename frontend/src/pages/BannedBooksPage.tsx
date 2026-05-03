@@ -163,7 +163,7 @@ export default function BannedBooksPage() {
           <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
         </div>
         {statsLoading ? (
-          <div className="animate-pulse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="motion-safe:animate-pulse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map(i => (
               <div key={i} className="h-24 bg-lsc-cream dark:bg-earth-800 rounded-lg" />
             ))}
@@ -226,7 +226,7 @@ export default function BannedBooksPage() {
         </div>
 
         {resourcesLoading ? (
-          <div className="animate-pulse space-y-4">
+          <div className="motion-safe:animate-pulse space-y-4">
             {[1, 2, 3].map(i => (
               <div key={i} className="h-24 bg-lsc-cream dark:bg-earth-800 rounded-lg" />
             ))}
@@ -324,7 +324,7 @@ export default function BannedBooksPage() {
         </p>
 
         {challengesLoading ? (
-          <div className="animate-pulse space-y-4">
+          <div className="motion-safe:animate-pulse space-y-4">
             {[1, 2, 3].map(i => (
               <div key={i} className="h-32 bg-lsc-cream dark:bg-earth-800 rounded-lg" />
             ))}

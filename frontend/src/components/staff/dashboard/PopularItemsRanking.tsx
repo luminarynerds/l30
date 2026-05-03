@@ -56,7 +56,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
             {isLoading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center">
-                  <div className="animate-pulse">Loading popular items...</div>
+                  <div className="motion-safe:animate-pulse">Loading popular items...</div>
                 </td>
               </tr>
             ) : popular && popular.items.length > 0 ? (

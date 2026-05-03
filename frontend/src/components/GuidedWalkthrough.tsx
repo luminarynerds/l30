@@ -224,7 +224,7 @@ export default function GuidedWalkthrough({
             {currentStep.title}
           </h2>
 
-          <div className="prose dark:prose-invert max-w-none mb-6">
+          <div className="prose dark:prose-invert max-w-prose mb-6">
             {typeof currentStep.content === 'string' ? (
               <div className="text-lsc-dark dark:text-lsc-cream space-y-3">
                 {parseGuideContent(currentStep.content)}

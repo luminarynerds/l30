@@ -72,7 +72,7 @@ export function WaitlistTimeline({
                   node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
                   node.state === 'current' && [
                     'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
-                    !reduceMotion && 'animate-pulse',
+                    !reduceMotion && 'motion-safe:animate-pulse',
                   ],
                   node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
                 )}
@@ -111,7 +111,7 @@ export function WaitlistTimeline({
                 node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
                 node.state === 'current' && [
                   'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
-                  !reduceMotion && 'animate-pulse',
+                  !reduceMotion && 'motion-safe:animate-pulse',
                 ],
                 node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
               )}

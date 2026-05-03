@@ -326,7 +326,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
 
         {checkoutsLoading ? (
-          <div className="animate-pulse space-y-3">
+          <div className="motion-safe:animate-pulse space-y-3">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -415,7 +415,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
 
         {holdsLoading ? (
-          <div className="animate-pulse space-y-3">
+          <div className="motion-safe:animate-pulse space-y-3">
             {[1, 2].map((i) => (
               <div
                 key={i}

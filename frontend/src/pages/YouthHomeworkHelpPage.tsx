@@ -304,7 +304,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
             {[...Array(5)].map((_, i) => (
               <div
                 key={i}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 animate-pulse"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse"
               >
                 <div className="h-6 bg-lsc-border dark:bg-earth-700 rounded w-1/2 mb-4" />
                 <div className="h-4 bg-lsc-border dark:bg-earth-700 rounded w-3/4 mb-4" />
