@@ -6,6 +6,7 @@ import {
 import { genealogyDashboardApi, type GenealogyDashboard } from '@/api/genealogy-api'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 // ============================================================================
 // Stat Card
@@ -145,7 +146,8 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
 // ============================================================================
 
 export default function GenealogyPage(): React.ReactElement {
-  usePageTitle('Genealogy Services', 'Research your family history with L/30 Library genealogy services, databases, and expert guidance.')
+  const branding = useBranding()
+  usePageTitle('Genealogy Services', `Research your family history with ${branding.library_short_name} genealogy services, databases, and expert guidance.`)
   const { t } = useTranslation()
   const [dashboard, setDashboard] = useState<GenealogyDashboard | null>(null)
   const [isLoading, setIsLoading] = useState(true)

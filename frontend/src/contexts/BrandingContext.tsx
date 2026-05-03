@@ -10,9 +10,15 @@ export interface Branding {
   privacy_email: string
   indie_email: string
   giving_email: string
+  events_email: string
+  print_email: string
+  makerspace_email: string
   phone: string
   address_line1: string
   address_line2: string
+  city: string
+  state: string
+  zip_code: string
   primary_color: string
   accent_color: string
   card_prefix: string
@@ -39,9 +45,15 @@ const DEFAULT_BRANDING: Branding = {
   privacy_email: '',
   indie_email: '',
   giving_email: '',
+  events_email: '',
+  print_email: '',
+  makerspace_email: '',
   phone: '',
   address_line1: '',
   address_line2: '',
+  city: '',
+  state: '',
+  zip_code: '',
   primary_color: '#E89B44',
   accent_color: '#8B5E5E',
   card_prefix: '',

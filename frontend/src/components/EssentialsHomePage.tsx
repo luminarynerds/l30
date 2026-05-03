@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { useBranding } from '@/contexts/BrandingContext'
 
 import { Search } from 'lucide-react'
 
@@ -20,6 +21,7 @@ function formatTo12Hour(time: string): string {
 }
 
 export default function EssentialsHomePage() {
+  const branding = useBranding()
   const { t, language } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
@@ -64,7 +66,7 @@ export default function EssentialsHomePage() {
       {/* Search-first header area */}
       <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-lsc-white dark:bg-[#1A1A18]">
         <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
-          <h1 className="sr-only">L/30 Community Library</h1>
+          <h1 className="sr-only">{branding.library_name}</h1>
           {/* Status line */}
           <div className="flex items-center gap-3 mb-8 font-mono text-sm">
             <span

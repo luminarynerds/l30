@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import api from "../../api/api"
 import { API_BASE } from "@/api/types"
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface BoardMeeting {
   id: number
@@ -124,6 +125,7 @@ function formatDateTime(dateString: string): string {
 }
 
 export default function BoardDashboardPage() {
+  const branding = useBranding()
   const [nextMeeting, setNextMeeting] = useState<BoardMeeting | null>(null)
   const [recentMotions, setRecentMotions] = useState<BoardMotion[]>([])
   const [openPeriods, setOpenPeriods] = useState<CommentPeriod[]>([])
@@ -217,7 +219,7 @@ export default function BoardDashboardPage() {
             Board of Trustees
           </h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2">
-            Governance, meetings, and public participation for the L/30 Community Library.
+            Governance, meetings, and public participation for the {branding.library_name}.
           </p>
         </div>
 

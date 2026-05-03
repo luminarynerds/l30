@@ -16,6 +16,7 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { useBranding } from '@/contexts/BrandingContext'
 import {
   listActiveLeaderboards,
   getLeaderboardEntries,
@@ -177,7 +178,8 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
 }
 
 export default function ReadingLeaderboardsPage(): React.ReactElement {
-  usePageTitle('Reading Leaderboards', 'See top readers and compete in reading challenges at L/30 Library.')
+  const branding = useBranding()
+  usePageTitle('Reading Leaderboards', `See top readers and compete in reading challenges at ${branding.library_short_name}.`)
   const { isFeatureEnabled, loading: featuresLoading } = useOrganizationFeatures()
   const [selectedId, setSelectedId] = useState<number | null>(null)
 

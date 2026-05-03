@@ -30,6 +30,7 @@ import ShareButton from '@/components/ShareButton'
 import EventReviewForm from '@/components/EventReviewForm'
 import RegistrationModal from '@/components/RegistrationModal'
 import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
+import { useBranding } from '@/contexts/BrandingContext'
 
 async function getEventById(eventId: number): Promise<Event> {
   return fetchApi<Event>(`/events/${eventId}`)
@@ -51,8 +52,8 @@ function formatTime(dateStr: string, locale = 'en'): string {
   })
 }
 
-function truncateDescription(text: string | null, maxLen = 160): string {
-  if (!text) return 'Event at L/30 Community Library'
+function truncateDescription(text: string | null, maxLen = 160, fallback = 'Event at this library'): string {
+  if (!text) return fallback
   if (text.length <= maxLen) return text
   return text.slice(0, maxLen - 3) + '...'
 }
@@ -141,6 +142,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
 
 // eslint-disable-next-line complexity
 export default function EventDetailPage() {
+  const branding = useBranding()
   const { eventId } = useParams<{ eventId: string }>()
   const { t, language } = useTranslation()
   const { settings } = useAccessibility()
@@ -164,10 +166,10 @@ export default function EventDetailPage() {
 
   usePageMeta({
     ...(event?.title && { title: event.title }),
-    ...(event && { description: truncateDescription(event.description) }),
+    ...(event && { description: truncateDescription(event.description, 160, `Event at ${branding.library_name}`) }),
     ...(event && { canonicalPath: `/events/detail/${event.id}` }),
     ...(event?.title && { ogTitle: event.title }),
-    ...(event && { ogDescription: truncateDescription(event.description) }),
+    ...(event && { ogDescription: truncateDescription(event.description, 160, `Event at ${branding.library_name}`) }),
     ...(event?.image_url && { ogImage: event.image_url }),
     ogType: 'event',
   })

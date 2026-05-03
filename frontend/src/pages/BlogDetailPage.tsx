@@ -9,8 +9,10 @@ import DOMPurify from "dompurify"
 import { getBlogPost, getBlogSeries } from "@/services/blog-api"
 import RelatedPosts from "@/components/RelatedPosts"
 import { usePageMeta } from "@/hooks/usePageMeta"
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function BlogDetailPage(): React.ReactElement {
+  const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
   const [readProgress, setReadProgress] = useState(0)
   const articleRef = useRef<HTMLElement>(null)
@@ -41,7 +43,7 @@ export default function BlogDetailPage(): React.ReactElement {
     const link = document.createElement("link")
     link.rel = "alternate"
     link.type = "application/atom+xml"
-    link.title = "L30 Library Blog"
+    link.title = `${branding.library_short_name} Blog`
     link.href = "/api/v1/blog/feed"
     document.head.appendChild(link)
     return () => {

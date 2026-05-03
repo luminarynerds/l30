@@ -22,6 +22,7 @@ import {
 } from '../api/api'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { useBranding } from '@/contexts/BrandingContext'
 
 // Form state allows '' for primary_reason so the user must explicitly pick one.
 type ReconsiderationFormState = Omit<ReconsiderationRequest, 'primary_reason'> & {
@@ -47,6 +48,7 @@ type StoryOutcomeFilter = 'all' | 'retained' | 'removed' | 'restricted' | 'withd
 // STORY_FILTER_OPTIONS moved inside component for i18n
 
 export default function BannedBooksPage() {
+  const branding = useBranding()
   const { t } = useTranslation()
   const STORY_FILTER_OPTIONS: { key: StoryOutcomeFilter; label: string }[] = [
     { key: 'all', label: t('bannedBooks.filterAll') },
@@ -305,7 +307,7 @@ export default function BannedBooksPage() {
               Our Commitment
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
-              L/30 Community Library is committed to providing materials that represent
+              {branding.library_name} is committed to providing materials that represent
               diverse viewpoints on a wide range of topics. We support the freedom to read and
               oppose censorship. When materials are challenged, we follow a fair and transparent
               review process guided by the American Library Association's Library Bill of Rights.

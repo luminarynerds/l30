@@ -3,8 +3,10 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function BetaInvitePage() {
+  const branding = useBranding()
   const { t } = useTranslation()
   const { code } = useParams<{ code: string }>()
   const [status, setStatus] = useState<'loading' | 'valid' | 'invalid'>('loading')
@@ -44,7 +46,7 @@ export default function BetaInvitePage() {
             You're Invited to the Beta
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
-            L/30 Community Library
+            {branding.library_name}
           </p>
         </div>
 

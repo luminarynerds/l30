@@ -42,6 +42,7 @@ import {
 } from '@/api/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 import { t } from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 
 function isSafeUrl(url: string): boolean {
   try {
@@ -143,6 +144,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
 }
 
 export default function IndieAuthorProfilePage(): React.ReactElement {
+  const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -191,7 +193,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     if (author) {
       document.title = `${author.pen_name} | Indie Author`
     }
-    return () => { document.title = 'L/30 Community Library' }
+    return () => { document.title = branding.library_name }
   }, [author])
 
   const handleCopyEmbed = () => {

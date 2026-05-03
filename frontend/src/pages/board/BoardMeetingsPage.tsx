@@ -7,6 +7,7 @@ import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
 import ActiveCommentPeriodBanner from '../../components/board/ActiveCommentPeriodBanner'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface AgendaPreviewItem {
   title: string;
@@ -65,6 +66,7 @@ const MEETING_STATUSES = [
 const DEBOUNCE_MS = 300;
 
 export default function BoardMeetingsPage() {
+  const branding = useBranding()
   const { t } = useTranslation()
   const [upcomingMeetings, setUpcomingMeetings] = useState<BoardMeeting[]>([]);
   const [pastMeetings, setPastMeetings] = useState<BoardMeeting[]>([]);
@@ -524,7 +526,7 @@ export default function BoardMeetingsPage() {
         <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
           Regular board meetings are held on the second Monday of each month at
-          6:00 PM at the L/30 Community Library.
+          6:00 PM at the {branding.library_name}.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
           Meeting agendas are posted 72 hours before each meeting. Meeting

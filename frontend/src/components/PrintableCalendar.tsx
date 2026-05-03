@@ -357,7 +357,7 @@ export default function PrintableCalendar({
                 {monthName} Events
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-earth-600">
-                L/30 Community Library
+                {branding.library_name}
               </p>
             </div>
 
@@ -443,7 +443,7 @@ export default function PrintableCalendar({
             {/* Footer */}
             <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-lsc-border print:text-earth-600">
               <p>
-                L/30 Community Library | {branding.phone} | {branding.contact_email}
+                {branding.library_name} | {branding.phone} | {branding.contact_email}
               </p>
               <p className="mt-1">
                 Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}

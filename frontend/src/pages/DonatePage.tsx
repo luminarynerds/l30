@@ -37,8 +37,8 @@ interface ImpactArea {
 }
 
 export default function DonatePage(): React.ReactElement {
-  usePageTitle('Support Your Library', 'Support L/30 Library with a tax-deductible donation. Every gift helps us provide free access to books, programs, and technology.')
     const branding = useBranding()
+  usePageTitle('Support Your Library', `Support ${branding.library_short_name} with a tax-deductible donation. Every gift helps us provide free access to books, programs, and technology.`)
   const { t } = useTranslation()
 
   const donationTiers: DonationTier[] = useMemo(() => [

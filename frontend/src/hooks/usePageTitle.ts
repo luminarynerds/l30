@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
-
-const SITE_NAME = 'L/30 Community Library'
+import { useBranding } from '@/contexts/BrandingContext'
 
 /**
  * Sets document.title for the current page and restores the default on unmount.
@@ -9,8 +8,11 @@ const SITE_NAME = 'L/30 Community Library'
  * @param description - Optional meta description for the page.
  */
 export function usePageTitle(title: string, description?: string): void {
+  const branding = useBranding()
+  const siteName = branding.library_name || 'Library'
+
   useEffect(() => {
-    document.title = title ? `${title} | ${SITE_NAME}` : SITE_NAME
+    document.title = title ? `${title} | ${siteName}` : siteName
 
     let previousDescription: string | undefined
     if (description) {
@@ -25,7 +27,7 @@ export function usePageTitle(title: string, description?: string): void {
     }
 
     return () => {
-      document.title = SITE_NAME
+      document.title = siteName
       if (description) {
         const meta = document.querySelector('meta[name="description"]') as HTMLMetaElement | null
         if (meta && previousDescription !== undefined) {
@@ -33,5 +35,5 @@ export function usePageTitle(title: string, description?: string): void {
         }
       }
     }
-  }, [title, description])
+  }, [title, description, siteName])
 }

@@ -32,8 +32,10 @@ import {
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function EbookDetailPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
@@ -134,9 +136,9 @@ export default function EbookDetailPage(): React.ReactElement {
 
   useEffect(() => {
     if (ebook) {
-      document.title = `${ebook.title} | eBooks | L/30 Library`
+      document.title = `${ebook.title} | eBooks | ${branding.library_short_name}`
     }
-    return () => { document.title = 'L/30 Community Library' }
+    return () => { document.title = branding.library_name }
   }, [ebook])
 
   if (isLoading) {

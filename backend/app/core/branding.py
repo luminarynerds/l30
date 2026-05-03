@@ -46,8 +46,8 @@ class BrandingSettings(BaseSettings):
     """
 
     # --- Public-facing identity ---
-    library_name: str = "L30 Library"
-    library_short_name: str = "L30"
+    library_name: str = "L/30 Community Library"
+    library_short_name: str = "L/30"
     domain: str = "https://l30.org"
 
     # Contact info
@@ -55,6 +55,9 @@ class BrandingSettings(BaseSettings):
     privacy_email: str = "privacy@l30.org"
     indie_email: str = "indie@l30.org"
     giving_email: str = "giving@l30.org"
+    events_email: str = "events@l30.org"
+    print_email: str = "print@l30.org"
+    makerspace_email: str = "makerspace@l30.org"
     phone: str = "(555) 123-4567"
     address_line1: str = "123 Main Street"
     address_line2: str = "Somewhere Up North"

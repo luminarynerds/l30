@@ -88,7 +88,7 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  Why Work at L/30 Community Library?
+                  Why Work at {branding.library_name}?
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
@@ -373,7 +373,7 @@ export default function CareersPage(): React.ReactElement {
                     Email your application materials to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-                    L/30 Community Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
+                    {branding.library_name} is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
                   </p>
                 </div>
               </div>

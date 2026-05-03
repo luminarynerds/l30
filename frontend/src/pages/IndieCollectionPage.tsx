@@ -25,6 +25,7 @@ import {
   type BookCard as BookCardType,
   type ContentRating,
 } from '@/api/indie-catalog-api'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -118,6 +119,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 }
 
 export default function IndieCollectionPage(): React.ReactElement {
+  const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parseInt(searchParams.get('page') || '1', 10)
@@ -169,7 +171,7 @@ export default function IndieCollectionPage(): React.ReactElement {
     if (data) {
       document.title = `${data.title} | Curated Collection`
     }
-    return () => { document.title = 'L/30 Community Library' }
+    return () => { document.title = branding.library_name }
   }, [data])
 
   return (

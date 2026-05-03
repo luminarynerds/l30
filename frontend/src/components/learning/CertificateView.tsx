@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
 import { learningAPI } from '@/api/learning-api';
+import { useBranding } from '@/contexts/BrandingContext';
 
 interface CertificateResponse {
   certificate_url: string;
@@ -39,6 +40,7 @@ const getPublicApiBaseUrl = (): string => {
 };
 
 export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, userName }) => {
+  const branding = useBranding()
   const { t } = useTranslation()
   const [certificate, setCertificate] = useState<CertificateResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -147,7 +149,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     if (!certificate) return;
 
     const verifyUrl = `${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`;
-    const text = `I just completed the ${certificate.course_title} course on L/30 Library Learning Center!`;
+    const text = `I just completed the ${certificate.course_title} course on ${branding.library_short_name} Learning Center!`;
 
     const urls: Record<string, string> = {
       bluesky: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${text}\n${verifyUrl}`)}`,

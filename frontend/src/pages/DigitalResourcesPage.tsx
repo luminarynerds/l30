@@ -12,6 +12,7 @@ import ExitStrategySection from '@/components/ExitStrategySection'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -266,7 +267,8 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 
 export default function DigitalResourcesPage(): React.ReactElement {
-  usePageTitle('Digital Resources', 'Access free digital resources including ebooks, databases, and online learning tools at L/30 Library.')
+  const branding = useBranding()
+  usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const useCaseGuide = useMemo(() => [
