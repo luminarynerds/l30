@@ -87,7 +87,6 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
       URL.revokeObjectURL(url);
       toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
     } catch {
-      // Fallback: open print dialog with certificate content
       handlePrintFallback();
     } finally {
       setDownloading(false);

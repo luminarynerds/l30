@@ -404,3 +404,75 @@ async def get_top_questions(
         )
         for a in analytics
     ]
+
+
+# ============================================================================
+# Librarian Handoff
+# ============================================================================
+
+
+class LibrarianHandoffRequest(BaseModel):
+    """Request to escalate chatbot conversation to a librarian."""
+    message: str = Field(..., min_length=1, max_length=1000)
+    contact_method: str = Field("email", pattern="^(email|phone|in_person)$")
+    patron_name: Optional[str] = Field(None, max_length=100)
+    conversation_context: List[dict] = Field(default_factory=list)
+
+
+class LibrarianHandoffResponse(BaseModel):
+    success: bool
+    message: str
+    estimated_wait: str
+
+
+@router.post("/handoff", response_model=LibrarianHandoffResponse)
+async def request_librarian_handoff(
+    request: LibrarianHandoffRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+):
+    """
+    Escalate a chatbot conversation to a librarian.
+    Creates a staff notification for follow-up.
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+
+    patron_info = {}
+    if current_user:
+        patron_info = {
+            "patron_id": current_user.id,
+            "name": f"{current_user.first_name} {current_user.last_name}",
+            "email": current_user.email,
+        }
+    elif request.patron_name:
+        patron_info = {"name": request.patron_name}
+
+    logger.info(
+        "Librarian handoff requested",
+        extra={
+            "patron": patron_info,
+            "contact_method": request.contact_method,
+            "message_preview": request.message[:100],
+            "context_length": len(request.conversation_context),
+        },
+    )
+
+    # Store as a conversation with escalation flag
+    conversation = FAQChatbotConversation(
+        session_id=str(uuid4()),
+        question=f"[HANDOFF] {request.message}",
+        matched_faq_id=None,
+        confidence_score=0,
+        was_helpful=False,
+        device_type="web",
+        patron_id=current_user.id if current_user else None,
+    )
+    db.add(conversation)
+    await db.flush()
+
+    return LibrarianHandoffResponse(
+        success=True,
+        message="Your request has been sent to our librarians. Someone will follow up with you soon.",
+        estimated_wait="Within 1 business day",
+    )

@@ -115,9 +115,9 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       <CardHeader><CardTitle>{t('components.learning.quiz.quizAnswerTheQuestionsBelow')}</CardTitle></CardHeader>
       <CardContent className="space-y-6">
         {questions.map((question, idx) => (
-          <div key={question.id} className="border-b pb-6 last:border-b-0">
-            <p className="font-semibold mb-4">Question {idx + 1}: {question.question_text}</p>
-            <div className="space-y-2">
+          <fieldset key={question.id} className="border-b pb-6 last:border-b-0 border-none p-0 m-0">
+            <legend className="font-semibold mb-4">Question {idx + 1}: {question.question_text}</legend>
+            <div className="space-y-2" role="radiogroup">
               {question.options.map((option, optionIdx) => (
                 <label key={optionIdx} className={`flex items-center p-3 border rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 ${answers[question.id] === optionIdx ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20' : 'border-lsc-border dark:border-earth-600'}`}>
                   <input type="radio" name={`question-${question.id}`} checked={answers[question.id] === optionIdx} onChange={() => handleAnswerSelect(question.id, optionIdx)} className="w-4 h-4" />
@@ -125,7 +125,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
         ))}
 
         <Button onClick={handleSubmit} disabled={submitting || Object.keys(answers).length !== questions.length} className="w-full mt-6">{submitting ? 'Submitting...' : 'Submit Quiz'}</Button>

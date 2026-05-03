@@ -400,14 +400,24 @@ async def submit_feedback(
 @router.get("/feedback")
 async def list_feedback(
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(get_current_user),
+    content_type: Optional[str] = Query(None),
+    resolved: Optional[bool] = Query(None),
     offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
 ):
-    """List feedback submissions about legal content (staff view)."""
+    """List feedback submissions about legal content (staff only)."""
     feedback_items, total = await legal_service.list_feedback(
-        db, skip=offset, limit=limit
+        db, content_type=content_type, resolved=resolved,
+        skip=offset, limit=limit
     )
+
+    title_map = await _resolve_content_titles(db, feedback_items)
+
+    def mapper(fb):
+        resp = _feedback_to_response(fb)
+        resp["content_title"] = title_map.get((fb.content_type, fb.content_id))
+        return resp
 
     return paginated_response(
         key="feedback",
@@ -415,7 +425,7 @@ async def list_feedback(
         total=total,
         limit=limit,
         offset=offset,
-        mapper=_feedback_to_response,
+        mapper=mapper,
     )
 
 
@@ -454,6 +464,31 @@ async def get_staff_guideline(
 
 # ============================================================================
 # Helper Functions
+# ============================================================================
+
+
+async def _resolve_content_titles(
+    db: AsyncSession,
+    feedback_items: list,
+) -> dict[tuple[str, int], str]:
+    from ....models.legal import LegalGuide
+    from sqlalchemy import select as sa_select
+
+    guide_ids = {fb.content_id for fb in feedback_items if fb.content_type == "guide"}
+    title_map: dict[tuple[str, int], str] = {}
+
+    if guide_ids:
+        result = await db.execute(
+            sa_select(LegalGuide.id, LegalGuide.title).where(
+                LegalGuide.id.in_(guide_ids)
+            )
+        )
+        for row in result:
+            title_map[("guide", row.id)] = row.title
+
+    return title_map
+
+
 # ============================================================================
 
 def _topic_to_response(topic) -> dict:

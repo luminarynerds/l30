@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
-import { Clock, MessageCircle, Send, HelpCircle, ThumbsUp, ThumbsDown, Loader2 } from "lucide-react"
+import { Clock, MessageCircle, Send, HelpCircle, ThumbsUp, ThumbsDown, Loader2, UserCircle } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
 import { useAuth } from "@/contexts/AuthContext"
 import { usePageTitle } from "@/hooks/usePageTitle"
-import { askChatbot, submitChatbotFeedback, getChatbotHistory } from "@/api/faq-chatbot-api"
+import { askChatbot, submitChatbotFeedback, getChatbotHistory, requestLibrarianHandoff } from "@/api/faq-chatbot-api"
 import type { ChatbotResponse, ConversationHistoryItem } from "@/api/faq-chatbot-api"
 
 interface Message {
@@ -48,6 +48,11 @@ export default function FaqChatbotPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(false)
   const [history, setHistory] = useState<ConversationHistoryItem[]>([])
   const [showHistory, setShowHistory] = useState(false)
+  const [showHandoff, setShowHandoff] = useState(false)
+  const [handoffMessage, setHandoffMessage] = useState("")
+  const [handoffContact, setHandoffContact] = useState<"email" | "phone" | "in_person">("email")
+  const [handoffSubmitting, setHandoffSubmitting] = useState(false)
+  const [handoffSent, setHandoffSent] = useState(false)
 
   useEffect(() => {
     if (!isAuthenticated) return
@@ -138,6 +143,39 @@ export default function FaqChatbotPage(): React.ReactElement {
       })
     } catch {
       // Feedback is best-effort
+    }
+  }
+
+  const userMessageCount = messages.filter((m) => m.role === "user").length
+  const showHandoffOption = userMessageCount >= 3 && !handoffSent
+
+  const handleHandoff = async () => {
+    if (!handoffMessage.trim()) return
+    setHandoffSubmitting(true)
+    try {
+      const context = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }))
+      await requestLibrarianHandoff({
+        message: handoffMessage.trim(),
+        contact_method: handoffContact,
+        conversation_context: context,
+      })
+      setHandoffSent(true)
+      setShowHandoff(false)
+      const confirmMsg: Message = {
+        id: `handoff-${Date.now()}`,
+        role: "bot",
+        text: "Your request has been sent to our librarians. Someone will follow up within 1 business day.",
+      }
+      setMessages((prev) => [...prev, confirmMsg])
+    } catch {
+      const errorMsg: Message = {
+        id: `handoff-err-${Date.now()}`,
+        role: "bot",
+        text: "Sorry, we could not send your request right now. Please try again or visit the front desk.",
+      }
+      setMessages((prev) => [...prev, errorMsg])
+    } finally {
+      setHandoffSubmitting(false)
     }
   }
 
@@ -259,6 +297,61 @@ export default function FaqChatbotPage(): React.ReactElement {
                 ))}
               </ul>
             )}
+          </div>
+        )}
+
+        {/* Librarian Handoff */}
+        {showHandoffOption && !showHandoff && (
+          <button
+            type="button"
+            onClick={() => setShowHandoff(true)}
+            className="mt-4 flex items-center gap-2 text-sm text-lsc-orange hover:underline"
+          >
+            <UserCircle className="w-4 h-4" aria-hidden="true" />
+            Not finding what you need? Talk to a librarian
+          </button>
+        )}
+
+        {showHandoff && (
+          <div className="mt-4 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 space-y-3">
+            <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Request librarian help</h3>
+            <textarea
+              value={handoffMessage}
+              onChange={(e) => setHandoffMessage(e.target.value)}
+              placeholder="Briefly describe what you need help with..."
+              rows={3}
+              maxLength={1000}
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            />
+            <div className="flex items-center gap-4">
+              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Preferred contact:</label>
+              <select
+                value={handoffContact}
+                onChange={(e) => setHandoffContact(e.target.value as "email" | "phone" | "in_person")}
+                className="text-sm px-2 py-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              >
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+                <option value="in_person">In person</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleHandoff}
+                disabled={handoffSubmitting || !handoffMessage.trim()}
+                className="px-4 py-2 text-sm rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              >
+                {handoffSubmitting ? "Sending..." : "Send to librarian"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHandoff(false)}
+                className="px-4 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
 

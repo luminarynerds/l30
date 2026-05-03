@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Loader2,
   X,
+  GitFork,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -22,6 +23,7 @@ import {
   type KnowledgeBaseEntry,
 } from '@/api/knowledge-base-api'
 import { useTranslation} from '@/i18n'
+import DecisionTreeBrowser from '@/components/knowledge-base/DecisionTreeBrowser'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 const ENTRY_TYPE_KEYS = [
@@ -77,7 +79,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
     () => CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag)).map(c => c.value),
     [isFeatureEnabled]
   )
-  const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes'>('all')
+  const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes' | 'troubleshooting'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
@@ -169,6 +171,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             { id: 'all' as const, label: t('knowledgeBase.tabs.allArticles'), icon: FileText },
             { id: 'faqs' as const, label: t('knowledgeBase.tabs.faqs'), icon: HelpCircle },
             { id: 'read-alikes' as const, label: t('knowledgeBase.tabs.readAlikes'), icon: BookOpen },
+            { id: 'troubleshooting' as const, label: t('knowledgeBase.tabs.troubleshooting'), icon: GitFork },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -397,6 +400,11 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : null}
           </>
+        )}
+
+        {/* Troubleshooting Tab */}
+        {activeTab === 'troubleshooting' && (
+          <DecisionTreeBrowser />
         )}
 
         {/* Entry Detail Modal */}
