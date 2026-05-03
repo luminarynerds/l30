@@ -38,9 +38,9 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
   }, [analytics])
 
   const trendSummary = useMemo(() => {
-    if (trendPoints.length === 0) return ''
     const first = trendPoints[0]
     const last = trendPoints[trendPoints.length - 1]
+    if (!first || !last) return ''
     const delta = last.count - first.count
     const direction = delta > 0 ? 'grew' : delta < 0 ? 'fell' : 'stayed level'
     return `Subscriber count ${direction} from ${first.count.toLocaleString()} on ${first.date} to ${last.count.toLocaleString()} on ${last.date} over the last ${trendPoints.length} days.`
