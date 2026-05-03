@@ -44,16 +44,17 @@ const STORIES_PAGE_SIZE = 5
 
 type StoryOutcomeFilter = 'all' | 'retained' | 'removed' | 'restricted' | 'withdrawn'
 
-const STORY_FILTER_OPTIONS: { key: StoryOutcomeFilter; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'retained', label: 'Retained' },
-  { key: 'removed', label: 'Removed' },
-  { key: 'restricted', label: 'Restricted' },
-  { key: 'withdrawn', label: 'Withdrawn' },
-]
+// STORY_FILTER_OPTIONS moved inside component for i18n
 
 export default function BannedBooksPage() {
   const { t } = useTranslation()
+  const STORY_FILTER_OPTIONS: { key: StoryOutcomeFilter; label: string }[] = [
+    { key: 'all', label: t('bannedBooks.filterAll') },
+    { key: 'retained', label: t('bannedBooks.filterRetained') },
+    { key: 'removed', label: t('bannedBooks.filterRemoved') },
+    { key: 'restricted', label: t('bannedBooks.filterRestricted') },
+    { key: 'withdrawn', label: t('bannedBooks.filterWithdrawn') },
+  ]
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ReconsiderationFormState>({ ...INITIAL_FORM })
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -108,7 +109,7 @@ export default function BannedBooksPage() {
     }
     if (which === 2) {
       if (!form.primary_reason) {
-        reportError('Please select a primary reason for your concern.')
+        reportError(t('bannedBooks.pleaseSelectPrimaryReason'))
         return false
       }
       if (!form.challenger_complaint.trim()) {
@@ -116,7 +117,7 @@ export default function BannedBooksPage() {
         return false
       }
       if (form.challenger_complaint.trim().length < COMPLAINT_MIN_LENGTH) {
-        reportError(`Please provide at least ${COMPLAINT_MIN_LENGTH} characters describing your concern.`)
+        reportError(t('bannedBooks.pleaseProvideMinChars', { min: String(COMPLAINT_MIN_LENGTH) }))
         return false
       }
       return true
@@ -242,7 +243,7 @@ export default function BannedBooksPage() {
   )
 
   const stepIndicator = (
-    <div className="flex items-center gap-2 mb-6" aria-label={`Step ${step} of 3`}>
+    <div className="flex items-center gap-2 mb-6" aria-label={t('bannedBooks.stepNOfTotal', { step: String(step), total: '3' })}>
       {[1, 2, 3].map((s, idx) => (
         <div key={s} className="flex items-center gap-2">
           <div
@@ -263,7 +264,7 @@ export default function BannedBooksPage() {
         </div>
       ))}
       <span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-        {step === 1 ? 'Material' : step === 2 ? 'Concern' : 'Contact'}
+        {step === 1 ? t('bannedBooks.stepMaterial') : step === 2 ? t('bannedBooks.stepConcern') : t('bannedBooks.stepContact')}
       </span>
     </div>
   )
@@ -290,7 +291,7 @@ export default function BannedBooksPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <FileText className="w-4 h-4" />
-            Submit a Request
+            {t('bannedBooks.submitARequest')}
           </button>
         </div>
       </div>
@@ -360,7 +361,7 @@ export default function BannedBooksPage() {
               {availableYears.length > 0 && (
                 <div className="flex items-center gap-2 ml-auto">
                   <label htmlFor="story-year" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Year:
+                    {t('bannedBooks.year')}
                   </label>
                   <select
                     id="story-year"
@@ -368,7 +369,7 @@ export default function BannedBooksPage() {
                     onChange={e => setYearFilter(e.target.value)}
                     className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
-                    <option value="all">All years</option>
+                    <option value="all">{t('bannedBooks.allYears')}</option>
                     {availableYears.map(y => (
                       <option key={y} value={y}>{y}</option>
                     ))}
@@ -380,7 +381,7 @@ export default function BannedBooksPage() {
             {filteredChallenges.length === 0 ? (
               <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700 text-center">
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No challenge stories match these filters.
+                  {t('bannedBooks.noStoriesMatchFilters')}
                 </p>
               </div>
             ) : (
@@ -400,7 +401,7 @@ export default function BannedBooksPage() {
                         </div>
                         {challenge.author && (
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                            by {challenge.author}
+                            {t('bannedBooks.byAuthor', { author: challenge.author })}
                           </p>
                         )}
                         <div className="flex flex-wrap gap-2 mb-3">
@@ -419,7 +420,7 @@ export default function BannedBooksPage() {
                         {challenge.lessons_learned && (
                           <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded p-3 mt-3">
                             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                              <strong>What we learned:</strong> {challenge.lessons_learned}
+                              <strong>{t('bannedBooks.whatWeLearned')}</strong> {challenge.lessons_learned}
                             </p>
                           </div>
                         )}
@@ -428,7 +429,7 @@ export default function BannedBooksPage() {
                         <div>{new Date(challenge.date_received).toLocaleDateString()}</div>
                         {challenge.date_resolved && (
                           <div className="text-green-600 dark:text-green-400">
-                            Resolved {new Date(challenge.date_resolved).toLocaleDateString()}
+                            {t('bannedBooks.resolved', { date: new Date(challenge.date_resolved).toLocaleDateString() })}
                           </div>
                         )}
                       </div>
@@ -442,7 +443,7 @@ export default function BannedBooksPage() {
                       onClick={() => setStoryVisibleCount(c => c + STORIES_PAGE_SIZE)}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     >
-                      Show more
+                      {t('bannedBooks.showMore')}
                       <ChevronDown className="w-4 h-4" />
                     </button>
                   </div>
@@ -453,9 +454,9 @@ export default function BannedBooksPage() {
         ) : (
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
-              No local challenges have been recorded yet.{' '}
+              {t('bannedBooks.noLocalChallenges')}{' '}
               <Link to="/ban-tracker" className="text-lsc-orange hover:underline font-medium">
-                View national data on the Ban Tracker
+                {t('bannedBooks.viewBanTracker')}
               </Link>
               .
             </p>
@@ -466,7 +467,7 @@ export default function BannedBooksPage() {
       {/* Related Pages / Take Action */}
       <section className="mb-12">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-          Explore More
+          {t('bannedBooks.exploreMore')}
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
           <Link
@@ -478,10 +479,10 @@ export default function BannedBooksPage() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                National Ban Tracker
+                {t('bannedBooks.nationalBanTracker')}
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                Track book bans and challenges happening across the country in real time.
+                {t('bannedBooks.nationalBanTrackerDesc')}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
@@ -495,10 +496,10 @@ export default function BannedBooksPage() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                Take Action
+                {t('bannedBooks.takeAction')}
               </h3>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                Find your representatives and use letter templates to advocate against book bans.
+                {t('bannedBooks.takeActionDesc')}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
@@ -672,24 +673,23 @@ export default function BannedBooksPage() {
         {/* Talk to a librarian first — equal-weight option */}
         <div className="mb-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Talk to a librarian first
+            {t('bannedBooks.talkToLibrarianFirst')}
           </h3>
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 mb-3">
-            Many concerns are resolved with a quick conversation. A librarian can explain how a
-            material was selected and help you find alternatives. Please reach out before filing a formal request.
+            {t('bannedBooks.talkToLibrarianDesc')}
           </p>
           <div className="flex flex-wrap gap-3 text-sm">
             <a
               href="tel:+1-555-0100"
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20 transition-colors focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <Phone className="w-4 h-4" /> Call us
+              <Phone className="w-4 h-4" /> {t('bannedBooks.callUs')}
             </a>
             <Link
               to="/contact"
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20 transition-colors focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <MessageCircle className="w-4 h-4" /> Contact a librarian
+              <MessageCircle className="w-4 h-4" /> {t('bannedBooks.contactALibrarian')}
             </Link>
           </div>
         </div>
@@ -715,7 +715,7 @@ export default function BannedBooksPage() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <FileText className="w-4 h-4" />
-            Submit a Request Online
+            {t('bannedBooks.submitRequestOnline')}
             {showForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
@@ -792,7 +792,7 @@ export default function BannedBooksPage() {
                       onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason | '' }))}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     >
-                      <option value="" disabled>Select a reason...</option>
+                      <option value="" disabled>{t('bannedBooks.selectAReason')}</option>
                       {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
                         ([value, label]) => (
                           <option key={value} value={value}>{label}</option>
@@ -822,7 +822,7 @@ export default function BannedBooksPage() {
                           : 'text-green-600 dark:text-green-400'
                       }`}
                     >
-                      {form.challenger_complaint.trim().length} / {COMPLAINT_MIN_LENGTH} characters minimum
+                      {t('bannedBooks.charactersMinimum', { count: String(form.challenger_complaint.trim().length), min: String(COMPLAINT_MIN_LENGTH) })}
                     </div>
                   </div>
                 </div>
@@ -883,7 +883,7 @@ export default function BannedBooksPage() {
                     onClick={goBack}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
-                    <ArrowLeft className="w-4 h-4" /> Back
+                    <ArrowLeft className="w-4 h-4" /> {t('bannedBooks.back')}
                   </button>
                 )}
                 {step < 3 && (
@@ -892,7 +892,7 @@ export default function BannedBooksPage() {
                     onClick={goNext}
                     className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
-                    Next <ArrowRight className="w-4 h-4" />
+                    {t('bannedBooks.next')} <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
                 {step === 3 && (
@@ -906,7 +906,7 @@ export default function BannedBooksPage() {
                     ) : (
                       <Send className="w-4 h-4" />
                     )}
-                    {submitMutation.isPending ? 'Submitting...' : 'Submit Request'}
+                    {submitMutation.isPending ? t('bannedBooks.submitting') : t('bannedBooks.submitRequest')}
                   </button>
                 )}
                 <button
@@ -914,7 +914,7 @@ export default function BannedBooksPage() {
                   onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }); setStep(1); setA11yError('') }}
                   className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                 >
-                  Cancel
+                  {t('bannedBooks.cancel')}
                 </button>
               </div>
             </form>
