@@ -391,7 +391,7 @@ async def upload_photo(
     )
 
     # Upload to storage
-    storage = get_storage_backend()
+    storage = get_storage()
     photo_url = await storage.upload(
         file_data=BytesIO(content),
         key=f"found-items/{found_item_id}/{file.filename}",
