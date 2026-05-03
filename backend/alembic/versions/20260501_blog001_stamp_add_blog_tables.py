@@ -1,7 +1,7 @@
 # add blog tables (stamped - tables already exist)
 #
 # Revision ID: blog001_stamp
-# Revises: b2c3d4e5f6a7
+# Revises: 0001_initial
 # Create Date: 2026-05-01
 
 from typing import Sequence, Union
@@ -10,7 +10,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision: str = "blog001_stamp"
-down_revision: Union[str, None] = "b2c3d4e5f6a7"
+down_revision: Union[str, None] = "0001_initial"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

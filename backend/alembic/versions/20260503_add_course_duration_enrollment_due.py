@@ -25,10 +25,19 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "courses",
-        sa.Column("duration_days", sa.Integer(), nullable=True),
+    # duration_days may already exist if added manually before this migration
+    bind = op.get_bind()
+    result = bind.execute(
+        sa.text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name='courses' AND column_name='duration_days'"
+        )
     )
+    if not result.fetchone():
+        op.add_column(
+            "courses",
+            sa.Column("duration_days", sa.Integer(), nullable=True),
+        )
     op.add_column(
         "enrollments",
         sa.Column("due_at", sa.DateTime(timezone=True), nullable=True),
@@ -39,7 +48,6 @@ def upgrade() -> None:
         ["due_at"],
         unique=False,
     )
-
 
 def downgrade() -> None:
     op.drop_index("ix_enrollments_due_at", table_name="enrollments")

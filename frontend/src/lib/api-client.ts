@@ -63,7 +63,7 @@ const AUTH_PATHS = ['/auth/refresh', '/auth/login', '/auth/logout']
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', params, body, headers = {}, token: explicitToken, skipJsonParse } = options
+  const { method = 'GET', params, body, headers = {}, token: explicitToken, skipJsonParse, signal } = options
 
   let url = `${API_BASE}${path}`
   if (params) {
