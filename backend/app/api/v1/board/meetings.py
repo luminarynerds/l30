@@ -102,10 +102,10 @@ async def search_meetings(
     if status == "cancelled":
         filters.append(BoardMeeting.is_cancelled == True)
     elif status == "scheduled":
-        filters.append(BoardMeeting.is_cancelled == False)
+        filters.append(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
         filters.append(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     elif status == "completed":
-        filters.append(BoardMeeting.is_cancelled == False)
+        filters.append(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
         filters.append(BoardMeeting.scheduled_date < datetime.now(timezone.utc))
 
     # Date range filters
@@ -180,7 +180,7 @@ async def get_public_meetings(
     """Get public meeting schedule."""
     query = select(BoardMeeting).options(
         selectinload(BoardMeeting.agenda_items)
-    ).where(BoardMeeting.is_cancelled == False)
+    ).where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
@@ -215,7 +215,7 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
     query = (
         select(BoardMeeting)
         .where(
-            BoardMeeting.is_cancelled == False,
+            or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
             BoardMeeting.scheduled_date >= now,
             BoardMeeting.scheduled_date <= six_months,
         )
@@ -281,7 +281,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
     query = (
         select(BoardMeeting)
         .where(
-            BoardMeeting.is_cancelled == False,
+            or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
             BoardMeeting.scheduled_date >= three_months_ago,
             BoardMeeting.scheduled_date <= three_months_ahead,
         )
