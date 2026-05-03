@@ -5545,7 +5545,6 @@
     "goDeeper": "Profundizar",
     "goDeeperDesc": "Música que conserva para siempre. Idiomas que realmente aprende. Habilidades profesionales que le consiguen empleo. Todo gratis.",
     "goDeeperGrant": "Estos recursos son financiados en parte por la Biblioteca Estatal de Ohio a través de subvenciones estatales y federales.",
-    "noResourcesFound": "No se encontraron recursos en esta categoría.",
     "reassurance": "No necesita usar todos estos. Comience con uno. O comience con un libro: siguen siendo la mejor tecnología que hemos inventado.",
     "aboutOurNumbers": "Sobre nuestras cifras:",
     "aboutOurNumbersText": "Tenemos acceso a miles de libros electrónicos a través del catálogo compartido de MetisLibrary y nuestro programa de Autores Independientes. Las licencias de libros electrónicos suelen ser mucho más caras que las copias impresas y pueden expirar después de un número determinado de préstamos o período de tiempo, por lo que no siempre podemos comprar acceso ilimitado. Algunos servicios utilizan límites mensuales de préstamo en lugar de listas de espera. Enumeramos estos límites para que sepa qué esperar.",
@@ -5566,7 +5565,15 @@
     "stopRentingStartBuilding": "Deje de alquilar. Empiece a construir.",
     "stopRentingDesc": "¿Por qué pagar mensualmente por herramientas que podría poseer? Nuestros talleres prácticos le enseñan a construir asistentes de IA personalizados, automatizar su flujo de trabajo y resolver problemas reales con código. No se necesita experiencia.",
     "exploreAiToolsClass": "Explore la clase de herramientas de IA",
-    "seeAllEvents": "Ver todos los eventos"
+    "seeAllEvents": "Ver todos los eventos",
+    "chipOffline": "Offline ✓",
+    "chipNoSignup": "No signup",
+    "difficulty": {
+      "label": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "advanced": "Advanced"
+    }
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",
