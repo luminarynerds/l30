@@ -6,7 +6,7 @@ Provides functionality for:
 - Course completion
 - Progress percentage calculation
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
 
 from sqlalchemy import select, and_, func
@@ -50,11 +50,25 @@ class LearningService:
         if existing:
             return existing, False
 
+        # Look up course to compute due_at from its configured duration.
+        course_result = await db.execute(
+            select(Course).where(Course.id == course_id)
+        )
+        course = course_result.scalar_one_or_none()
+
+        now = datetime.now(timezone.utc)
+        due_at = (
+            now + timedelta(days=course.duration_days)
+            if course is not None and course.duration_days
+            else None
+        )
+
         # Create new enrollment
         enrollment = Enrollment(
             user_id=user_id,
             course_id=course_id,
-            enrolled_at=datetime.now(timezone.utc)
+            enrolled_at=now,
+            due_at=due_at,
         )
 
         db.add(enrollment)

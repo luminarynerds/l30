@@ -85970,6 +85970,11 @@ export interface components {
              * @description List of course IDs that must be completed before enrolling
              */
             prerequisite_course_ids?: number[] | null;
+            /**
+             * Duration Days
+             * @description Days to complete after enrollment; null means no deadline
+             */
+            duration_days?: number | null;
         };
         /**
          * CourseEnrollmentCreate
@@ -86247,6 +86252,11 @@ export interface components {
              * @description List of course IDs that must be completed before enrolling
              */
             prerequisite_course_ids?: number[] | null;
+            /**
+             * Duration Days
+             * @description Days to complete after enrollment; null means no deadline
+             */
+            duration_days?: number | null;
             /** Id */
             id: number;
             /** Is Published */
@@ -86286,6 +86296,11 @@ export interface components {
              * @description List of course IDs that must be completed before enrolling
              */
             prerequisite_course_ids?: number[] | null;
+            /**
+             * Duration Days
+             * @description Days to complete after enrollment; null means no deadline
+             */
+            duration_days?: number | null;
         };
         /** CourseWithModules */
         CourseWithModules: {
@@ -86318,6 +86333,11 @@ export interface components {
              * @description List of course IDs that must be completed before enrolling
              */
             prerequisite_course_ids?: number[] | null;
+            /**
+             * Duration Days
+             * @description Days to complete after enrollment; null means no deadline
+             */
+            duration_days?: number | null;
             /** Id */
             id: number;
             /** Is Published */
@@ -93500,6 +93520,8 @@ export interface components {
             enrolled_at: string;
             /** Completed At */
             completed_at?: string | null;
+            /** Due At */
+            due_at?: string | null;
         };
         /** EntryUpdateRequest */
         EntryUpdateRequest: {

@@ -5,12 +5,18 @@
  * the surrounding CoursesTab. Uses `role="link"` per the existing markup; per
  * ARIA spec, links activate on Enter only (not Space), so we keep Enter-only
  * keyboard handling here intentionally.
+ *
+ * Wave 1: due-date column now reads the real `enrollment.due_at` and renders
+ * "No deadline" predictably (same column width, no layout shift) when the
+ * course has no configured `duration_days`. Date cells use `<time dateTime>`
+ * with full plain-language `aria-label` so screen readers + crawlers don't
+ * have to parse "5/12/26" or rely on red text alone for overdue state.
  */
 import React from 'react';
 import clsx from 'clsx';
 import { BookOpen, CheckCircle2 } from 'lucide-react';
 import type { CourseProgress } from '../api';
-import { getSimulatedDueDate } from '../utils/dueDate';
+import { getDueDate } from '../utils/dueDate';
 
 export interface CourseRowProps {
   course: CourseProgress;
@@ -18,10 +24,62 @@ export interface CourseRowProps {
   getStatusBadge: (course: CourseProgress) => React.ReactNode;
 }
 
+const FULL_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+};
+
+const SHORT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+};
+
 export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): React.ReactElement {
-  const dueDate = getSimulatedDueDate(course.enrollment.enrolled_at);
+  const dueDate = getDueDate(course.enrollment);
   const isCompleted = !!course.enrollment.completed_at;
   const courseId = course.course.id;
+  const isOverdue = !!dueDate && !isCompleted && dueDate < new Date();
+  const overdueDays = isOverdue && dueDate
+    ? Math.ceil((new Date().getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24))
+    : 0;
+
+  let dueCell: React.ReactNode;
+  if (isCompleted) {
+    dueCell = (
+      <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light">
+        <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
+        Done
+      </span>
+    );
+  } else if (dueDate) {
+    const fullLabel = dueDate.toLocaleDateString('en-US', FULL_DATE_FORMAT);
+    const shortLabel = dueDate.toLocaleDateString('en-US', SHORT_DATE_FORMAT);
+    const ariaLabel = isOverdue
+      ? `Overdue by ${overdueDays} day${overdueDays !== 1 ? 's' : ''}, was due ${fullLabel}, ${course.course.title}`
+      : `Due ${fullLabel}`;
+    dueCell = (
+      <time
+        dateTime={dueDate.toISOString()}
+        aria-label={ariaLabel}
+        className={clsx(
+          isOverdue ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
+        )}
+      >
+        Due {shortLabel}
+      </time>
+    );
+  } else {
+    dueCell = (
+      <span
+        aria-label="No deadline set"
+        className="text-lsc-dark/70 dark:text-lsc-cream/70"
+      >
+        No deadline
+      </span>
+    );
+  }
 
   return (
     <tr
@@ -75,26 +133,11 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
         </div>
       </td>
       <td className="px-4 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-        {new Date(course.enrollment.enrolled_at).toLocaleDateString()}
+        <time dateTime={course.enrollment.enrolled_at}>
+          {new Date(course.enrollment.enrolled_at).toLocaleDateString()}
+        </time>
       </td>
-      <td className="px-4 py-4 text-sm">
-        {isCompleted ? (
-          <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light">
-            <CheckCircle2 className="w-4 h-4" />
-            Done
-          </span>
-        ) : (
-          <span
-            className={clsx(
-              dueDate < new Date()
-                ? 'text-red-600 dark:text-red-400'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/70',
-            )}
-          >
-            {dueDate.toLocaleDateString()}
-          </span>
-        )}
-      </td>
+      <td className="px-4 py-4 text-sm">{dueCell}</td>
     </tr>
   );
 }

@@ -30,7 +30,7 @@ from ...schemas.learning import (
 )
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
@@ -670,7 +670,19 @@ async def enroll_in_course(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already enrolled in this course")
 
-    enrollment = Enrollment(user_id=current_user.id, course_id=course_id)
+    # Compute due_at from the course's configured duration. NULL = no deadline.
+    now = datetime.now(timezone.utc)
+    due_at = (
+        now + timedelta(days=course.duration_days)
+        if course.duration_days
+        else None
+    )
+    enrollment = Enrollment(
+        user_id=current_user.id,
+        course_id=course_id,
+        enrolled_at=now,
+        due_at=due_at,
+    )
     db.add(enrollment)
     try:
         await db.commit()

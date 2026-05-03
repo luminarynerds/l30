@@ -69,9 +69,9 @@ export { SkillsTab } from './tabs/SkillsTab';
 export { CourseRow } from './tabs/CourseRow';
 export type { CourseRowProps } from './tabs/CourseRow';
 
-// Training utils (Wave 0 extraction; Wave 1 will swap simulated impl)
+// Training utils (Wave 1: real configurable deadlines)
 export {
-  getSimulatedDueDate,
+  getDueDate,
   getTrainingStatus,
   getDaysUntilDue,
 } from './utils/dueDate';
