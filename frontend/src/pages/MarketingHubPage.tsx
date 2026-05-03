@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import AIContentGenerator from '@/components/marketing/AIContentGenerator'
 import { useTranslation } from '@/i18n'
 import { StaffLayout } from '@/components/staff/StaffLayout'
-import { StatsHeader } from '@/components/marketing-hub/StatsHeader'
+import StatsHeader from '@/components/marketing-hub/StatsHeader'
 import { HistoryTab } from '@/components/marketing-hub/HistoryTab'
 import { CampaignsTab } from '@/components/marketing-hub/CampaignsTab'
 import { AnalyticsTab } from '@/components/marketing-hub/AnalyticsTab'
@@ -47,7 +47,7 @@ export default function MarketingHubPage(): React.ReactElement {
   return (
     <StaffLayout title="Marketing Hub">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <StatsHeader token={token} />
+        <StatsHeader token={token} onSelectTab={setActiveTab} />
 
         {/* Tabs */}
         <div
