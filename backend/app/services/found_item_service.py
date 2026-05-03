@@ -165,28 +165,23 @@ class FoundItemService:
         if secure_storage_only:
             query = query.where(FoundItem.secure_storage_flag == True)
 
-        # Get total count
-        count_result = await self.db.execute(
-            select(func.count(FoundItem.id)).where(
-                and_(
-                    *(
-                        [
-                            FoundItem.status == status,
-                            FoundItem.category.ilike(f"%{safe_cat}%"),
-                            FoundItem.location_found.ilike(f"%{safe_loc}%"),
-                            FoundItem.secure_storage_flag == True,
-                        ]
-                        if all([status, category, location_found, secure_storage_only])
-                        else []
-                    )
-                )
-            )
-        )
+        # Get total count using the same filters as the main query
+        count_query = select(func.count(FoundItem.id))
+        if status:
+            count_query = count_query.where(FoundItem.status == status)
+        if category:
+            count_query = count_query.where(FoundItem.category.ilike(f"%{safe_cat}%"))
+        if location_found:
+            count_query = count_query.where(FoundItem.location_found.ilike(f"%{safe_loc}%"))
+        if secure_storage_only:
+            count_query = count_query.where(FoundItem.secure_storage_flag == True)
+        count_result = await self.db.execute(count_query)
         total = count_result.scalar() or 0
 
         # Get paginated results
         query = (
             query.options(
+                selectinload(FoundItem.storage_location),
                 selectinload(FoundItem.photos),
                 selectinload(FoundItem.matches),
                 selectinload(FoundItem.claim),
@@ -259,6 +254,7 @@ class FoundItemService:
 
         query = (
             query.options(
+                selectinload(FoundItem.storage_location),
                 selectinload(FoundItem.photos),
                 selectinload(FoundItem.matches),
                 selectinload(FoundItem.claim),
