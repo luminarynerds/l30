@@ -262,7 +262,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Monitor className="w-4 h-4" />
-                      <span className="text-xs uppercase">Active Sessions</span>
+                      <span className="text-xs font-semibold">Active sessions</span>
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {stats.active_sessions}
@@ -275,7 +275,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Users className="w-4 h-4" />
-                      <span className="text-xs uppercase">Minor Sessions</span>
+                      <span className="text-xs font-semibold">Minor sessions</span>
                     </div>
                     <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                       {stats.active_minor_sessions}
@@ -288,7 +288,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Shield className="w-4 h-4" />
-                      <span className="text-xs uppercase">Active Bypasses</span>
+                      <span className="text-xs font-semibold">Active bypasses</span>
                     </div>
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                       {stats.active_bypasses}
@@ -301,7 +301,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <CheckCircle className="w-4 h-4" />
-                      <span className="text-xs uppercase">Filtering Rate</span>
+                      <span className="text-xs font-semibold">Filtering rate</span>
                     </div>
                     <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                       {(stats.filtering_enabled_rate * 100).toFixed(1)}%
@@ -314,7 +314,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Activity className="w-4 h-4" />
-                      <span className="text-xs uppercase">Sessions Today</span>
+                      <span className="text-xs font-semibold">Sessions today</span>
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {stats.sessions_today}
@@ -324,7 +324,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Clock className="w-4 h-4" />
-                      <span className="text-xs uppercase">Policy Acceptances</span>
+                      <span className="text-xs font-semibold">Policy acceptances</span>
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {stats.policy_acceptances_today}
@@ -334,7 +334,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <Settings className="w-4 h-4" />
-                      <span className="text-xs uppercase">Bypass Requests</span>
+                      <span className="text-xs font-semibold">Bypass requests</span>
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {stats.bypass_requests_today}
@@ -344,7 +344,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <AlertTriangle className="w-4 h-4" />
-                      <span className="text-xs uppercase">Overtime Sessions</span>
+                      <span className="text-xs font-semibold">Overtime sessions</span>
                     </div>
                     <p className={`text-2xl font-bold ${stats.overtime_sessions > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                       {stats.overtime_sessions}

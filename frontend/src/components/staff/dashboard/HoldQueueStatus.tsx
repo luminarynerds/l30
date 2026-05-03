@@ -13,7 +13,7 @@ const HoldQueueStatus: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="motion-safe:animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
           Loading hold queue data...
         </div>
       </div>
@@ -134,7 +134,7 @@ const HoldQueueStatus: React.FC = () => {
           <div className="flex items-center gap-2">
             <div
               className={`h-3 w-3 rounded-full ${
-                isWarning ? 'bg-amber-500 animate-pulse' : 'bg-green-500'
+                isWarning ? 'bg-amber-500 motion-safe:animate-pulse' : 'bg-green-500'
               }`}
             />
             <span

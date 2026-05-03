@@ -184,7 +184,7 @@ export function Step1AccountFields({
             </div>
           ) : duplicateChecking ? (
             <p className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               Checking availability...
             </p>
           ) : emailSuggestion ? (

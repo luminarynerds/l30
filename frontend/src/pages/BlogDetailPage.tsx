@@ -114,7 +114,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="max-w-3xl mx-auto animate-pulse space-y-4">
+      <div className="max-w-3xl mx-auto motion-safe:animate-pulse space-y-4">
         <div className="h-8 bg-lsc-cream dark:bg-earth-800 rounded w-3/4" />
         <div className="h-4 bg-lsc-cream dark:bg-earth-800 rounded w-1/2" />
         <div className="h-64 bg-lsc-cream dark:bg-earth-800 rounded" />
@@ -175,7 +175,7 @@ export default function BlogDetailPage(): React.ReactElement {
           <div className="rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
             <img
               src={post.featured_image}
-              alt=""
+              alt={`Featured image for ${post.title}`}
               loading="lazy"
               className="w-full h-auto max-h-96 object-cover"
             />

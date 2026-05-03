@@ -77,7 +77,7 @@ const LibraryDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
         <div className="max-w-7xl mx-auto">
-          <div className="animate-pulse space-y-8">
+          <div className="motion-safe:animate-pulse space-y-8">
             <div className="h-12 bg-earth-200 dark:bg-earth-700 rounded w-1/3" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
@@ -189,7 +189,7 @@ const LibraryDashboardPage: React.FC = () => {
               <Activity
                 className={`h-4 w-4 ${
                   isConnected
-                    ? 'text-green-600 dark:text-green-400 animate-pulse'
+                    ? 'text-green-600 dark:text-green-400 motion-safe:animate-pulse'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}
               />

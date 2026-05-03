@@ -69,7 +69,7 @@ export default function StaffReviewsPage() {
                       {item?.cover_url ? (
                         <img
                           src={item.cover_url}
-                          alt=""
+                          alt={`Cover of ${item.title}`}
                           className="w-16 h-24 object-cover rounded-lg"
                           loading="lazy"
                         />

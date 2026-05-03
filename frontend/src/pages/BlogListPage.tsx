@@ -144,7 +144,7 @@ export default function BlogListPage(): React.ReactElement {
       {isLoading && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 animate-pulse h-48" />
+            <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 motion-safe:animate-pulse h-48" />
           ))}
         </div>
       )}

@@ -153,7 +153,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -412,7 +412,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -496,7 +496,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   if (loading || !analytics) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -602,7 +602,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   if (loading || !summary) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }

@@ -191,7 +191,7 @@ function TabContent({
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 animate-pulse"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 motion-safe:animate-pulse"
             >
               <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-1/2 mb-2" />
               <div className="h-8 bg-earth-200 dark:bg-earth-700 rounded w-1/3" />

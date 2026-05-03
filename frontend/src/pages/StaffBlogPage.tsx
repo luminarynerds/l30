@@ -366,7 +366,7 @@ export default function StaffBlogPage(): React.ReactElement {
 
       {/* Table */}
       {isLoading ? (
-        <div className="animate-pulse space-y-3">
+        <div className="motion-safe:animate-pulse space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-14 bg-lsc-cream dark:bg-earth-800 rounded-xl" />
           ))}

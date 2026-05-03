@@ -619,7 +619,7 @@ export default function HomePage(): React.ReactElement {
           {blogLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-2xl h-48 animate-pulse" />
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-2xl h-48 motion-safe:animate-pulse" />
               ))}
             </div>
           ) : blogPostsData && blogPostsData.items?.length > 0 ? (

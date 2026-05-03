@@ -177,8 +177,8 @@ export default function ReadingLogEntryForm({
 
       {/* Mode selector */}
       <div className="space-y-3">
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <p id="entry-mode-label" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-labelledby="entry-mode-label">
           <Button variant="secondary"
             onClick={() => {
               setMode('quick')

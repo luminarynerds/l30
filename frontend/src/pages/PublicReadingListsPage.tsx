@@ -256,7 +256,7 @@ function EmptyState({ isDark }: { isDark: boolean }) {
 function ListCardSkeleton({ isDark }: { isDark: boolean }) {
   return (
     <div className={clsx(
-      'rounded-lg border-2 p-4 animate-pulse',
+      'rounded-lg border-2 p-4 motion-safe:animate-pulse',
       isDark ? 'bg-earth-800 border-earth-600' : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
     )}>
       <div className="flex items-start justify-between gap-3 mb-3">

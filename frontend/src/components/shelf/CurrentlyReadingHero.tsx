@@ -93,7 +93,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
                 {item.cover_url ? (
                   <img
                     src={item.cover_url}
-                    alt=""
+                    alt={`Cover of ${item.title}`}
                     className="w-14 h-20 object-cover rounded-lg"
                     loading="lazy"
                   />

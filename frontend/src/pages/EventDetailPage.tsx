@@ -267,7 +267,7 @@ export default function EventDetailPage() {
           <div className="relative h-56 sm:h-72 md:h-80 rounded-xl overflow-hidden mb-8">
             <img
               src={event.image_url}
-              alt=""
+              alt={`Image for ${event.title}`}
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
             />

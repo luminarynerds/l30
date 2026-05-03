@@ -74,9 +74,9 @@ export function WowScene() {
       </div>
 
       <div className="bg-gradient-to-r from-earth-800 to-earth-900 dark:from-earth-700 dark:to-earth-800 rounded-xl p-8 text-center text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 motion-safe:animate-pulse" />
         <div className="relative">
-          <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3 animate-bounce" />
+          <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3 motion-safe:animate-bounce" />
           <h3 className="text-2xl font-serif font-bold mb-2">This Is L30</h3>
           <p className="text-earth-300 max-w-lg mx-auto">
             A modern, accessible, secure library system that respects patron privacy,

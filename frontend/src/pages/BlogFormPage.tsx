@@ -375,7 +375,7 @@ export default function BlogFormPage(): React.ReactElement {
   if (loadingPost) {
     return (
       <div className="max-w-4xl mx-auto flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -417,7 +417,7 @@ export default function BlogFormPage(): React.ReactElement {
             disabled={isSaving}
             className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 font-medium hover:border-lsc-orange/40"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
             Save draft
           </button>
           <button
@@ -458,7 +458,7 @@ export default function BlogFormPage(): React.ReactElement {
 
           {loadingVersions ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
+              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : versions.length === 0 ? (
             <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No previous versions yet. Versions are created each time you save changes.</p>
@@ -693,7 +693,7 @@ export default function BlogFormPage(): React.ReactElement {
                     <LinkIcon className="w-4 h-4" />
                   </ToolbarButton>
                   <ToolbarButton onClick={addImage} active={false} label="Upload image">
-                    {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                    {isUploading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ImageIcon className="w-4 h-4" />}
                   </ToolbarButton>
                 </div>
                 {/* Editor content */}
@@ -705,7 +705,7 @@ export default function BlogFormPage(): React.ReactElement {
                 />
                 {isUploading && (
                   <div className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 bg-lsc-cream/50 dark:bg-earth-700/50 border-t border-lsc-border dark:border-earth-700">
-                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
                     Uploading image...
                   </div>
                 )}

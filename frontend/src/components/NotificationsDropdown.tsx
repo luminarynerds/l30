@@ -271,7 +271,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
           <>
             {/* Ping animation for new notifications */}
             <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lsc-orange opacity-75" />
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-lsc-orange opacity-75" />
               <span className="relative inline-flex rounded-full h-3 w-3 bg-lsc-orange" />
             </span>
             {/* Badge with count */}

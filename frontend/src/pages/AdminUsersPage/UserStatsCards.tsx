@@ -13,7 +13,7 @@ interface UserStatsCardsProps {
 }
 
 const StatCardSkeleton: React.FC = () => (
-  <div className="animate-pulse">
+  <div className="motion-safe:animate-pulse">
     <div className="flex items-center gap-3 mb-3">
       <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
       <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />

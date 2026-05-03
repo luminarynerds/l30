@@ -169,7 +169,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   <div
                     className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                       isUrgent
-                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 animate-pulse'
+                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse'
                         : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
                     }`}
                     role="timer"

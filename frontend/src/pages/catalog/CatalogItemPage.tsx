@@ -534,7 +534,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       Clear
                     </button>
                   )}
-                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light animate-pulse">Saving...</span>}
+                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-pulse">Saving...</span>}
                 </div>
 
                 {/* Aggregate Rating */}

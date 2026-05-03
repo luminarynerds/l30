@@ -255,7 +255,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <FileText className="w-4 h-4" />
-                  <span className="text-xs uppercase">Total</span>
+                  <span className="text-xs font-semibold">Total</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {stats.total_requests}
@@ -264,7 +264,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <Clock className="w-4 h-4" />
-                  <span className="text-xs uppercase">Pending</span>
+                  <span className="text-xs font-semibold">Pending</span>
                 </div>
                 <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                   {stats.pending}
@@ -273,7 +273,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <Search className="w-4 h-4" />
-                  <span className="text-xs uppercase">In Progress</span>
+                  <span className="text-xs font-semibold">In progress</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                   {stats.in_progress}
@@ -282,7 +282,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <CheckCircle className="w-4 h-4" />
-                  <span className="text-xs uppercase">Completed</span>
+                  <span className="text-xs font-semibold">Completed</span>
                 </div>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {stats.completed}
@@ -291,7 +291,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <AlertCircle className="w-4 h-4" />
-                  <span className="text-xs uppercase">Overdue</span>
+                  <span className="text-xs font-semibold">Overdue</span>
                 </div>
                 <p className={`text-2xl font-bold ${stats.overdue > 0 ? "text-red-600 dark:text-red-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
                   {stats.overdue}
@@ -300,7 +300,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <Calendar className="w-4 h-4" />
-                  <span className="text-xs uppercase">This Month</span>
+                  <span className="text-xs font-semibold">This month</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {stats.this_month}

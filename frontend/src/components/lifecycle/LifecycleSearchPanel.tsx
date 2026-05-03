@@ -65,7 +65,7 @@ export function LifecycleSearchPanel({
                 placeholder="Scan or type barcode..."
                 className="w-full pl-10 pr-4 py-2 border-2 border-lsc-orange/50 dark:border-lsc-orange/40 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono"
               />
-              {!isLoading && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-orange dark:text-lsc-orange-light animate-pulse">Waiting for scan...</span>}
+              {!isLoading && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-pulse">Waiting for scan...</span>}
               {isLoading && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-orange" />}
             </div>
           ) : (

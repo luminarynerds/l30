@@ -9,6 +9,8 @@ import {
   Zap,
   HardDrive,
   Radio,
+  Pause,
+  Play,
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -234,6 +236,25 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
+                  {autoRefresh && (
+                    <span className="text-xs text-white/70 hidden sm:block">
+                      Auto-refreshes every 15s
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAutoRefresh(!autoRefresh)}
+                    aria-label={autoRefresh ? 'Pause auto-refresh' : 'Resume auto-refresh'}
+                    aria-pressed={autoRefresh}
+                    className={`p-2 rounded-lg text-sm font-medium transition-colors ${
+                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream hover:bg-lsc-white' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
+                    }`}
+                  >
+                    {autoRefresh
+                      ? <Pause className="w-4 h-4" aria-hidden="true" />
+                      : <Play className="w-4 h-4" aria-hidden="true" />
+                    }
+                  </button>
                   <button
                     type="button"
                     onClick={refresh}
@@ -242,16 +263,6 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     className="p-2 rounded-lg bg-lsc-white/90 dark:bg-earth-800/40 hover:bg-lsc-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
                   >
                     <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAutoRefresh(!autoRefresh)}
-                    aria-pressed={autoRefresh}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
-                    }`}
-                  >
-                    {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
                   </button>
                 </div>
               </div>

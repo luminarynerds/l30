@@ -91,7 +91,7 @@ export function AuthorsTab({
                 {author.image_url ? (
                   <img
                     src={author.image_url}
-                    alt=""
+                    alt={author.name}
                     className="w-16 h-16 rounded-full object-cover"
                   />
                 ) : (

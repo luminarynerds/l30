@@ -225,7 +225,7 @@ export default function RichTextEditor({
         {/* Editor / Preview */}
         {showPreview ? (
           <div
-            className="px-3 py-2 min-h-[100px] prose prose-sm dark:prose-invert max-w-none text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 min-h-[100px] prose prose-sm dark:prose-invert max-w-prose text-lsc-dark dark:text-lsc-cream"
             style={{ minHeight: `${rows * 1.5}rem` }}
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(value || "", DOMPURIFY_CONFIG) }}
           />
@@ -286,7 +286,7 @@ export function RichTextDisplay({ content, className = "" }: RichTextDisplayProp
 
   return (
     <div
-      className={`prose prose-sm dark:prose-invert max-w-none ${className}`}
+      className={`prose prose-sm dark:prose-invert max-w-prose ${className}`}
       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content, DOMPURIFY_CONFIG) }}
     />
   );

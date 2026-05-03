@@ -9,7 +9,7 @@ export function AccountBalance() {
     fetchBalance()
   }, [fetchBalance])
 
-  if (loading) return <div className="animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
+  if (loading) return <div className="motion-safe:animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
   if (error) return <div className="text-red-600 dark:text-red-400 p-4">{error}</div>
   if (!account) return null
 

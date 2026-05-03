@@ -103,7 +103,7 @@ export default function RepLookupSection({
           >
             {isLookingUp ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                 Looking up...
               </>
             ) : (

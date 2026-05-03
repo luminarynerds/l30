@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown, Clock, Undo2 } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 interface HistoryEntry {
   id: number;
@@ -37,6 +38,7 @@ export function VersionHistory({
   isLoading = false,
   onRestore,
 }: VersionHistoryProps) {
+  const { language } = useTranslation();
   const [expandedVersion, setExpandedVersion] = React.useState<number | null>(null);
 
   const getChangeIcon = (changeType: string) => {
@@ -71,7 +73,7 @@ export function VersionHistory({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
+    return date.toLocaleString(language, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
