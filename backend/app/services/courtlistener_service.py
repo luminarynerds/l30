@@ -63,7 +63,6 @@ class CourtListenerService:
         """Fetch list of bankruptcy courts."""
         cache_key = "cl:bankruptcy:courts"
 
-        # Check cache first
         try:
             redis = await get_redis()
             if redis:
@@ -72,7 +71,7 @@ class CourtListenerService:
                     data = json.loads(cached)
                     return [BankruptcyCourt(**c) for c in data]
         except Exception:
-            pass  # Redis failure is non-fatal
+            pass
 
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
@@ -93,12 +92,11 @@ class CourtListenerService:
                     url=court.get("url", ""),
                 ))
 
-            # Cache the results
             try:
                 if redis and courts:
                     await redis.setex(cache_key, int(COURTS_CACHE_TTL), json.dumps([c.model_dump() for c in courts]))
             except Exception:
-                pass  # Redis failure is non-fatal
+                pass
 
             return courts
         except Exception as e:
@@ -111,10 +109,9 @@ class CourtListenerService:
         days: int = 7,
         page_size: int = 20,
     ) -> list[BankruptcyFiling]:
-        """Fetch recent bankruptcy filings."""
+        """Fetch recent bankruptcy filings via RECAP search."""
         cache_key = f"cl:bankruptcy:recent:{court_id or 'all'}:{days}"
 
-        # Check cache first
         try:
             redis = await get_redis()
             if redis:
@@ -123,47 +120,36 @@ class CourtListenerService:
                     data = json.loads(cached)
                     return [BankruptcyFiling(**f) for f in data]
         except Exception:
-            pass  # Redis failure is non-fatal
+            pass
 
         try:
+            since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
             params: dict = {
-                "court__jurisdiction": "FB",
-                "order_by": "-date_filed",
+                "type": "r",
+                "q": "bankruptcy",
+                "filed_after": since,
+                "order_by": "dateFiled desc",
                 "page_size": min(page_size, 20),
             }
             if court_id:
                 params["court"] = court_id
 
-            since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-            params["date_filed__gte"] = since
-
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with httpx.AsyncClient(timeout=30.0) as client:
                 resp = await client.get(
-                    f"{COURTLISTENER_BASE}/dockets/",
+                    f"{COURTLISTENER_BASE}/search/",
                     params=params,
                     headers=self.headers,
                 )
                 resp.raise_for_status()
                 data = resp.json()
 
-            filings = []
-            for docket in data.get("results", []):
-                filings.append(BankruptcyFiling(
-                    docket_id=docket["id"],
-                    case_name=docket.get("case_name", "Unknown"),
-                    docket_number=docket.get("docket_number", ""),
-                    date_filed=docket.get("date_filed"),
-                    court_name=docket.get("court_citation_string", "") or docket.get("court", ""),
-                    court_id=docket.get("court", ""),
-                    courtlistener_url=f"https://www.courtlistener.com/docket/{docket['id']}/",
-                ))
+            filings = self._parse_search_results(data)
 
-            # Cache the results
             try:
                 if redis and filings:
                     await redis.setex(cache_key, int(CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
             except Exception:
-                pass  # Redis failure is non-fatal
+                pass
 
             return filings
         except Exception as e:
@@ -176,10 +162,9 @@ class CourtListenerService:
         court_id: Optional[str] = None,
         page_size: int = 20,
     ) -> list[BankruptcyFiling]:
-        """Search bankruptcy filings by party/case name."""
+        """Search bankruptcy filings by party/case name via RECAP search."""
         cache_key = f"cl:bankruptcy:search:{query}:{court_id or 'all'}"
 
-        # Check cache first
         try:
             redis = await get_redis()
             if redis:
@@ -188,47 +173,52 @@ class CourtListenerService:
                     data = json.loads(cached)
                     return [BankruptcyFiling(**f) for f in data]
         except Exception:
-            pass  # Redis failure is non-fatal
+            pass
 
         try:
             params: dict = {
-                "court__jurisdiction": "FB",
-                "q": query,
-                "order_by": "-date_filed",
+                "type": "r",
+                "q": f"bankruptcy {query}",
+                "order_by": "dateFiled desc",
                 "page_size": min(page_size, 20),
             }
             if court_id:
                 params["court"] = court_id
 
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with httpx.AsyncClient(timeout=30.0) as client:
                 resp = await client.get(
-                    f"{COURTLISTENER_BASE}/dockets/",
+                    f"{COURTLISTENER_BASE}/search/",
                     params=params,
                     headers=self.headers,
                 )
                 resp.raise_for_status()
                 data = resp.json()
 
-            filings = []
-            for docket in data.get("results", []):
-                filings.append(BankruptcyFiling(
-                    docket_id=docket["id"],
-                    case_name=docket.get("case_name", "Unknown"),
-                    docket_number=docket.get("docket_number", ""),
-                    date_filed=docket.get("date_filed"),
-                    court_name=docket.get("court_citation_string", "") or docket.get("court", ""),
-                    court_id=docket.get("court", ""),
-                    courtlistener_url=f"https://www.courtlistener.com/docket/{docket['id']}/",
-                ))
+            filings = self._parse_search_results(data)
 
-            # Cache the results
             try:
                 if redis and filings:
                     await redis.setex(cache_key, int(SEARCH_CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
             except Exception:
-                pass  # Redis failure is non-fatal
+                pass
 
             return filings
         except Exception as e:
             logger.error(f"Failed to search bankruptcy filings: {e}")
             return []
+
+    def _parse_search_results(self, data: dict) -> list[BankruptcyFiling]:
+        """Parse CourtListener search API results into BankruptcyFiling objects."""
+        filings = []
+        for result in data.get("results", []):
+            docket_id = result.get("docket_id", 0)
+            filings.append(BankruptcyFiling(
+                docket_id=docket_id,
+                case_name=result.get("caseName", "Unknown"),
+                docket_number=result.get("docketNumber", ""),
+                date_filed=result.get("dateFiled"),
+                court_name=result.get("court_citation_string", "") or result.get("court", ""),
+                court_id=result.get("court_id", "") or result.get("court", ""),
+                courtlistener_url=f"https://www.courtlistener.com/docket/{docket_id}/",
+            ))
+        return filings

@@ -1,9 +1,10 @@
 """Bankruptcy filing search powered by CourtListener / RECAP."""
 
 from typing import Optional
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
+from ....core.rate_limit import limiter
 from ....services.courtlistener_service import (
     CourtListenerService, BankruptcyFiling, BankruptcyCourt
 )
@@ -36,7 +37,8 @@ class BankruptcySearchResponse(BaseModel):
 
 
 @router.get("/courts", response_model=list[BankruptcyCourtOut])
-async def list_bankruptcy_courts():
+@limiter.limit("30/minute")
+async def list_bankruptcy_courts(request: Request):
     """List all federal bankruptcy courts."""
     service = CourtListenerService()
     courts = await service.get_bankruptcy_courts()
@@ -44,22 +46,26 @@ async def list_bankruptcy_courts():
 
 
 @router.get("/recent", response_model=BankruptcySearchResponse)
+@limiter.limit("10/minute")
 async def recent_filings(
+    request: Request,
     court_id: Optional[str] = Query(None, description="Court code, e.g. 'cacb'"),
     days: int = Query(7, ge=1, le=30, description="Number of days back to search"),
 ):
     """Get recent bankruptcy filings, optionally filtered by court."""
     service = CourtListenerService()
     filings = await service.get_recent_filings(court_id=court_id, days=days)
-    return BankruptcySearchResponse(filings=filings)
+    return BankruptcySearchResponse(filings=[BankruptcyFilingOut(**f.model_dump()) for f in filings])
 
 
 @router.get("/search", response_model=BankruptcySearchResponse)
+@limiter.limit("10/minute")
 async def search_filings(
+    request: Request,
     q: str = Query(..., min_length=2, description="Search by party name or case number"),
     court_id: Optional[str] = Query(None, description="Optional court code filter"),
 ):
     """Search bankruptcy filings by party name or case number."""
     service = CourtListenerService()
     filings = await service.search_filings(query=q, court_id=court_id)
-    return BankruptcySearchResponse(filings=filings)
+    return BankruptcySearchResponse(filings=[BankruptcyFilingOut(**f.model_dump()) for f in filings])
