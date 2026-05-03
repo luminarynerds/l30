@@ -1,158 +1,125 @@
-#!/bin/bash
-set -euo pipefail
-
+#!/usr/bin/env bash
 # =============================================================================
 # L30 Library System - Setup Script
 # =============================================================================
-# Generates secrets, collects library info, and creates .env + branding.json
-# Usage: ./setup.sh [--domain example.org] [--email admin@example.org] [--name "My Library"]
+# Generates secrets and configures .env for a new L30 installation.
+# Run once before starting the application.
 # =============================================================================
 
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# --- Colors ---
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-info()  { echo -e "${GREEN}[+]${NC} $1"; }
-warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
-error() { echo -e "${RED}[x]${NC} $1" >&2; }
-
-# --- Parse arguments ---
-DOMAIN=""
-EMAIL=""
-LIB_NAME=""
-
-while [[ $# -gt 0 ]]; do
-  case $1 in
-    --domain)  DOMAIN="$2";   shift 2 ;;
-    --email)   EMAIL="$2";    shift 2 ;;
-    --name)    LIB_NAME="$2"; shift 2 ;;
-    -h|--help)
-      echo "Usage: ./setup.sh [--domain example.org] [--email admin@example.org] [--name \"My Library\"]"
-      exit 0
-      ;;
-    *) error "Unknown option: $1"; exit 1 ;;
-  esac
-done
+echo -e "${GREEN}L30 Library System - Setup${NC}"
+echo "==========================================="
+echo ""
 
 # --- Check prerequisites ---
-if ! command -v docker &>/dev/null; then
-  error "Docker is not installed. Install Docker first: https://docs.docker.com/get-docker/"
-  exit 1
+if ! command -v openssl &> /dev/null; then
+    echo -e "${RED}Error: openssl is required but not installed.${NC}"
+    exit 1
 fi
 
-if ! command -v openssl &>/dev/null; then
-  error "openssl is not installed. Install it with: apt install openssl"
-  exit 1
+if ! command -v docker &> /dev/null; then
+    echo -e "${RED}Error: docker is required but not installed.${NC}"
+    exit 1
 fi
 
-# --- Collect library info ---
-if [ -z "$DOMAIN" ]; then
-  read -rp "Your library domain (e.g., mylibrary.org): " DOMAIN
+# --- Check for existing .env ---
+if [ -f .env ]; then
+    echo -e "${YELLOW}Warning: .env already exists.${NC}"
+    read -rp "Overwrite? (y/N): " overwrite
+    if [[ ! "$overwrite" =~ ^[Yy]$ ]]; then
+        echo "Aborted."
+        exit 0
+    fi
 fi
 
-if [ -z "$EMAIL" ]; then
-  read -rp "Contact email (e.g., admin@$DOMAIN): " EMAIL
+# --- Check .env.dist exists ---
+if [ ! -f .env.dist ]; then
+    echo -e "${RED}Error: .env.dist not found. Are you in the L30 directory?${NC}"
+    exit 1
 fi
 
-if [ -z "$LIB_NAME" ]; then
-  read -rp "Library name (e.g., Springfield Public Library): " LIB_NAME
+# --- Prompt for library details ---
+echo ""
+echo "Enter your library details:"
+echo ""
+
+read -rp "Domain (e.g. library.example.com): " DOMAIN
+read -rp "Library name (e.g. Springfield Public Library): " LIBRARY_NAME
+read -rp "From email (e.g. hello@library.example.com): " FROM_EMAIL
+
+# Validate inputs
+if [ -z "$DOMAIN" ] || [ -z "$LIBRARY_NAME" ] || [ -z "$FROM_EMAIL" ]; then
+    echo -e "${RED}Error: All fields are required.${NC}"
+    exit 1
 fi
 
 # --- Generate secrets ---
-info "Generating secrets..."
+echo ""
+echo "Generating secrets..."
 
-DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
+DB_PASSWORD=$(openssl rand -base64 32 | tr -d '=/+' | head -c 32)
+REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d '=/+' | head -c 48)
 SECRET_KEY=$(openssl rand -base64 48)
 JWT_SECRET=$(openssl rand -base64 48)
+PII_ENCRYPTION_KEY=$(openssl rand -base64 32)
+WATERMARK_SECRET_SALT=$(openssl rand -base64 32)
+DOWNLOAD_IP_HASH_SALT=$(openssl rand -base64 32)
+METISLIB_PATRON_HASH_SECRET=$(openssl rand -base64 32)
+AUDIT_LOG_SIGNING_KEY=$(openssl rand -hex 32)
 
-# Generate Fernet key for PII encryption
-if command -v python3 &>/dev/null; then
-  PII_KEY=$(python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())" 2>/dev/null || echo "")
-fi
-
-if [ -z "${PII_KEY:-}" ]; then
-  warn "Could not generate Fernet key (python3 + cryptography not installed)."
-  warn "PII encryption will be disabled. Install python3-cryptography to enable."
-  PII_ENABLED="false"
-  PII_KEY=""
-else
-  PII_ENABLED="true"
-fi
-
-# --- Create .env ---
-if [ -f .env ]; then
-  warn ".env already exists. Backing up to .env.bak"
-  cp .env .env.bak
-fi
-
-info "Creating .env..."
+# --- Build .env from template ---
 cp .env.dist .env
 
-# Substitute values
-if [[ "$(uname)" == "Darwin" ]]; then
-  SED_I="sed -i ''"
-else
-  SED_I="sed -i"
-fi
+# Replace placeholders
+sed -i "s|DOMAIN=your-library.example.com|DOMAIN=${DOMAIN}|" .env
+sed -i "s|LIBRARY_NAME=Your Library|LIBRARY_NAME=${LIBRARY_NAME}|" .env
+sed -i "s|FROM_EMAIL=library@example.com|FROM_EMAIL=${FROM_EMAIL}|" .env
+sed -i "s|FRONTEND_URL=https://your-library.example.com|FRONTEND_URL=https://${DOMAIN}|" .env
+sed -i "s|CORS_ORIGINS=https://your-library.example.com,https://www.your-library.example.com|CORS_ORIGINS=https://${DOMAIN},https://www.${DOMAIN}|" .env
 
-$SED_I "s|^DOMAIN=.*|DOMAIN=$DOMAIN|" .env
-$SED_I "s|^LIBRARY_NAME=.*|LIBRARY_NAME=$LIB_NAME|" .env
-$SED_I "s|^FROM_EMAIL=.*|FROM_EMAIL=$EMAIL|" .env
-$SED_I "s|^FRONTEND_URL=.*|FRONTEND_URL=https://$DOMAIN|" .env
-$SED_I "s|^CORS_ORIGINS=.*|CORS_ORIGINS=https://$DOMAIN,https://www.$DOMAIN|" .env
-$SED_I "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env
-$SED_I "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$REDIS_PASSWORD|" .env
-$SED_I "s|^SECRET_KEY=.*|SECRET_KEY=$SECRET_KEY|" .env
-$SED_I "s|^JWT_SECRET=.*|JWT_SECRET=$JWT_SECRET|" .env
-$SED_I "s|^PII_ENCRYPTION_ENABLED=.*|PII_ENCRYPTION_ENABLED=$PII_ENABLED|" .env
-$SED_I "s|^PII_ENCRYPTION_KEY=.*|PII_ENCRYPTION_KEY=$PII_KEY|" .env
-$SED_I "s|^WATERMARK_SECRET_SALT=.*|WATERMARK_SECRET_SALT=$(openssl rand -base64 32)|" .env
-$SED_I "s|^DOWNLOAD_IP_HASH_SALT=.*|DOWNLOAD_IP_HASH_SALT=$(openssl rand -base64 32)|" .env
+# Replace secrets
+sed -i "s|DB_PASSWORD=CHANGE_ME|DB_PASSWORD=${DB_PASSWORD}|" .env
+sed -i "s|REDIS_PASSWORD=CHANGE_ME|REDIS_PASSWORD=${REDIS_PASSWORD}|" .env
+sed -i "s|SECRET_KEY=CHANGE_ME|SECRET_KEY=${SECRET_KEY}|" .env
+sed -i "s|JWT_SECRET=CHANGE_ME|JWT_SECRET=${JWT_SECRET}|" .env
+sed -i "s|PII_ENCRYPTION_KEY=CHANGE_ME|PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}|" .env
+sed -i "s|WATERMARK_SECRET_SALT=CHANGE_ME|WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}|" .env
+sed -i "s|DOWNLOAD_IP_HASH_SALT=CHANGE_ME|DOWNLOAD_IP_HASH_SALT=${DOWNLOAD_IP_HASH_SALT}|" .env
+sed -i "s|METISLIB_PATRON_HASH_SECRET=CHANGE_ME|METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}|" .env
+sed -i "s|AUDIT_LOG_SIGNING_KEY=CHANGE_ME|AUDIT_LOG_SIGNING_KEY=${AUDIT_LOG_SIGNING_KEY}|" .env
 
 # --- Create branding.json ---
-if [ -f branding.json ]; then
-  warn "branding.json already exists. Skipping."
+if [ -f branding.json.example ]; then
+    echo "Creating branding.json..."
+    sed "s|Your Library Name|${LIBRARY_NAME}|g" branding.json.example > branding.json
+    # Update domain
+    sed -i "s|https://yourlibrary.org|https://${DOMAIN}|g" branding.json
+    # Update contact email
+    sed -i "s|hello@yourlibrary.org|${FROM_EMAIL}|g" branding.json
 else
-  info "Creating branding.json..."
-  # Derive short name from first letters
-  SHORT_NAME=$(echo "$LIB_NAME" | sed 's/[^A-Z]//g')
-  [ -z "$SHORT_NAME" ] && SHORT_NAME=$(echo "$LIB_NAME" | cut -c1-3 | tr '[:lower:]' '[:upper:]')
-
-  cat > branding.json << BRANDING
-{
-  "library_name": "$LIB_NAME",
-  "library_short_name": "$SHORT_NAME",
-  "domain": "https://$DOMAIN",
-  "contact_email": "$EMAIL",
-  "privacy_email": "privacy@$DOMAIN",
-  "indie_email": "indie@$DOMAIN",
-  "giving_email": "giving@$DOMAIN",
-  "phone": "",
-  "address_line1": "",
-  "address_line2": "",
-  "primary_color": "#E89B44",
-  "accent_color": "#8B5E5E"
-}
-BRANDING
+    echo -e "${YELLOW}Warning: branding.json.example not found, skipping branding setup.${NC}"
 fi
-
-# --- Create backups directory ---
-mkdir -p backups
 
 # --- Done ---
 echo ""
-info "Setup complete!"
+echo -e "${GREEN}Setup complete!${NC}"
 echo ""
-echo "  Domain:    $DOMAIN"
-echo "  Email:     $EMAIL"
-echo "  Library:   $LIB_NAME"
-echo "  PII:       $PII_ENABLED"
+echo "  Domain:  ${DOMAIN}"
+echo "  Library: ${LIBRARY_NAME}"
+echo "  Email:   ${FROM_EMAIL}"
 echo ""
-echo "Next steps:"
-echo "  1. Review .env and branding.json"
-echo "  2. docker compose -f docker-compose.dist.yml up -d"
-echo "  3. docker compose -f docker-compose.dist.yml logs -f backend  (watch startup)"
-echo "  4. Set up a reverse proxy (nginx/Caddy) with SSL for https://$DOMAIN"
+echo "Files created:"
+echo "  .env           - Environment configuration (secrets generated)"
+[ -f branding.json ] && echo "  branding.json  - Library branding"
 echo ""
+echo -e "${YELLOW}Run: docker compose -f docker-compose.dist.yml up -d${NC}"
