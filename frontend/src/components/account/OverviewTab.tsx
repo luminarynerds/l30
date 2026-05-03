@@ -24,7 +24,8 @@ type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
 
-function getDaysUntilDue(dueDate: string): number {
+function getDaysUntilDue(dueDate: string | null | undefined): number {
+  if (!dueDate) return Infinity
   const due = new Date(dueDate)
   const now = new Date()
   return Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
@@ -194,7 +195,7 @@ export function OverviewTab({
                         (dueToday || dueTomorrow) ? 'text-amber-600 dark:text-amber-400' :
                         'text-lsc-dark/60 dark:text-lsc-cream/60'
                       }`}>
-                        {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : `Due ${formatDate(dueDate)}`}
+                        {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : dueDate ? `Due ${formatDate(dueDate)}` : 'No due date'}
                       </p>
                     </div>
                     {isLibrary && (
