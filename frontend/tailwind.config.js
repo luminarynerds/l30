@@ -169,7 +169,6 @@ export default {
         'soft-md': '0 2px 6px -1px rgba(0, 0, 0, 0.16)',
         'soft-lg': '0 4px 12px -2px rgba(0, 0, 0, 0.2)',
         'soft-xl': '0 8px 24px -4px rgba(0, 0, 0, 0.24)',
-        'glow-rose': '0 0 20px rgba(200, 128, 128, 0.15)',
       },
       keyframes: {
         'slide-up': {
