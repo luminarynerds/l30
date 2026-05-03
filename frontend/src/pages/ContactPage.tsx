@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Phone,
@@ -39,6 +39,14 @@ export default function ContactPage(): React.ReactElement {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const statusRef = useRef<HTMLDivElement>(null)
+
+  // Move focus to the status message so screen readers announce submit outcome
+  useEffect(() => {
+    if (submitStatus !== 'idle' && statusRef.current) {
+      statusRef.current.focus()
+    }
+  }, [submitStatus])
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -177,6 +185,8 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
+                aria-required="true"
+                aria-describedby={submitStatus === 'error' ? 'contact-status' : undefined}
                 className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder={t('placeholder.escalationModal.yourName')}
               />
@@ -194,6 +204,8 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
+                aria-required="true"
+                aria-describedby={submitStatus === 'error' ? 'contact-status' : undefined}
                 className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder={t('placeholder.authModals.youremailexamplecom')}
               />
@@ -211,6 +223,8 @@ export default function ContactPage(): React.ReactElement {
               required
               value={formData.subject}
               onChange={handleInputChange}
+              aria-required="true"
+              aria-describedby={submitStatus === 'error' ? 'contact-status' : undefined}
               className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
             >
               <option value="">{t('contact.selectSubject')}</option>
@@ -234,6 +248,8 @@ export default function ContactPage(): React.ReactElement {
               rows={5}
               value={formData.message}
               onChange={handleInputChange}
+              aria-required="true"
+              aria-describedby={submitStatus === 'error' ? 'contact-status' : undefined}
               className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
               placeholder={t('contact.howCanWeHelpYou')}
             />
@@ -242,14 +258,26 @@ export default function ContactPage(): React.ReactElement {
 
           {/* Submit Status */}
           {submitStatus === 'success' && (
-            <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+            <div
+              ref={statusRef}
+              id="contact-status"
+              tabIndex={-1}
+              role="alert"
+              className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl"
+            >
               <p className="text-green-700 dark:text-green-400 font-medium">
                 {t('contact.successMessage')}
               </p>
             </div>
           )}
           {submitStatus === 'error' && (
-            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+            <div
+              ref={statusRef}
+              id="contact-status"
+              tabIndex={-1}
+              role="alert"
+              className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl"
+            >
               <p className="text-red-700 dark:text-red-400 font-medium">
                 {t('contact.errorMessage')}
               </p>
