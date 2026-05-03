@@ -249,6 +249,11 @@ export function CoursesTab(): React.ReactElement {
     return Object.values(monthlyData);
   }, [courses]);
 
+  /**
+   * Wave 4: split filtered list into Required and Recommended.
+   * Search/filter/sort apply uniformly to both sections — we filter+sort
+   * once and partition by `enrollment.is_required` after.
+   */
   const filteredCourses = useMemo(() => {
     if (!courses?.length) return [];
     let filtered = [...courses];
@@ -291,6 +296,15 @@ export function CoursesTab(): React.ReactElement {
     });
     return filtered;
   }, [courses, searchQuery, statusFilter, sortField, sortDirection]);
+
+  const requiredCourses = useMemo(
+    () => filteredCourses.filter((c) => c.enrollment.is_required),
+    [filteredCourses],
+  );
+  const recommendedCourses = useMemo(
+    () => filteredCourses.filter((c) => !c.enrollment.is_required),
+    [filteredCourses],
+  );
 
   const handleSort = useCallback(
     (field: SortField) => {
@@ -340,6 +354,153 @@ export function CoursesTab(): React.ReactElement {
 
   const isLoading = coursesLoading;
   const maxCount = Math.max(...completionTimeline.map((m) => m.count), 1);
+
+  /**
+   * Wave 4: shared table-head renderer so the Required and Recommended
+   * sections render identical sortable headers and column widths. Sort
+   * controls are shared (one set above both sections) — clicking on either
+   * head toggles the same sortField/sortDirection state, so a sort applied
+   * in one section is reflected in the other.
+   */
+  const renderTableHead = () => (
+    <thead>
+      <tr className="bg-lsc-cream dark:bg-lsc-brown/50">
+        <th
+          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+          tabIndex={0}
+          role="button"
+          onClick={() => handleSort('title')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('title');
+            }
+          }}
+          scope="col"
+          aria-sort={
+            sortField === 'title'
+              ? sortDirection === 'asc'
+                ? 'ascending'
+                : 'descending'
+              : undefined
+          }
+        >
+          Training <SortIcon field="title" />
+        </th>
+        <th
+          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+          tabIndex={0}
+          role="button"
+          onClick={() => handleSort('status')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('status');
+            }
+          }}
+          scope="col"
+          aria-sort={
+            sortField === 'status'
+              ? sortDirection === 'asc'
+                ? 'ascending'
+                : 'descending'
+              : undefined
+          }
+        >
+          Status <SortIcon field="status" />
+        </th>
+        <th
+          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+          tabIndex={0}
+          role="button"
+          onClick={() => handleSort('progress')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('progress');
+            }
+          }}
+          scope="col"
+          aria-sort={
+            sortField === 'progress'
+              ? sortDirection === 'asc'
+                ? 'ascending'
+                : 'descending'
+              : undefined
+          }
+        >
+          Progress <SortIcon field="progress" />
+        </th>
+        <th
+          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+          tabIndex={0}
+          role="button"
+          onClick={() => handleSort('enrolled_at')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('enrolled_at');
+            }
+          }}
+          scope="col"
+          aria-sort={
+            sortField === 'enrolled_at'
+              ? sortDirection === 'asc'
+                ? 'ascending'
+                : 'descending'
+              : undefined
+          }
+        >
+          Enrolled <SortIcon field="enrolled_at" />
+        </th>
+        <th
+          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
+          scope="col"
+        >
+          Due Date
+        </th>
+      </tr>
+    </thead>
+  );
+
+  /**
+   * Renders one section's table body. Empty section gets an inline
+   * empty-state row of the same vertical footprint as a populated row,
+   * so layout stays predictable for ND users.
+   */
+  const renderSectionBody = (
+    rows: typeof filteredCourses,
+    emptyText: string,
+  ) => (
+    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+      {isLoading ? (
+        <tr>
+          <td colSpan={5} className="px-4 py-12 text-center">
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light mx-auto" />
+          </td>
+        </tr>
+      ) : rows.length === 0 ? (
+        <tr>
+          <td
+            colSpan={5}
+            className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70"
+          >
+            <BookOpen aria-hidden="true" className="w-8 h-8 mx-auto mb-2 opacity-50" />
+            <p>{emptyText}</p>
+          </td>
+        </tr>
+      ) : (
+        rows.map((course) => (
+          <CourseRow
+            key={course.course.id}
+            course={course}
+            onOpen={(id) => navigate(`/learn/course/${id}`)}
+            getStatusBadge={getStatusBadge}
+          />
+        ))
+      )}
+    </tbody>
+  );
 
   return (
     <>
@@ -517,6 +678,11 @@ export function CoursesTab(): React.ReactElement {
         </div>
       )}
 
+      {/*
+        Wave 4: shared search + filter controls apply to BOTH the Required
+        and Recommended tables below. Sort state is also shared (clicking a
+        column header in either table sorts both).
+      */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <div className="flex flex-col sm:flex-row gap-4">
@@ -551,123 +717,63 @@ export function CoursesTab(): React.ReactElement {
             </div>
           </div>
         </div>
+      </div>
 
+      {/* Required trainings section. */}
+      <section
+        aria-labelledby="required-trainings-heading"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
+      >
+        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+          <AlertTriangle
+            aria-hidden="true"
+            className="w-4 h-4 text-red-600 dark:text-red-400"
+          />
+          <h2
+            id="required-trainings-heading"
+            className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+          >
+            Required
+          </h2>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead>
-              <tr className="bg-lsc-cream dark:bg-lsc-brown/50">
-                <th
-                  className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  tabIndex={0}
-                  role="button"
-                  onClick={() => handleSort('title')}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSort('title');
-                    }
-                  }}
-                  scope="col"
-                  aria-sort={
-                    sortField === 'title' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
-                  }
-                >
-                  Training <SortIcon field="title" />
-                </th>
-                <th
-                  className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  tabIndex={0}
-                  role="button"
-                  onClick={() => handleSort('status')}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSort('status');
-                    }
-                  }}
-                  scope="col"
-                  aria-sort={
-                    sortField === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
-                  }
-                >
-                  Status <SortIcon field="status" />
-                </th>
-                <th
-                  className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  tabIndex={0}
-                  role="button"
-                  onClick={() => handleSort('progress')}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSort('progress');
-                    }
-                  }}
-                  scope="col"
-                  aria-sort={
-                    sortField === 'progress'
-                      ? (sortDirection === 'asc' ? 'ascending' : 'descending')
-                      : undefined
-                  }
-                >
-                  Progress <SortIcon field="progress" />
-                </th>
-                <th
-                  className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  tabIndex={0}
-                  role="button"
-                  onClick={() => handleSort('enrolled_at')}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSort('enrolled_at');
-                    }
-                  }}
-                  scope="col"
-                  aria-sort={
-                    sortField === 'enrolled_at'
-                      ? (sortDirection === 'asc' ? 'ascending' : 'descending')
-                      : undefined
-                  }
-                >
-                  Enrolled <SortIcon field="enrolled_at" />
-                </th>
-                <th
-                  className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
-                  scope="col"
-                >
-                  Due Date
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light mx-auto" />
-                  </td>
-                </tr>
-              ) : filteredCourses.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <BookOpen aria-hidden="true" className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    <p>No trainings found</p>
-                  </td>
-                </tr>
-              ) : (
-                filteredCourses.map((course) => (
-                  <CourseRow
-                    key={course.course.id}
-                    course={course}
-                    onOpen={(id) => navigate(`/learn/course/${id}`)}
-                    getStatusBadge={getStatusBadge}
-                  />
-                ))
-              )}
-            </tbody>
+            {renderTableHead()}
+            {renderSectionBody(
+              requiredCourses,
+              'No required training assigned.',
+            )}
           </table>
         </div>
-      </div>
+      </section>
+
+      {/* Recommended trainings section. */}
+      <section
+        aria-labelledby="recommended-trainings-heading"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
+      >
+        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+          <BookOpen
+            aria-hidden="true"
+            className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light"
+          />
+          <h2
+            id="recommended-trainings-heading"
+            className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+          >
+            Recommended
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            {renderTableHead()}
+            {renderSectionBody(
+              recommendedCourses,
+              'No recommended training enrolled.',
+            )}
+          </table>
+        </div>
+      </section>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">

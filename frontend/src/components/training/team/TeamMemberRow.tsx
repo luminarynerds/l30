@@ -119,7 +119,8 @@ export function TeamMemberRow({
           <button
             type="button"
             onClick={() => onAssignClick(member)}
-            className="px-3 py-1.5 rounded-lg bg-lsc-orange text-lsc-white text-xs font-medium hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+            aria-label={`Assign training to ${name}`}
+            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
           >
             Assign training
           </button>

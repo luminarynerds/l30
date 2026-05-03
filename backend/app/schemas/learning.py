@@ -249,9 +249,27 @@ class EnrollmentResponse(BaseModel):
     enrolled_at: datetime
     completed_at: Optional[datetime] = None
     due_at: Optional[datetime] = None
+    # Wave 4: required vs recommended split + manager assign workflow.
+    is_required: bool = False
+    assigned_by_id: Optional[int] = None
 
     class Config:
         from_attributes = True
+
+
+class AssignCourseRequest(BaseModel):
+    """Manager-driven course assignment payload (Wave 4).
+
+    `due_at` is optional — when omitted, the endpoint falls back to the
+    course's configured `duration_days`, otherwise leaves the deadline NULL.
+    `is_required=True` is the common-case default (managers usually assign
+    *required* trainings; recommendations are typically self-enroll).
+    """
+
+    user_id: int
+    course_id: int
+    due_at: Optional[datetime] = None
+    is_required: bool = True
 
 
 class EnrolledCourse(BaseModel):

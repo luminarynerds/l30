@@ -14,7 +14,7 @@
  */
 import React from 'react';
 import clsx from 'clsx';
-import { BookOpen, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle2 } from 'lucide-react';
 import type { CourseProgress } from '../api';
 import { getDueDate } from '../utils/dueDate';
 
@@ -106,7 +106,24 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
             </div>
           )}
           <div>
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream">{course.course.title}</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{course.course.title}</p>
+              {course.enrollment.is_required && (
+                /*
+                 * Wave 4: Required badge. Icon + text — never colour alone
+                 * (WCAG 1.4.1). The section landmark already conveys
+                 * "Required" for screen-reader skim, so the aria-label here
+                 * just labels the badge itself.
+                 */
+                <span
+                  aria-label="Required training"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                >
+                  <AlertCircle aria-hidden="true" className="w-3.5 h-3.5" />
+                  Required
+                </span>
+              )}
+            </div>
             {course.course.estimated_minutes && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 ~{course.course.estimated_minutes} min

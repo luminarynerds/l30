@@ -151,17 +151,48 @@ export interface Lesson {
   sort_order: number;
 }
 
+export interface Enrollment {
+  enrolled_at: string;
+  completed_at: string | null;
+  /** Configured deadline; null = no deadline. */
+  due_at: string | null;
+  /**
+   * Wave 4: required vs recommended split. True when a manager assigned
+   * the training; false (the column default) for self-enrolled rows.
+   * Drives the Required / Recommended split in the staff trainings table.
+   */
+  is_required: boolean;
+  /** User id of the manager who assigned, or null for self-enroll. */
+  assigned_by_id: number | null;
+}
+
 export interface CourseProgress {
   course: Course;
   progress_percentage: number;
   completed_lessons: number;
   total_lessons: number;
-  enrollment: {
-    enrolled_at: string;
-    completed_at: string | null;
-    /** Configured deadline; null = no deadline. */
-    due_at: string | null;
-  };
+  enrollment: Enrollment;
+}
+
+/** POST /api/v1/learning/enrollments/assign request body. */
+export interface AssignCourseRequest {
+  user_id: number;
+  course_id: number;
+  /** ISO 8601 string. Omit to fall back to course.duration_days. */
+  due_at?: string | null;
+  is_required?: boolean;
+}
+
+/** POST /api/v1/learning/enrollments/assign response body. */
+export interface EnrollmentResponse {
+  id: number;
+  user_id: number;
+  course_id: number;
+  enrolled_at: string;
+  completed_at: string | null;
+  due_at: string | null;
+  is_required: boolean;
+  assigned_by_id: number | null;
 }
 
 export interface UserStats {
@@ -291,6 +322,22 @@ export const learningApi = {
    * the caller can decide "is this user a manager?" with a single check
    * (`array.length > 0`). All other errors propagate.
    */
+  /**
+   * Wave 4: manager assigns a course to a direct report.
+   *
+   * Backend authorizes via `learning_team_service.is_report_of` — calling
+   * with a non-report user_id returns 403, which we surface as the standard
+   * Error from `fetchLearningApi`. The endpoint is idempotent: re-assigning
+   * the same (user_id, course_id) updates `is_required`/`due_at` rather
+   * than creating a duplicate row.
+   */
+  async assignCourse(payload: AssignCourseRequest): Promise<EnrollmentResponse> {
+    return fetchLearningApi<EnrollmentResponse>('/enrollments/assign', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   async getTeamProgress(): Promise<TeamMemberProgress[]> {
     const token = getAccessToken();
     const response = await fetch(`${LEARNING_API_BASE}/team/progress`, {
@@ -318,4 +365,5 @@ export const learningApi = {
  */
 export const trainingApi = {
   getTeamProgress: () => learningApi.getTeamProgress(),
+  assignCourse: (payload: AssignCourseRequest) => learningApi.assignCourse(payload),
 };

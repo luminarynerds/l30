@@ -220,6 +220,22 @@ class Enrollment(Base):
     enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
     due_at = Column(DateTime(timezone=True), nullable=True, index=True)  # Computed at enroll time from course.duration_days
+    # Wave 4: required vs recommended split + manager assignment workflow.
+    # `is_required` defaults to False at the DB level so existing rows are
+    # treated as recommended (self-enrolled) without a backfill. Indexed
+    # because the staff trainings table renders Required and Recommended
+    # sections with separate filters.
+    is_required = Column(
+        Boolean, nullable=False, server_default=text("false"), index=True
+    )
+    # SET NULL so deleting the assigning manager doesn't cascade-delete
+    # enrollments — the trail just loses its attribution.
+    assigned_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Relationships
     course = relationship("Course", back_populates="enrollments")

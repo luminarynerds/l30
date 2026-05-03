@@ -10,13 +10,23 @@
  * The Team tab is hidden entirely for non-managers (handled in
  * StaffTrainingDashboard) — predictable layout for ND users.
  */
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Users } from 'lucide-react';
 import { trainingApi, type TeamMemberProgress } from '../api';
 import { TeamMemberRow } from '../team/TeamMemberRow';
+import { AssignCourseModal } from '../team/AssignCourseModal';
 
 export function TeamTab(): React.ReactElement {
+  const queryClient = useQueryClient();
+  /**
+   * Wave 4: opening the AssignCourseModal stashes the target member here.
+   * Modal `isOpen` is derived from this being non-null, so closing the
+   * modal naturally clears the selection — single source of truth.
+   */
+  const [selectedMember, setSelectedMember] =
+    useState<TeamMemberProgress | null>(null);
+
   const {
     data: members = [],
     isLoading,
@@ -120,15 +130,38 @@ export function TeamTab(): React.ReactElement {
               >
                 Due soon
               </th>
+              {/*
+                Wave 4: per-row "Assign training" actions column. Header
+                visually hidden — the per-row buttons carry their own
+                contextual aria-label ("Assign training to {name}").
+              */}
+              <th scope="col" className="px-4 py-2">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {members.map((member) => (
-              <TeamMemberRow key={member.user_id} member={member} />
+              <TeamMemberRow
+                key={member.user_id}
+                member={member}
+                onAssignClick={setSelectedMember}
+              />
             ))}
           </tbody>
         </table>
       </div>
+
+      <AssignCourseModal
+        isOpen={selectedMember !== null}
+        member={selectedMember}
+        onClose={() => setSelectedMember(null)}
+        onSuccess={() => {
+          // Invalidate so counts (overdue / due_soon / total) reflect the
+          // freshly assigned enrollment. The modal closes itself.
+          queryClient.invalidateQueries({ queryKey: ['team-progress'] });
+        }}
+      />
     </div>
   );
 }

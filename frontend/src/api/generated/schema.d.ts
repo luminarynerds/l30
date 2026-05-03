@@ -93543,6 +93543,34 @@ export interface components {
             completed_at?: string | null;
             /** Due At */
             due_at?: string | null;
+            /**
+             * Is Required
+             * @description Wave 4: required vs recommended split.
+             * @default false
+             */
+            is_required?: boolean;
+            /**
+             * Assigned By Id
+             * @description Wave 4: user id of the manager who assigned, null for self-enroll.
+             */
+            assigned_by_id?: number | null;
+        };
+        /**
+         * AssignCourseRequest
+         * @description Wave 4 — manager-driven course assignment payload.
+         */
+        AssignCourseRequest: {
+            /** User Id */
+            user_id: number;
+            /** Course Id */
+            course_id: number;
+            /** Due At */
+            due_at?: string | null;
+            /**
+             * Is Required
+             * @default true
+             */
+            is_required?: boolean;
         };
         /** EntryUpdateRequest */
         EntryUpdateRequest: {
