@@ -8,6 +8,7 @@ import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
+import PanicAlertOverlay from "./components/PanicAlertOverlay"
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
 import DemoModeDetector from './components/setup/DemoModeDetector'
@@ -51,6 +52,7 @@ export default function App(): React.ReactElement {
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
                       <DemoModeDetector />
+                      <PanicAlertOverlay />
                       <AppRoutes />
                       <AccessibilityOverlay />
                     </AdvancedSearchProvider>
