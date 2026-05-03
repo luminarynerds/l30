@@ -325,7 +325,7 @@ services:
 
 volumes:
   l30_postgres_data:
-    name: l30_postgres_data
+    name: l30_l30_postgres_data
     driver: local
   l30_redis_data:
     name: l30_redis_data
