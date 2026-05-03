@@ -122,9 +122,12 @@ export default function BrowseSeriesPage(): React.ReactElement {
       </form>
 
       {/* Results */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {isLoading ? 'Loading comic series…' : `Found ${seriesList.length} comic series`}
+      </div>
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label={t('common.loading')} />
+        <div className="flex items-center justify-center py-12" aria-busy="true">
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
         </div>
       ) : seriesList.length > 0 ? (
         <div className="max-w-6xl mx-auto">

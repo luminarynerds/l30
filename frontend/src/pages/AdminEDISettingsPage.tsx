@@ -18,6 +18,8 @@ import {
   X,
   Server,
   Clock,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
@@ -380,11 +382,15 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {profile.vendor_name || `Vendor #${profile.vendor_id}`}
                             </span>
-                            <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full ${
                               profile.is_enabled
                                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                                 : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                             }`}>
+                              {profile.is_enabled
+                                ? <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                                : <XCircle className="w-3 h-3" aria-hidden="true" />
+                              }
                               {profile.is_enabled ? "Enabled" : "Disabled"}
                             </span>
                             {profile.is_test_mode && (
@@ -569,7 +575,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Vendor <span className="text-red-500">*</span>
+                  Vendor <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <select
                   value={profileForm.vendor_id || 0}

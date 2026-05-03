@@ -125,7 +125,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
       {/* Results */}
       {filteredArcs.length > 0 ? (
         <div className="max-w-5xl mx-auto">
-          <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-4 mb-6">
+          <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-4 mb-6" role="status" aria-live="polite" aria-atomic="true">
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 font-medium">
               Found {filteredArcs.length} story arc{filteredArcs.length === 1 ? '' : 's'}
             </p>

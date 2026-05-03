@@ -224,7 +224,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-start gap-4 flex-1">
                       {/* Status Badge */}
-                      <div className="mt-1">
+                      <div className="mt-1" aria-hidden="true">
                         {alert.status === 'active' && (
                           <div className="w-3 h-3 rounded-full bg-red-500 motion-safe:animate-pulse" />
                         )}

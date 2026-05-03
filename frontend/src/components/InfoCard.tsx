@@ -52,7 +52,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-3 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" />
+              <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" aria-hidden="true" />
               {opensAt ? t('home.hours.opensAt', { time: opensAt }) : t('home.hours.closed')}
             </span>
           )}

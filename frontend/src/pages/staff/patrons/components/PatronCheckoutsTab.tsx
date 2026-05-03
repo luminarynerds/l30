@@ -87,13 +87,13 @@ export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
         </span>
         {overdueCount > 0 && (
           <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
-            <span className="w-2 h-2 rounded-full bg-red-500 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-red-500 inline-block" aria-hidden="true" />
             {overdueCount} overdue
           </span>
         )}
         {dueSoonCount > 0 && (
           <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" aria-hidden="true" />
             {dueSoonCount} due soon
           </span>
         )}

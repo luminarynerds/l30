@@ -434,7 +434,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
               My Books
             </h1>
             {!isLoading && (
-              <p className="text-sm text-earth-600 dark:text-earth-400">
+              <p className="text-sm text-earth-600 dark:text-earth-400" aria-live="polite" aria-atomic="true">
                 {totalCount} active borrow{totalCount !== 1 ? 's' : ''}
                 {vaultCards.length > 0 && ` · ${vaultCards.length} owned`}
               </p>
@@ -475,8 +475,9 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
 
       {/* Loading */}
       {isLoading && (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
+          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+          <span className="sr-only">Loading your books…</span>
         </div>
       )}
 

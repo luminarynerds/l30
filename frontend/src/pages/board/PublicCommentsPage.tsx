@@ -272,7 +272,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="commenter_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Your Name <span className="text-red-600">*</span>
+          Your Name <span className="text-red-600" aria-hidden="true">*</span>
         </label>
         <input
           type="text"
@@ -318,7 +318,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="comment_text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Your Comment <span className="text-red-600">*</span>
+          Your Comment <span className="text-red-600" aria-hidden="true">*</span>
         </label>
         <textarea
           id="comment_text"

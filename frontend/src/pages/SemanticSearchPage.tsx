@@ -529,6 +529,7 @@ export default function SemanticSearchPage() {
           <button
             onClick={() => executeSearch()}
             disabled={loading}
+            aria-busy={loading}
             className={clsx(
               'px-5 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md active:shadow-sm',
               mode === 'hybrid' ? 'bg-lsc-orange hover:bg-lsc-orange/90'
@@ -538,7 +539,7 @@ export default function SemanticSearchPage() {
               : 'bg-rose-600 hover:bg-rose-700'
             )}
           >
-            {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Search'}
+            {loading ? <><Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /><span className="sr-only">Loading</span></> : 'Search'}
           </button>
 
           <button
@@ -683,9 +684,19 @@ export default function SemanticSearchPage() {
         />
       )}
 
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {loading
+          ? 'Searching…'
+          : hasSearched && hasResults
+            ? `${totalResults} result${totalResults !== 1 ? 's' : ''} found`
+            : hasSearched && !hasResults && !error
+              ? 'No results found'
+              : ''}
+      </div>
+
       <div ref={resultsRef} className="mt-6 space-y-3">
         {loading && (
-          <div className="space-y-3 motion-safe:animate-pulse">
+          <div className="space-y-3 motion-safe:animate-pulse" aria-busy="true" aria-label="Loading search results">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 flex gap-4">
                 <div className="w-16 h-24 bg-earth-200 dark:bg-earth-700 rounded-lg flex-shrink-0" />

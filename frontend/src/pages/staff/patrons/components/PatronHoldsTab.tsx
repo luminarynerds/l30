@@ -83,13 +83,13 @@ export function PatronHoldsTab({ holds }: PatronHoldsTabProps) {
         </span>
         {readyCount > 0 && (
           <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
-            <span className="w-2 h-2 rounded-full bg-green-500 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-green-500 inline-block" aria-hidden="true" />
             {readyCount} ready for pickup
           </span>
         )}
         {pendingCount > 0 && (
           <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
-            <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" aria-hidden="true" />
             {pendingCount} pending
           </span>
         )}

@@ -290,17 +290,17 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
             {selectedSubject ? `${subjects.find((s) => s.id === selectedSubject)?.name} Resources` : 'All Resources'}
           </h2>
           {isLoading ? (
-            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70" role="status" aria-live="polite">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm">Loading...</span>
             </div>
           ) : (
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{filteredResources.length} results</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" role="status" aria-live="polite" aria-atomic="true">{filteredResources.length} results</span>
           )}
         </div>
 
         {isLoading ? (
-          <div className="space-y-4">
+          <div className="space-y-4" aria-busy="true" aria-label="Loading resources">
             {[...Array(5)].map((_, i) => (
               <div
                 key={i}

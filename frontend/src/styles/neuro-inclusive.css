@@ -797,6 +797,21 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .voice-control-active .pulse {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* In-app toggle mirror */
+.reduce-motion .voice-control-active .pulse {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 .dark .voice-control-active {
   background: rgba(255, 255, 255, 0.9);
   color: black;
