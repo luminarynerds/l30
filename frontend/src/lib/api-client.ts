@@ -91,6 +91,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
       ...headers,
     },
     ...(serializedBody ? { body: serializedBody } : {}),
+    ...(signal ? { signal } : {}),
   })
 
   // On 401, attempt a single token refresh and retry (unless this IS an auth endpoint)
@@ -208,7 +209,7 @@ function stripBase(url: string): string {
 
 export const api = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async get<T = any>(url: string, options?: { params?: Record<string, unknown> }): Promise<T> {
+  async get<T = any>(url: string, options?: { params?: Record<string, unknown>; signal?: AbortSignal }): Promise<T> {
     const opts: RequestOptions = { method: 'GET' }
     if (options?.params) opts.params = options.params
     return apiClient<T>(stripBase(url), opts)

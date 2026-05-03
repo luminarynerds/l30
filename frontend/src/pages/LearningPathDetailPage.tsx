@@ -7,6 +7,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { getLearningPath, enrollInLearningPath, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { Button } from '@/components/ui/Button'
+import { ErrorAlert } from '@/components/ui/ErrorAlert'
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,20 +18,22 @@ export default function LearningPathDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
 
-  useEffect(() => {
-    const fetchPath = async () => {
-      try {
-        setLoading(true);
-        const data = await getLearningPath(Number(id));
-        setPath(data);
-      } catch (err: unknown) {
-        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-        setError(friendlyErrorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchPath = async () => {
+    if (!id) return;
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await getLearningPath(Number(id));
+      setPath(data);
+    } catch (err: unknown) {
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+      setError(friendlyErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     if (id) fetchPath();
   }, [id]);
 
@@ -65,9 +68,12 @@ export default function LearningPathDetailPage() {
   if (error || !path) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-800 dark:text-red-300 px-4 py-3 rounded-lg">
-          {error || "Learning path not found"}
-        </div>
+        <ErrorAlert
+          title="Couldn't load learning path"
+          message={error || "Learning path not found"}
+          onRetry={fetchPath}
+          className="mb-4"
+        />
         <Button variant="tertiary"
           onClick={() => navigate("/learning-paths")}
         >
