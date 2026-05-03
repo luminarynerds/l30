@@ -10,6 +10,7 @@ const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'
 const IndieGenrePage = lazy(() => import('../pages/IndieGenrePage'))
 const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
 const IndieMyBorrowsPage = lazy(() => import('../pages/IndieMyBorrowsPage'))
+const IndieSavedBooksPage = lazy(() => import('../pages/IndieSavedBooksPage'))
 
 function MetisLibRedirect({ path }: { path: string }) {
   window.location.href = `https://metislib.org${path}`
@@ -28,6 +29,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="genre/:genre" element={<IndieGenrePage />} />
       <Route path="collection/:slug" element={<IndieCollectionPage />} />
       <Route path="my-borrows" element={<RequireAuth><IndieMyBorrowsPage /></RequireAuth>} />
+      <Route path="saved" element={<RequireAuth><IndieSavedBooksPage /></RequireAuth>} />
 
       {/* Author portal redirects to MetisLib */}
       <Route path="author/register" element={<MetisLibRedirect path="/author/register" />} />

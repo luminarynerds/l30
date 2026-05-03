@@ -51,6 +51,7 @@ def _require_metislib():
 async def browse_ebooks(
     q: Optional[str] = Query(None, max_length=200),
     source_type: Optional[str] = Query(None, pattern="^(open_access|indie)$"),
+    sort: Optional[str] = Query(None, pattern="^(newest|popular|rating|title)$"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     limit: Optional[int] = Query(None, ge=1, le=100),
@@ -61,13 +62,30 @@ async def browse_ebooks(
     filters = {}
     if source_type:
         filters["source_type"] = source_type
+    if sort:
+        filters["sort"] = sort
     try:
-        return await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
+        result = await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
     except MetisLibError as e:
         logger.error(f"MetisLib catalog error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching ebooks")
+
+    # Apply local sort as fallback (MetisLib may not support sort param)
+    if sort and isinstance(result, dict) and "items" in result:
+        items = result["items"]
+        if sort == "newest":
+            items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+        elif sort == "popular":
+            items.sort(key=lambda x: x.get("total_borrows", 0), reverse=True)
+        elif sort == "rating":
+            items.sort(key=lambda x: x.get("average_rating") or 0, reverse=True)
+        elif sort == "title":
+            items.sort(key=lambda x: (x.get("title") or "").lower())
+        result["items"] = items
+
+    return result
 
 
 @router.get("/featured")
@@ -270,6 +288,45 @@ async def get_my_checkouts(
     except MetisLibError as e:
         logger.error(f"MetisLib checkouts error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching checkouts")
+
+
+@router.get("/featured-author")
+async def get_featured_author(db: AsyncSession = Depends(get_db)):
+    """Return a random indie author who has a bio, for the Author Spotlight section."""
+    import random as _random
+    from ...models.indie_author import IndieAuthor
+
+    stmt = select(IndieAuthor).where(
+        IndieAuthor.bio.isnot(None),
+        IndieAuthor.bio != "",
+    )
+    result = await db.execute(stmt)
+    authors = result.scalars().all()
+
+    if not authors:
+        raise HTTPException(status_code=404, detail="No featured authors available")
+
+    author = _random.choice(authors)
+
+    # Count books from MetisLib for this author
+    book_count = 0
+    try:
+        client = _require_metislib()
+        catalog = await client.search_catalog(
+            filters={"source_type": "indie", "author_id": str(author.id)}, per_page=1,
+        )
+        book_count = catalog.get("total", 0)
+    except Exception:
+        pass
+
+    return {
+        "id": author.id,
+        "pen_name": author.pen_name,
+        "bio": author.bio,
+        "profile_image_url": author.profile_image_url,
+        "book_count": book_count,
+    }
+
 
 
 # ============================================================================

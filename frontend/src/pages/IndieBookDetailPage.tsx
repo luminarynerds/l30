@@ -537,7 +537,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {!settings.noFOMO && book.total_borrows > 0 && (
                 <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Users className="w-4 h-4" aria-hidden="true" />
-                  {book.total_borrows} readers
+                  {book.total_borrows} {book.total_borrows === 1 ? 'reader' : 'readers'}
                 </span>
               )}
               <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)} aria-label={ratingInfo.description}>

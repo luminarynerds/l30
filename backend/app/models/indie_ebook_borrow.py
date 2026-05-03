@@ -22,6 +22,7 @@ class IndieEbook(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     metislib_ebook_id = Column(Integer, unique=True, index=True)
+    sample_text = Column(Text, nullable=True)
 
 
 class IndieEbookBorrow(Base):
