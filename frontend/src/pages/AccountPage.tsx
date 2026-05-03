@@ -687,8 +687,9 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'ebooks' && (
                 <Suspense fallback={
-                  <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <div className="flex justify-center py-12" role="status" aria-live="polite">
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                    <span className="sr-only">Loading eBooks…</span>
                   </div>
                 }>
                   <MyBooksPage embedded />
@@ -708,8 +709,8 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'favorites' && (
                 favoritesLoading && favorites.length === 0 ? (
-                  <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <div className="flex justify-center py-12" role="status" aria-live="polite">
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
                     <span className="sr-only">Loading favorites...</span>
                   </div>
                 ) : (
@@ -741,8 +742,8 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'history' && (
                 historyLoading && history.length === 0 ? (
-                  <div className="flex justify-center py-12" role="status">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <div className="flex justify-center py-12" role="status" aria-live="polite">
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
                     <span className="sr-only">Loading history...</span>
                   </div>
                 ) : (

@@ -1,26 +1,26 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, useRef, useMemo } from 'react'
 import type { AnimatedCounterProps } from './types'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function AnimatedCounter({ end, duration = 2000, prefix = '', suffix = '', className = '' }: AnimatedCounterProps) {
-  const { settings } = useAccessibility()
-  const [count, setCount] = useState(settings.reduceMotion ? end : 0)
+  const [count, setCount] = useState(prefersReducedMotion ? end : 0)
   const [started, setStarted] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    if (settings.reduceMotion) return
+    if (prefersReducedMotion) return
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry?.isIntersecting && !started) setStarted(true) },
       { threshold: 0.5 }
     )
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [started, settings.reduceMotion])
+  }, [started])
 
   useEffect(() => {
-    if (settings.reduceMotion || !started) return
+    if (!started || prefersReducedMotion) return
     const startTime = Date.now()
     const timer = setInterval(() => {
       const elapsed = Date.now() - startTime
@@ -30,7 +30,7 @@ export function AnimatedCounter({ end, duration = 2000, prefix = '', suffix = ''
       if (progress >= 1) clearInterval(timer)
     }, 16)
     return () => clearInterval(timer)
-  }, [started, end, duration, settings.reduceMotion])
+  }, [started, end, duration])
 
   return <span ref={ref} className={className}>{prefix}{count.toLocaleString()}{suffix}</span>
 }
@@ -48,25 +48,25 @@ export function ProgressBar({ current, total }: { current: number; total: number
 }
 
 export function SceneTransition({ sceneKey, children }: { sceneKey: number; children: React.ReactNode }) {
-  const { settings } = useAccessibility()
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(prefersReducedMotion)
   const [direction, setDirection] = useState<'left' | 'right'>('right')
   const prevKey = useRef(sceneKey)
 
   useEffect(() => {
+    if (prefersReducedMotion) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- animation sequence requires staged state updates
     setDirection(sceneKey > prevKey.current ? 'right' : 'left')
     prevKey.current = sceneKey
-    if (settings.reduceMotion) {
-      setVisible(true)
-      return
-    }
     setVisible(false)
     const frame = requestAnimationFrame(() => {
       requestAnimationFrame(() => setVisible(true))
     })
     return () => cancelAnimationFrame(frame)
-  }, [sceneKey, settings.reduceMotion])
+  }, [sceneKey])
+
+  if (prefersReducedMotion) {
+    return <>{children}</>
+  }
 
   return (
     <div
@@ -86,11 +86,17 @@ export function SceneTransition({ sceneKey, children }: { sceneKey: number; chil
 }
 
 function StaggeredItem({ children, index, staggerMs }: { children: React.ReactNode; index: number; staggerMs: number }) {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(prefersReducedMotion)
   useEffect(() => {
+    if (prefersReducedMotion) return
     const t = setTimeout(() => setVisible(true), index * staggerMs)
     return () => clearTimeout(t)
   }, [index, staggerMs])
+
+  if (prefersReducedMotion) {
+    return <>{children}</>
+  }
+
   return (
     <div
       className="transition-all duration-500 ease-out"
@@ -121,7 +127,6 @@ export function StaggeredList({ children, staggerMs = 80 }: { children: React.Re
 const pseudoRandom = (seed: number) => (((seed * 2654435761) >>> 0) / 4294967296)
 
 export function ConfettiBurst() {
-  const { settings } = useAccessibility()
   const particles = useMemo(() =>
     Array.from({ length: 40 }, (_, i) => ({
       id: i,
@@ -134,7 +139,8 @@ export function ConfettiBurst() {
     })),
     []
   )
-  if (settings.reduceMotion) return null
+
+  if (prefersReducedMotion) return null
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>

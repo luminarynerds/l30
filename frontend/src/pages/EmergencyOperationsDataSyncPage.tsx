@@ -349,7 +349,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
                       <div className="flex items-center gap-3">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
                             item.status === "pending"
                               ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300"
                               : item.status === "synced"
@@ -357,6 +357,9 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                                 : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300"
                           }`}
                         >
+                          {item.status === "pending" && <AlertCircle className="w-3 h-3" aria-hidden="true" />}
+                          {item.status === "synced" && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
+                          {item.status !== "pending" && item.status !== "synced" && <XCircle className="w-3 h-3" aria-hidden="true" />}
                           {item.status.toUpperCase()}
                         </span>
 

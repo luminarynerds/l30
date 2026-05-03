@@ -933,12 +933,18 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.24), 0 0 16px rgba(212, 160, 160, 0.06);
 }
 @media (prefers-reduced-motion: reduce) {
+  .card-lift {
+    transition: none;
+  }
   .card-lift:hover {
     transform: none;
   }
 }
 
 /* In-app toggle mirror */
+.reduce-motion .card-lift {
+  transition: none;
+}
 .reduce-motion .card-lift:hover {
   transform: none;
 }

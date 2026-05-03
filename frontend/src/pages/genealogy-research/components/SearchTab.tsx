@@ -101,10 +101,21 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
         </div>
       </div>
 
+      {/* Screen reader announcement */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {loading
+          ? 'Searching…'
+          : searched && results.length === 0
+            ? `No results found for "${query}"`
+            : results.length > 0
+              ? `${results.length} result${results.length !== 1 ? 's' : ''} for "${query}"`
+              : ''}
+      </div>
+
       {/* Results */}
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" />
+        <div className="flex justify-center py-12" aria-busy="true">
+          <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" aria-hidden="true" />
         </div>
       ) : searched && results.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">

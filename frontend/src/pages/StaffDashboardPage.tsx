@@ -90,7 +90,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
 
 
-  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
+  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]" role="status" aria-live="polite"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /><span className="sr-only">Loading dashboard…</span></div>
   if (!user || user.role === "patron") return <></>
 
   return (

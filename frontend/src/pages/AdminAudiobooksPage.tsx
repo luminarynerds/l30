@@ -17,6 +17,9 @@ import {
   Clock,
   Heart,
   Calendar,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
 } from 'lucide-react'
 import { AdminShell } from '@/components/shells'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -217,12 +220,15 @@ export default function AdminAudiobooksPage() {
                       {audiobook.author_pen_name}
                     </td>
                     <td className="py-4 px-4">
-                      <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold ${
                         audiobook.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' :
                         audiobook.status === 'declined' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200' :
                         audiobook.status === 'submitted' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' :
                         'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-200'
                       }`}>
+                        {audiobook.status === 'approved' && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
+                        {audiobook.status === 'declined' && <XCircle className="w-3 h-3" aria-hidden="true" />}
+                        {audiobook.status === 'submitted' && <AlertCircle className="w-3 h-3" aria-hidden="true" />}
                         {audiobook.status.charAt(0).toUpperCase() + audiobook.status.slice(1)}
                       </span>
                     </td>

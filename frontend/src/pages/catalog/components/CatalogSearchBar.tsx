@@ -240,7 +240,7 @@ export default function CatalogSearchBar({
                 </span>
               )}
               {suggestion.is_available && (
-                <span className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" title="Available" />
+                <span className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" aria-label="Available" role="img" />
               )}
             </button>
           ))}

@@ -302,6 +302,17 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .slide-in-right,
+  .slide-in-left,
+  [dir="rtl"] .slide-in-right,
+  [dir="rtl"] .slide-in-left {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ===============================================
    BIDIRECTIONAL TEXT HANDLING
    =============================================== */

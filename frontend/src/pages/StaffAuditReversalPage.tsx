@@ -474,12 +474,13 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Reason for Reversal <span className="text-red-500">*</span>
+                  Reason for Reversal <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   value={reversalReason}
                   onChange={(e) => setReversalReason(e.target.value)}
                   rows={3}
+                  aria-required="true"
                   placeholder={t('staffAuditReversal.explainWhyThisChangeNeeds')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />

@@ -179,6 +179,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   <td className="px-6 py-4 text-sm">
                     <div className="flex items-center gap-2">
                       <div
+                        aria-hidden="true"
                         className={`w-2 h-2 rounded-full ${
                           user.is_active
                             ? 'bg-green-500'
@@ -310,6 +311,7 @@ const UserTable: React.FC<UserTableProps> = ({
               <div className="flex justify-between items-center text-sm">
                 <div className="flex items-center gap-2">
                   <div
+                    aria-hidden="true"
                     className={`w-2 h-2 rounded-full ${
                       user.is_active ? 'bg-green-500' : 'bg-red-500'
                     }`}
