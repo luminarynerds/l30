@@ -1,168 +1,187 @@
-# L30 Library System - Distributable Configuration
-# Usage: cp .env.example .env && docker compose -f docker-compose.dist.yml up -d
-
-name: l30
+# =============================================================================
+# L30 Library System - Distribution Docker Compose
+# =============================================================================
+# For libraries running L30 from pre-built GHCR images.
+# Copy .env.dist to .env and run ./setup.sh, then:
+#   docker compose -f docker-compose.dist.yml up -d
+# =============================================================================
 
 services:
-  init:
-    image: ghcr.io/luminarynerds/l30-init:latest
-    volumes:
-      - secrets:/secrets
-    restart: "no"
-
   database:
-    image: pgvector/pgvector:pg16
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - secrets:/secrets:ro
+    image: postgres:16-alpine
+    container_name: l30-database
     environment:
-      POSTGRES_DB: l30
-      POSTGRES_USER: l30
-      POSTGRES_PASSWORD_FILE: /secrets/db_password
-    depends_on:
-      init:
-        condition: service_completed_successfully
+      POSTGRES_USER: ${DB_USER:-l30}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-l30_library}
+    volumes:
+      - l30_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U l30"]
-      interval: 5s
-      timeout: 3s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-l30} -d ${DB_NAME:-l30_library}"]
+      interval: 10s
+      timeout: 5s
       retries: 5
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /run/postgresql
+      start_period: 10s
+    restart: always
     networks:
-      - internal
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-          cpus: "1.0"
+      - l30_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
 
   redis:
     image: redis:7-alpine
-    command: >
-      sh -c "redis-server
-      --requirepass $$(cat /secrets/redis_password)
-      --maxmemory 128mb
-      --maxmemory-policy allkeys-lru
-      --appendonly yes"
+    container_name: l30-redis
+    command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD --protected-mode yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
-      - redisdata:/data
-      - secrets:/secrets:ro
-    depends_on:
-      init:
-        condition: service_completed_successfully
+      - l30_redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD --no-auth-warning ping"]
+      interval: 10s
+      timeout: 5s
       retries: 5
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
+      start_period: 10s
+    restart: always
     networks:
-      - internal
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-          cpus: "0.5"
+      - l30_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
 
   backend:
-    image: ghcr.io/luminarynerds/l30-backend:latest
-    volumes:
-      - secrets:/secrets:ro
-      - media:/app/media
-      - ./demo:/app/demo:ro
-    env_file:
-      - .env
+    image: ghcr.io/luminarynerds/l30/backend:latest
+    container_name: l30-backend
+    env_file: .env
     environment:
-      ENV_FILE: /secrets/.env.generated
-      DOMAIN: ${DOMAIN:-localhost}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-l30}:${DB_PASSWORD}@database:5432/${DB_NAME:-l30_library}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+      - DEBUG=false
+      - ENVIRONMENT=production
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY:-}
+      - FROM_EMAIL=${FROM_EMAIL}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+      - WORKERS=${WORKERS:-2}
+      - RATE_LIMIT_ENABLED=true
+      - TRUSTED_HOSTS=${DOMAIN},www.${DOMAIN},localhost,l30-nginx
+      - API_DOCS_ENABLED=false
+      - SEARCH_ENGINE=postgresql
+      - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
+      - STORAGE_LOCAL_PATH=/app/uploads
+      - PII_ENCRYPTION_ENABLED=${PII_ENCRYPTION_ENABLED:-true}
+      - PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}
+      - WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}
+      - DOWNLOAD_IP_HASH_SALT=${DOWNLOAD_IP_HASH_SALT}
+      - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
+      - METISLIB_BASE_URL=${METISLIB_BASE_URL:-}
+      - METISLIB_API_KEY=${METISLIB_API_KEY:-}
+      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-}
+      - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET:-}
+      - AUDIT_LOG_ENABLED=${AUDIT_LOG_ENABLED:-true}
+      - AUDIT_LOG_PATH=/var/log/l30/audit.log
+      - AUDIT_LOG_SIGNING_KEY=${AUDIT_LOG_SIGNING_KEY}
+      - SKIP_SEEDS=${SKIP_SEEDS:-true}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    volumes:
+      - l30_uploads:/app/uploads
+      - l30_audit_logs:/var/log/l30
     depends_on:
       database:
         condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
+      test: ["CMD", "curl", "-f", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    restart: always
     networks:
-      - internal
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-          cpus: "2.0"
+      - l30_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "10"
 
   frontend:
-    image: ghcr.io/luminarynerds/l30-frontend:latest
+    image: ghcr.io/luminarynerds/l30/frontend:latest
+    container_name: l30-frontend
+    environment:
+      - NODE_ENV=production
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
-      interval: 10s
-      timeout: 3s
+      interval: 30s
+      timeout: 10s
       retries: 3
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /var/cache/nginx
-      - /run
+      start_period: 10s
+    restart: always
     networks:
-      - internal
-    deploy:
-      resources:
-        limits:
-          memory: 128M
-          cpus: "0.5"
+      - l30_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
 
-  proxy:
-    image: ghcr.io/luminarynerds/l30-proxy:latest
+  nginx:
+    image: ghcr.io/luminarynerds/l30/nginx:latest
+    container_name: l30-nginx
     ports:
       - "80:80"
       - "443:443"
-    environment:
-      DOMAIN: ${DOMAIN:-localhost}
     volumes:
-      - caddy_data:/data
-      - caddy_config:/config
+      - l30_nginx_cache:/var/cache/nginx
+      - l30_media:/usr/share/nginx/media:ro
+    environment:
+      - DOMAIN=${DOMAIN}
+      - API_BACKEND=http://l30-backend:8000
+      - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:
-      backend:
-        condition: service_healthy
       frontend:
         condition: service_healthy
-    restart: unless-stopped
-    read_only: true
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: always
     networks:
-      - internal
-    deploy:
-      resources:
-        limits:
-          memory: 128M
-          cpus: "0.5"
-
-networks:
-  internal:
-    driver: bridge
+      - l30_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "10"
 
 volumes:
-  secrets:
-  pgdata:
-  redisdata:
-  media:
-  caddy_data:
-  caddy_config:
+  l30_postgres_data:
+    driver: local
+  l30_redis_data:
+    driver: local
+  l30_nginx_cache:
+    driver: local
+  l30_uploads:
+    driver: local
+  l30_audit_logs:
+    driver: local
+  l30_media:
+    driver: local
+
+networks:
+  l30_network:
+    driver: bridge

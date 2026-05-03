@@ -113,7 +113,7 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
 
     async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
         try:
-            ebook = await client.get_ebook(row.metislib_ebook_id)
+            ebook = await client.get_ebook(row.metislib_ebook_id, entry_type=row.entry_type)
             if row.theme_title:
                 ebook["theme_title"] = row.theme_title
             return ebook
@@ -313,7 +313,8 @@ async def get_featured_author(db: AsyncSession = Depends(get_db)):
     try:
         client = _require_metislib()
         catalog = await client.search_catalog(
-            filters={"source_type": "indie", "author_id": str(author.id)}, per_page=1,
+            query=author.pen_name,
+            filters={"source_type": "indie"}, per_page=1,
         )
         book_count = catalog.get("total", 0)
     except Exception:

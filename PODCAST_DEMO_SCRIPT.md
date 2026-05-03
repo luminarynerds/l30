@@ -1,321 +1,284 @@
-# Podcast Companion Demo: "AI at the Library: One Year Later"
+# Podcast Companion Demo Video Script
 
-**Runtime:** ~6 minutes 30 seconds
-**Format:** Screen recording with caption overlays (no voiceover required initially)
-**Audience:** Library directors evaluating technology adoption
-**Companion to:** "Overdue Conversations" podcast Episode 1
-
----
-
-## Concept
-
-The podcast tells the story through conversation. This video shows it.
-
-Each scene opens with a quote from the podcast staff, then the screen shows the
-actual system feature they described. Staff say something compelling; the viewer
-immediately sees it is real.
+**Title:** "AI at the Library: One Year Later" -- Visual Demo  
+**Runtime:** ~6:30  
+**Format:** Screen recording with caption overlays, no voiceover  
+**Audience:** Library directors evaluating technology adoption  
+**Resolution:** 1920x1080, 30fps  
+**Browser:** Chrome, viewport 1920x1080, bookmarks bar hidden
 
 ---
 
-## SCENE 0: COLD OPEN (0:00 - 0:15)
+## General Notes
 
-**Screen:** Black (#0f172a), white text fading in.
+- All URLs are on `https://l30.org`
+- Captions appear as white text overlay, lower-third, 2-line max
+- Quote attributions use staff podcast names below
+- Scroll speed: smooth, ~200px/sec (readable, not rushed)
+- Each scene starts with a quote title card (white serif on #0f172a)
 
-**Caption 1 (0:00-0:05):**
-> "We were drowning."
-> -- Sam Whitmore, Director
-
-**Caption 2 (0:05-0:10):**
-> "60% of our time on things that didn't require a master's degree."
-
-**Caption 3 (0:10-0:15):**
-> "Then we built something different."
-
-Fade to L30 homepage.
-
-**Recording:** New title cards via ImageMagick.
+**Staff Cast (from podcast):**
+- **Sam Whitmore** -- Director
+- **Janet Ruiz** -- Reference Librarian
+- **Rachel Kim** -- Children's Librarian
+- **David Brooks** -- Head of Circulation
 
 ---
 
-## SCENE 1: THE LIBRARY TODAY (0:15 - 1:00)
+## Scene 0: Cold Open
 
-**Purpose:** Establish L30 as a real, functioning library system.
+**Time:** 0:00-0:15  
+**Type:** Generated title cards (no recording needed)  
+**Source:** ImageMagick-generated quote cards
 
-**Caption (0:15-0:22):**
-> "A library with 8 FTE and a modest budget in a town most people
-> only know from a TV show."
+| Card | Text | Duration |
+|------|------|----------|
+| 0a | "We were drowning." -- Sam Whitmore, Director | 5s |
+| 0b | "60% of our time on things that didn't require a master's degree." | 5s |
+| 0c | "Then we built something different." | 5s |
+
+**Technical:** Black (#0f172a) background, white Georgia font, fade between cards (0.5s crossfade).
+
+---
+
+## Scene 1: The Library Today
+
+**Time:** 0:15-1:00  
+**Type:** NEW recording  
+**Duration:** 45s total
+
+### Quote Card (7s)
+> "A library with 8 FTE and a modest budget in a town most people only know from a TV show."  
 > -- Sam Whitmore
 
-**Screen actions:**
-1. **(0:15-0:30)** `https://l30.org/` -- slow scroll through homepage hero, search bar, event highlights, featured content.
-2. **(0:30-0:45)** `https://l30.org/about` -- scroll to staff section. Pause on each staff bio card: Sam Whitmore (Director), Janet Ruiz (Reference Librarian), Rachel Kim (Children's Librarian), David Brooks (Head of Circulation).
-3. **(0:45-1:00)** Continue scrolling about page -- library stats, timeline, branches.
+### Recording A: Homepage (18s)
+- **URL:** `https://l30.org/`
+- **Action:** Load page, pause 2s, slow scroll to bottom
+- **Caption:** "Little Schitt Creek Regional Library -- Population 4,200"
 
-**Caption (0:35-0:45):**
-> These are the voices from the podcast. Real staff. Real library.
+### Recording B: About + Staff (20s)
+- **URL:** `https://l30.org/about`
+- **Action:** Navigate to about page, scroll to staff section, pause on bios
+- **Caption:** "8 FTE. One building. A community that deserves better."
 
-**Recording:** New. Must capture current staff bios matching podcast names.
+**Technical:** Viewport 1920x1080. Record as two clips or one continuous -- script handles either.
 
 ---
 
-## SCENE 2: THE AI TOOLS (1:00 - 2:15)
+## Scene 2: The AI Tools
 
-**Purpose:** Show the AI page -- the centerpiece of what the podcast discusses.
+**Time:** 1:00-2:15  
+**Type:** NEW recording  
+**Duration:** 75s total
 
-**Caption (1:00-1:08):**
-> "If your kid asks Ernie for books about divorce, or depression,
-> or being gay, nobody will ever know."
+### Quote Card A (8s)
+> "If your kid asks Ernie for books about divorce, or depression, or being gay, nobody will ever know."  
 > -- Rachel Kim, Children's Librarian
 
-**Screen actions:**
-1. **(1:00-1:15)** `https://l30.org/ai` -- page loads. Scroll to "Our AI Promise" section with three cards: "Runs on our computers," "No training on your data," "No tracking, period."
-2. **(1:15-1:35)** Continue to "Why a Small Library Does AI" narrative. Pause to let viewer read.
-3. **(1:35-1:55)** Scroll to AI tool cards. Click to expand each:
-   - **Ask Ernie** -- "Reference help with cattitude."
-   - **What Should I Read Next?** -- "Better than 'customers also bought.'"
-   - **AI Writing Assistant** -- "Your words stay yours."
-   - **Seed Library Helper** -- shows "Coming soon" badge (demonstrates modular approach).
-4. **(1:55-2:15)** Scroll to "Safety Guardrails" and "Radical Transparency" sections. Pause on Board Policy 2024-07 quote. Then "The Actual Hardware" section.
+### Recording: AI Page Walkthrough (50s)
+- **URL:** `https://l30.org/ai`
+- **Action:**
+  1. Load page, pause on hero section (5s)
+  2. Scroll to tool cards -- pause on each: Ernie, Catalog AI, Staff Tools (15s)
+  3. Scroll to "How We Use AI" principles section (10s)
+  4. Scroll to safety/privacy guardrails section (10s)
+  5. Scroll to bottom -- "No data leaves our building" callout (10s)
+- **Caption (rotating):**
+  - "Every AI tool built in-house. Nothing phones home."
+  - "Privacy by design -- no patron data in any model."
 
-**Caption (1:40-1:50):**
-> "They didn't just teach us how to use the tools. They taught us
-> how to think about the tools."
+### Quote Card B (7s)
+> "They taught us how to think about the tools."  
 > -- Sam Whitmore
 
-**Caption (2:05-2:15):**
-> "Everything runs on Llama locally. It's not magic -- it's just
-> thoughtful design."
+### Quote Card C (7s)
+> "Everything runs locally. It's not magic -- it's just thoughtful design."  
+> -- Sam Whitmore
 
-**Recording:** New. /ai page was never previously captured.
+**Technical:** Smooth scroll, linger on each tool card ~4s.
 
 ---
 
-## SCENE 3: ERNIE IN ACTION (2:15 - 3:00)
+## Scene 3: Ernie in Action
 
-**Purpose:** Show the chatbot working. This is David's point: "the questions I'm not getting anymore."
+**Time:** 2:15-3:00  
+**Type:** NEW recording  
+**Duration:** 45s total
 
-**Caption (2:15-2:22):**
-> "People used to line up just to ask where things were. Now Ernie
-> handles most of that."
+### Quote Card (7s)
+> "People used to line up just to ask where things were. Now Ernie handles most of that."  
 > -- David Brooks, Head of Circulation
 
-**Screen actions:**
-1. **(2:15-2:30)** FAQ chatbot interface on /ai page. Show the chat ready state.
-2. **(2:30-2:40)** Type: "How do I get a library card?" -- show response loading, then the answer appearing (100% confidence match).
-3. **(2:40-2:50)** Type: "How do I place a hold on a book?" -- show the detailed walkthrough response.
-4. **(2:50-3:00)** Type: "Do you have books for kids with disabilities?" -- show recommendation response.
+### Recording: Chatbot Demo (38s)
+- **URL:** `https://l30.org/` (chat widget) or `https://l30.org/chat`
+- **Action:** Three queries, typed at realistic speed (~3 chars/sec):
+  1. **"Something cozy"** -- wait for response, show book suggestions (10s)
+  2. **"What are the library hours?"** -- instant factual answer (8s)
+  3. **"books about kids who use wheelchairs"** -- show diverse results (12s)
+  4. Brief pause showing chat history (8s)
+- **Caption:** "No login required. No data stored. Just help."
 
-**Caption (2:48-2:58):**
-> "I had a mom tear up because her daughter found a chapter book
-> with a character who uses a wheelchair, just like her."
-> -- Rachel Kim
-
-**Recording:** New. Interactive, must be live. Test all three queries before recording.
-
-**API endpoint:** POST `/api/v1/faq-chatbot/chat` with `{"question": "..."}`
+**Technical:** Type at human speed. Wait for full response before next query. If chat has typing indicator, let it complete.
 
 ---
 
-## SCENE 4: CATALOG SEARCH (3:00 - 3:45)
+## Scene 4: Catalog Search
 
-**Purpose:** Show the catalog surfaces diverse content.
+**Time:** 3:00-3:45  
+**Type:** NEW recording (or reuse existing catalog clip)  
+**Duration:** 45s total
 
-**Caption (3:00-3:08):**
-> "The recommendation engine surfaces diverse voices by default.
-> I didn't have to fight for that."
+### Quote Card (8s)
+> "The recommendation engine surfaces diverse voices by default. I didn't have to fight for that."  
 > -- Rachel Kim
 
-**Screen actions:**
-1. **(3:00-3:15)** `https://l30.org/catalog` -- show catalog page with search and browse options.
-2. **(3:15-3:30)** Search "immigration identity" -- results show "Borderlands of Belonging" by Amara Osei and other diverse titles.
-3. **(3:30-3:45)** Click a result to show book detail (cover, description, availability). Navigate back, search "mystery Ohio" to show local flavor.
+### Recording: Catalog Demo (37s)
+- **URL:** `https://l30.org/catalog`
+- **Action:**
+  1. Search: **"kids astronaut"** -- show results with diverse authors (15s)
+  2. Clear search, search: **"large print mystery"** -- show accessibility-tagged results (15s)
+  3. Click one result, show detail page briefly (7s)
+- **Caption:** "AI-powered search understands intent, not just keywords."
 
-**Existing clips:** `clip-034-catalog.mp4`, `clip-035-search.mp4` for establishing shots. New recordings needed for specific searches.
-
-**Note:** If children's books have been seeded, also demo "picture books astronaut" or "kids adventure" as a search.
+**Technical:** If reusing existing `clip-034-catalog.mp4`, trim to 37s. New recording preferred for current data.
 
 ---
 
-## SCENE 5: EVENTS + PROGRAMS (3:45 - 4:15)
+## Scene 5: Events + Programs
 
-**Purpose:** Show the 40+ new programs. Freed-up staff time became real community programs.
+**Time:** 3:45-4:15  
+**Type:** NEW recording or reusable clip  
+**Duration:** 30s total
 
-**Caption (3:45-3:52):**
-> "The coding club for kids. The seed library. We finally had time
-> to do these things."
-> -- Rachel Kim
-
-**Screen actions:**
-1. **(3:45-4:00)** `https://l30.org/events` -- show events list. Viewer sees real events: Storytime, STEM Saturday, Book Clubs, Craft Club, Author Visits.
-2. **(4:00-4:10)** Filter to "Adults" -- show "Tech Help Tuesday" prominently.
-
-**Caption (4:00-4:08):**
-> "The 'tech help, no judgment' sessions for seniors have a waitlist now."
+### Quote Card (8s)
+> "The tech help, no judgment sessions for seniors have a waitlist now."  
 > -- David Brooks
 
-3. **(4:10-4:15)** Click "Tech Help Tuesday" to show detail, registration.
+### Recording: Events Page (22s)
+- **URL:** `https://l30.org/events`
+- **Action:**
+  1. Load events page, show current month (5s)
+  2. Click/filter by **"Seniors"** category (5s)
+  3. Show filtered results -- tech help sessions visible (7s)
+  4. Scroll to show variety of programs (5s)
+- **Caption:** "Programs designed around community needs, not vendor catalogs."
 
-**Existing clips:** `clip-033-events.mp4` -- verify data is current before reusing.
+**Technical:** If no new recording, reuse `clip-033-events.mp4` trimmed to 22s.
 
 ---
 
-## SCENE 6: STAFF DASHBOARD (4:15 - 5:00)
+## Scene 6: Staff Dashboard
 
-**Purpose:** Show the director/staff perspective. Library directors need to see the admin tools.
+**Time:** 4:15-5:00  
+**Type:** REUSED clips (from existing sizzle reel)  
+**Duration:** 45s total
 
-**Caption (4:15-4:22):**
-> "We haven't cut a single position. In fact, we're looking at
-> adding part-time hours."
+### Quote Card (7s)
+> "We haven't cut a single position. In fact, we're looking at adding part-time hours."  
 > -- Sam Whitmore
 
-**Screen actions:**
-1. **(4:15-4:30)** Log in as admin (`sam@l30.org`). Show admin dashboard -- stats, system health, recent activity.
-2. **(4:30-4:42)** Navigate to Feature Flags / Organization Features. Scroll through toggles: Gamification, Reading Programs, Board Features, Training, Community, Ernie Sightings, Patron Portal, Self-Checkout, Indie Platform.
+### Clip A: Director Admin Dashboard (12s)
+- **Source:** `clip-011-admin.mp4` (trim to 12s)
+- **URL shown:** `https://l30.org/admin`
+- **Caption:** "Director view: full system oversight in one place."
 
-**Caption (4:32-4:42):**
-> Every feature has a kill switch. Turn it off without breaking anything.
+### Clip B: Feature Overview (12s)
+- **Source:** `clip-012-features.mp4` (trim to 12s)
+- **Caption:** "Built for library workflows, not adapted from retail software."
 
-3. **(4:42-5:00)** Show staff sidebar: Daily Operations, Collections, Programs, Analytics. Brief scroll through circulation stats and activity feed.
+### Clip C: Staff Circulation Tools (14s)
+- **Source:** `clip-021-staffdash.mp4` (trim to 14s)
+- **URL shown:** `https://l30.org/staff`
+- **Caption:** "Circulation desk tools that actually save time."
 
-**Existing clips:** `clip-011-admin.mp4`, `clip-012-features.mp4`, `clip-021-staffdash.mp4` -- likely reusable with trimming. Verify data matches current state.
+**Technical:** All reused clips. No new recording needed.
 
 ---
 
-## SCENE 7: THE RESULTS (5:00 - 5:30)
+## Scene 7: The Results
 
-**Purpose:** Present the metrics from the podcast, visually.
+**Time:** 5:00-5:30  
+**Type:** REUSED clips + generated overlay  
+**Duration:** 30s total
 
-**Caption (5:00-5:08):**
-> "Circulation is up 34%. Digital resource usage went from
-> 23% to almost 90%."
+### Quote Card (8s)
+> "Circulation is up 34%. Digital resource usage went from 23% to almost 90%."  
 > -- Sam Whitmore
 
-**Screen actions:**
-1. **(5:00-5:15)** Analytics dashboard -- circulation trends, usage charts.
-2. **(5:15-5:30)** Metrics overlay (burned into video or shown on dashboard):
-   - +34% circulation
-   - 89% digital usage (up from 23%)
-   - 3-minute average resolution (down from 12)
-   - 40+ new programs
-   - 0 staff positions cut
-   - 0 patron queries logged
+### Clip A: Analytics Dashboard (12s)
+- **Source:** `clip-061-analytics.mp4` (trim to 12s)
+- **URL shown:** `https://l30.org/admin/analytics`
+- **Caption:** "Real metrics. Real impact."
 
-**Caption (5:20-5:30):**
-> "Average question resolution dropped from 12 minutes to 3."
+### Clip B: Staff Analytics (10s)
+- **Source:** `clip-062-staffanalytics.mp4` (trim to 10s)
+- **Caption overlay (metrics):**
+  - +34% circulation
+  - 89% digital resource usage
+  - 4 new community partnerships
+  - 0 positions eliminated
 
-**Existing clips:** `clip-061-analytics.mp4`, `clip-062-staffanalytics.mp4` -- strong reuse candidates.
+**Technical:** Metrics overlay as semi-transparent box, bottom-right, appearing one line at a time (1s interval).
 
 ---
 
-## SCENE 8: THE HUMAN ELEMENT + CLOSE (5:30 - 6:30)
+## Scene 8: Close
 
-**Purpose:** Bring it back to the people. End on the emotional note.
+**Time:** 5:30-6:30  
+**Type:** Mixed (quote cards + new recording + generated end card)  
+**Duration:** 60s total
 
-**Caption (5:30-5:38):**
-> "I'm doing real reference work again. Last month I helped someone
-> trace their family tree back five generations. That's why I became
-> a librarian."
-> -- Janet Ruiz
+### Quote Card A (8s)
+> "I'm doing real reference work again. That's why I became a librarian."  
+> -- Janet Ruiz, Reference Librarian
 
-**Screen actions:**
-1. **(5:30-5:45)** `https://l30.org/about` -- scroll to staff section. Pause on Janet Ruiz's bio. Then David Brooks. Then Rachel Kim.
-2. **(5:45-5:55)** Navigate to `https://l30.org/ai` -- scroll to "Prefer a Human?" section (if present). Drives home both/and message.
+### Recording: Staff Close-up (15s)
+- **URL:** `https://l30.org/about`
+- **Action:** Scroll slowly through staff bios section, lingering on photos
+- **Caption:** "The humans are still the point."
 
-**Caption (5:47-5:55):**
-> "The humans are the point."
+### Quote Card B (8s)
+> "The humans are the point."  
 > -- David Brooks
 
-3. **(5:55-6:10)** Slow fade to homepage hero. Let it breathe.
-4. **(6:10-6:30)** End card on dark background:
+### End Card (8s)
+- **Type:** Generated title card
+- **Content:**
+  ```
+  Little Schitt Creek Regional Library
+  l30.org/ai
+  Built by library people, for library people.
+  No spam, just books.
+  ```
 
-```
-Little Schitt Creek Regional Library
-l30.org/ai
-Built by library people, for library people.
-No spam, just books.
-```
-
-Hold 5 seconds. Fade out.
-
----
-
-## CLIP REUSE MAP
-
-| Scene | Existing Clip | Reusable? |
-|-------|--------------|-----------|
-| 0 Cold Open | -- | New title cards |
-| 1 Homepage | `clip-031-home.mp4`, `clip-032-homescroll.mp4` | Verify styling |
-| 1 About | -- | New |
-| 2 AI Page | -- | New (never captured) |
-| 3 Ernie Chat | -- | New (interactive) |
-| 4 Catalog | `clip-034-catalog.mp4`, `clip-035-search.mp4` | Partial |
-| 5 Events | `clip-033-events.mp4` | Verify data |
-| 6 Admin | `clip-011-admin.mp4` | Likely yes |
-| 6 Features | `clip-012-features.mp4` | Likely yes |
-| 6 Staff | `clip-021-staffdash.mp4` | Likely yes |
-| 7 Analytics | `clip-061-analytics.mp4`, `clip-062-staffanalytics.mp4` | Likely yes |
-| 8 Close | -- | New end card |
-
-**Verdict:** 5-6 clips reusable, 7-8 new recordings needed. /ai page and Ernie chat are the most important new captures.
+**Technical:** End card holds for 8s with music fade-out over final 4s.
 
 ---
 
-## PRE-RECORDING CHECKLIST
+## Production Checklist
 
-### Accounts
-- [ ] `sam@l30.org` (admin) -- verify login, admin dashboard loads
-- [ ] Public/anonymous browsing works for catalog, events, about, ai pages
+### New Recordings Needed
+- [ ] `new-homepage-scroll.mp4` -- Scene 1: homepage slow scroll
+- [ ] `new-about-staff.mp4` -- Scene 1: /about page staff bios
+- [ ] `new-ai-page.mp4` -- Scene 2: /ai page full walkthrough
+- [ ] `new-ernie-chat.mp4` -- Scene 3: chatbot three-query demo
+- [ ] `new-catalog-search.mp4` -- Scene 4: two catalog searches
+- [ ] `new-events.mp4` -- Scene 5: events page + senior filter (optional, can reuse)
+- [ ] `new-staff-bios-close.mp4` -- Scene 8: about page staff close-up
 
-### Pages to Warm
-- [ ] `https://l30.org/` -- hero renders, no broken images
-- [ ] `https://l30.org/about` -- staff bios show Sam Whitmore, Janet Ruiz, Rachel Kim, David Brooks with correct titles
-- [ ] `https://l30.org/ai` -- AI tools page loads, tool cards expand, privacy section visible
-- [ ] `https://l30.org/catalog` -- search works, "immigration identity" returns results
-- [ ] `https://l30.org/events` -- current events display, "Tech Help Tuesday" present
-- [ ] Admin dashboard -- stats load with real data
-- [ ] Feature flags page -- toggles display
+### Reused From Existing Sizzle Reel
+- `clip-011-admin.mp4` -- admin dashboard
+- `clip-012-features.mp4` -- feature overview
+- `clip-021-staffdash.mp4` -- staff circulation
+- `clip-033-events.mp4` -- events fallback
+- `clip-034-catalog.mp4` -- catalog fallback
+- `clip-061-analytics.mp4` -- analytics
+- `clip-062-staffanalytics.mp4` -- staff analytics
 
-### Chatbot Queries (test each before recording)
-- [ ] "How do I get a library card?" -- expect 100% confidence
-- [ ] "How do I place a hold on a book?" -- expect detailed walkthrough
-- [ ] "Do you have books for kids with disabilities?" -- test response quality
+### Music
+- Placeholder: `music/acoustic-soft.mp3`
+- Volume: 35%, fade in 2s, fade out 4s before end
+- Warm acoustic guitar, no vocals, royalty-free
 
-### Browser Setup
-- [ ] Chrome, clean profile (no extensions, no bookmarks bar)
-- [ ] Viewport: 1920x1080
-- [ ] Light mode (warm library aesthetic, more inviting for directors)
-- [ ] Default font size (no zoom)
-- [ ] Single tab, URL bar visible
-- [ ] Pre-load all pages once to prime caches
-
-### Caption Cards
-- [ ] 12 quote overlays as transparent PNGs
-- [ ] Warm serif font (Lora or Georgia), not the sizzle reel's Helvetica
-- [ ] Bottom third positioning with semi-transparent dark strip
-- [ ] 5-8 seconds visible per caption for reading comfort
-
----
-
-## PRODUCTION PIPELINE
-
-1. Generate caption cards (ImageMagick)
-2. Record new browser sessions (Playwright or OBS, 1920x1080)
-3. Trim dead time, normalize scroll speed (ffmpeg)
-4. Overlay captions (ffmpeg drawtext)
-5. Pull reusable clips from `l30-demo-video/`
-6. Assemble timeline (ffmpeg concat, 0.5s crossfades)
-7. Add soft acoustic music (match podcast's "warm acoustic guitar" -- NOT the sizzle reel synth)
-8. Export: 1080p H.264, AAC audio, ~60MB target
-
----
-
-## OPTIONAL ENHANCEMENT: PODCAST AUDIO WEAVE
-
-If the podcast episode gets recorded as audio, an elevated version splices in
-actual staff voices as narration. The viewer hears Janet/Sam/Rachel/David speaking
-while seeing the system. This transforms "demo with captions" into "documentary short."
-
-Requires:
-- Editing 10-min podcast to ~6 min of highlights
-- Timing screen recordings to match audio clip durations
-- Audio editing (Audacity/GarageBand)
+### Output
+- `podcast-demo/l30-podcast-demo.mp4` -- final 1080p H.264

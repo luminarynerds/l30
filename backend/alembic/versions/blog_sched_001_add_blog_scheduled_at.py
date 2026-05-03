@@ -1,7 +1,7 @@
 """add blog scheduled_at column and status
 
 Revision ID: blog_sched_001
-Revises: sys001, m1n2o3p4q5r6
+Revises: blog001_stamp
 Create Date: 2026-05-01 12:00:00.000000
 
 """

@@ -1433,3 +1433,6 @@ from .blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPo
 from .indie_bookmark import IndieBookmark  # noqa: F401
 
 from .indie_author import IndieAuthor  # noqa: F401
+
+from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus  # noqa: F401
+from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  # noqa: F401

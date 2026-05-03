@@ -27,6 +27,7 @@ class EbookFeatured(Base):
     metislib_ebook_id = Column(Integer, nullable=False, unique=True, index=True)
     display_order = Column(Integer, nullable=False, default=0)
     theme_title = Column(String(255), nullable=True)
+    entry_type = Column(String(50), nullable=True)
     featured_from = Column(DateTime(timezone=True), nullable=True)
     featured_until = Column(DateTime(timezone=True), nullable=True)
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
