@@ -15,9 +15,22 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment, UserPreferences
+from ...models.learning import (
+    Course,
+    CourseSkill,
+    Enrollment,
+    ExternalResource,
+    ExternalResourceEnrollment,
+    Lesson,
+    LessonProgress,
+    Module,
+    Skill,
+    UserPreferences,
+)
 from ...models.user import User, UserRole
 from ...schemas.learning import (
+    AssignCourseRequest,
+    CourseBrief,
     CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
@@ -25,12 +38,13 @@ from ...schemas.learning import (
     ModuleCreate, ModuleUpdate, ModuleResponse,
     LessonCreate, LessonUpdate, LessonResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
+    SkillBrief,
     UserPreferencesResponse, UserPreferencesUpdate,
-    CourseProgressResponse, StatusResponse
+    CourseProgressResponse, StatusResponse, TeamMemberProgress
 )
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
@@ -116,6 +130,29 @@ async def get_user_completed_course_ids(
     return {row[0] for row in result.all()}
 
 
+def _skills_for_course(course: Course) -> List[SkillBrief]:
+    """Materialize a Course's eager-loaded course_skills into SkillBrief.
+
+    Wave 5: relies on `selectinload(Course.course_skills).joinedload(
+    CourseSkill.skill)` being applied upstream so we can read the
+    relationship synchronously without triggering a fresh query (avoids
+    N+1 on the trainings table).
+    """
+    out: List[SkillBrief] = []
+    for cs in getattr(course, "course_skills", []) or []:
+        skill = getattr(cs, "skill", None)
+        if skill is None:
+            continue
+        out.append(
+            SkillBrief(
+                id=skill.id,
+                name=skill.name,
+                level_taught=cs.level_taught,
+            )
+        )
+    return out
+
+
 async def get_prerequisite_courses_with_status(
     db: AsyncSession,
     prerequisite_ids: List[int],
@@ -179,13 +216,16 @@ async def list_courses(
         .subquery()
     )
 
-    # Main query with counts joined
+    # Main query with counts joined.
+    # Wave 5: eager-load course_skills + their Skill so the SkillBrief
+    # mapping is a single round-trip instead of N+1 per row.
     query = (
         select(
             Course,
             func.coalesce(module_counts.c.module_count, 0).label("module_count"),
             func.coalesce(lesson_counts.c.lesson_count, 0).label("lesson_count"),
         )
+        .options(selectinload(Course.course_skills).joinedload(CourseSkill.skill))
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
         .where(Course.is_published == True)
@@ -217,6 +257,7 @@ async def list_courses(
             **{c.name: getattr(course, c.name) for c in course.__table__.columns},
             module_count=module_count,
             lesson_count=lesson_count,
+            skills=_skills_for_course(course),
         )
         course_list.append(course_data)
 
@@ -235,7 +276,9 @@ async def get_course(
         .options(
             selectinload(Course.modules)
             .selectinload(Module.lessons)
-            .selectinload(Lesson.variants)
+            .selectinload(Lesson.variants),
+            # Wave 5: eager-load skills for the chip strip on detail page too.
+            selectinload(Course.course_skills).joinedload(CourseSkill.skill),
         )
         .where(Course.id == course_id)
         .where(Course.deleted_at.is_(None))
@@ -485,6 +528,61 @@ async def list_all_courses_admin(
     return course_list
 
 
+# ============ SKILL → COURSES (Wave 5) ============
+
+
+@router.get("/skills/{skill_id}/courses", response_model=List[CourseBrief])
+async def list_courses_for_skill(
+    skill_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """List the courses that build a given skill (Wave 5).
+
+    Powers the "Show N courses that build this skill" disclosure on the
+    Skills tab. Staff-only (`require_staff`) — this view is part of the
+    staff training admin surface; patrons consume the public course list
+    instead.
+
+    Returns a list of `CourseBrief` ordered by course title for predictable
+    rendering. 404 if the skill doesn't exist (so the frontend can show a
+    clean error rather than an empty disclosure that's actually wrong).
+    """
+    # Confirm the skill exists — distinguishes "no courses tagged yet"
+    # (200 + []) from "no such skill" (404).
+    skill = await db.get(Skill, skill_id)
+    if skill is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found"
+        )
+
+    # Single round-trip: pull the association rows + their joined Course in
+    # one query. Filter out soft-deleted and unpublished courses so the
+    # public-facing chip → reverse view stays consistent with what users
+    # can actually open.
+    result = await db.execute(
+        select(CourseSkill)
+        .options(selectinload(CourseSkill.course))
+        .where(CourseSkill.skill_id == skill_id)
+    )
+    rows = result.scalars().all()
+
+    briefs: List[CourseBrief] = []
+    for cs in rows:
+        course = cs.course
+        if course is None or course.deleted_at is not None:
+            continue
+        if not course.is_published:
+            continue
+        briefs.append(
+            CourseBrief(id=course.id, title=course.title, level_taught=cs.level_taught)
+        )
+
+    # Stable, plain-language ordering for the disclosure list.
+    briefs.sort(key=lambda b: b.title.lower())
+    return briefs
+
+
 # ============ MODULES ============
 
 
@@ -670,7 +768,19 @@ async def enroll_in_course(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already enrolled in this course")
 
-    enrollment = Enrollment(user_id=current_user.id, course_id=course_id)
+    # Compute due_at from the course's configured duration. NULL = no deadline.
+    now = datetime.now(timezone.utc)
+    due_at = (
+        now + timedelta(days=course.duration_days)
+        if course.duration_days
+        else None
+    )
+    enrollment = Enrollment(
+        user_id=current_user.id,
+        course_id=course_id,
+        enrolled_at=now,
+        due_at=due_at,
+    )
     db.add(enrollment)
     try:
         await db.commit()
@@ -686,10 +796,18 @@ async def list_my_courses(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """List courses the current user is enrolled in with progress."""
-    # Get enrollments with courses
+    # Get enrollments with courses.
+    # Wave 5: eager-load course_skills + their Skill so the inline chip strip
+    # on the trainings table doesn't trigger N+1 round-trips per row. The
+    # `Course.skills` @property reads `course_skills` from `__dict__`, so
+    # the relationship MUST be loaded here.
     result = await db.execute(
         select(Enrollment)
-        .options(selectinload(Enrollment.course))
+        .options(
+            selectinload(Enrollment.course)
+            .selectinload(Course.course_skills)
+            .joinedload(CourseSkill.skill)
+        )
         .where(Enrollment.user_id == current_user.id)
         .order_by(Enrollment.enrolled_at.desc())
     )
@@ -1166,5 +1284,167 @@ async def get_external_resources__resource_id__rate(
 
     if not enrollment or not enrollment.rating:
         raise HTTPException(status_code=404, detail="No rating found for this resource")
+
+    return enrollment
+
+
+# ============ TEAM (manager view) ============
+
+
+@router.get("/team/progress", response_model=List[TeamMemberProgress])
+async def get_team_progress_endpoint(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Aggregated training progress for the caller's direct reports.
+
+    Direct reports come from `StaffOnboarding.manager_id == current_user.id`
+    (we deliberately reuse this link rather than adding `users.manager_id`).
+
+    Authorization:
+      - Patrons: 403 (enforced by `require_staff`).
+      - Staff/Admin: only their own reports — `manager_id` is **never** taken
+        from a query param. If the caller has no reports, returns `[]` and
+        the frontend hides the Team tab.
+
+    Read-only: no audit write needed (auth events are covered upstream).
+    """
+    from ...services.learning_team_service import get_team_progress
+
+    return await get_team_progress(db, current_user.id)
+
+
+@router.post(
+    "/enrollments/assign",
+    response_model=EnrollmentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def assign_course_to_report(
+    payload: AssignCourseRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Manager assigns a course to one of their direct reports (Wave 4).
+
+    Authorization rules:
+      - `require_staff` rejects patrons up front (403).
+      - The target `user_id` MUST be a direct report of the caller per
+        `learning_team_service.is_report_of` (same StaffOnboarding.manager_id
+        link as the team-progress endpoint). Manager assigning to a
+        non-report → 403. A manager cannot assign to themselves via this
+        route (use the regular self-enroll endpoint instead).
+
+    Idempotency:
+      - If the target already has an enrollment for this course, we update
+        its `is_required`, `due_at`, and `assigned_by_id` rather than
+        inserting a duplicate. This means re-assigning to "bump" a
+        recommendation up to required is a single POST.
+
+    Due date fallback:
+      - If `due_at` is supplied, use it verbatim.
+      - Otherwise fall back to `now + course.duration_days`.
+      - If the course has no `duration_days`, the deadline stays NULL
+        (no deadline) — same behaviour as the self-enroll endpoint.
+
+    Audit:
+      - Writes a `training_assigned` event to `ops_audit` so we can answer
+        "who assigned what to whom" later. Best-effort: failures here do
+        not break the assign.
+
+    Transaction:
+      - `flush()` only — `get_db()` controls commit lifecycle (CLAUDE.md).
+    """
+    from ...services.learning_team_service import is_report_of
+    from ...services import operations_audit_service as ops_audit
+    from ...models.operations_audit_log import (
+        OperationCategory,
+        OperationType,
+        OperationsAuditLog,
+    )
+
+    # Authorization: target must be a direct report of the caller.
+    if not await is_report_of(
+        db, manager_id=current_user.id, target_user_id=payload.user_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only assign training to your direct reports.",
+        )
+
+    # Verify the course exists & is published. 404 conveys "no such course"
+    # rather than leaking publish state.
+    course_result = await db.execute(
+        select(Course).where(Course.id == payload.course_id)
+    )
+    course = course_result.scalar_one_or_none()
+    if course is None or not course.is_published:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+
+    now = datetime.now(timezone.utc)
+    # Resolve effective due date: explicit value wins, else course default,
+    # else NULL (no deadline).
+    if payload.due_at is not None:
+        effective_due_at = payload.due_at
+    elif course.duration_days:
+        effective_due_at = now + timedelta(days=course.duration_days)
+    else:
+        effective_due_at = None
+
+    # Update-or-insert: re-assigning the same course updates rather than
+    # duplicating. Idempotent semantics matter for the manager UX (clicking
+    # Assign twice should not create two rows).
+    existing_result = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == payload.user_id,
+            Enrollment.course_id == payload.course_id,
+        )
+    )
+    enrollment = existing_result.scalar_one_or_none()
+    is_new = enrollment is None
+    if enrollment is None:
+        enrollment = Enrollment(
+            user_id=payload.user_id,
+            course_id=payload.course_id,
+            enrolled_at=now,
+            due_at=effective_due_at,
+            is_required=payload.is_required,
+            assigned_by_id=current_user.id,
+        )
+        db.add(enrollment)
+    else:
+        enrollment.is_required = payload.is_required
+        enrollment.due_at = effective_due_at
+        enrollment.assigned_by_id = current_user.id
+
+    # flush() only — get_db() owns the commit (CLAUDE.md transaction rules).
+    await db.flush()
+    await db.refresh(enrollment)
+
+    # Audit. Best-effort via _safe_add inside log_*; we go through
+    # OperationsAuditLog directly because this is a new event type with no
+    # dedicated helper yet.
+    await ops_audit._safe_add(
+        db,
+        OperationsAuditLog(
+            category=OperationCategory.PATRON.value,
+            operation_type=OperationType.TRAINING_ASSIGNED.value,
+            patron_id=payload.user_id,
+            staff_id=current_user.id,
+            staff_identifier=ops_audit._user_identifier(current_user),
+            after_state={
+                "course_id": payload.course_id,
+                "course_title": course.title,
+                "is_required": payload.is_required,
+                "due_at": effective_due_at.isoformat()
+                if effective_due_at
+                else None,
+                "is_new_enrollment": is_new,
+            },
+        ),
+    )
 
     return enrollment
