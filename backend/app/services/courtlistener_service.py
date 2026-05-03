@@ -212,6 +212,7 @@ class CourtListenerService:
         filings = []
         for result in data.get("results", []):
             docket_id = result.get("docket_id", 0)
+            abs_url = result.get("docket_absolute_url") or f"/docket/{docket_id}/"
             filings.append(BankruptcyFiling(
                 docket_id=docket_id,
                 case_name=result.get("caseName", "Unknown"),
@@ -219,6 +220,7 @@ class CourtListenerService:
                 date_filed=result.get("dateFiled"),
                 court_name=result.get("court_citation_string", "") or result.get("court", ""),
                 court_id=result.get("court_id", "") or result.get("court", ""),
-                courtlistener_url=f"https://www.courtlistener.com/docket/{docket_id}/",
+                chapter=result.get("chapter"),
+                courtlistener_url=f"https://www.courtlistener.com{abs_url}",
             ))
         return filings
