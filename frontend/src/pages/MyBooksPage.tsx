@@ -62,7 +62,7 @@ function getDueDate(book: UnifiedBook): Date | null {
   if (book.source === 'metislib') {
     return book.data.expires_at ? new Date(book.data.expires_at) : null
   }
-  return new Date(book.data.due_at)
+  return book.data.due_at ? new Date(book.data.due_at) : null
 }
 
 function daysUntil(date: Date | null): number | null {
