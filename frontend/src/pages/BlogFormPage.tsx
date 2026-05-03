@@ -81,8 +81,10 @@ export default function BlogFormPage(): React.ReactElement {
   const [loadingVersions, setLoadingVersions] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const contentLoadedRef = useRef(false)
 
   const editor = useEditor({
+    immediatelyRender: true,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3, 4] },
@@ -98,7 +100,8 @@ export default function BlogFormPage(): React.ReactElement {
 
   // Load existing post for editing
   useEffect(() => {
-    if (!isEdit || !id || !token) return
+    if (!isEdit || !id || !token || contentLoadedRef.current) return
+    if (!editor) return
     setLoadingPost(true)
     getAdminPost(token, parseInt(id))
       .then((post) => {
@@ -119,9 +122,11 @@ export default function BlogFormPage(): React.ReactElement {
         if (post.scheduled_at) {
           setScheduleDate(new Date(post.scheduled_at).toISOString().slice(0, 16))
         }
-        editor?.commands.setContent(post.body)
+        editor.commands.setContent(post.body)
+        contentLoadedRef.current = true
       })
       .finally(() => setLoadingPost(false))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isEdit, token, editor])
 
   // Auto-generate slug from title
@@ -621,16 +626,16 @@ export default function BlogFormPage(): React.ReactElement {
               Content
             </label>
             {editor && (
+              {/* Hidden file input for image upload - must be outside editor container */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                onChange={handleFileChange}
+                className="hidden"
+                aria-hidden="true"
+              />
               <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden">
-                {/* Hidden file input for image upload */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/gif,image/webp"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  aria-hidden="true"
-                />
                 {/* Toolbar */}
                 <div className="flex flex-wrap gap-1 p-2 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700">
                   <ToolbarButton
