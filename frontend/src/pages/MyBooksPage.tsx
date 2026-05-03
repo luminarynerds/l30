@@ -27,7 +27,7 @@ import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
-import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -63,7 +63,7 @@ function getDueDate(book: UnifiedBook): Date | null {
   if (book.source === 'metislib') {
     return book.data.expires_at ? new Date(book.data.expires_at) : null
   }
-  return book.data.due_at ? new Date(book.data.due_at) : null
+  return new Date(book.data.due_at)
 }
 
 function daysUntil(date: Date | null): number | null {
@@ -86,7 +86,7 @@ function RatingDialog({
   const [hovering, setHovering] = useState<number>(0)
 
   return (
-    <ModalBackdrop onClose={onCancel} title="Return Book" role="alertdialog">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -146,7 +146,7 @@ function RatingDialog({
           </button>
         </div>
       </div>
-    </ModalBackdrop>
+    </div>
   )
 }
 
@@ -285,9 +285,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
           {card.access_count > 0 && ` · ${card.access_count} download${card.access_count !== 1 ? 's' : ''}`}
         </p>
       </div>
-      <span className="text-xs px-2 py-0.5 rounded font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-        Owned
-      </span>
+      <StatusBadge variant="success">Owned</StatusBadge>
       <a
         href={`${API_BASE}/indie/vault/cards/${card.id}/download`}
         className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"

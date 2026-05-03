@@ -19,6 +19,7 @@ import {
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation} from '@/i18n'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 
 interface SyncItem {
   id: number
@@ -348,20 +349,13 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
-                            item.status === "pending"
-                              ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300"
-                              : item.status === "synced"
-                                ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
-                                : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300"
-                          }`}
-                        >
-                          {item.status === "pending" && <AlertCircle className="w-3 h-3" aria-hidden="true" />}
-                          {item.status === "synced" && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
-                          {item.status !== "pending" && item.status !== "synced" && <XCircle className="w-3 h-3" aria-hidden="true" />}
+                        <StatusBadge variant={
+                          item.status === "pending" ? "warning"
+                          : item.status === "synced" ? "success"
+                          : "danger"
+                        }>
                           {item.status.toUpperCase()}
-                        </span>
+                        </StatusBadge>
 
                         {expandedItem === item.id ? (
                           <EyeOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />

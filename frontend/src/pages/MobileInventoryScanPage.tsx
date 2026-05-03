@@ -188,8 +188,8 @@ function ScanFeed({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Scan History</h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <div className="p-4 overflow-y-auto max-h-[60vh] space-y-2">
@@ -236,8 +236,8 @@ function MissingItemsPanel({
           <h3 className="font-serif font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <div className="p-4 overflow-y-auto max-h-[60vh] space-y-2">

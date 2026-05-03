@@ -17,6 +17,8 @@ import {
   type BlogPostListResponse,
   type BlogAnalytics,
 } from "@/services/blog-api"
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import type { StatusVariant } from '@/components/ui/StatusBadge'
 
 function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
   const maxDayCount = Math.max(...analytics.views_by_day.map((d) => d.count), 1)
@@ -378,7 +380,7 @@ export default function StaffBlogPage(): React.ReactElement {
             <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
               <tr>
                 <th className="px-4 py-3 w-10">
-                  <button onClick={toggleSelectAll} className="p-0.5" aria-label="Select all">
+                  <button onClick={toggleSelectAll} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label="Select all">
                     {postsData && selectedIds.size === postsData.items.length ? (
                       <CheckSquare className="w-4 h-4 text-lsc-orange" />
                     ) : (
@@ -407,7 +409,7 @@ export default function StaffBlogPage(): React.ReactElement {
               {postsData?.items.map((post) => (
                 <tr key={post.id} className={`hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50 ${selectedIds.has(post.id) ? "bg-lsc-orange/5" : ""}`}>
                   <td className="px-4 py-3">
-                    <button onClick={() => toggleSelect(post.id)} className="p-0.5" aria-label={`Select ${post.title}`}>
+                    <button onClick={() => toggleSelect(post.id)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label={`Select ${post.title}`}>
                       {selectedIds.has(post.id) ? (
                         <CheckSquare className="w-4 h-4 text-lsc-orange" />
                       ) : (
@@ -422,17 +424,13 @@ export default function StaffBlogPage(): React.ReactElement {
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`px-2 py-0.5 text-xs rounded-full font-medium ${
-                        post.status === "published"
-                          ? "bg-forest-100 dark:bg-forest-900/30 text-forest-700 dark:text-forest-400"
-                          : post.status === "scheduled"
-                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
-                          : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
-                      }`}
-                    >
+                    <StatusBadge variant={
+                      (post.status === "published" ? "success"
+                      : post.status === "scheduled" ? "info"
+                      : "warning") as StatusVariant
+                    }>
                       {post.status}
-                    </span>
+                    </StatusBadge>
                     {post.status === "scheduled" && post.scheduled_at && (
                       <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
                         {new Date(post.scheduled_at).toLocaleString()}

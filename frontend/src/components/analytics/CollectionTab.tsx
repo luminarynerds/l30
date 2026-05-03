@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts"
 import { useChartColors, useChartTooltipStyle, getColor } from "../../hooks/useChartColors"
+import { AccessibleChartWrapper } from "../charts/AccessibleChartWrapper"
 import {
   getAnalyticsCollectionUsage,
   type CollectionUsageData,
@@ -103,25 +104,48 @@ export function CollectionTab({ token, dateRange }: Props) {
             <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             Usage by Category
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <RechartsPieChart>
-              <Pie
-                data={data.byCategory}
-                cx="50%"
-                cy="50%"
-                outerRadius={100}
-                dataKey="checkouts"
-                nameKey="category"
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                label={((entry: { category: string }) => entry.category) as any}
+          {(() => {
+            const total = data.byCategory.reduce((sum, c) => sum + c.checkouts, 0);
+            const tableData = data.byCategory.map(c => ({
+              category: c.category,
+              checkouts: c.checkouts,
+              percentage: total > 0 ? ((c.checkouts / total) * 100).toFixed(1) : "0.0",
+            }));
+            return (
+              <AccessibleChartWrapper
+                title="Usage by Category"
+                description="Pie chart showing checkout distribution across collection categories."
+                data={tableData}
+                columns={[
+                  { key: "category", label: "Category" },
+                  { key: "checkouts", label: "Checkouts" },
+                  { key: "percentage", label: "Percentage (%)" },
+                ]}
               >
-                {data.byCategory.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
-                ))}
-              </Pie>
-              <Tooltip contentStyle={tooltipStyle} />
-            </RechartsPieChart>
-          </ResponsiveContainer>
+                <ResponsiveContainer width="100%" height={300}>
+                  <RechartsPieChart>
+                    <Pie
+                      data={data.byCategory}
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={100}
+                      dataKey="checkouts"
+                      nameKey="category"
+                      // Percentage labels provide a non-color channel for differentiation (WCAG 1.4.1)
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      label={((entry: { category: string; percent: number }) =>
+                        `${entry.category} ${(entry.percent * 100).toFixed(0)}%`) as any}
+                    >
+                      {data.byCategory.map((_, index) => (
+                        <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={tooltipStyle} />
+                  </RechartsPieChart>
+                </ResponsiveContainer>
+              </AccessibleChartWrapper>
+            );
+          })()}
         </div>
 
         {/* Turnover by Category */}

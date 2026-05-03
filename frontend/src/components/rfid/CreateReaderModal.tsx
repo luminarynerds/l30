@@ -22,7 +22,7 @@ export function CreateReaderModal({ form, onSetForm, onClose, onSubmit }: Create
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Simulated Reader</h2>
-          <button onClick={onClose} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('rFIDSimulator.closeCreateReaderForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('rFIDSimulator.closeCreateReaderForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
         </div>
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           <div>

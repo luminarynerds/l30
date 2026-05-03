@@ -121,8 +121,8 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors" aria-label={t('aria.authModals.close')}>
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors" aria-label={t('aria.authModals.close')}>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

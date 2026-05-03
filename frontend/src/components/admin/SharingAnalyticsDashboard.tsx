@@ -33,6 +33,7 @@ import {
   RESOURCE_TYPE_LABELS,
 } from '../../api/sharing-analytics-api';
 import LoadingSpinner from '../LoadingSpinner';
+import { AccessibleChartWrapper } from '../charts/AccessibleChartWrapper';
 
 interface DateRange {
   label: string;
@@ -341,51 +342,69 @@ const SharingAnalyticsDashboard: React.FC = () => {
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Share Trends
           </h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={data.share_trends}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke={gridColor}
-                opacity={0.3}
-              />
-              <XAxis
-                dataKey="date"
-                stroke={textColor}
-                tickFormatter={(date) => formatDate(date)}
-                tick={{ fontSize: '0.75rem' }}
-              />
-              <YAxis stroke={textColor} tick={{ fontSize: '0.75rem' }} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '0.5rem',
-                  color: textColor,
-                }}
-                formatter={(value) => [value, 'Shares']}
-                labelFormatter={(date) => `Date: ${formatDate(date)}`}
-              />
-              <Legend wrapperStyle={{ color: textColor }} />
-              <Line
-                type="monotone"
-                dataKey="total_shares"
-                stroke="#6366F1"
-                strokeWidth={2}
-                dot={{ r: 4 }}
-                activeDot={{ r: 6 }}
-                name="Total Shares"
-              />
-              <Line
-                type="monotone"
-                dataKey="unique_sharers"
-                stroke="#10B981"
-                strokeWidth={2}
-                dot={{ r: 4 }}
-                activeDot={{ r: 6 }}
-                name="Unique Sharers"
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <AccessibleChartWrapper
+            title="Share Trends"
+            description="Line chart showing total shares and unique sharers over the selected time period."
+            data={data.share_trends.map(t => ({
+              date: formatDate(t.date),
+              total_shares: t.total_shares,
+              unique_sharers: t.unique_sharers,
+            }))}
+            columns={[
+              { key: 'date', label: 'Date' },
+              { key: 'total_shares', label: 'Total Shares' },
+              { key: 'unique_sharers', label: 'Unique Sharers' },
+            ]}
+          >
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={data.share_trends}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={gridColor}
+                  opacity={0.3}
+                />
+                <XAxis
+                  dataKey="date"
+                  stroke={textColor}
+                  tickFormatter={(date) => formatDate(date)}
+                  tick={{ fontSize: '0.75rem' }}
+                />
+                <YAxis stroke={textColor} tick={{ fontSize: '0.75rem' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '0.5rem',
+                    color: textColor,
+                  }}
+                  formatter={(value) => [value, 'Shares']}
+                  labelFormatter={(date) => `Date: ${formatDate(date)}`}
+                />
+                <Legend wrapperStyle={{ color: textColor }} />
+                {/* Total Shares — solid line, circle dots */}
+                <Line
+                  type="monotone"
+                  dataKey="total_shares"
+                  stroke="#6366F1"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                  name="Total Shares"
+                />
+                {/* Unique Sharers — dashed line, square dots for non-color differentiation (WCAG 1.4.1) */}
+                <Line
+                  type="monotone"
+                  dataKey="unique_sharers"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={{ r: 4, strokeWidth: 2, fill: '#10B981', stroke: '#10B981' }}
+                  activeDot={{ r: 6 }}
+                  name="Unique Sharers"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </AccessibleChartWrapper>
         </div>
 
         {/* Platform Breakdown Pie Chart */}
@@ -393,38 +412,54 @@ const SharingAnalyticsDashboard: React.FC = () => {
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Platform Breakdown
           </h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={data.platform_breakdown}
-                dataKey="share_count"
-                nameKey="platform"
-                cx="50%"
-                cy="50%"
-                outerRadius={100}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                label={({ platform, percentage }: Record<string, any>) =>
-                  `${getPlatformDisplayName(platform)} ${percentage.toFixed(0)}%`
-                }
-              >
-                {data.platform_breakdown.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={getPlatformColor(entry.platform)}
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '0.5rem',
-                  color: textColor,
-                }}
-                formatter={(value) => [value, 'Shares']}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          <AccessibleChartWrapper
+            title="Platform Breakdown"
+            description="Pie chart showing share distribution across social media platforms."
+            data={data.platform_breakdown.map(p => ({
+              platform: getPlatformDisplayName(p.platform),
+              share_count: p.share_count,
+              percentage: p.percentage.toFixed(1),
+            }))}
+            columns={[
+              { key: 'platform', label: 'Platform' },
+              { key: 'share_count', label: 'Shares' },
+              { key: 'percentage', label: 'Percentage (%)' },
+            ]}
+          >
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={data.platform_breakdown}
+                  dataKey="share_count"
+                  nameKey="platform"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={100}
+                  // Percentage labels provide a non-color channel for differentiation (WCAG 1.4.1)
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  label={({ platform, percentage }: Record<string, any>) =>
+                    `${getPlatformDisplayName(platform)} ${percentage.toFixed(0)}%`
+                  }
+                >
+                  {data.platform_breakdown.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={getPlatformColor(entry.platform)}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '0.5rem',
+                    color: textColor,
+                  }}
+                  formatter={(value) => [value, 'Shares']}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </AccessibleChartWrapper>
         </div>
       </div>
 

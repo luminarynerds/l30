@@ -8,6 +8,7 @@ import { API_BASE } from '@/api/types'
 import { generateSlug, getBorrowHistory } from '@/api/indie-catalog-api'
 import type { HistoryBorrow } from '@/api/indie-catalog-api'
 import { useTranslation} from '@/i18n'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 
 interface ActiveBorrow {
   id: number
@@ -367,13 +368,9 @@ export default function IndieMyBorrowsPage() {
                     </div>
 
                     <div className="shrink-0 self-center">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        b.status === 'returned'
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
-                      }`}>
+                      <StatusBadge variant={b.status === 'returned' ? 'success' : 'neutral'}>
                         {b.status === 'returned' ? 'Returned' : 'Expired'}
-                      </span>
+                      </StatusBadge>
                     </div>
                   </div>
                 ))}

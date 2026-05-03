@@ -240,8 +240,8 @@ export default function ChildcarePage() {
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {t('Register for Childcare')}
               </h2>
-              <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded" aria-label={t('aria.authModals.close')}>
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+              <button onClick={resetForm} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg" aria-label={t('aria.authModals.close')}>
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
               </button>
             </div>
 

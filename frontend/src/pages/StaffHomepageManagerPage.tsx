@@ -87,7 +87,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: ToastType;
     )}>
       {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
       {message}
-      <button onClick={onDismiss} className="ml-2 p-0.5 hover:bg-lsc-white/20 rounded" aria-label={t('aria.account.dismiss')}>
+      <button onClick={onDismiss} className="ml-2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-white/20 rounded-lg" aria-label={t('aria.account.dismiss')}>
         <X className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -732,8 +732,8 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               <h2 id="ql-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {qlEditId ? 'Edit Quick Link' : 'New Quick Link'}
               </h2>
-              <button onClick={closeQlModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.authModals.close')}>
-                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <button onClick={closeQlModal} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg" aria-label={t('aria.authModals.close')}>
+                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
               </button>
             </div>
 
@@ -837,8 +837,8 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               <h2 id="override-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {overrideEditId ? 'Edit Override' : 'New Override'}
               </h2>
-              <button onClick={closeOverrideModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.authModals.close')}>
-                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <button onClick={closeOverrideModal} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg" aria-label={t('aria.authModals.close')}>
+                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
               </button>
             </div>
 
