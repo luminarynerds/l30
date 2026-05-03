@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
 import { useTranslation } from '@/i18n/I18nContext'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import { ContextualHelp } from '../../components/ContextualHelp'
 
 interface HoldsTabProps {
   holds: Hold[]
@@ -38,6 +39,16 @@ export default function HoldsTab({
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
         </button>
+      </div>
+
+      <div className="mb-6">
+        <ContextualHelp
+          type="tip"
+          title="How holds work"
+          message="When you place a hold, you join a queue. We will notify you when your item is ready for pickup. Most holds arrive within 1-2 weeks."
+          actionLabel="Placing holds guide"
+          actionUrl="/guides/placing-holds"
+        />
       </div>
 
       {loading ? (

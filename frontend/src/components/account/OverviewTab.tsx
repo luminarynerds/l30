@@ -1,4 +1,5 @@
 import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin, CheckCircle } from 'lucide-react'
+import { ContextualHelp } from '../ContextualHelp'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import type { Checkout, Hold } from '../../services/api'
@@ -320,6 +321,18 @@ export function OverviewTab({
           )}
         </div>
       </div>
+
+      {outstandingFines > 0 && (
+        <div className="mb-8">
+          <ContextualHelp
+            type="stuck"
+            title="Questions about fines?"
+            message="Fines accrue for overdue items. You can pay at any branch, by phone, or reduce fines through our Read to Reduce program."
+            actionLabel="Get help"
+            actionUrl="/help"
+          />
+        </div>
+      )}
 
       {/* === E-books quick link === */}
       <div className="mb-8">

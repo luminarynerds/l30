@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
 import { useTranslation } from '@/i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { ContextualHelp } from '../../components/ContextualHelp'
 
 interface CheckoutsTabProps {
   checkouts: Checkout[]
@@ -111,6 +112,16 @@ export default function CheckoutsTab({
             Refresh
           </button>
         </div>
+      </div>
+
+      <div className="mb-6">
+        <ContextualHelp
+          type="info"
+          title="About checkouts and renewals"
+          message="Most items can be renewed up to 2 times unless another patron has placed a hold. Return items to any branch location."
+          actionLabel="Get help"
+          actionUrl="/help"
+        />
       </div>
 
       {loading ? (
