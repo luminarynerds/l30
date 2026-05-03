@@ -43,7 +43,7 @@ export function HoursModal({
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Hours for {volunteerName}
             </h2>
-            <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+            <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -64,7 +64,7 @@ export function HoursModal({
                     <div key={log.id} className="flex items-center justify-between p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg text-sm">
                       <div>
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(log.date)}</span>
-                        <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{log.activity_type.replace(/_/g, ' ')}</span>
+                        <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{log.activity_type.replace(/_/g, ' ')}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{log.hours}h</span>

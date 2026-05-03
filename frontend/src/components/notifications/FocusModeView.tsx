@@ -139,14 +139,14 @@ export function FocusModeView({
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↑/k)</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(↑/k)</span>
             </Button>
             <Button variant="secondary"
               onClick={() => onNavigate('next')}
               disabled={focusIndex === notifications.length - 1}
             >
               Next
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↓/j)</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(↓/j)</span>
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>

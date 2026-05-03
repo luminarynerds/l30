@@ -71,7 +71,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
       <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <ClipboardCheck className="w-12 h-12 text-green-500 mx-auto mb-3" />
         <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">Review queue is empty</p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">All training examples have been reviewed.</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">All training examples have been reviewed.</p>
       </div>
     )
   }
@@ -79,13 +79,13 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
   return (
     <div className="space-y-3">
       <div className="flex justify-between items-center">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{examples.length} examples pending review</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{examples.length} examples pending review</p>
         <div className="flex gap-2">
           <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page === 1}
             className="px-3 py-1 text-sm rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-40 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
             Prev
           </button>
-          <span className="px-3 py-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Page {page}</span>
+          <span className="px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Page {page}</span>
           <button onClick={() => setPage(page + 1)} disabled={examples.length < 20}
             className="px-3 py-1 text-sm rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-40 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
             Next
@@ -101,11 +101,11 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <BucketBadge bucket={ex.bucket} />
                   <ScoreBar score={ex.quality_score} />
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
                   {ex.persona_domain && <span className="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded capitalize">{ex.persona_domain}</span>}
                 </div>
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={ex.instruction}>{ex.instruction}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate mt-0.5" title={ex.response}>{ex.response}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate mt-0.5" title={ex.response}>{ex.response}</p>
               </div>
 
               <div className="flex items-center gap-1 flex-shrink-0">
@@ -118,7 +118,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   <X className="w-4 h-4" />
                 </button>
                 <button onClick={() => setExpandedId(expandedId === ex.id ? null : ex.id)}
-                  className="p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50" title="Details">
+                  className="p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50" title="Details">
                   {expandedId === ex.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
               </div>
@@ -128,16 +128,16 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
           {expandedId === ex.id && (
             <div className="border-t border-lsc-border dark:border-earth-700 p-4 bg-lsc-cream/30 dark:bg-earth-900/30 space-y-3">
               <div>
-                <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Question</p>
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">Question</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ex.instruction}</p>
               </div>
               <div>
-                <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Answer</p>
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">Answer</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ex.response}</p>
               </div>
               {ex.quality_breakdown && (
                 <div>
-                  <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Quality Breakdown</p>
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">Quality Breakdown</p>
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(ex.quality_breakdown).map(([k, v]) => (
                       <span key={k} className="text-xs px-2 py-1 bg-lsc-white dark:bg-earth-800 rounded border border-lsc-border dark:border-earth-700 capitalize">
@@ -169,7 +169,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   </div>
                 ) : (
                   <button onClick={() => setOverrideId(ex.id)}
-                    className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange">
+                    className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange">
                     Override bucket assignment...
                   </button>
                 )}

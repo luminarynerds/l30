@@ -77,11 +77,11 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
           {hasActiveFilter && (
-            <span className="w-2 h-2 rounded-full bg-lsc-orange animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
+            <span className="w-2 h-2 rounded-full bg-lsc-orange motion-safe:animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -193,7 +193,7 @@ export default function EventFilters({
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
+            className={`w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
             aria-hidden="true"
           />
         </button>
@@ -269,7 +269,7 @@ export default function EventFilters({
 
       {/* Search Input */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <input
           type="text"
           placeholder={t('events.filters.searchPlaceholder')}
@@ -281,7 +281,7 @@ export default function EventFilters({
         {filters.search && (
           <button
             onClick={() => clearFilter('search')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
             aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
           >
             <X className="w-4 h-4" />

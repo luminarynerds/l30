@@ -20,7 +20,7 @@ export function AgentsTab({
   return (
     <div className="space-y-3">
       {agents.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           <Bot className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>{t('admin.adminLibraryAgents.noAgentsFoundCreateOne')}</p>
         </div>
@@ -43,7 +43,7 @@ export function AgentsTab({
                 {agent.name}
               </h3>
               {agent.nickname && (
-                <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 italic">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                   "{agent.nickname}"
                 </span>
               )}
@@ -57,16 +57,16 @@ export function AgentsTab({
               </span>
             </div>
             <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={agent.bio}>{agent.bio}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={agent.bio}>{agent.bio}</p>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                 {agent.personality}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                 {agent.department}
               </span>
               {agent.specialties.slice(0, 2).map(s => (
-                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70">
+                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                   {s}
                 </span>
               ))}
@@ -76,7 +76,7 @@ export function AgentsTab({
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => onEdit(agent)}
-              className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+              className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
               aria-label={`Edit ${agent.name}`}
               title="Edit agent"
             >
@@ -89,7 +89,7 @@ export function AgentsTab({
                 'p-2 rounded-lg transition-colors',
                 agent.is_active
                   ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20'
-                  : 'text-lsc-dark/40 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               )}
               aria-label={agent.is_active ? `Disable ${agent.name}` : `Enable ${agent.name}`}
               title={agent.is_active ? 'Disable' : 'Enable'}

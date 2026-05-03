@@ -116,7 +116,7 @@ export default function CheckoutsTab({
       {loading ? (
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading your checkouts...</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Loading your checkouts...</p>
         </div>
       ) : checkouts.length === 0 ? (
         <EmptyState

@@ -56,7 +56,7 @@ export function MostChallengedSection({
                     <span className="font-bold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
                       {book.title}
                     </span>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                       — {book.author}
                     </span>
                   </div>
@@ -68,7 +68,7 @@ export function MostChallengedSection({
                     <Hash className="w-3 h-3" aria-hidden="true" />
                     {book.report_count} {book.report_count === 1 ? 'report' : 'reports'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     <MapPin className="w-3 h-3" aria-hidden="true" />
                     {book.state_count} {book.state_count === 1 ? 'state' : 'states'}
                   </span>

@@ -256,7 +256,7 @@ export default function AdminExternalResourcesPage() {
                       {resource.is_featured && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
                     </div>
                     {resource.description && (
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 line-clamp-1">{resource.description}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 line-clamp-1">{resource.description}</p>
                     )}
                   </td>
                   <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{resource.provider}</td>
@@ -275,7 +275,7 @@ export default function AdminExternalResourcesPage() {
                         <span key={topic} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">{topic}</span>
                       ))}
                       {resource.topics.length > 3 && (
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">+{resource.topics.length - 3}</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">+{resource.topics.length - 3}</span>
                       )}
                     </div>
                   </td>
@@ -285,28 +285,28 @@ export default function AdminExternalResourcesPage() {
                         href={resource.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange"
+                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange"
                         title="Open URL"
                       >
                         <ExternalLink className="w-4 h-4" />
                       </a>
                       <button
                         onClick={() => toggleFeatured(resource)}
-                        className={`p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 ${resource.is_featured ? "text-amber-500" : "text-lsc-dark/50 dark:text-lsc-cream/50"} hover:text-amber-500`}
+                        className={`p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 ${resource.is_featured ? "text-amber-500" : "text-lsc-dark/70 dark:text-lsc-cream/50"} hover:text-amber-500`}
                         title={resource.is_featured ? "Remove from featured" : "Mark as featured"}
                       >
                         <Star className="w-4 h-4" fill={resource.is_featured ? "currentColor" : "none"} />
                       </button>
                       <button
                         onClick={() => { setEditingResource(resource); setShowForm(false) }}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange"
+                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm({ id: resource.id, title: resource.title })}
-                        className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600"
+                        className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />

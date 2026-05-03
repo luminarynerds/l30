@@ -9,6 +9,8 @@ import {
   Zap,
   HardDrive,
   Radio,
+  Pause,
+  Play,
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -109,7 +111,7 @@ function MetricRow({ label, value, sub }: { label: string; value: React.ReactNod
       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
       <div className="text-right">
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{value}</span>
-        {sub && <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{sub}</span>}
+        {sub && <span className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{sub}</span>}
       </div>
     </div>
   )
@@ -234,6 +236,25 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
+                  {autoRefresh && (
+                    <span className="text-xs text-white/70 hidden sm:block">
+                      Auto-refreshes every 15s
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAutoRefresh(!autoRefresh)}
+                    aria-label={autoRefresh ? 'Pause auto-refresh' : 'Resume auto-refresh'}
+                    aria-pressed={autoRefresh}
+                    className={`p-2 rounded-lg text-sm font-medium transition-colors ${
+                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream hover:bg-lsc-white' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
+                    }`}
+                  >
+                    {autoRefresh
+                      ? <Pause className="w-4 h-4" aria-hidden="true" />
+                      : <Play className="w-4 h-4" aria-hidden="true" />
+                    }
+                  </button>
                   <button
                     type="button"
                     onClick={refresh}
@@ -242,16 +263,6 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     className="p-2 rounded-lg bg-lsc-white/90 dark:bg-earth-800/40 hover:bg-lsc-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-lsc-cream"
                   >
                     <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAutoRefresh(!autoRefresh)}
-                    aria-pressed={autoRefresh}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      autoRefresh ? 'bg-lsc-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-lsc-cream' : 'bg-lsc-white/20 hover:bg-lsc-white/30 text-white'
-                    }`}
-                  >
-                    {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
                   </button>
                 </div>
               </div>
@@ -272,7 +283,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
           {data && (
             <>
-              <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <HealthChip status={toHealthStatus(data.status)} label={data.status} />
                 <span>
                   Overall: <strong className="text-lsc-dark dark:text-lsc-cream">{data.status}</strong>
@@ -335,7 +346,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                 <DependencyCard title="WebSocket Managers" icon={Radio} check={data.checks.websockets}>
                   {data.checks.websockets.patron && (
                     <div className="mt-2">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">Patron WS</p>
+                      <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">Patron WS</p>
                       <MetricRow label="Active connections" value={String(data.checks.websockets.patron.active_connections ?? 0)} />
                       <MetricRow label="Unique users" value={String(data.checks.websockets.patron.unique_users ?? 0)} />
                       <MetricRow label="Messages sent" value={String(data.checks.websockets.patron.total_messages_sent ?? 0)} />
@@ -343,7 +354,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                   )}
                   {data.checks.websockets.rfid && (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">RFID WS</p>
+                      <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">RFID WS</p>
                       <MetricRow label="Active connections" value={String(data.checks.websockets.rfid.active_connections ?? 0)} />
                       <MetricRow label="Sessions" value={String(data.checks.websockets.rfid.total_sessions ?? 0)} />
                       <MetricRow label="Queued messages" value={String(data.checks.websockets.rfid.total_queued_messages ?? 0)} />
@@ -417,7 +428,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {Object.entries(data.checks.websockets.patron.channel_subscriptions).map(([ch, count]) => (
                         <div key={ch} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
                           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{count}</p>
                         </div>
                       ))}

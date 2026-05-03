@@ -453,7 +453,7 @@ export default function AdminLegalPage(): React.ReactElement {
                 <tr key={form.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-900/30">
                   <td className="py-3 px-3">
                     <p className="font-medium text-lsc-dark dark:text-earth-50">{form.plain_language_title || form.title}</p>
-                    {form.topic_name && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{form.topic_name}</p>}
+                    {form.topic_name && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{form.topic_name}</p>}
                   </td>
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{form.form_number || '-'}</td>
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{form.jurisdiction}</td>

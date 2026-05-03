@@ -12,7 +12,7 @@ export function RatingBar({ rating, count, total }: { rating: number; count: num
       <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded-full h-1.5">
         <div className="bg-yellow-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 w-10 text-right">{count}</span>
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-10 text-right">{count}</span>
     </div>
   )
 }

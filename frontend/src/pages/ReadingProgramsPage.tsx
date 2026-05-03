@@ -177,7 +177,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             className="flex-shrink-0 p-1 hover:bg-lsc-border dark:hover:bg-lsc-brown rounded-full transition-colors self-start"
             aria-label={t('aria.readingPrograms.dismissInfoBanner')}
           >
-            <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <X className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
           </button>
         </div>
       )}

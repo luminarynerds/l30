@@ -132,7 +132,7 @@ export default function IndieMyBorrowsPage() {
         <>
           {isLoading ? (
             <div className="text-center py-16" role="status">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
               <span className="sr-only">Loading your borrowed books...</span>
             </div>
           ) : !borrows?.length ? (
@@ -311,7 +311,7 @@ export default function IndieMyBorrowsPage() {
         <>
           {historyLoading ? (
             <div className="text-center py-16" role="status">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin mx-auto text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
               <span className="sr-only">Loading borrow history...</span>
             </div>
           ) : !history?.items?.length ? (

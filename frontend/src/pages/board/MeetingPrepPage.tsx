@@ -80,9 +80,9 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
           </span>
         )}
         {isOpen ? (
-          <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         ) : (
-          <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         )}
       </button>
       {isOpen && (
@@ -155,7 +155,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             Back to Board Management
           </Link>
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/80">Loading prep packet...</span>
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function MeetingPrepPage(): React.ReactElement {
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <AlertCircle className="w-10 h-10 text-red-500 mb-4" />
             <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">Unable to load prep packet</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">{error}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
@@ -249,7 +249,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             defaultOpen={true}
           >
             {packet.agenda_items.length === 0 ? (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">No agenda items yet.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">No agenda items yet.</p>
             ) : (
               <div className="space-y-3">
                 {packet.agenda_items.map((item) => (
@@ -257,7 +257,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</h4>
                       {item.duration_minutes != null && (
-                        <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                        <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                           <Clock className="w-3 h-3" />
                           {item.duration_minutes} min
                         </span>
@@ -267,7 +267,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{item.description}</p>
                     )}
                     {item.presenter && (
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">Presenter: {item.presenter}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">Presenter: {item.presenter}</p>
                     )}
                   </div>
                 ))}
@@ -282,7 +282,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             count={packet.pending_motions.length}
           >
             {packet.pending_motions.length === 0 ? (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">No pending motions for this meeting.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">No pending motions for this meeting.</p>
             ) : (
               <div className="space-y-3">
                 {packet.pending_motions.map((motion) => (
@@ -301,7 +301,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{motion.description}</p>
                     )}
                     {motion.proposed_by && (
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">Proposed by: {motion.proposed_by}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">Proposed by: {motion.proposed_by}</p>
                     )}
                   </div>
                 ))}
@@ -316,7 +316,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             count={packet.open_action_items.length}
           >
             {packet.open_action_items.length === 0 ? (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
                 {t('meetingPrep.noOpenActionItems')}
               </p>
             ) : (
@@ -335,7 +335,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                         {item.status}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                    <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                       {item.assigned_to && <span>Assigned to: {item.assigned_to}</span>}
                       {item.due_date && <span>Due: {formatShortDate(item.due_date)}</span>}
                       {item.from_meeting_date && <span>From: {formatShortDate(item.from_meeting_date)}</span>}
@@ -352,10 +352,10 @@ export default function MeetingPrepPage(): React.ReactElement {
             icon={FileText}
           >
             {!packet.previous_minutes ? (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 italic">No previous minutes available.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">No previous minutes available.</p>
             ) : (
               <div className="space-y-4">
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   From meeting on {formatDate(packet.previous_minutes.meeting_date)}
                 </p>
                 {packet.previous_minutes.summary && (

@@ -45,7 +45,7 @@ export function EstateManagementPanel({
 
         {hasEstateContact ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-            <div className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider mb-2">Estate Contact</div>
+            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider mb-2">Estate Contact</div>
             {estateContactName && (
               <div className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{estateContactName}</div>
             )}
@@ -63,7 +63,7 @@ export function EstateManagementPanel({
             )}
           </div>
         ) : (
-          <p className="text-lsc-dark/50 dark:text-lsc-cream/50 italic">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/50 italic">
             No estate contact information on file.
           </p>
         )}

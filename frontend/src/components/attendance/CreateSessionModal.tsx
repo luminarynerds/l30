@@ -65,8 +65,9 @@ export function CreateSessionModal({
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Session Name *</label>
+            <label htmlFor="session-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Session Name *</label>
             <input
+              id="session-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -77,8 +78,9 @@ export function CreateSessionModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Date *</label>
+            <label htmlFor="session-date" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Date *</label>
             <input
+              id="session-date"
               type="date"
               value={sessionDate}
               onChange={(e) => setSessionDate(e.target.value)}
@@ -88,10 +90,11 @@ export function CreateSessionModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="session-event-cost" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Event Cost (for ROI tracking)
             </label>
             <input
+              id="session-event-cost"
               type="number"
               value={eventCost}
               onChange={(e) => setEventCost(e.target.value)}
@@ -125,8 +128,9 @@ export function CreateSessionModal({
 
           {surveyEnabled && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Survey Link</label>
+              <label htmlFor="session-survey-link" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Survey Link</label>
               <input
+                id="session-survey-link"
                 type="url"
                 value={surveyLink}
                 onChange={(e) => setSurveyLink(e.target.value)}

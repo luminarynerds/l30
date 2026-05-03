@@ -39,7 +39,7 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
             <span className="flex items-center gap-1">
               <User className="w-3.5 h-3.5" aria-hidden="true" />
               {post.author_name}

@@ -45,7 +45,7 @@ export default function AIToolCard({ tool, expanded, onToggle }: {
             {tool.tagline}
           </p>
           {tool.summary && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {tool.summary}
             </p>
           )}

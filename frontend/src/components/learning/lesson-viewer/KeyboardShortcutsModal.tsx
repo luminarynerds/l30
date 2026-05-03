@@ -53,7 +53,7 @@ export function KeyboardShortcutsModal({ open, onClose }: Props) {
                 {row.keys.map((key, idx) => (
                   <span key={key} className="flex gap-1 items-center">
                     {idx > 0 && (
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/70">or</span>
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70">or</span>
                     )}
                     <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">
                       {key}

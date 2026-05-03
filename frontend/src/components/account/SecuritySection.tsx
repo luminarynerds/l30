@@ -115,7 +115,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         {statusBadge[status]}
       </div>
-      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />}
+      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />}
     </button>
     <div
       id={`section-${id}`}

@@ -188,7 +188,7 @@ export default function MotionForm({
                 <option value="privileged">Privileged Motion</option>
                 <option value="incidental">Incidental Motion</option>
               </select>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Main motions introduce new business. Amendments modify pending motions.
               </p>
             </div>
@@ -208,7 +208,7 @@ export default function MotionForm({
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="e.g. 2026-04-001"
               />
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Optional. Will be auto-generated if left blank.
               </p>
             </div>
@@ -235,7 +235,7 @@ export default function MotionForm({
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 placeholder={t('components.board.motionForm.iMoveThatTheBoard')}
               />
-              <p id="motion-text-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p id="motion-text-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 The exact language of the motion as it will be recorded in the minutes.
               </p>
               {errors.motion_text && (

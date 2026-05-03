@@ -445,7 +445,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             ))}
           </div>
           {selectedContentOption && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {selectedContentOption.description}
             </p>
           )}
@@ -507,7 +507,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder={getPlaceholder(contentType)}
-            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
+            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40"
           />
         </div>
 
@@ -699,7 +699,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 onChange={(e) => setTemperature(Number(e.target.value))}
                 className="w-full accent-lsc-orange focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-lg"
               />
-              <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+              <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 <span>Precise</span>
                 <span>Creative</span>
               </div>
@@ -742,7 +742,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 {result.success ? 'Generated Content' : 'Generation Failed'}
               </span>
               {result.generation_time_ms && (
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   ({(result.generation_time_ms / 1000).toFixed(1)}s)
                 </span>
               )}

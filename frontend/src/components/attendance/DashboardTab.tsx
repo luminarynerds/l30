@@ -41,7 +41,7 @@ export function DashboardTab() {
             key={stat.label}
             className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700"
           >
-            <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70 text-xs mb-1">
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mb-1">
               {stat.icon}
               {stat.label}
             </div>
@@ -128,7 +128,7 @@ export function DashboardTab() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-lsc-dark/60 dark:text-lsc-cream/70 border-b dark:border-earth-700">
+                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/70 border-b dark:border-earth-700">
                   <th className="py-2 pr-4">Session</th>
                   <th className="py-2 pr-4">Date</th>
                   <th className="py-2 pr-4">Status</th>

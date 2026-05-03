@@ -43,14 +43,14 @@ export default function MoodBrowseRow({ quietMode }: MoodBrowseRowProps) {
         <div className="flex gap-1">
           <button
             onClick={() => scroll('left')}
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800"
             aria-label="Scroll mood options left"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800"
             aria-label="Scroll mood options right"
           >
             <ChevronRight className="w-5 h-5" />

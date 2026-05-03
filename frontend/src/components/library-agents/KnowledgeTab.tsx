@@ -94,13 +94,13 @@ export function KnowledgeTab({
       )}
 
       {hasSearched && results.length === 0 && !isSearching && !error && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+        <div className="text-center py-10 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
           No entries found for "{query}".
         </div>
       )}
 
       {!hasSearched && (
-        <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
           <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" aria-hidden="true" />
           Search the knowledge base above, or add a new entry.
         </div>
@@ -115,11 +115,11 @@ export function KnowledgeTab({
                   {entry.is_frequently_asked && (
                     <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0" aria-label={t('aria.adminLibraryAgents.frequentlyAsked')} />
                   )}
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {entry.category}
                   </span>
                   {entry.department && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                       {entry.department}
                     </span>
                   )}
@@ -133,7 +133,7 @@ export function KnowledgeTab({
                 {entry.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {entry.tags.map(t => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1">
+                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" /> {t}
                       </span>
                     ))}

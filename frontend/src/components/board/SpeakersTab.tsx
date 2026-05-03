@@ -152,12 +152,12 @@ export function SpeakersTab({
                       </span>
                     </div>
                     {comment.subject && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {comment.subject}
                       </p>
                     )}
                     {comment.time_allocated_seconds && (
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         Duration: {Math.floor(comment.time_allocated_seconds / 60)}m {comment.time_allocated_seconds % 60}s
                       </p>
                     )}

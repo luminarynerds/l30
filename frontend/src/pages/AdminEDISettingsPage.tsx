@@ -497,7 +497,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             {tx.status}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                        <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           {tx.po_number && <span>PO: {tx.po_number}</span>}
                           <span>Created: {formatDate(tx.created_at)}</span>
                           {tx.sent_at && <span>Sent: {formatDate(tx.sent_at)}</span>}

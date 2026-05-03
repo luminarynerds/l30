@@ -251,7 +251,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                       )}
 
                       {entry.private_notes && !isExpanded && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic" title={entry.private_notes}>{entry.private_notes}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic" title={entry.private_notes}>{entry.private_notes}</p>
                       )}
 
                       {/* Inline tag editor */}
@@ -308,7 +308,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                           onClick={() => toggleNotes(entry.id, entry.private_notes)}
                           aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? 'Hide' : 'Show'} private notes for ${item.title}`}
-                          className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                         >
                           {isExpanded ? 'Hide notes' : 'Notes'}
                         </button>

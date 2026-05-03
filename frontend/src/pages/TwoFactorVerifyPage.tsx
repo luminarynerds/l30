@@ -169,7 +169,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   autoFocus
                   required
                 />
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
                   {t('accountSecurity.verify.recoveryCodeHint')}
                 </p>
               </div>
@@ -203,7 +203,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
           )}
         </div>
 
-        <p className="text-center mt-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           <a href="/login" className="text-lsc-orange hover:underline">{t('accountSecurity.verify.backToSignIn')}</a>
         </p>
       </div>

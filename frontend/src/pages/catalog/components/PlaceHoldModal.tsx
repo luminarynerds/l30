@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -31,6 +31,15 @@ export function PlaceHoldModal({
   const { formats } = useRelatedFormats(item)
   const [selectedItemId, setSelectedItemId] = useState(item.id)
   const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>(undefined)
+  const [mutationError, setMutationError] = useState('')
+  const mutationErrorRef = useRef<HTMLParagraphElement>(null)
+  const holdErrorId = useId()
+
+  useEffect(() => {
+    if (mutationError && mutationErrorRef.current) {
+      mutationErrorRef.current.focus()
+    }
+  }, [mutationError])
 
   // Reset selected item if the modal item changes
   useEffect(() => setSelectedItemId(item.id), [item.id])
@@ -87,7 +96,9 @@ export function PlaceHoldModal({
     },
     onError: (error: Error) => {
       trackStage('hold_initiated', { item_id: selectedItemId }, 'HOLD_FAILED')
-      toast.error(friendlyErrorMessage(error))
+      const msg = friendlyErrorMessage(error)
+      setMutationError(msg)
+      toast.error(msg)
       announceToScreenReader('Failed to place hold')
     },
   })
@@ -120,6 +131,17 @@ export function PlaceHoldModal({
             You can cancel this hold at any time from your account page.
           </p>
         )}
+        {mutationError && (
+          <p
+            ref={mutationErrorRef}
+            id={holdErrorId}
+            tabIndex={-1}
+            role="alert"
+            className="text-sm text-red-600 dark:text-red-400 mt-1 mb-3"
+          >
+            {mutationError}
+          </p>
+        )}
         <div className="space-y-4 mb-4">
           <div>
             <label htmlFor="hold-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -128,7 +150,8 @@ export function PlaceHoldModal({
             <select
               id="hold-format"
               value={selectedItemId}
-              onChange={(e) => setSelectedItemId(Number(e.target.value))}
+              onChange={(e) => { setSelectedItemId(Number(e.target.value)); if (mutationError) setMutationError('') }}
+              aria-describedby={mutationError ? holdErrorId : undefined}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               {formats.length > 0 ? (
@@ -150,6 +173,7 @@ export function PlaceHoldModal({
               id="pickup-location"
               value={selectedBranchId ?? ''}
               onChange={(e) => setSelectedBranchId(e.target.value ? Number(e.target.value) : undefined)}
+              aria-describedby={mutationError ? holdErrorId : undefined}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">Default (home branch)</option>

@@ -86,7 +86,7 @@ export function ResponseDetailModal({
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   by {response.author_name || response.author_email || 'Unknown'}
                 </span>
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatDate(response.created_at)}
                 </span>
               </div>

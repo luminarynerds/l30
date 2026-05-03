@@ -41,7 +41,7 @@ export function StatusUpdateModal({
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Update Volunteer Status</h2>
-            <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+            <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
           </div>

@@ -20,10 +20,10 @@ export function RegistrationStepIndicator({ step }: Props): React.ReactElement {
       </div>
       <div className={`w-8 h-0.5 ${step >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} aria-hidden="true" />
       <div
-        className={`flex items-center gap-2 ${step === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/60 dark:text-lsc-cream/70'}`}
+        className={`flex items-center gap-2 ${step === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
         {...(step === 2 ? { 'aria-current': 'step' as const } : {})}
       >
-        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${step === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70'}`}>
+        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${step === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
           2
         </div>
         <span className="text-sm"><span className="sr-only">Step 2: </span><span className="hidden sm:inline">Preferences</span></span>

@@ -93,11 +93,11 @@ export default function BetaFeedbackPage() {
                       : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
                   }`}
                 >
-                  <Icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`} />
+                  <Icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/50'}`} />
                   <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {ft.label}
                   </span>
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{ft.description}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{ft.description}</span>
                 </button>
               )
             })}

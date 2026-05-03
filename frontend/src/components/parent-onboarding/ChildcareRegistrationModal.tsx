@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as Sentry from '@sentry/browser'
 import toast from 'react-hot-toast'
-import { Modal } from '@/components/Modal'
+import { Modal } from '@/components/ui/Modal'
 import { t } from '@/i18n'
 
 interface RegistrationFormData {

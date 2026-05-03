@@ -53,7 +53,7 @@ export default function SaveButton({
       </button>
 
       {showConfirm && (
-        <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium animate-pulse">
+        <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium motion-safe:animate-pulse">
           <CheckCircle className="w-3 h-3" aria-hidden="true" />
           Saved
         </div>

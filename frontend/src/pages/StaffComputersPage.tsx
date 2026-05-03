@@ -263,14 +263,14 @@ export default function StaffComputersPage() {
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Computers</h1>
               {summary && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                   {summary.in_use} in use / {summary.available} available / {summary.total} total
                 </p>
               )}
             </div>
           </div>
           {tab === 'floor' && (
-            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange">
+            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
           )}
@@ -320,7 +320,7 @@ export default function StaffComputersPage() {
                     <div className="flex justify-between items-start mb-2">
                       <div>
                         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{comp.location}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location}</p>
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
                         {comp.status.replace('_', ' ')}
@@ -356,7 +356,7 @@ export default function StaffComputersPage() {
                             <span className="text-xs px-1.5 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded">Guest</span>
                           )}
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                           <span className="flex items-center gap-1">
                             <Timer className="w-3 h-3" />
                             <span className={comp.active_session.minutes_remaining <= 5 ? 'text-red-600 dark:text-red-400 font-bold' : ''}>
@@ -419,7 +419,7 @@ export default function StaffComputersPage() {
                   </div>
                 ))}
                 {floor.length === 0 && (
-                  <div className="col-span-full text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="col-span-full text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
                     <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No computers configured</p>
                   </div>
@@ -444,13 +444,13 @@ export default function StaffComputersPage() {
                     <option value="cancelled">Cancelled</option>
                     <option value="no_show">No Show</option>
                   </select>
-                  <button onClick={fetchReservations} className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange">
+                  <button onClick={fetchReservations} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
                     <RefreshCw className="w-4 h-4" />
                   </button>
                 </div>
 
                 {reservations.length === 0 ? (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
                     <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No reservations today</p>
                   </div>
@@ -472,7 +472,7 @@ export default function StaffComputersPage() {
                           <tr key={res.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
                             <td className="px-4 py-3 whitespace-nowrap">
                               <div>{formatTime(res.reserved_start_time)}</div>
-                              <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">to {formatTime(res.reserved_end_time)}</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">to {formatTime(res.reserved_end_time)}</div>
                             </td>
                             <td className="px-4 py-3">
                               <div className="text-lsc-dark dark:text-lsc-cream">{res.patron_name || 'Unknown'}</div>
@@ -519,7 +519,7 @@ export default function StaffComputersPage() {
                 </div>
 
                 {guestPasses.length === 0 ? (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
                     <Ticket className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No active guest passes</p>
                   </div>
@@ -576,13 +576,13 @@ export default function StaffComputersPage() {
                       { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-purple-700 dark:text-purple-400' },
                     ].map(stat => (
                       <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{stat.label}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>
                         <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
                     <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No usage data available</p>
                   </div>
@@ -599,7 +599,7 @@ export default function StaffComputersPage() {
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Issue Guest Pass</h3>
                 <button onClick={() => setShowGuestModal(false)}>
-                  <XCircle className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 </button>
               </div>
               <form onSubmit={handleCreateGuestPass} className="p-4 space-y-4">

@@ -57,7 +57,7 @@ export default function StaffPicksSection({ showImages }: StaffPicksSectionProps
       <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
         {picksList.title || t('catalog.staffPicks.title')}
       </h2>
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
         {picksList.description || t('catalog.staffPicks.subtitle')}
       </p>
       <div

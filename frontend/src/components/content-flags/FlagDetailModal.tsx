@@ -208,7 +208,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   {flag.review_content?.comment || "No comment provided."}
                 </div>
                 {flag.review_content?.patron_email && (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     Patron: {flag.review_content.patron_email}
                   </div>
                 )}
@@ -326,7 +326,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   >
                     <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
                     <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-lsc-dark dark:text-lsc-cream"}`}>Resolved</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Flag was correct</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Flag was correct</p>
                   </button>
                   <button
                     type="button"
@@ -339,7 +339,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   >
                     <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
                     <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream"}`}>False Positive</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Incorrect flag</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Incorrect flag</p>
                   </button>
                   <button
                     type="button"
@@ -352,7 +352,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   >
                     <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
                     <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-lsc-dark dark:text-lsc-cream"}`}>False Negative</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Missed issue</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Missed issue</p>
                   </button>
                 </div>
               </div>
@@ -407,7 +407,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
             </form>
           )}
 
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
             <p>Created: {new Date(flag.created_at).toLocaleString()}</p>
             <p>Updated: {new Date(flag.updated_at).toLocaleString()}</p>
           </div>

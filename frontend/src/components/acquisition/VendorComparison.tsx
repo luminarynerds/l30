@@ -161,7 +161,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
       )}
 
       {activeVendors.length === 0 && (
-        <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
           <Users className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>No active vendors found.</p>
         </div>
@@ -190,7 +190,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
             })}
           </div>
           {selectedVendors.length < 2 && (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
               Select at least 2 vendors to compare (max 4).
             </p>
           )}
@@ -200,7 +200,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-lsc-border dark:border-earth-700">
-                    <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                    <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                       Metric
                     </th>
                     {comparedPerformances.map((p) => (
@@ -343,25 +343,25 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                     <div className="space-y-2">
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Orders</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Orders</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {perf.total_orders}
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Spent</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Spent</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {formatMoney(perf.total_spent)}
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Avg Delivery</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Avg Delivery</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {(perf.avg_delivery_days ?? 0).toFixed(1)} days
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Fill Rate</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Fill Rate</span>
                           <p className={`font-semibold ${getRatingColor(perf.fill_rate)}`}>
                             {(perf.fill_rate ?? 0).toFixed(1)}%
                           </p>
@@ -376,7 +376,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       </div>
                     </div>
                   ) : !isLoading ? (
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                       No performance data available.
                     </p>
                   ) : null}
@@ -395,19 +395,19 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-lsc-border dark:border-earth-700">
-                      <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                      <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                         PO #
                       </th>
-                      <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                      <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                         Date
                       </th>
-                      <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                      <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                         Total
                       </th>
-                      <th className="text-center py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                      <th className="text-center py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                         Status
                       </th>
-                      <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                      <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                         Delivery
                       </th>
                     </tr>
@@ -459,7 +459,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
           {activePerformance && (!activePerformance.orders || activePerformance.orders.length === 0) && (
             <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
               <ShoppingCart className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 No order history available for {activePerformance.vendor_name}.
               </p>
             </div>

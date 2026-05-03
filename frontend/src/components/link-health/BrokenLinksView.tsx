@@ -57,7 +57,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                       <ExternalLink className="w-3 h-3 inline ml-1" />
                     </a>
                   </div>
-                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                       {getSourceLabel(link.source)}
                     </span>

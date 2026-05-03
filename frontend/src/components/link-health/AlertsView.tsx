@@ -56,7 +56,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     {alert.message}
                   </p>
-                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>Type: {alert.alert_type}</span>
                     <span>Created: {new Date(alert.created_at).toLocaleString()}</span>
                     {alert.acknowledged_at && (

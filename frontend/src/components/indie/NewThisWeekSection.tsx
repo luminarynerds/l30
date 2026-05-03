@@ -64,7 +64,7 @@ function NewBookCard({
           </h3>
 
           {/* Author */}
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
             {book.author_pen_name}
           </p>
         </div>

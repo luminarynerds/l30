@@ -50,8 +50,8 @@ export function OutreachStatusCard({
       {statusLine && (
         <span className={`text-xs font-medium ${
           statusError
-            ? 'text-lsc-dark/40 dark:text-lsc-cream/40'
-            : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+            ? 'text-lsc-dark/70 dark:text-lsc-cream/40'
+            : 'text-lsc-dark/70 dark:text-lsc-cream/60'
         }`}>
           {statusLine}
         </span>

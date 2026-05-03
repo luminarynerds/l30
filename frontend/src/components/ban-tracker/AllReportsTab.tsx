@@ -113,7 +113,7 @@ export function AllReportsTab({
         <div className="flex flex-wrap gap-2 items-center">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
             <input
               type="text"
               placeholder={t('admin.adminBanTracker.searchTitleOrAuthor')}
@@ -360,7 +360,7 @@ export function AllReportsTab({
                         formatSource(report.source)
                       )}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/50 dark:text-lsc-cream/50 whitespace-nowrap">
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/50 whitespace-nowrap">
                       {formatDate(report.date_reported)}
                     </td>
                   </tr>

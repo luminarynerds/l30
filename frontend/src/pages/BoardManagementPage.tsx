@@ -159,7 +159,7 @@ export default function BoardManagementPage(): React.ReactElement {
             )}
 
             {!prepLoading && !prepError && prepMeetings.length === 0 && (
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60 text-sm">
                 No upcoming meetings.
               </p>
             )}
@@ -176,7 +176,7 @@ export default function BoardManagementPage(): React.ReactElement {
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                           {meeting.title}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                           {new Date(meeting.scheduled_date + 'T00:00:00').toLocaleDateString(undefined, {
                             weekday: 'short',
                             month: 'short',
@@ -190,7 +190,7 @@ export default function BoardManagementPage(): React.ReactElement {
                           )}
                         </p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange shrink-0 ml-3 transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange shrink-0 ml-3 transition-colors" />
                     </Link>
                   </li>
                 ))}

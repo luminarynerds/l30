@@ -392,21 +392,21 @@ export default function BoardMotionsPage() {
               {/* Search */}
               <div className="flex-1 min-w-[200px]">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                   <input
                     type="text"
                     placeholder={t('placeholder.boardMotions.searchMotions')}
                     aria-label={t('aria.boardMotions.searchMotions')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
               </div>
 
               {/* Status Filter */}
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                <Filter className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -522,7 +522,7 @@ export default function BoardMotionsPage() {
                         </h3>
                         {motion.plain_language_summary && (
                           <div className="mb-2">
-                            <span className="text-xs font-medium uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50">Plain Language</span>
+                            <span className="text-xs font-medium uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/50">Plain Language</span>
                             <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90">
                               {motion.plain_language_summary}
                             </p>
@@ -540,7 +540,7 @@ export default function BoardMotionsPage() {
                             {expandedMotions.has(motion.id) ? "Show less" : "Show more"}
                           </button>
                         )}
-                        <div className={`text-sm text-lsc-dark/60 dark:text-lsc-cream/70 ${density === "spacious" ? "flex flex-col gap-1" : "flex items-center gap-4 flex-wrap"}`}>
+                        <div className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${density === "spacious" ? "flex flex-col gap-1" : "flex items-center gap-4 flex-wrap"}`}>
                           <span>Meeting: {getMeetingTitle(motion.meeting_id)}</span>
                           {motion.moved_by_name && <span>Moved by: {motion.moved_by_name}</span>}
                           {motion.seconded_by_name && <span>Seconded by: {motion.seconded_by_name}</span>}

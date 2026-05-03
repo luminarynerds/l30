@@ -65,7 +65,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                   </div>
                   <span className="text-sm font-bold text-lsc-orange">{v.hours}h</span>
                 </div>
@@ -85,7 +85,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                   </div>
                   <span className="text-sm font-bold text-lsc-orange">{v.deliveries}</span>
                 </div>
@@ -115,7 +115,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                     <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.volunteer_name}</span>
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{milestone.milestone}</span>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">({milestone.total_hours}h)</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({milestone.total_hours}h)</span>
                   </div>
                 ))}
               </div>

@@ -71,7 +71,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       {/* Preferred Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Preferred Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouEnjoyReading")}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouEnjoyReading")}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -95,7 +95,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
       {/* Excluded Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Excluded Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouWantTo")}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">{t("patronHomeDelivery.selectGenresYouWantTo")}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -164,7 +164,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
             Fiction vs. Nonfiction Preference
           </label>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-20 text-right">Nonfiction</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 w-20 text-right">Nonfiction</span>
             <input
               id="pref-fiction"
               type="range"
@@ -175,9 +175,9 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
               className="flex-1 accent-sage"
               aria-label={`Fiction preference: ${fictionPref}%`}
             />
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-20">Fiction</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 w-20">Fiction</span>
           </div>
-          <p className="text-center text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-center text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
             {fictionPref}% fiction / {100 - fictionPref}% nonfiction
           </p>
         </div>

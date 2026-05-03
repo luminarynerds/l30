@@ -86,7 +86,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
                       {rule.use_business_days ? (
                         <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                        <XCircle className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                       )}
                     </td>
                     <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{rule.jurisdiction || 'All'}</td>

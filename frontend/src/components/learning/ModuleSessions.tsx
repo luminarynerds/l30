@@ -61,7 +61,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                     {session.title || moduleTitle}{isPast && <span className="sr-only"> (past session)</span>}
                   </p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     <span className="flex items-center gap-1">
                       <Calendar aria-hidden="true" className="w-3 h-3" />
                       {date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} at {date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
@@ -84,7 +84,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
                     )}
                   </div>
                   {session.materials && session.materials.length > 0 && (
-                    <div className="flex items-center gap-1 mt-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <div className="flex items-center gap-1 mt-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                       <Package aria-hidden="true" className="w-3 h-3" />
                       Materials: {session.materials.join(', ')}
                     </div>

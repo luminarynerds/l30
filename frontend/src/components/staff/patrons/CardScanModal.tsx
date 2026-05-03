@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react"
 import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
+import FocusTrap from "focus-trap-react"
 import { PatronContextCard } from "./PatronContextCard"
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
@@ -16,6 +17,22 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  // Store trigger element and restore focus on close
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+      previousActiveElement.current?.focus()
+      previousActiveElement.current = null
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   // Focus input when modal opens
   useEffect(() => {
@@ -23,17 +40,6 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
       inputRef.current.focus()
     }
   }, [isOpen])
-
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-  }, [isOpen, onClose])
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -69,13 +75,23 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <div
+        className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4"
+        role="presentation"
+        onKeyDown={(e) => { if (e.key === "Escape") onClose() }}
+      >
+      <div
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="card-scan-modal-title"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Barcode className="w-6 h-6 text-lsc-orange" />
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <Barcode className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+            <h2 id="card-scan-modal-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Patron Card Scan
             </h2>
           </div>
@@ -84,7 +100,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
             className="p-1 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label={t('aria.authModals.close')}
           >
-            <X className="w-6 h-6" />
+            <X className="w-6 h-6" aria-hidden="true" />
           </button>
         </div>
 
@@ -135,7 +151,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                 )}
               </button>
 
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center pt-2">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-2">
                 💡 Tip: Most barcode scanners automatically submit when done scanning.
               </p>
             </form>
@@ -166,6 +182,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   )
 }

@@ -240,7 +240,7 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
                       {gen.is_published ? (
                         <CheckCircle className="h-4 w-4 text-lsc-green" />
                       ) : (
-                        <span className="text-lsc-dark/40 dark:text-lsc-cream/40">-</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/40">-</span>
                       )}
                     </td>
                     <td className="px-4 py-3">

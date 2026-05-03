@@ -124,7 +124,7 @@ export default function BoardCommittees() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+          <Filter className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
@@ -252,7 +252,7 @@ function CommitteeCard({
         </p>
       )}
 
-      <div className="space-y-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         {committee.meeting_schedule && (
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4" />

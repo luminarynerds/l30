@@ -158,7 +158,7 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
                       {event.description}
                     </p>
                   )}
-                  <div className="flex items-center gap-4 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-4 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>{formatLifecycleDate(event.created_at)}</span>
                     {event.performed_by_name && <span>By: {event.performed_by_name}</span>}
                   </div>

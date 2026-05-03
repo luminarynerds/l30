@@ -83,7 +83,7 @@ export default function SystemStatusPage() {
   if (isLoading) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3" />
           <div className="h-32 bg-earth-200 dark:bg-earth-600 rounded" />
         </div>

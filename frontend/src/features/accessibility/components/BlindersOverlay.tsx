@@ -195,7 +195,7 @@ export function BlindersOverlay({
           'text-xs font-medium text-lsc-orange dark:text-lsc-orange-light',
           'pointer-events-auto',
           'flex items-center gap-2',
-          !settings.reduceMotion && 'animate-fade-in'
+          !settings.reduceMotion && 'motion-safe:animate-fade-in'
         )}
         role="status"
         aria-live="polite"

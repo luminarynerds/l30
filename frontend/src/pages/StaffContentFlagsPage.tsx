@@ -208,7 +208,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <span className="text-xs uppercase">Total Flags</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_flags}</p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">Last 30 days</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Last 30 days</p>
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -223,7 +223,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 }`}>
                   {stats.avg_confidence}%
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">AI accuracy</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">AI accuracy</p>
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -232,7 +232,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <span className="text-xs uppercase">False Positives</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.false_positives}</p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{stats.false_positive_rate}% rate</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{stats.false_positive_rate}% rate</p>
               </div>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -241,7 +241,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <span className="text-xs uppercase">High Confidence</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.high_confidence_flags}</p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">Score above 70%</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Score above 70%</p>
               </div>
             </div>
           )}
@@ -411,7 +411,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {new Date(flag.created_at).toLocaleDateString()}
                           </span>
                           <button

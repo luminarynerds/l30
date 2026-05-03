@@ -138,7 +138,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {item.count.toLocaleString()}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{item.interest}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.interest}</p>
             </div>
           ))}
         </div>
@@ -162,7 +162,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             )
           })}
         </div>
-        <div className="flex justify-between mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="flex justify-between mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <span>30 days ago</span>
           <span>Today</span>
         </div>

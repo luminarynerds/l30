@@ -90,7 +90,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books This Year</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 {selectedYear}
               </p>
             </div>
@@ -103,7 +103,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg / Month</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 books per month
               </p>
             </div>
@@ -116,7 +116,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Streak</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 days
               </p>
             </div>
@@ -129,7 +129,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Unique Authors</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 authors explored
               </p>
             </div>

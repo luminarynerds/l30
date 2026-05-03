@@ -94,19 +94,19 @@ function ApplicationStatus({
       </div>
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Submitted</dt>
+          <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Submitted</dt>
           <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(application.submitted_at)}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Delivery Address</dt>
+          <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Delivery Address</dt>
           <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{application.delivery_address}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Preferred Frequency</dt>
+          <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Preferred Frequency</dt>
           <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatStatus(application.preferred_frequency)}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reason</dt>
+          <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Reason</dt>
           <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{application.reason}</dd>
         </div>
       </dl>
@@ -210,7 +210,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             aria-describedby="app-reason-hint"
             aria-invalid={submitted && reason.trim() === "" ? true : undefined}
           />
-          <p id="app-reason-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p id="app-reason-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
             Describe why you need home delivery (e.g., mobility limitations, transportation issues).
           </p>
         </div>
@@ -228,7 +228,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             aria-describedby="app-address-hint"
             aria-invalid={submitted && address.trim() === "" ? true : undefined}
           />
-          <p id="app-address-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p id="app-address-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
             Full delivery address including apartment/unit number.
           </p>
         </div>
@@ -247,7 +247,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
               aria-describedby="app-phone-hint"
               aria-invalid={submitted && phone.trim() === "" ? true : undefined}
             />
-            <p id="app-phone-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p id="app-phone-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
               Phone number where we can reach you about deliveries.
             </p>
           </div>
@@ -289,7 +289,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
               I have medical documentation supporting my need for home delivery
             </label>
           </div>
-          <p id="app-medical-privacy" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-7">
+          <p id="app-medical-privacy" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-7">
             Your health information is kept confidential and only used to assess delivery eligibility. See our privacy policy for details.
           </p>
         </div>

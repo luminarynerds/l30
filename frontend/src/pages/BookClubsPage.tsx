@@ -68,7 +68,7 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
           <input
             type="text"
             value={searchQuery}
@@ -144,12 +144,12 @@ export default function BookClubsPage(): React.ReactElement {
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3 mt-4">
-                <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Users className="w-3.5 h-3.5" />
                   {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
                 </span>
                 {club.meeting_frequency && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Calendar className="w-3.5 h-3.5" />
                     {club.meeting_frequency}
                   </span>

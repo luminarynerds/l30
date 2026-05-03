@@ -110,7 +110,7 @@ export function PatronPagination({
             typeof page === "string" ? (
               <span
                 key={page}
-                className="px-1.5 py-1 text-sm text-lsc-dark/40 dark:text-lsc-cream/70"
+                className="px-1.5 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
                 aria-hidden="true"
               >
                 &hellip;

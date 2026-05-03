@@ -16,8 +16,8 @@ export default function HappeningNowSection({
 }): React.ReactElement | null {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
-  const todayEvents = events.filter((e) => isToday(e.start_time))
-  const thisWeekEvents = events.filter((e) => isThisWeek(e.start_time) && !isToday(e.start_time))
+  const todayEvents = events.filter((e) => isToday(e.start_time)).sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
+  const thisWeekEvents = events.filter((e) => isThisWeek(e.start_time) && !isToday(e.start_time)).sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
 
   if (todayEvents.length === 0 && thisWeekEvents.length === 0) return null
 

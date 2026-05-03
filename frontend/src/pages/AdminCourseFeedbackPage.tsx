@@ -176,7 +176,7 @@ export default function AdminCourseFeedbackPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-6 items-center">
-        <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+        <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
         <select
           value={filterType}
           onChange={(e) => { setFilterType(e.target.value); setPage(1); }}
@@ -249,7 +249,7 @@ export default function AdminCourseFeedbackPage() {
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${fb.course_title || `Course #${fb.course_id}`}${fb.lesson_title ? ` \u2192 ${fb.lesson_title}` : ''}`}>
                       {fb.course_title || `Course #${fb.course_id}`}
                       {fb.lesson_title && (
-                        <span className="text-lsc-dark/50 dark:text-lsc-cream/50"> &rarr; {fb.lesson_title}</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/50"> &rarr; {fb.lesson_title}</span>
                       )}
                     </p>
                     {fb.comment && (
@@ -257,10 +257,10 @@ export default function AdminCourseFeedbackPage() {
                     )}
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                       {fb.user_name || fb.user_email || 'Anonymous'}
                     </p>
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                       {new Date(fb.created_at).toLocaleDateString()}
                     </p>
                   </div>

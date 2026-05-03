@@ -179,7 +179,7 @@ export default function ParentOnboardingSessionPage() {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Onboarding Session')} #{session.id}
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             {session.session_type} - {session.patron_name ?? `Patron #${session.patron_id}`}
           </p>
         </div>
@@ -217,27 +217,27 @@ export default function ParentOnboardingSessionPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Patron')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Patron')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                 {session.patron_name ?? `#${session.patron_id}`}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Coordinator')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Coordinator')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                 {session.coordinator_name ?? (session.coordinator_id ? `#${session.coordinator_id}` : t('Unassigned'))}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Calendar className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <Calendar className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Date')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Date')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                 {formatDate(session.scheduled_date)}
                 {session.scheduled_time ? ` at ${session.scheduled_time}` : ''}
@@ -245,18 +245,18 @@ export default function ParentOnboardingSessionPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Duration')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Duration')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                 {session.duration_minutes ? `${session.duration_minutes} min` : t('Not set')}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <MapPin className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <MapPin className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Location')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Location')}</p>
               {isEditing ? (
                 <input
                   type="text"
@@ -272,9 +272,9 @@ export default function ParentOnboardingSessionPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <FileText className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">{t('Session Type')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('Session Type')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{session.session_type}</p>
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function ParentOnboardingSessionPage() {
 
         {/* Notes */}
         <div className="mt-4">
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-1">{t('Notes')}</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Notes')}</p>
           {isEditing ? (
             <textarea
               value={editNotes}
@@ -422,13 +422,13 @@ export default function ParentOnboardingSessionPage() {
           </h3>
           {session.outcomes && (
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-1">{t('Outcomes')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Outcomes')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{session.outcomes}</p>
             </div>
           )}
           {session.resources_provided && session.resources_provided.length > 0 && (
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-1">{t('Resources Provided')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Resources Provided')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {session.resources_provided.map((r, i) => (
                   <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
@@ -441,7 +441,7 @@ export default function ParentOnboardingSessionPage() {
           )}
           {session.referrals_made && session.referrals_made.length > 0 && (
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-1">{t('Referrals Made')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Referrals Made')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {session.referrals_made.map((r, i) => (
                   <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
@@ -453,7 +453,7 @@ export default function ParentOnboardingSessionPage() {
           )}
           {session.follow_up_date && (
             <div>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-1">{t('Follow-up Date')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Follow-up Date')}</p>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream">{formatDate(session.follow_up_date)}</p>
             </div>
           )}

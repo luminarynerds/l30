@@ -62,7 +62,7 @@ function StatCard({ icon, label, value, subtext, trend }: {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
             {subtext && (
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{subtext}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{subtext}</p>
             )}
           </div>
         </div>
@@ -261,7 +261,7 @@ export default function AdminAudiobooksPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Activity data loads from the audiobook review queue.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Activity data loads from the audiobook review queue.</p>
         </CardContent>
       </Card>
       </div>

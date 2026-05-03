@@ -37,7 +37,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-lsc-dark/60 dark:text-lsc-cream/60 border-b border-lsc-border dark:border-earth-700">
+                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/60 border-b border-lsc-border dark:border-earth-700">
                   <th className="pb-2 pr-4">Persona</th>
                   <th className="pb-2 pr-4 text-right">Approved</th>
                   <th className="pb-2 pr-4 text-right">Review</th>
@@ -71,7 +71,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
           <Zap className="w-4 h-4" /> Fine-Tuning Readiness
         </h3>
         {Object.keys(readiness).length === 0 ? (
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No persona data yet. Process a batch to see readiness.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No persona data yet. Process a batch to see readiness.</p>
         ) : (
           <div className="space-y-4">
             {Object.entries(readiness).map(([domain, r]) => (
@@ -98,7 +98,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
             {sources.map(([source, count]) => (
               <div key={source} className="text-center p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                 <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{count}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">{source.replace(/_/g, ' ')}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">{source.replace(/_/g, ' ')}</p>
               </div>
             ))}
           </div>

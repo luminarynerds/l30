@@ -49,7 +49,7 @@ export function CatalogMatchesSection({
         >
           In Our Collection
         </h2>
-        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
           ({groupedBooks.length} book{groupedBooks.length !== 1 ? 's' : ''})
         </span>
       </div>
@@ -82,7 +82,7 @@ export function CatalogMatchesSection({
                 <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
                   {book.title}
                 </h4>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
                   {book.author}
                 </p>
                 <div className="flex flex-wrap gap-1.5 mt-2">

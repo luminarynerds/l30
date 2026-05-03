@@ -56,7 +56,7 @@ export function CheckoutScene() {
             </div>
           ))}
           {step < timeline.length - 1 && (
-            <span className="inline-block w-2 h-4 bg-green-400 animate-pulse" />
+            <span className="inline-block w-2 h-4 bg-green-400 motion-safe:animate-pulse" />
           )}
         </div>
       </div>

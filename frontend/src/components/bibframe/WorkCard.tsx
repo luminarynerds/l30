@@ -47,7 +47,7 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
                   'text-xs px-2 py-0.5 rounded-full font-medium',
                   work.item_count > 0
                     ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-lsc-cream text-lsc-dark/60 dark:bg-earth-700 dark:text-lsc-cream/70'
+                    : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
                 )}
                 title={`${work.item_count} physical/digital cop${work.item_count === 1 ? 'y' : 'ies'}`}
               >
@@ -57,7 +57,7 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           {work.genre_form && (
             <span className="inline-flex items-center gap-1">
               <Tag className="w-3 h-3" aria-hidden="true" />

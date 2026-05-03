@@ -210,7 +210,7 @@ export default function AchievementsPage() {
                           </div>
                           <button
                             onClick={() => handleShare(achievement)}
-                            className="p-2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
                             title="Share achievement"
                           >
                             <Share2 className="w-4 h-4" />
@@ -294,7 +294,7 @@ export default function AchievementsPage() {
                                 {earned && (
                                   <button
                                     onClick={(e) => { e.stopPropagation(); handleShare(achievement); }}
-                                    className="ml-auto p-1 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                                    className="ml-auto p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
                                     title="Share"
                                   >
                                     <Share2 className="w-3 h-3" />

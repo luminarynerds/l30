@@ -108,7 +108,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
               <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-yellow-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {book.average_rating
                 ? <>{book.average_rating.toFixed(1)} ({book.rating_count})</>
-                : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
+                : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
               }
             </span>
             <span className="flex items-center gap-1">
@@ -237,7 +237,7 @@ export default function IndieGenrePage(): React.ReactElement {
                     {formatGenreName(related)}
                   </Link>
                   {i < data.related_genres.length - 1 && (
-                    <span className="text-lsc-dark/40 dark:text-lsc-cream/70 mx-2">·</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70 mx-2">·</span>
                   )}
                 </span>
               ))}

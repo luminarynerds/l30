@@ -48,7 +48,7 @@ function ConfirmedStatus({ value }: { value: boolean | null }) {
   if (value === false) {
     return <XCircle aria-label="Denied" className="w-5 h-5 text-red-500" />;
   }
-  return <HelpCircle aria-label="Unconfirmed" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />;
+  return <HelpCircle aria-label="Unconfirmed" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40" />;
 }
 
 export default function FairSchedulingPreferencesPage(): React.ReactElement {

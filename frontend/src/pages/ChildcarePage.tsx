@@ -144,7 +144,7 @@ export default function ChildcarePage() {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('Childcare Sessions')}
         </h1>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           {t('Browse and register for upcoming childcare sessions during library programs.')}
         </p>
       </div>
@@ -153,7 +153,7 @@ export default function ChildcarePage() {
       {sessions.length === 0 ? (
         <div className="text-center py-12">
           <Baby className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No upcoming childcare sessions available')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No upcoming childcare sessions available')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -174,26 +174,26 @@ export default function ChildcarePage() {
                 </div>
 
                 {session.description && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                     {session.description}
                   </p>
                 )}
 
                 <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    <Calendar className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     {formatDate(session.date)}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    <Clock className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     {session.start_time} - {session.end_time}
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    <MapPin className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     {session.location}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    <Users className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     {session.registered_count}/{session.capacity} {t('registered')}
                     {!isFull && (
                       <span className="text-green-600 dark:text-green-400 font-medium">
@@ -203,7 +203,7 @@ export default function ChildcarePage() {
                   </div>
                   {(session.age_range_min !== undefined || session.age_range_max !== undefined) && (
                     <div className="flex items-center gap-2">
-                      <Baby className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                      <Baby className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                       {t('Ages')} {session.age_range_min ?? 0}-{session.age_range_max ?? '12+'}
                     </div>
                   )}
@@ -219,7 +219,7 @@ export default function ChildcarePage() {
                       {t('Register')}
                     </button>
                   ) : (
-                    <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/50">
+                    <p className="text-center text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                       {isFull ? t('Session Full') : t('Registration not available')}
                     </p>
                   )}
@@ -240,7 +240,7 @@ export default function ChildcarePage() {
                 {t('Register for Childcare')}
               </h2>
               <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded" aria-label={t('aria.authModals.close')}>
-                <X className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/60" />
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
               </button>
             </div>
 

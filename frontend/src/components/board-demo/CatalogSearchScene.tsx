@@ -34,7 +34,7 @@ export function CatalogSearchScene() {
           <Search className="w-5 h-5 text-sky-500" />
           <div className="flex-1 text-lg text-lsc-dark dark:text-lsc-cream">
             {query}
-            {typed < searchText.length && <span className="inline-block w-0.5 h-5 bg-sky-500 animate-pulse ml-0.5" />}
+            {typed < searchText.length && <span className="inline-block w-0.5 h-5 bg-sky-500 motion-safe:animate-pulse ml-0.5" />}
           </div>
         </div>
         <div className="flex gap-2 mt-3">

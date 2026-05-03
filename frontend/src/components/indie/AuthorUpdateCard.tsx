@@ -124,14 +124,14 @@ export default function AuthorUpdateCard({
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                   {update.author.pen_name}
                 </span>
-                <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   {formatRelativeTime(update.published_at || update.created_at)}
                 </span>
               </div>
             </Link>
           )}
           {!showAuthor && (
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               {formatRelativeTime(update.published_at || update.created_at)}
             </span>
           )}
@@ -188,7 +188,7 @@ export default function AuthorUpdateCard({
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block" title={update.linked_ebook.title}>
               {update.linked_ebook.title}
             </span>
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               View book
             </span>
           </div>
@@ -204,7 +204,7 @@ export default function AuthorUpdateCard({
               {update.linked_event.title}
             </span>
             {update.linked_event.start_time && (
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                 {new Date(update.linked_event.start_time).toLocaleDateString(undefined, {
                   weekday: 'short',
                   month: 'short',
@@ -250,7 +250,7 @@ export default function AuthorUpdateCard({
             'flex items-center gap-1.5 text-sm transition-colors',
             reacted
               ? 'text-red-500'
-              : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-500'
           )}
           aria-label={reacted ? 'Remove reaction' : 'React with heart'}
         >

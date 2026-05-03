@@ -226,7 +226,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                       {/* Status Badge */}
                       <div className="mt-1">
                         {alert.status === 'active' && (
-                          <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+                          <div className="w-3 h-3 rounded-full bg-red-500 motion-safe:animate-pulse" />
                         )}
                         {alert.status === 'acknowledged' && (
                           <div className="w-3 h-3 rounded-full bg-amber-500" />

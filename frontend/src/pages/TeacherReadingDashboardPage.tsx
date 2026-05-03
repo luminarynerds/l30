@@ -313,7 +313,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                       <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
                         {badge.badge_name}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {badge.threshold_value} {badge.threshold_type}
                       </p>
                     </div>
@@ -396,7 +396,7 @@ function MetricCard({
         <div className="text-education-primary">{icon}</div>
       </div>
       <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">{value}</div>
-      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{trend}</p>
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{trend}</p>
     </div>
   )
 }
@@ -435,7 +435,7 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span>
           {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
         </span>

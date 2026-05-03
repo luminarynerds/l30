@@ -52,7 +52,7 @@ export function AuthorsTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 border border-lsc-border dark:border-earth-700">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
             <input
               type="text"
               placeholder={t('placeholder.releasesManagement.searchAuthors')}
@@ -78,7 +78,7 @@ export function AuthorsTab({
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {authors.length === 0 ? (
           <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-xl p-12 text-center border border-lsc-border dark:border-earth-700">
-            <User className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-3" />
+            <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No authors found</p>
           </div>
         ) : (
@@ -91,19 +91,19 @@ export function AuthorsTab({
                 {author.image_url ? (
                   <img
                     src={author.image_url}
-                    alt=""
+                    alt={author.name}
                     className="w-16 h-16 rounded-full object-cover"
                   />
                 ) : (
                   <div className="w-16 h-16 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                    <User className="w-8 h-8 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                    <User className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={author.name}>
                     {author.name}
                   </h3>
-                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
                       <Users className="w-3 h-3" />
                       {author.follower_count} followers

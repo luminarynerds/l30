@@ -175,19 +175,19 @@ export default function StaffPrintManagementPage() {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total Printers</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Total Printers</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{printers.length}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Online</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Online</p>
               <p className="text-2xl font-bold text-green-700 dark:text-green-400">{onlinePrinters}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Queue</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Queue</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{queue.length}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Active Alerts</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Active Alerts</p>
               <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                 {alerts.length}
               </p>
@@ -210,7 +210,7 @@ export default function StaffPrintManagementPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{alert.printer_name}</p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{alert.message}</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{alert.printer_location}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">{alert.printer_location}</p>
                     </div>
                     <button
                       onClick={() => handleResolveAlert(alert.id)}
@@ -277,7 +277,7 @@ export default function StaffPrintManagementPage() {
                           <div className="flex justify-between items-start mb-4">
                             <div>
                               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{printer.name}</h3>
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{printer.location}</p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{printer.location}</p>
                             </div>
                             <span
                               className={`px-2 py-0.5 rounded text-xs font-medium ${
@@ -361,7 +361,7 @@ export default function StaffPrintManagementPage() {
                                   {job.status}
                                 </span>
                               </td>
-                              <td className="px-4 py-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+                              <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {new Date(job.submitted_at).toLocaleTimeString('en-US', {
                                   hour: 'numeric',
@@ -384,7 +384,7 @@ export default function StaffPrintManagementPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Printer</h3>
-                <button onClick={() => setShowAddPrinter(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <button onClick={() => setShowAddPrinter(false)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>

@@ -41,7 +41,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
   if (isLoading) {
     return (
       <div className="h-80 flex items-center justify-center">
-        <div className="animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="motion-safe:animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
           Loading chart data...
         </div>
       </div>

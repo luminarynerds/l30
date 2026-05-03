@@ -71,7 +71,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
             {isLoading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center">
-                  <div className="animate-pulse">Loading overdue items...</div>
+                  <div className="motion-safe:animate-pulse">Loading overdue items...</div>
                 </td>
               </tr>
             ) : overdue && overdue.items.length > 0 ? (

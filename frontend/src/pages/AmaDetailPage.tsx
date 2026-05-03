@@ -283,7 +283,7 @@ function QuestionCard({
               question.patron_has_upvoted
                 ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
                 : canInteract && user
-                  ? 'hover:bg-lsc-orange/10 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-orange'
+                  ? 'hover:bg-lsc-orange/10 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange'
                   : 'text-lsc-dark/20 dark:text-lsc-cream/20 cursor-default',
               isUpvoting && 'opacity-50',
             )}
@@ -299,7 +299,7 @@ function QuestionCard({
               'text-sm font-semibold tabular-nums',
               question.patron_has_upvoted
                 ? 'text-lsc-orange'
-                : 'text-lsc-dark/50 dark:text-lsc-cream/50',
+                : 'text-lsc-dark/70 dark:text-lsc-cream/50',
             )}
           >
             {question.upvote_count}
@@ -313,7 +313,7 @@ function QuestionCard({
           </p>
 
           <div className="flex items-center gap-2 mt-2">
-            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
               {question.patron_display_name || 'Anonymous'}
             </span>
             <span className="text-xs text-lsc-dark/30 dark:text-lsc-cream/60">
@@ -421,7 +421,7 @@ function QuestionForm({
           'bg-lsc-cream/30 dark:bg-earth-900/40',
           'border-lsc-border dark:border-earth-700/50',
           'text-lsc-dark dark:text-lsc-cream',
-          'placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40',
+          'placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40',
           'focus:outline-none focus:ring-2 focus:ring-lsc-orange/40 focus:border-lsc-orange/40',
           'transition-colors',
         )}
@@ -432,7 +432,7 @@ function QuestionForm({
             'text-xs tabular-nums',
             charCount > maxLength * 0.9
               ? 'text-red-500'
-              : 'text-lsc-dark/40 dark:text-lsc-cream/60',
+              : 'text-lsc-dark/70 dark:text-lsc-cream/60',
           )}
         >
           {charCount} / {maxLength}
@@ -647,7 +647,7 @@ export default function AmaDetailPage(): React.ReactElement {
         <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           AMA Session Not Found
         </h1>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 max-w-md">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 max-w-md">
           {(error as Error)?.message || 'This session may have been removed or is not yet available.'}
         </p>
         <Link
@@ -733,7 +733,7 @@ export default function AmaDetailPage(): React.ReactElement {
               {authorName}
             </p>
             {authorBio && (
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1" title={authorBio}>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 line-clamp-1" title={authorBio}>
                 {authorBio}
               </p>
             )}
@@ -748,7 +748,7 @@ export default function AmaDetailPage(): React.ReactElement {
         )}
 
         {/* Time & stats */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
           <span className="flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" />
             {formatDate(session.scheduled_start)}
@@ -794,8 +794,8 @@ export default function AmaDetailPage(): React.ReactElement {
       {/* Archived notice */}
       {session.status === 'archived' && (
         <div className="flex items-center gap-3 rounded-xl bg-lsc-cream/50 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 px-5 py-4">
-          <Archive className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 flex-shrink-0" />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <Archive className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60 flex-shrink-0" />
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             This AMA has ended. Browse the questions and answers below.
           </p>
         </div>
@@ -819,7 +819,7 @@ export default function AmaDetailPage(): React.ReactElement {
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions
             {sortedQuestions.length > 0 && (
-              <span className="ml-2 text-sm font-normal text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="ml-2 text-sm font-normal text-lsc-dark/70 dark:text-lsc-cream/50">
                 ({sortedQuestions.length})
               </span>
             )}
@@ -835,7 +835,7 @@ export default function AmaDetailPage(): React.ReactElement {
         {sortedQuestions.length === 0 ? (
           <div className="text-center py-12 rounded-xl border border-dashed border-lsc-border dark:border-earth-700/50">
             <MessageCircle className="w-10 h-10 mx-auto mb-3 text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
               {session.status === 'upcoming'
                 ? 'Questions will appear once the session goes live.'
                 : session.status === 'archived'

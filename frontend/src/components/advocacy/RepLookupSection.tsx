@@ -83,7 +83,7 @@ export default function RepLookupSection({
         <form onSubmit={handleLookup} className="flex gap-3 flex-col sm:flex-row">
           <div className="flex-1 relative">
             <MapPin
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60"
               aria-hidden="true"
             />
             <input
@@ -103,7 +103,7 @@ export default function RepLookupSection({
           >
             {isLookingUp ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                 Looking up...
               </>
             ) : (
@@ -117,7 +117,7 @@ export default function RepLookupSection({
       </div>
 
       {!repResults && !isLookingUp && (
-        <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center py-10 text-lsc-dark/70 dark:text-lsc-cream/60">
           <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
           <p>{t('advocacy.enterYourAddressAboveTo')}</p>
         </div>
@@ -158,7 +158,7 @@ export default function RepLookupSection({
       )}
 
       {hasNoResults && (
-        <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center py-10 text-lsc-dark/70 dark:text-lsc-cream/60">
           <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
           <p>{t('advocacy.weCouldnTFindRepresentatives')}</p>
           <p className="text-sm mt-1">{t('advocacy.pleaseTryAMoreComplete')}</p>

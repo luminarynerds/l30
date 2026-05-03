@@ -341,7 +341,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               ${stats.totalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">{stats.total} invoices</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{stats.total} invoices</p>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
@@ -352,7 +352,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               ${stats.paidAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">{stats.paid} paid invoices</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{stats.paid} paid invoices</p>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
@@ -363,7 +363,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               ${stats.outstandingAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {stats.invoiced + stats.overdue} pending
             </p>
           </div>
@@ -374,7 +374,7 @@ export default function TreasurerDashboardPage() {
               <AlertCircle className="w-5 h-5 text-red-600" />
             </div>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.overdue}</p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">Requires action</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Requires action</p>
           </div>
         </div>
 
@@ -383,7 +383,7 @@ export default function TreasurerDashboardPage() {
           <div className="flex flex-col gap-4">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder={t('placeholder.treasurerDashboard.searchInvoicesMembers')}

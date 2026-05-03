@@ -225,11 +225,11 @@ export default function AskLibrarianPage() {
                     <div className="bg-lsc-border dark:bg-earth-700 px-4 py-2 rounded-lg rounded-bl-none">
                       <div className="flex items-center gap-2">
                         <div className="flex gap-1.5">
-                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce"></div>
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.2s" }}></div>
                         </div>
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
                       </div>
                     </div>
                   </div>

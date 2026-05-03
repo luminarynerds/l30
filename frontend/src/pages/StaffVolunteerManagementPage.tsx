@@ -66,7 +66,7 @@ function StatCard({
         </div>
         <div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
         </div>
       </div>
     </div>
@@ -139,7 +139,7 @@ function ApplicationsTab() {
 
   if (applications.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
         <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-40" />
         <p className="font-medium">No pending applications</p>
         <p className="text-sm mt-1">New applications will appear here when submitted.</p>
@@ -293,7 +293,7 @@ function RosterTab() {
 
   if (volunteers.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
         <Users className="w-10 h-10 mx-auto mb-3 opacity-40" />
         <p className="font-medium">No volunteers yet</p>
         <p className="text-sm mt-1">Approved volunteers will appear here.</p>
@@ -321,7 +321,7 @@ function RosterTab() {
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {v.first_name} {v.last_name}
                   </p>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{v.email}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{v.email}</p>
                 </div>
               </td>
               <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
@@ -393,7 +393,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
               className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors ${
                 activeTab === key
                   ? 'text-lsc-orange border-b-2 border-lsc-orange'
-                  : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
               <TabIcon className="w-4 h-4" />

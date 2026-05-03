@@ -187,7 +187,7 @@ export function SelectionListPanel() {
 
       {/* ─── Table ───────────────────────────────────────────── */}
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
           <ListChecks className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">{t('selectorDashboard.selectionListIsEmpty')}</p>
           <p className="text-sm mt-1">{t('selectorDashboard.addItemsFromPatronRequests')}</p>
@@ -235,7 +235,7 @@ export function SelectionListPanel() {
                     <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.author ?? '—'}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{item.isbn ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60 text-xs">{item.source ?? '—'}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60 text-xs">{item.source ?? '—'}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         item.priority === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
@@ -250,7 +250,7 @@ export function SelectionListPanel() {
                         <span className="text-lsc-dark/30 dark:text-lsc-cream/60">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{formatDate(item.requested_at)}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60">{formatDate(item.requested_at)}</td>
                   </tr>
                 )
               })}

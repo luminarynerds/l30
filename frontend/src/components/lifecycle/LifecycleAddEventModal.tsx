@@ -39,7 +39,7 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Adding event for: <span className="font-medium">{timeline.item_title}</span>
             </p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               Copy ID: {timeline.item_copy_id} | Barcode: {timeline.item_copy_barcode || "N/A"}
             </p>
           </div>

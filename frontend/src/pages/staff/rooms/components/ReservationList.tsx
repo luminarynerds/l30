@@ -63,7 +63,7 @@ export function ReservationList({
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
                     {res.room_name || `Room #${res.room_id}`} - {res.patron_name || res.contact_name || "Unknown"}
                   </p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {formatDateTime(res.start_time, locale)}
                     {res.purpose && ` - ${res.purpose}`}
                   </p>
@@ -173,7 +173,7 @@ export function ReservationList({
                       <div>
                         {reservation.patron_name || reservation.contact_name || "Unknown"}
                         {reservation.attendee_count && (
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-1">
                             ({reservation.attendee_count} attendees)
                           </span>
                         )}
@@ -182,7 +182,7 @@ export function ReservationList({
                     <td className="py-3 px-4 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                       {formatDateTime(reservation.start_time, locale)}
                     </td>
-                    <td className="py-3 px-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 max-w-[12.5rem] truncate" title={reservation.purpose || "-"}>
+                    <td className="py-3 px-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 max-w-[12.5rem] truncate" title={reservation.purpose || "-"}>
                       {reservation.purpose || "-"}
                     </td>
                     <td className="py-3 px-4">
@@ -205,7 +205,7 @@ export function ReservationList({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Showing {reservations.length} reservation{reservations.length !== 1 ? "s" : ""}
           </div>
         </div>

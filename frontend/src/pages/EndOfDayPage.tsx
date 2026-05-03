@@ -513,12 +513,12 @@ export default function EndOfDayPage(): React.ReactElement {
               <p className="text-5xl font-bold text-lsc-dark dark:text-lsc-cream tabular-nums">
                 {currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{branchLocation}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{branchLocation}</p>
             </div>
 
             {/* Task preview */}
             <div className="mb-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/50 mb-3">
                 Tasks that will run
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -527,7 +527,7 @@ export default function EndOfDayPage(): React.ReactElement {
                     key={type}
                     className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
-                    <span className="text-lsc-dark/40 dark:text-lsc-cream/40">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/40">
                       <TaskIcon taskType={type} />
                     </span>
                     {label}

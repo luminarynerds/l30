@@ -16,10 +16,10 @@ function StatCard({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
           {sublabel && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>
           )}
         </div>
         <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
@@ -43,7 +43,7 @@ export function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; i
 
   if (!stats) {
     return (
-      <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+      <div className="text-center py-10 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
         <BarChart2 className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
         Unable to load analytics.
       </div>
@@ -91,7 +91,7 @@ export function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; i
               {helpRate.toFixed(0)}%
             </span>
           </div>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             {stats.total_feedback} total ratings across all conversations
           </p>
         </div>

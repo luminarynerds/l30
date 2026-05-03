@@ -33,7 +33,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Library Services</h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Free with your library card</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Free with your library card</p>
           </div>
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -51,7 +51,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                   {label}
                 </span>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{description}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{description}</p>
               </div>
             </Link>
           ))}
@@ -67,7 +67,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             </div>
             <div>
               <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Local & Regional Resources</h2>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Organizations and programs in your area</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Organizations and programs in your area</p>
             </div>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -90,7 +90,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                         <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
                       </a>
                       {link.description && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{link.description}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{link.description}</p>
                       )}
                     </li>
                   ))}
@@ -109,7 +109,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Federal Resources</h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">National programs available to all businesses</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">National programs available to all businesses</p>
           </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
@@ -125,7 +125,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 {resource.name}
                 <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
               </span>
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{resource.description}</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{resource.description}</span>
             </a>
           ))}
         </div>

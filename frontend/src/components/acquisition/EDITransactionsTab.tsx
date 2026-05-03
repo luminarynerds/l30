@@ -263,7 +263,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
 
       {/* Filters Row */}
       <div className="flex flex-wrap items-center gap-3">
-        <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+        <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
 
         <select
           value={messageType}
@@ -334,7 +334,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
             No EDI transactions found
           </p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
             Transactions will appear here once EDI orders are sent or inbound messages are processed.
           </p>
         </div>
@@ -440,7 +440,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 Showing {(page - 1) * PER_PAGE + 1}-{Math.min(page * PER_PAGE, total)} of {total}{" "}
                 transactions
               </p>
@@ -507,7 +507,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   {/* Transaction Fields */}
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Status</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Status</p>
                       <span
                         className={`inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded capitalize ${getStatusBadgeClasses(detailTransaction.status)}`}
                       >
@@ -515,7 +515,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </span>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Direction</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Direction</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream capitalize mt-1 flex items-center gap-1">
                         {detailTransaction.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-600" />
@@ -526,74 +526,74 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Message Type</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Message Type</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream uppercase mt-1">
                         {detailTransaction.message_type}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Vendor</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Vendor</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
                         {detailTransaction.vendor_name || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">PO Number</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">PO Number</p>
                       <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
                         {detailTransaction.po_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Interchange Control #</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Interchange Control #</p>
                       <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
                         {detailTransaction.interchange_control_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Message Reference #</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Message Reference #</p>
                       <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
                         {detailTransaction.message_reference_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Filename</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Filename</p>
                       <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1 truncate" title={detailTransaction.filename || "-"}>
                         {detailTransaction.filename || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Created</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Created</p>
                       <p className="text-lsc-dark dark:text-lsc-cream mt-1">
                         {formatDate(detailTransaction.created_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Sent</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Sent</p>
                       <p className="text-lsc-dark dark:text-lsc-cream mt-1">
                         {formatDate(detailTransaction.sent_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Received</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Received</p>
                       <p className="text-lsc-dark dark:text-lsc-cream mt-1">
                         {formatDate(detailTransaction.received_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Processed</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Processed</p>
                       <p className="text-lsc-dark dark:text-lsc-cream mt-1">
                         {formatDate(detailTransaction.processed_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Retry Count</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Retry Count</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
                         {detailTransaction.retry_count}
                       </p>
                     </div>
                     {detailTransaction.next_retry_at && (
                       <div>
-                        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Next Retry</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Next Retry</p>
                         <p className="text-lsc-dark dark:text-lsc-cream mt-1">
                           {formatDate(detailTransaction.next_retry_at)}
                         </p>

@@ -116,7 +116,7 @@ const StatCard: React.FC<StatCardProps> = ({
         <div className="flex-1">
           <p className="text-sm font-medium opacity-75">{title}</p>
           {loading ? (
-            <div className="mt-2 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse w-24" />
+            <div className="mt-2 h-8 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse w-24" />
           ) : (
             <div className="mt-2 flex items-baseline gap-2">
               <p className="text-3xl font-bold">{value}</p>
@@ -228,7 +228,7 @@ const DataTable: React.FC<TableProps> = ({
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />
+            <div key={i} className="h-12 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse" />
           ))}
         </div>
       ) : rows.length === 0 ? (

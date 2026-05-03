@@ -29,7 +29,7 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
           className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         />
         {loading ? (
-          <div className="animate-pulse space-y-2">
+          <div className="motion-safe:animate-pulse space-y-2">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-10 bg-earth-100 dark:bg-earth-800 rounded" />
             ))}

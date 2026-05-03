@@ -72,7 +72,7 @@ export function OrdersPanel() {
       <div className="flex justify-end">
         <button
           onClick={() => setShowCompleted(prev => !prev)}
-          className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+          className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
         >
           {showCompleted ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           {showCompleted ? 'Hide completed' : 'Show completed'}
@@ -80,7 +80,7 @@ export function OrdersPanel() {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
           <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No purchase orders</p>
           <p className="text-sm mt-1">{t('selectorDashboard.convertSelectionListItemsTo')}</p>
@@ -101,12 +101,12 @@ export function OrdersPanel() {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{po.po_number}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{po.vendor_name ?? 'No vendor'}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{po.vendor_name ?? 'No vendor'}</p>
                       </div>
                       <StatusBadge status={po.status} size="sm" />
                     </div>
                     <div className="flex items-center justify-between text-sm mb-3">
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{po.total_items} items</span>
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/60">{po.total_items} items</span>
                       <span className="font-medium text-lsc-dark dark:text-lsc-cream">{formatCurrency(po.total_amount)}</span>
                     </div>
                     <div className="flex gap-2">

@@ -74,12 +74,12 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <UserCheck className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+          <UserCheck className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.author_pen_name}>
               {item.author_pen_name}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
               {EVIDENCE_TYPE_LABELS[item.evidence_type]}
             </p>
           </div>
@@ -88,10 +88,10 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
           <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', badge.color)}>
             {badge.label}
           </span>
-          <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
             {new Date(item.created_at).toLocaleDateString()}
           </span>
-          {expanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />}
+          {expanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />}
         </div>
       </button>
 
@@ -201,14 +201,14 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
         </h1>
       </div>
 
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
         {t('verification.staffQueueDesc', 'Review author identity evidence submissions. Expand a row to view details and take action.')}
       </p>
 
       {/* Loading */}
       {queueQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" />
         </div>
       )}
 
@@ -216,7 +216,7 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
       {!queueQuery.isLoading && queue.length === 0 && (
         <div className="text-center py-16">
           <FileText className="w-10 h-10 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20 mb-3" />
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
             {t('verification.queueEmpty', 'No pending verification evidence to review.')}
           </p>
         </div>

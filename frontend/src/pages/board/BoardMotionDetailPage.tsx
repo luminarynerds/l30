@@ -355,7 +355,7 @@ export default function BoardMotionDetailPage() {
           {/* Plain Language Summary */}
           {motion.plain_language_summary && (
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
-              <h2 className="text-sm font-medium uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">What This Means</h2>
+              <h2 className="text-sm font-medium uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">What This Means</h2>
               <p className="text-base text-lsc-dark/90 dark:text-lsc-cream/90">
                 {motion.plain_language_summary}
               </p>
@@ -484,7 +484,7 @@ export default function BoardMotionDetailPage() {
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {motion.moved_by_name || `Member #${motion.moved_by_id}`}
                   </div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Moved the motion</div>
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Moved the motion</div>
                 </div>
               </div>
               {motion.seconded_by_id && (
@@ -496,7 +496,7 @@ export default function BoardMotionDetailPage() {
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {motion.seconded_by_name || `Member #${motion.seconded_by_id}`}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Seconded the motion</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Seconded the motion</div>
                   </div>
                 </div>
               )}
@@ -535,7 +535,7 @@ export default function BoardMotionDetailPage() {
                   <div className="flex-1 pb-4">
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{step.label}</div>
                     {step.timestamp && (
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {formatDateTime(step.timestamp)}
                       </div>
                     )}

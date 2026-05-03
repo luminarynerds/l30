@@ -92,13 +92,13 @@ export function RoutesTabFull({
                   </div>
                 </div>
                 {route.estimated_duration_minutes && (
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Clock className="w-4 h-4" />
                     <span>~{route.estimated_duration_minutes} min</span>
                   </div>
                 )}
                 {route.planned_start_time && (
-                  <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Clock className="w-4 h-4" />
                     <span>
                       {route.planned_start_time}

@@ -400,7 +400,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
               <input
                 type="text"
                 placeholder={t('placeholder.catalog.searchByTitleAuthor')}
@@ -646,7 +646,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                       {/* Publication Year */}
                       {item.publication_year && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Published {item.publication_year}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Published {item.publication_year}</p>
                       )}
 
                       {/* Divider */}
@@ -662,7 +662,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                             (() => {
                               const nextDate = parseAvailabilityDate(itemAvailability.next_available_date)
                               return nextDate ? (
-                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                                   Next: {nextDate}
                                 </p>
                               ) : null
@@ -723,13 +723,13 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-2">
               We didn't find a match, but here are some tips:
             </p>
-            <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-left max-w-sm mb-6 space-y-1">
+            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-left max-w-sm mb-6 space-y-1">
               <li>- Try fewer or different words (e.g., "garden" instead of "beginner's guide to gardening")</li>
               <li>- Check your spelling</li>
               <li>- Search by author's last name only</li>
               <li>- Clear the filters and try a broader search</li>
             </ul>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center max-w-sm mb-4">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 text-center max-w-sm mb-4">
               Can't find it? Ask a librarian - we love helping track down books! Visit any service desk or call us.
             </p>
             {hasActiveFilters && (
