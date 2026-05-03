@@ -29,6 +29,7 @@ import {
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import { useTranslation } from '@/i18n';
+import { useAuth } from '@/contexts/AuthContext';
 import { learningApi, type CourseProgress, type CourseListItem } from '../api';
 import {
   getDueDate,
@@ -46,6 +47,7 @@ export function CoursesTab(): React.ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -65,18 +67,72 @@ export function CoursesTab(): React.ReactElement {
     retry: 1,
   });
 
+  const {
+    data: certCountData,
+    isLoading: certCountLoading,
+    isError: certCountError,
+  } = useQuery({
+    queryKey: ['my-cert-count'],
+    queryFn: learningApi.getMyCertCount,
+    enabled: isAuthenticated,
+    retry: 1,
+  });
+
+  const {
+    data: skillsSummaryData,
+    isLoading: skillsSummaryLoading,
+    isError: skillsSummaryError,
+  } = useQuery({
+    queryKey: ['my-skills-summary'],
+    queryFn: learningApi.getMySkillsSummary,
+    enabled: isAuthenticated,
+    retry: 1,
+  });
+
+  /**
+   * Real progress metrics that replaced the fake-XP footer.
+   *
+   * - hoursLabel: derived from existing `courses` (no extra fetch). Sums each
+   *   enrollment's proportional minutes — `course.estimated_minutes *
+   *   (completed_lessons / total_lessons)` — across all enrollments. Shows
+   *   minutes if total < 60, else hours rounded to one decimal.
+   * - certCount / skillsCovered: from the new queries above. While loading we
+   *   render an em dash to keep the tile width stable for ND users; we never
+   *   show 0 mid-load since that would be misleading.
+   */
   const stats = useMemo(() => {
-    if (!courses.length) {
-      return { total_xp: 0, courses_completed: 0, lessons_completed: 0 };
+    let totalMinutes = 0;
+    for (const c of courses) {
+      const total = c.total_lessons || 0;
+      const completed = c.completed_lessons || 0;
+      const minutes = c.course?.estimated_minutes || 0;
+      if (total > 0 && minutes > 0 && completed > 0) {
+        totalMinutes += minutes * (completed / total);
+      }
     }
-    const coursesCompleted = courses.filter((c) => c.enrollment.completed_at).length;
-    const lessonsCompleted = courses.reduce((acc, c) => acc + (c.completed_lessons || 0), 0);
-    return {
-      total_xp: coursesCompleted * 100, // Simplified: 100 XP per completed course
-      courses_completed: coursesCompleted,
-      lessons_completed: lessonsCompleted,
-    };
+    let hoursLabel: string;
+    if (totalMinutes <= 0) {
+      hoursLabel = '0 hours';
+    } else if (totalMinutes < 60) {
+      const mins = Math.round(totalMinutes);
+      hoursLabel = `${mins} minute${mins === 1 ? '' : 's'}`;
+    } else {
+      const hours = Math.round((totalMinutes / 60) * 10) / 10;
+      hoursLabel = `${hours} hour${hours === 1 ? '' : 's'}`;
+    }
+    return { hoursLabel };
   }, [courses]);
+
+  const certCountDisplay = certCountError
+    ? '—'
+    : certCountLoading || !certCountData
+      ? '—'
+      : String(certCountData.count);
+  const skillsCoveredDisplay = skillsSummaryError
+    ? '—'
+    : skillsSummaryLoading || !skillsSummaryData
+      ? '—'
+      : String(skillsSummaryData.skills_covered);
 
   const enrollMutation = useMutation({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -642,21 +698,46 @@ export function CoursesTab(): React.ReactElement {
             ))}
           </div>
         )}
-        {!isLoading && stats && (
+        {!isLoading && (
           <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-3 gap-4 text-center">
-            <div>
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total_xp}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total XP</p>
-            </div>
-            <div>
+            <div
+              className="motion-safe:transition-opacity"
+              aria-label={`Hours of training completed: ${stats.hoursLabel}`}
+            >
               <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                {stats.courses_completed}
+                {stats.hoursLabel}
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Courses Completed</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Hours of training completed
+              </p>
             </div>
-            <div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lessons Completed</p>
+            <div
+              className="motion-safe:transition-opacity"
+              aria-label={
+                certCountError
+                  ? 'Certifications data unavailable'
+                  : `Certifications earned: ${certCountDisplay}`
+              }
+            >
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                {certCountDisplay}
+              </p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Certifications earned
+              </p>
+            </div>
+            <div
+              className="motion-safe:transition-opacity"
+              aria-label={
+                skillsSummaryError
+                  ? 'Skills data unavailable'
+                  : `Skills covered: ${skillsCoveredDisplay}`
+              }
+            >
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                {skillsCoveredDisplay}
+              </p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Skills covered</p>
             </div>
           </div>
         )}

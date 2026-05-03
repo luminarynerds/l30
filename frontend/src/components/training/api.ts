@@ -174,6 +174,23 @@ export interface UserStats {
   level: number;
 }
 
+export interface CertificateSummary {
+  id: number;
+  user_id: number;
+  course_id: number;
+  certificate_number: string;
+  issued_at: string;
+  course_title: string;
+}
+
+export interface MyCertCountResponse {
+  count: number;
+}
+
+export interface MySkillsSummaryResponse {
+  skills_covered: number;
+}
+
 export interface CourseListItem {
   id: number;
   title: string;
@@ -187,6 +204,24 @@ export interface CourseListItem {
   lesson_count: number;
   /** Days a learner has to complete after enrollment; null = no deadline. */
   duration_days: number | null;
+}
+
+/**
+ * Aggregated training progress for one of the caller's direct reports.
+ * Mirrors the backend `TeamMemberProgress` Pydantic model.
+ */
+export interface TeamMemberProgress {
+  user_id: number;
+  /** Display name; full name if set, email fallback. */
+  name: string;
+  email: string;
+  courses_total: number;
+  courses_completed: number;
+  overdue_count: number;
+  /** Open enrollments due within 7 days. */
+  due_soon_count: number;
+  /** Percentage 0–100. */
+  completion_rate: number;
 }
 
 export const learningApi = {
@@ -225,4 +260,62 @@ export const learningApi = {
   async enrollInCourse(courseId: number): Promise<{ message: string; enrollment_id: number }> {
     return fetchLearningApi(`/courses/${courseId}/enroll`, { method: 'POST' });
   },
+
+  async getMyCertCount(): Promise<MyCertCountResponse> {
+    // Reuses the existing GET /learning/certificates list endpoint and counts
+    // client-side; avoids an extra backend route for a single integer.
+    const certs = await fetchLearningApi<CertificateSummary[]>('/certificates');
+    return { count: Array.isArray(certs) ? certs.length : 0 };
+  },
+
+  async getMySkillsSummary(): Promise<MySkillsSummaryResponse> {
+    // Hits the training-skills router (different prefix than learning).
+    const token = getAccessToken();
+    const response = await fetch(`${API_BASE}/skills/me/summary`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || `API Error: ${response.status}`);
+    }
+    return response.json();
+  },
+
+  /**
+   * Wave 2: aggregated training progress for the caller's direct reports.
+   *
+   * The endpoint returns 403 for patrons. We swallow that here and return [] so
+   * the caller can decide "is this user a manager?" with a single check
+   * (`array.length > 0`). All other errors propagate.
+   */
+  async getTeamProgress(): Promise<TeamMemberProgress[]> {
+    const token = getAccessToken();
+    const response = await fetch(`${LEARNING_API_BASE}/team/progress`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (response.status === 403) {
+      // Caller isn't staff — treat as "no team" so the Team tab stays hidden.
+      return [];
+    }
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || `API Error: ${response.status}`);
+    }
+    return response.json();
+  },
+};
+
+/**
+ * Alias for the new training-management surface introduced in Wave 2+.
+ * Kept as a separate export so future waves (assign workflow, etc.) can
+ * grow `trainingApi` without bloating the broader `learningApi` shape.
+ */
+export const trainingApi = {
+  getTeamProgress: () => learningApi.getTeamProgress(),
 };

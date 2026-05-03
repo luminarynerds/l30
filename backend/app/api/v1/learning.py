@@ -26,7 +26,7 @@ from ...schemas.learning import (
     LessonCreate, LessonUpdate, LessonResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
     UserPreferencesResponse, UserPreferencesUpdate,
-    CourseProgressResponse, StatusResponse
+    CourseProgressResponse, StatusResponse, TeamMemberProgress
 )
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
@@ -1180,3 +1180,30 @@ async def get_external_resources__resource_id__rate(
         raise HTTPException(status_code=404, detail="No rating found for this resource")
 
     return enrollment
+
+
+# ============ TEAM (manager view) ============
+
+
+@router.get("/team/progress", response_model=List[TeamMemberProgress])
+async def get_team_progress_endpoint(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Aggregated training progress for the caller's direct reports.
+
+    Direct reports come from `StaffOnboarding.manager_id == current_user.id`
+    (we deliberately reuse this link rather than adding `users.manager_id`).
+
+    Authorization:
+      - Patrons: 403 (enforced by `require_staff`).
+      - Staff/Admin: only their own reports — `manager_id` is **never** taken
+        from a query param. If the caller has no reports, returns `[]` and
+        the frontend hides the Team tab.
+
+    Read-only: no audit write needed (auth events are covered upstream).
+    """
+    from ...services.learning_team_service import get_team_progress
+
+    return await get_team_progress(db, current_user.id)
