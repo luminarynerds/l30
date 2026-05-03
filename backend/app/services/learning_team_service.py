@@ -23,6 +23,31 @@ from ..models.user import User
 from ..schemas.learning import TeamMemberProgress
 
 
+async def is_report_of(
+    db: AsyncSession, *, manager_id: int, target_user_id: int
+) -> bool:
+    """Return True iff `target_user_id` is a direct report of `manager_id`.
+
+    "Direct report" reuses the same StaffOnboarding.manager_id link as
+    `get_team_progress` — this is the canonical authorization check for any
+    manager-acts-on-report endpoint (e.g. POST /learning/enrollments/assign).
+    Read-only; safe to call mid-transaction without flush/commit concerns.
+    """
+    if manager_id == target_user_id:
+        # A manager cannot self-assign via the manager workflow — they have
+        # the regular self-enroll route for that.
+        return False
+
+    stmt = (
+        select(StaffOnboarding.id)
+        .where(StaffOnboarding.user_id == target_user_id)
+        .where(StaffOnboarding.manager_id == manager_id)
+        .limit(1)
+    )
+    result = await db.execute(stmt)
+    return result.scalar_one_or_none() is not None
+
+
 async def get_team_progress(
     db: AsyncSession, manager_id: int
 ) -> List[TeamMemberProgress]:

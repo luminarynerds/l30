@@ -18,6 +18,7 @@ from ...core.shortcuts import get_or_404
 from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment, UserPreferences
 from ...models.user import User, UserRole
 from ...schemas.learning import (
+    AssignCourseRequest,
     CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
@@ -1207,3 +1208,138 @@ async def get_team_progress_endpoint(
     from ...services.learning_team_service import get_team_progress
 
     return await get_team_progress(db, current_user.id)
+
+
+@router.post(
+    "/enrollments/assign",
+    response_model=EnrollmentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def assign_course_to_report(
+    payload: AssignCourseRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Manager assigns a course to one of their direct reports (Wave 4).
+
+    Authorization rules:
+      - `require_staff` rejects patrons up front (403).
+      - The target `user_id` MUST be a direct report of the caller per
+        `learning_team_service.is_report_of` (same StaffOnboarding.manager_id
+        link as the team-progress endpoint). Manager assigning to a
+        non-report → 403. A manager cannot assign to themselves via this
+        route (use the regular self-enroll endpoint instead).
+
+    Idempotency:
+      - If the target already has an enrollment for this course, we update
+        its `is_required`, `due_at`, and `assigned_by_id` rather than
+        inserting a duplicate. This means re-assigning to "bump" a
+        recommendation up to required is a single POST.
+
+    Due date fallback:
+      - If `due_at` is supplied, use it verbatim.
+      - Otherwise fall back to `now + course.duration_days`.
+      - If the course has no `duration_days`, the deadline stays NULL
+        (no deadline) — same behaviour as the self-enroll endpoint.
+
+    Audit:
+      - Writes a `training_assigned` event to `ops_audit` so we can answer
+        "who assigned what to whom" later. Best-effort: failures here do
+        not break the assign.
+
+    Transaction:
+      - `flush()` only — `get_db()` controls commit lifecycle (CLAUDE.md).
+    """
+    from ...services.learning_team_service import is_report_of
+    from ...services import operations_audit_service as ops_audit
+    from ...models.operations_audit_log import (
+        OperationCategory,
+        OperationType,
+        OperationsAuditLog,
+    )
+
+    # Authorization: target must be a direct report of the caller.
+    if not await is_report_of(
+        db, manager_id=current_user.id, target_user_id=payload.user_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only assign training to your direct reports.",
+        )
+
+    # Verify the course exists & is published. 404 conveys "no such course"
+    # rather than leaking publish state.
+    course_result = await db.execute(
+        select(Course).where(Course.id == payload.course_id)
+    )
+    course = course_result.scalar_one_or_none()
+    if course is None or not course.is_published:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+
+    now = datetime.now(timezone.utc)
+    # Resolve effective due date: explicit value wins, else course default,
+    # else NULL (no deadline).
+    if payload.due_at is not None:
+        effective_due_at = payload.due_at
+    elif course.duration_days:
+        effective_due_at = now + timedelta(days=course.duration_days)
+    else:
+        effective_due_at = None
+
+    # Update-or-insert: re-assigning the same course updates rather than
+    # duplicating. Idempotent semantics matter for the manager UX (clicking
+    # Assign twice should not create two rows).
+    existing_result = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == payload.user_id,
+            Enrollment.course_id == payload.course_id,
+        )
+    )
+    enrollment = existing_result.scalar_one_or_none()
+    is_new = enrollment is None
+    if enrollment is None:
+        enrollment = Enrollment(
+            user_id=payload.user_id,
+            course_id=payload.course_id,
+            enrolled_at=now,
+            due_at=effective_due_at,
+            is_required=payload.is_required,
+            assigned_by_id=current_user.id,
+        )
+        db.add(enrollment)
+    else:
+        enrollment.is_required = payload.is_required
+        enrollment.due_at = effective_due_at
+        enrollment.assigned_by_id = current_user.id
+
+    # flush() only — get_db() owns the commit (CLAUDE.md transaction rules).
+    await db.flush()
+    await db.refresh(enrollment)
+
+    # Audit. Best-effort via _safe_add inside log_*; we go through
+    # OperationsAuditLog directly because this is a new event type with no
+    # dedicated helper yet.
+    await ops_audit._safe_add(
+        db,
+        OperationsAuditLog(
+            category=OperationCategory.PATRON.value,
+            operation_type=OperationType.TRAINING_ASSIGNED.value,
+            patron_id=payload.user_id,
+            staff_id=current_user.id,
+            staff_identifier=ops_audit._user_identifier(current_user),
+            after_state={
+                "course_id": payload.course_id,
+                "course_title": course.title,
+                "is_required": payload.is_required,
+                "due_at": effective_due_at.isoformat()
+                if effective_due_at
+                else None,
+                "is_new_enrollment": is_new,
+            },
+        ),
+    )
+
+    return enrollment

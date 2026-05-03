@@ -102,6 +102,9 @@ class OperationType(str, Enum):
     EBOOK_APPROVED = "ebook_approved"
     EBOOK_DECLINED = "ebook_declined"
 
+    # Training / learning operations (Wave 4 — manager assign workflow)
+    TRAINING_ASSIGNED = "training_assigned"
+
     # System operations
     SYSTEM_DATA_RETENTION_RUN = "system_data_retention_run"
     SYSTEM_BULK_OPERATION = "system_bulk_operation"
