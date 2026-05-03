@@ -1,7 +1,7 @@
 """Knowledge Base API - Staff-curated information for patrons"""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
@@ -198,7 +198,7 @@ async def get_read_alikes(
         default=None,
         min_length=1,
         max_length=100,
-        description="Search for book title or author",
+        description="Search by title, author, or genre/theme",
     ),
     limit: int = Query(default=20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -206,7 +206,7 @@ async def get_read_alikes(
     """
     Get read-alike book recommendations from Patty's expertise.
 
-    - **search**: Search for a book title or author
+    - **search**: Search by title, author, or genre/theme
     - **limit**: Maximum number of recommendations
     """
     query = select(KnowledgeEntry).where(KnowledgeEntry.entry_type == "read-alike")
@@ -216,7 +216,7 @@ async def get_read_alikes(
     if hidden:
         query = query.where(KnowledgeEntry.category.notin_(hidden))
 
-    # Search in book titles and authors
+    # Search in book titles, authors, and recommendation reasons
     if search:
         search_pattern = f"%{search}%"
         query = query.where(
@@ -225,6 +225,7 @@ async def get_read_alikes(
                 KnowledgeEntry.if_you_liked_author.ilike(search_pattern),
                 KnowledgeEntry.then_try.ilike(search_pattern),
                 KnowledgeEntry.then_try_author.ilike(search_pattern),
+                KnowledgeEntry.reason.ilike(search_pattern),
             )
         )
 
