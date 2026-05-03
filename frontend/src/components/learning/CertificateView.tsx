@@ -11,10 +11,11 @@ interface CertificateResponse {
   course_title: string;
   course_id: number;
 }
-import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
+import { Download, Share2, Eye, Copy, CheckCircle, Printer } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
+import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation} from '@/i18n'
 
 interface CertificateViewProps {
@@ -68,13 +69,71 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      await learningAPI.downloadCertificatePDF(courseId);
+      const apiBase = import.meta.env.VITE_API_BASE || '/api/v1';
+      const token = getAccessToken();
+      const res = await fetch(`${apiBase}/learning/courses/${courseId}/certificate/pdf`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to download certificate');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `certificate-${certificate?.certificate_number || courseId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
       toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : t('toast.learning.failedToDownloadCertificate'));
+    } catch {
+      // Fallback: open print dialog with certificate content
+      handlePrintFallback();
     } finally {
       setDownloading(false);
     }
+  };
+
+  const handlePrintFallback = () => {
+    if (!certificate) {
+      toast.error(t('toast.learning.failedToDownloadCertificate'));
+      return;
+    }
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      toast.error(t('toast.learning.failedToDownloadCertificate'));
+      return;
+    }
+    const completionDate = new Date(certificate.issued_at).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    printWindow.document.write(`
+      <html>
+      <head><title>Certificate - ${certificate.course_title}</title>
+      <style>
+        body { font-family: Georgia, serif; text-align: center; padding: 60px; margin: 0; }
+        .cert-border { border: 3px double #333; padding: 40px; max-width: 700px; margin: 0 auto; }
+        h1 { font-size: 28px; margin-bottom: 20px; }
+        .name { font-size: 24px; font-weight: bold; margin: 20px 0; }
+        .course { font-size: 18px; margin: 10px 0; }
+        .date { font-size: 14px; color: #666; margin-top: 30px; }
+        .cert-number { font-size: 12px; color: #999; margin-top: 10px; }
+        @media print { body { padding: 40px; } }
+      </style></head>
+      <body onload="window.print()">
+      <div class="cert-border">
+        <h1>Certificate of Completion</h1>
+        <p class="name">${userName}</p>
+        <p class="course">has successfully completed</p>
+        <p class="course"><strong>${certificate.course_title}</strong></p>
+        <p class="date">Completed on ${completionDate}</p>
+        <p class="cert-number">Certificate #${certificate.certificate_number}</p>
+      </div>
+      </body></html>
+    `);
+    printWindow.document.close();
   };
 
   const handleCopyNumber = () => {
@@ -178,6 +237,15 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
             >
               <Download className="w-4 h-4 mr-2" />
               {downloading ? 'Downloading...' : 'Download as PDF'}
+            </Button>
+
+            <Button
+              onClick={handlePrintFallback}
+              variant="outline"
+              className="w-full"
+            >
+              <Printer className="w-4 h-4 mr-2" />
+              Print Certificate
             </Button>
 
             <div className="relative">
