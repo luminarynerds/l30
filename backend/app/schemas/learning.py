@@ -167,6 +167,7 @@ class CourseBase(BaseModel):
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
     prerequisite_course_ids: Optional[List[int]] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
+    duration_days: Optional[int] = Field(default=None, description="Days to complete after enrollment; null means no deadline")
 
     @field_validator('prerequisite_course_ids', mode='before')
     @classmethod
@@ -191,6 +192,39 @@ class CourseUpdate(BaseModel):
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
     prerequisite_course_ids: Optional[List[int]] = Field(None, description="List of course IDs that must be completed before enrolling")
+    duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Course ↔ Skill (Wave 5)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+class SkillBrief(BaseModel):
+    """Tiny skill payload embedded in course responses.
+
+    Kept intentionally small — chip rendering only needs the name and the
+    level taught. Pulling the full Skill payload into every course response
+    would balloon the trainings table response with no UI win.
+    """
+
+    id: int
+    name: str
+    level_taught: int = Field(..., ge=1, le=5)
+
+    class Config:
+        from_attributes = True
+
+
+class CourseBrief(BaseModel):
+    """Tiny course payload for the reverse skill → courses lookup."""
+
+    id: int
+    title: str
+    level_taught: int = Field(..., ge=1, le=5)
+
+    class Config:
+        from_attributes = True
 
 
 class CourseResponse(CourseBase):
@@ -198,6 +232,9 @@ class CourseResponse(CourseBase):
     is_published: bool
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
+    # Wave 5: skills this course builds. Empty list when the course has no
+    # tagged skills yet — the frontend chip strip simply renders nothing.
+    skills: List[SkillBrief] = Field(default_factory=list)
 
     class Config:
         from_attributes = True
@@ -246,9 +283,28 @@ class EnrollmentResponse(BaseModel):
     course_id: int
     enrolled_at: datetime
     completed_at: Optional[datetime] = None
+    due_at: Optional[datetime] = None
+    # Wave 4: required vs recommended split + manager assign workflow.
+    is_required: bool = False
+    assigned_by_id: Optional[int] = None
 
     class Config:
         from_attributes = True
+
+
+class AssignCourseRequest(BaseModel):
+    """Manager-driven course assignment payload (Wave 4).
+
+    `due_at` is optional — when omitted, the endpoint falls back to the
+    course's configured `duration_days`, otherwise leaves the deadline NULL.
+    `is_required=True` is the common-case default (managers usually assign
+    *required* trainings; recommendations are typically self-enroll).
+    """
+
+    user_id: int
+    course_id: int
+    due_at: Optional[datetime] = None
+    is_required: bool = True
 
 
 class EnrolledCourse(BaseModel):
@@ -721,3 +777,22 @@ class CourseProgressResponse(BaseModel):
 
 class LessonPositionUpdate(BaseModel):
     position: float = 0
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Manager / Team progress (Wave 2 — Team tab on /staff/training)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+class TeamMemberProgress(BaseModel):
+    """Aggregated training progress for a single direct report."""
+
+    user_id: int
+    name: str = Field(..., description="Display name; full_name if set, email fallback.")
+    email: str
+    courses_total: int = Field(..., ge=0)
+    courses_completed: int = Field(..., ge=0)
+    overdue_count: int = Field(..., ge=0)
+    due_soon_count: int = Field(..., ge=0, description="Open enrollments due within 7 days.")
+    completion_rate: float = Field(..., ge=0, le=100, description="Percentage 0-100.")
+

@@ -40,7 +40,8 @@ export {
 } from './neurodivergent';
 
 // API
-export { skillsApi, learningApi } from './api';
+export { skillsApi, learningApi, trainingApi } from './api';
+export type { TeamMemberProgress } from './api';
 
 // Types
 export type {
@@ -59,3 +60,31 @@ export type {
   CourseProgress,
   UserStats,
 } from './api';
+
+// Training Tabs (Wave 0 split of StaffTrainingDashboard)
+export { TrainingTabNav } from './tabs/TrainingTabNav';
+export type { TrainingTabDescriptor, TrainingTabNavProps } from './tabs/TrainingTabNav';
+export { tabIdFor, panelIdFor } from './tabs/tabIds';
+export { CoursesTab } from './tabs/CoursesTab';
+export { SkillsTab } from './tabs/SkillsTab';
+export { CourseRow } from './tabs/CourseRow';
+export type { CourseRowProps } from './tabs/CourseRow';
+export { TeamTab } from './tabs/TeamTab';
+export { TeamMemberRow } from './team/TeamMemberRow';
+export type { TeamMemberRowProps } from './team/TeamMemberRow';
+export { useTeamMembership } from './team/useTeamMembership';
+
+// Training utils (Wave 1: real configurable deadlines)
+export {
+  getDueDate,
+  getTrainingStatus,
+  getDaysUntilDue,
+} from './utils/dueDate';
+export type {
+  StatusFilter,
+  SortField,
+  SortDirection,
+  TrainingTab,
+  Alert as TrainingAlert,
+  MonthlyCompletion,
+} from './utils/dueDate';
