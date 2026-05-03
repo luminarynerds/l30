@@ -137,16 +137,55 @@ export async function getFollowerCount(_authorId: number): Promise<{ count: numb
   return { count: 0 }
 }
 
-// ==================== Favorites (stubbed) ====================
+// ==================== Bookmarks (save for later) ====================
 
-export async function favoriteEbook(_ebookId: number): Promise<void> {}
-
-export async function unfavoriteEbook(_ebookId: number): Promise<void> {}
-
-export async function getFavoriteStatus(_ebookId: number): Promise<{ favorited: boolean }> {
-  return { favorited: false }
+export interface BookmarkItem {
+  ebook_id: number
+  created_at: string
 }
 
+export interface BookmarkListResponse {
+  items: BookmarkItem[]
+  total: number
+}
+
+export async function bookmarkEbook(ebookId: number): Promise<{ bookmarked: boolean; ebook_id: number }> {
+  const token = getAccessToken()
+  return fetchApi(`/indie/bookmarks/${ebookId}`, {
+    method: 'POST',
+    ...(token ? { token } : {}),
+  })
+}
+
+export async function unbookmarkEbook(ebookId: number): Promise<{ bookmarked: boolean; ebook_id: number }> {
+  const token = getAccessToken()
+  return fetchApi(`/indie/bookmarks/${ebookId}`, {
+    method: 'DELETE',
+    ...(token ? { token } : {}),
+  })
+}
+
+export async function getBookmarkStatus(ebookId: number): Promise<{ bookmarked: boolean }> {
+  const token = getAccessToken()
+  return fetchApi(`/indie/bookmarks/${ebookId}/status`, {
+    ...(token ? { token } : {}),
+  })
+}
+
+export async function getMyBookmarks(): Promise<BookmarkListResponse> {
+  const token = getAccessToken()
+  return fetchApi('/indie/bookmarks', {
+    ...(token ? { token } : {}),
+  })
+}
+
+// Legacy aliases for backward compat
+export const favoriteEbook = bookmarkEbook
+export const unfavoriteEbook = unbookmarkEbook
+export async function getFavoriteStatus(ebookId: number): Promise<{ favorited: boolean }> {
+  const result = await getBookmarkStatus(ebookId)
+  return { favorited: result.bookmarked }
+}
 export async function getFavoriteCount(_ebookId: number): Promise<{ count: number }> {
   return { count: 0 }
 }

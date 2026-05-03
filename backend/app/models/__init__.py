@@ -1429,3 +1429,7 @@ __all__ = [
 from .session import ModuleSession, SessionRSVP  # noqa: F401
 
 from .blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
+
+from .indie_bookmark import IndieBookmark  # noqa: F401
+
+from .indie_author import IndieAuthor  # noqa: F401

@@ -2,12 +2,13 @@
  * Indie Ebook Catalog Page
  * Browse and borrow indie ebooks from local authors
  */
-import { useState } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Search,
   BookOpen,
+  Bookmark,
   Loader2,
   Star,
   Clock,
@@ -19,11 +20,13 @@ import {
   User,
   BookMarked,
   ShieldCheck,
+  ShieldAlert,
   Heart,
   CalendarClock,
   Bell,
   ShoppingCart,
   TrendingUp,
+  Sparkles,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -39,11 +42,15 @@ import {
   getPublicBookDetail,
   type IndieEbookPublic,
   type ContentRating,
+  getFeaturedAuthor,
 } from '@/api/indie-catalog-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
+import AuthorSpotlight from "@/components/indie/AuthorSpotlight"
 import ShareButton from '@/components/ShareButton'
+import BookPreviewModal from '@/components/indie/BookPreviewModal'
+import BookmarkButton from '@/components/indie/BookmarkButton'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
@@ -89,6 +96,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
   const { settings } = useAccessibility()
   const isAvailable = ebook.available_copies > 0
   const ratingInfo = getRatingInfo(ebook.content_rating)
+  const [showPreview, setShowPreview] = useState(false)
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
@@ -141,6 +149,16 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
             >
               {ratingInfo.label}
             </span>
+            {ebook.content_warnings && ebook.content_warnings.length > 0 && (
+              <span
+                className="text-xs px-2 py-1 bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 rounded flex items-center gap-1"
+                aria-label={`Has content warnings: ${ebook.content_warnings.join(", ")}`}
+                title={ebook.content_warnings.join(", ")}
+              >
+                <ShieldAlert className="w-3 h-3" aria-hidden="true" />
+                CW
+              </span>
+            )}
             {ebook.is_preorder ? (
               <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded flex items-center gap-1">
                 <CalendarClock className="w-3 h-3" />
@@ -192,7 +210,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
             {!settings.noFOMO && ebook.total_borrows > 0 && (
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
-                {ebook.total_borrows} readers
+                {ebook.total_borrows} {ebook.total_borrows === 1 ? 'reader' : 'readers'}
               </span>
             )}
             {ebook.is_preorder && ebook.preorder_release_date ? (
@@ -247,6 +265,15 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               {...(ebook.author_pen_name ? { author: ebook.author_pen_name } : {})}
               {...(ebook.cover_url ? { imageUrl: ebook.cover_url } : {})}
             />
+            <button
+              onClick={() => setShowPreview(true)}
+              className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange flex items-center gap-1"
+              aria-label={`Read sample of ${ebook.title}`}
+            >
+              <BookOpen className="w-3 h-3" />
+              Preview
+            </button>
+            {user && <BookmarkButton ebookId={ebook.id} title={ebook.title} />}
             {user && (
               <>
                 {ebook.is_preorder ? (
@@ -302,6 +329,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           </div>
         </div>
       </div>
+      {showPreview && <BookPreviewModal ebookId={ebook.id} onClose={() => setShowPreview(false)} />}
     </div>
   )
 }
@@ -317,9 +345,28 @@ export default function IndieCatalogPage(): React.ReactElement {
   const submittedQuery = searchParams.get('q') || ''
   const selectedGenre = searchParams.get('genre') || ''
   const selectedRating = (searchParams.get('rating') || '') as ContentRating | ''
+  const selectedSort = searchParams.get('sort') || 'newest'
   const page = Number(searchParams.get('page')) || 1
   const [searchQuery, setSearchQuery] = useState(submittedQuery)
   const [showFilters, setShowFilters] = useState(!!selectedGenre || !!selectedRating)
+  const [showStickySearch, setShowStickySearch] = useState(false)
+  const heroRef = useRef<HTMLDivElement>(null)
+  const browseRef = useRef<HTMLDivElement>(null)
+
+  // Show sticky search bar when hero scrolls out of view
+  useEffect(() => {
+    if (!heroRef.current) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickySearch(!entry.isIntersecting),
+      { threshold: 0 }
+    )
+    observer.observe(heroRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  const scrollToBrowse = useCallback(() => {
+    browseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [])
 
   const { data: discoveryData, isLoading: discoveryLoading } = useQuery({
     queryKey: ['indie-discovery'],
@@ -331,18 +378,26 @@ export default function IndieCatalogPage(): React.ReactElement {
   const newArrivals = discoveryData?.new_arrivals || []
 
   const { data: preorderData } = useQuery({
-    queryKey: ['indie-preorders'],
+    queryKey: ["indie-preorders"],
     queryFn: getPreorderEbooks,
     staleTime: 10 * 60 * 1000,
   })
 
+  const { data: featuredAuthor } = useQuery({
+    queryKey: ["indie-featured-author"],
+    queryFn: getFeaturedAuthor,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  })
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, page],
+    queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, selectedSort, page],
     queryFn: () => {
       const params: Parameters<typeof browseIndieCatalog>[0] = { page, per_page: 20 }
       if (submittedQuery) params.q = submittedQuery
       if (selectedGenre) params.genre = selectedGenre
       if (selectedRating) params.content_rating = selectedRating
+      if (selectedSort) params.sort = selectedSort
       return browseIndieCatalog(params)
     },
     staleTime: 2 * 60 * 1000,
@@ -408,6 +463,41 @@ export default function IndieCatalogPage(): React.ReactElement {
   return (
     
     <div className="space-y-8">
+      {/* Sticky Search -- appears when scrolling past hero */}
+      <div
+        className={clsx(
+          'fixed top-0 left-0 right-0 z-50 transition-transform duration-300 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-sm shadow-md',
+          showStickySearch ? 'translate-y-0' : '-translate-y-full'
+        )}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            updateParams({ q: searchQuery, page: '' })
+            scrollToBrowse()
+          }}
+          className="max-w-2xl mx-auto px-4 py-2.5 flex gap-2"
+        >
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search indie ebooks..."
+              aria-label="Search indie ebooks"
+              className="w-full pl-9 pr-4 py-2 rounded-full border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-full hover:bg-lsc-orange/90"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
@@ -425,6 +515,45 @@ export default function IndieCatalogPage(): React.ReactElement {
             <Link to="/login" className="underline">Sign in</Link> to borrow - it's free, always has been
           </p>
         )}
+        {user && (
+          <div className="mt-3 flex items-center justify-center gap-4 text-sm">
+            <Link to="/indie/my-borrows" className="text-lsc-orange underline hover:text-lsc-orange/80">
+              My Borrows
+            </Link>
+            <Link to="/indie/saved" className="text-lsc-orange underline hover:text-lsc-orange/80 flex items-center gap-1">
+              <Bookmark className="w-3.5 h-3.5" />
+              My Saved Books
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Quick Search -- compact entry point below header */}
+      <div ref={heroRef} className="max-w-xl mx-auto">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            updateParams({ q: searchQuery, page: '' })
+            scrollToBrowse()
+          }}
+          className="relative"
+        >
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by title, author, or genre..."
+            aria-label="Quick search indie ebooks"
+            className="w-full pl-9 pr-20 py-2.5 rounded-full border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          />
+          <button
+            type="submit"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 text-sm bg-lsc-orange text-white rounded-full hover:bg-lsc-orange/90"
+          >
+            Search
+          </button>
+        </form>
       </div>
 
       {/* Discovery sections -- hidden in Quiet Mode */}
@@ -475,6 +604,11 @@ export default function IndieCatalogPage(): React.ReactElement {
             />
           </>
         )
+      )}
+
+      {/* Author Spotlight -- hidden in Quiet Mode */}
+      {!quietMode && featuredAuthor && (
+        <AuthorSpotlight author={featuredAuthor} />
       )}
 
       {/* Coming Soon / Preorders -- hidden in Quiet Mode */}
@@ -579,6 +713,27 @@ export default function IndieCatalogPage(): React.ReactElement {
               When 15 patrons preorder a title, we print a limited-edition collector card.
               Serialized, beautifully designed, and numbered to your library.
             </p>
+            {/* How it works steps */}
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-5 max-w-md">
+              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
+                <div className="p-2 bg-lsc-cream/10 rounded-full">
+                  <BookOpen className="w-4 h-4 text-lsc-orange" />
+                </div>
+                <span className="text-xs text-lsc-cream/70">List your eBook</span>
+              </div>
+              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
+                <div className="p-2 bg-lsc-cream/10 rounded-full">
+                  <Users className="w-4 h-4 text-lsc-orange" />
+                </div>
+                <span className="text-xs text-lsc-cream/70">15 patrons preorder</span>
+              </div>
+              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
+                <div className="p-2 bg-lsc-cream/10 rounded-full">
+                  <Sparkles className="w-4 h-4 text-lsc-orange" />
+                </div>
+                <span className="text-xs text-lsc-cream/70">We print your card</span>
+              </div>
+            </div>
             <Link
               to="/indie/author/register"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 font-medium"
@@ -613,6 +768,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       </div>}
 
       {/* Search */}
+      <div ref={browseRef} />
       <form onSubmit={handleSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
         <div className="flex gap-2 flex-wrap sm:flex-nowrap">
           <div className="relative flex-1 min-w-0">
@@ -653,6 +809,35 @@ export default function IndieCatalogPage(): React.ReactElement {
           </button>
         </div>
       </form>
+
+
+      {/* Genre Quick Filters */}
+      <div className="flex gap-2 overflow-x-auto pb-2 max-w-2xl mx-auto scrollbar-thin" role="group" aria-label="Filter by genre">
+        {[
+          { label: 'All', value: '' },
+          { label: 'Romance', value: 'Romance' },
+          { label: 'Sci-Fi', value: 'Science Fiction' },
+          { label: 'Fantasy', value: 'Fantasy' },
+          { label: 'LitRPG', value: 'LitRPG' },
+          { label: 'Horror', value: 'Horror' },
+          { label: 'Poetry', value: 'Poetry' },
+          { label: 'Literary Fiction', value: 'Literary Fiction' },
+        ].map((chip) => (
+          <button
+            key={chip.label}
+            onClick={() => updateParams({ genre: chip.value, page: '' })}
+            className={clsx(
+              'px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
+              selectedGenre === chip.value
+                ? 'bg-lsc-orange text-white'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20'
+            )}
+            aria-pressed={selectedGenre === chip.value}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
 
       {/* Filters */}
       {showFilters && (
@@ -732,6 +917,17 @@ export default function IndieCatalogPage(): React.ReactElement {
                 ? 'No eBooks found'
                 : `Showing ${data.items.length} of ${data.total} eBooks`}
             </p>
+            <select
+              value={selectedSort}
+              onChange={(e) => updateParams({ sort: e.target.value, page: '' })}
+              aria-label="Sort books by"
+              className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            >
+              <option value="newest">Newest</option>
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Title A-Z</option>
+            </select>
           </div>
 
           {data.items.length > 0 ? (

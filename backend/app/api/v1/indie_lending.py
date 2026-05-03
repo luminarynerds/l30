@@ -674,3 +674,65 @@ def _to_feed_item(book: dict) -> dict:
         "cover_url": book.get("cover_url"),
         "author_pen_name": book.get("author_pen_name") or book.get("author_name", "Unknown"),
     }
+
+
+# -- Book Preview / Read Sample -------------------------------------------
+
+class PreviewResponse(BaseModel):
+    ebook_id: int
+    title: str
+    author_name: str
+    preview_html: str
+    preview_pct: int
+
+
+@router.get("/preview/{ebook_id}", response_model=PreviewResponse)
+async def get_book_preview(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Return sample text for an indie ebook. No auth required."""
+    ebook = await db.get(IndieEbook, ebook_id)
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    # Try MetisLib preview first
+    preview_html: str | None = None
+    title = "Indie Ebook"
+    author_name = "Unknown"
+
+    if ebook.metislib_ebook_id:
+        try:
+            from ...services.metislib_client import get_metislib_client
+            client = get_metislib_client()
+            meta = await client.get_ebook(ebook.metislib_ebook_id)
+            title = meta.get("title", title)
+            author_name = meta.get("author_name", author_name)
+        except Exception:
+            pass
+
+        try:
+            from ...services.metislib_client import get_metislib_client
+            client = get_metislib_client()
+            preview_data = await client.get_preview(ebook.metislib_ebook_id)
+            if isinstance(preview_data, dict):
+                preview_html = preview_data.get("preview_html") or preview_data.get("content")
+        except Exception:
+            pass
+
+    # Fall back to local sample_text
+    if not preview_html and ebook.sample_text:
+        # Wrap plain text paragraphs in <p> tags
+        paragraphs = [p.strip() for p in ebook.sample_text.split("\n\n") if p.strip()]
+        preview_html = "".join(f"<p>{p}</p>" for p in paragraphs)
+
+    if not preview_html:
+        raise HTTPException(status_code=404, detail="No preview available for this book")
+
+    return PreviewResponse(
+        ebook_id=ebook_id,
+        title=title,
+        author_name=author_name,
+        preview_html=preview_html,
+        preview_pct=10,
+    )

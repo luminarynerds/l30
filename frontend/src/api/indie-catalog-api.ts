@@ -270,6 +270,7 @@ export async function browseIndieCatalog(params: {
   genre?: string
   content_rating?: ContentRating
   author_id?: number
+  sort?: string
   page?: number
   per_page?: number
 }): Promise<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }> {
@@ -277,6 +278,7 @@ export async function browseIndieCatalog(params: {
   if (params.q) searchParams.append('q', params.q)
   if (params.genre) searchParams.append('genre', params.genre)
   if (params.author_id) searchParams.append('author_id', params.author_id.toString())
+  if (params.sort) searchParams.append('sort', params.sort)
   if (params.page) searchParams.append('page', params.page.toString())
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
   searchParams.append('source_type', 'indie')
@@ -409,12 +411,12 @@ export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
   ])
 
   const featuredItems = featured.status === 'fulfilled' ? featured.value.items : []
-  const trendingItems = popular.status === 'fulfilled' ? popular.value.items : []
+  const trendingItems = (popular.status === 'fulfilled' ? popular.value.items : []).map((b: any) => ({ ...b, author_pen_name: b.author_pen_name || b.author_name }))
   const catalogResult = catalog.status === 'fulfilled' ? catalog.value : { items: [], total: 0 }
   const genreList = genres.status === 'fulfilled'
     ? (Array.isArray(genres.value) ? genres.value : [])
     : []
-  const staffPickItems = staffPicks.status === 'fulfilled' ? staffPicks.value.items : []
+  const staffPickItems = (staffPicks.status === 'fulfilled' ? staffPicks.value.items : []).map((b: any) => ({ ...b, author_pen_name: b.author_pen_name || b.author_name }))
 
   return {
     featured: featuredItems as BookCard[],
@@ -586,4 +588,18 @@ export interface EbookPreview {
 
 export async function getEbookPreview(ebookId: number): Promise<EbookPreview> {
   return fetchApi<EbookPreview>(`/indie/lending/preview/${ebookId}`)
+}
+
+// ==================== Author Spotlight ====================
+
+export interface FeaturedAuthorResponse {
+  id: number
+  pen_name: string
+  bio: string
+  profile_image_url: string | null
+  book_count: number
+}
+
+export async function getFeaturedAuthor(): Promise<FeaturedAuthorResponse> {
+  return fetchApi<FeaturedAuthorResponse>("/ebooks/featured-author")
 }
