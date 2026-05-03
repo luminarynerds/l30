@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react"
+import { useCallback, useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   listBookDrops,
   createBookDrop,
@@ -15,101 +16,97 @@ export interface BookDropFormState extends BookDropCreate {
   status?: BookDropStatus
 }
 
-export function useBookDrops() {
-  const [bookDrops, setBookDrops] = useState<BookDrop[]>([])
+const DEFAULT_FORM: BookDropFormState = {
+  name: "",
+  code: "",
+  branch_location: "",
+  description: "",
+  physical_location: "",
+  backdate_mode: "none",
+  backdate_fixed_time: "",
+  processing_start_time: "",
+  processing_end_time: "",
+  exempt_overnight_fines: false,
+}
+
+export const bookDropsQueryKey = (filter: "all" | BookDropStatus) => ["book-drops", filter] as const
+
+export function useBookDrops(token: string | null) {
+  const queryClient = useQueryClient()
   const [bookDropFilter, setBookDropFilter] = useState<"all" | BookDropStatus>("all")
-  const [isLoading, setIsLoading] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
-
-  const defaultFormState: BookDropFormState = {
-    name: "",
-    code: "",
-    branch_location: "",
-    description: "",
-    physical_location: "",
-    backdate_mode: "none",
-    backdate_fixed_time: "",
-    processing_start_time: "",
-    processing_end_time: "",
-    exempt_overnight_fines: false,
-  }
-
-  const [bookDropForm, setBookDropForm] = useState<BookDropFormState>(defaultFormState)
+  const [bookDropForm, setBookDropForm] = useState<BookDropFormState>(DEFAULT_FORM)
   const [isEditing, setIsEditing] = useState(false)
   const [selectedItem, setSelectedItem] = useState<BookDrop | null>(null)
 
-  // Fetch book drops
-  const fetchBookDrops = useCallback(async (token: string) => {
-    setIsLoading(true)
-    try {
+  const query = useQuery({
+    queryKey: bookDropsQueryKey(bookDropFilter),
+    queryFn: () => {
       const status = bookDropFilter === "all" ? undefined : bookDropFilter
-      const options = status ? { status } : {}
-      const drops = await listBookDrops(token, options)
-      setBookDrops(drops)
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load book drops")
-    } finally {
-      setIsLoading(false)
-    }
-  }, [bookDropFilter])
+      return listBookDrops(token!, status ? { status } : {})
+    },
+    enabled: !!token,
+  })
 
-  // Save book drop
-  const handleSaveBookDrop = useCallback(async (token: string) => {
+  const saveMutation = useMutation({
+    mutationFn: async (form: BookDropFormState) => {
+      if (isEditing && selectedItem) {
+        const updateData: BookDropUpdate = { ...form }
+        if (form.status) updateData.status = form.status
+        return updateBookDrop(token!, selectedItem.id, updateData)
+      }
+      return createBookDrop(token!, form)
+    },
+    onSuccess: () => {
+      toast.success(isEditing ? "Book drop updated successfully" : "Book drop created successfully")
+      queryClient.invalidateQueries({ queryKey: ["book-drops"] })
+    },
+    onError: (error: unknown) => {
+      toast.error(error instanceof Error ? error.message : "Failed to save book drop")
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (bookDrop: BookDrop) => deleteBookDrop(token!, bookDrop.id),
+    onSuccess: () => {
+      toast.success("Book drop deleted successfully")
+      queryClient.invalidateQueries({ queryKey: ["book-drops"] })
+    },
+    onError: (error: unknown) => {
+      toast.error(error instanceof Error ? error.message : "Failed to delete book drop")
+    },
+  })
+
+  const resetForm = useCallback(() => {
+    setBookDropForm(DEFAULT_FORM)
+    setIsEditing(false)
+    setSelectedItem(null)
+  }, [])
+
+  const handleSaveBookDrop = useCallback(async (): Promise<boolean> => {
     if (!bookDropForm.name.trim() || !bookDropForm.code.trim()) {
       toast.error("Name and code are required")
       return false
     }
-    setIsSaving(true)
+    if (!token) return false
     try {
-      if (isEditing && selectedItem) {
-        const updateData: BookDropUpdate = { ...bookDropForm }
-        if (bookDropForm.status) {
-          updateData.status = bookDropForm.status
-        }
-        await updateBookDrop(token, selectedItem.id, updateData)
-        toast.success("Book drop updated successfully")
-      } else {
-        await createBookDrop(token, bookDropForm)
-        toast.success("Book drop created successfully")
-      }
+      await saveMutation.mutateAsync(bookDropForm)
       resetForm()
-      await fetchBookDrops(token)
       return true
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save book drop")
+    } catch {
       return false
-    } finally {
-      setIsSaving(false)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEditing, selectedItem, bookDropForm, fetchBookDrops])
+  }, [bookDropForm, token, saveMutation, resetForm])
 
-  // Delete book drop
-  const handleDeleteBookDrop = useCallback(async (token: string, bookDrop: BookDrop) => {
-    setIsDeleting(true)
+  const handleDeleteBookDrop = useCallback(async (bookDrop: BookDrop): Promise<boolean> => {
+    if (!token) return false
     try {
-      await deleteBookDrop(token, bookDrop.id)
-      toast.success("Book drop deleted successfully")
-      await fetchBookDrops(token)
+      await deleteMutation.mutateAsync(bookDrop)
       return true
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete book drop")
+    } catch {
       return false
-    } finally {
-      setIsDeleting(false)
     }
-  }, [fetchBookDrops])
+  }, [token, deleteMutation])
 
-  // Reset form
-  const resetForm = useCallback(() => {
-    setBookDropForm(defaultFormState)
-    setIsEditing(false)
-    setSelectedItem(null)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Open edit mode
   const openEditBookDrop = useCallback((bookDrop: BookDrop) => {
     const formData: BookDropFormState = {
       name: bookDrop.name,
@@ -124,36 +121,26 @@ export function useBookDrops() {
       exempt_overnight_fines: bookDrop.exempt_overnight_fines,
       status: bookDrop.status,
     }
-    if (bookDrop.backdate_hours !== null) {
-      formData.backdate_hours = bookDrop.backdate_hours
-    }
-    if (bookDrop.backdate_days !== null) {
-      formData.backdate_days = bookDrop.backdate_days
-    }
-    if (bookDrop.max_backdate_hours !== null) {
-      formData.max_backdate_hours = bookDrop.max_backdate_hours
-    }
+    if (bookDrop.backdate_hours !== null) formData.backdate_hours = bookDrop.backdate_hours
+    if (bookDrop.backdate_days !== null) formData.backdate_days = bookDrop.backdate_days
+    if (bookDrop.max_backdate_hours !== null) formData.max_backdate_hours = bookDrop.max_backdate_hours
     setBookDropForm(formData)
     setSelectedItem(bookDrop)
     setIsEditing(true)
   }, [])
 
   return {
-    // State
-    bookDrops,
+    bookDrops: query.data ?? [],
     bookDropFilter,
-    isLoading,
-    isSaving,
-    isDeleting,
+    isLoading: query.isLoading,
+    isSaving: saveMutation.isPending,
+    isDeleting: deleteMutation.isPending,
     bookDropForm,
     isEditing,
     selectedItem,
-    // State setters
     setBookDropFilter,
     setBookDropForm,
     setSelectedItem,
-    // Handlers
-    fetchBookDrops,
     handleSaveBookDrop,
     handleDeleteBookDrop,
     resetForm,

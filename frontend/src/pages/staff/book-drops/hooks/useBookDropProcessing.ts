@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useCallback } from "react"
+import { useCallback, useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   listSessions,
   listActiveSessions,
@@ -9,7 +10,6 @@ import {
   getSessionResults,
   checkInItem,
   CheckInSession,
-  CheckInSessionSummary,
   CheckInResult,
 } from "@/api/book-drop-api"
 import toast from "react-hot-toast"
@@ -22,91 +22,97 @@ export interface SessionFormState {
   backdate_to: string
 }
 
-export function useBookDropProcessing() {
-  const [sessions, setSessions] = useState<CheckInSessionSummary[]>([])
-  const [activeSessions, setActiveSessions] = useState<CheckInSession[]>([])
+const DEFAULT_SESSION_FORM: SessionFormState = {
+  branch_location: "",
+  book_drop_id: undefined,
+  workstation_id: "",
+  backdate_to: "",
+}
+
+export const sessionsQueryKey = ["book-drop-sessions"] as const
+export const activeSessionsQueryKey = ["book-drop-active-sessions"] as const
+
+export function useBookDropProcessing(token: string | null) {
+  const queryClient = useQueryClient()
   const [currentSession, setCurrentSession] = useState<CheckInSession | null>(null)
   const [sessionResults, setSessionResults] = useState<CheckInResult[]>([])
   const [recentResults, setRecentResults] = useState<CheckInResult[]>([])
   const [barcodeInput, setBarcodeInput] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [sessionForm, setSessionForm] = useState<SessionFormState>(DEFAULT_SESSION_FORM)
 
-  const defaultSessionForm: SessionFormState = {
-    branch_location: "",
-    book_drop_id: undefined,
-    workstation_id: "",
-    backdate_to: "",
-  }
+  const sessionsQuery = useQuery({
+    queryKey: sessionsQueryKey,
+    queryFn: () => listSessions(token!, { limit: 50 }),
+    enabled: !!token,
+  })
 
-  const [sessionForm, setSessionForm] = useState<SessionFormState>(defaultSessionForm)
+  const activeSessionsQuery = useQuery({
+    queryKey: activeSessionsQueryKey,
+    queryFn: () => listActiveSessions(token!),
+    enabled: !!token,
+  })
 
-  // Fetch sessions
-  const fetchSessions = useCallback(async (token: string) => {
-    setIsLoading(true)
-    try {
-      const [sessionList, active] = await Promise.all([
-        listSessions(token, { limit: 50 }),
-        listActiveSessions(token),
-      ])
-      setSessions(sessionList)
-      setActiveSessions(active)
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load sessions")
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
+  const invalidateSessions = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: sessionsQueryKey })
+    queryClient.invalidateQueries({ queryKey: activeSessionsQueryKey })
+  }, [queryClient])
 
-  // Start session
-  const handleStartSession = useCallback(
-    async (token: string) => {
-      if (!sessionForm.branch_location.trim()) {
-        toast.error("Branch location is required")
-        return false
-      }
-      setIsSaving(true)
-      try {
-        const session = await startCheckInSession(token, clean({
-          branch_location: sessionForm.branch_location,
-          book_drop_id: sessionForm.book_drop_id,
-          ...(sessionForm.workstation_id ? { workstation_id: sessionForm.workstation_id } : {}),
-          ...(sessionForm.backdate_to ? { backdate_to: sessionForm.backdate_to } : {}),
-        }))
-        toast.success(`Session ${session.session_code} started`)
-        setCurrentSession(session)
-        setSessionForm(defaultSessionForm)
-        await fetchSessions(token)
-        return true
-      } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : "Failed to start session")
-        return false
-      } finally {
-        setIsSaving(false)
-      }
+  const startMutation = useMutation({
+    mutationFn: (form: SessionFormState) =>
+      startCheckInSession(token!, clean({
+        branch_location: form.branch_location,
+        book_drop_id: form.book_drop_id,
+        ...(form.workstation_id ? { workstation_id: form.workstation_id } : {}),
+        ...(form.backdate_to ? { backdate_to: form.backdate_to } : {}),
+      })),
+    onSuccess: (session) => {
+      toast.success(`Session ${session.session_code} started`)
+      setCurrentSession(session)
+      setSessionForm(DEFAULT_SESSION_FORM)
+      invalidateSessions()
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sessionForm, fetchSessions]
-  )
+    onError: (error: unknown) => {
+      toast.error(error instanceof Error ? error.message : "Failed to start session")
+    },
+  })
 
-  // End session
-  const handleEndSession = useCallback(async (token: string, sessionId: number) => {
-    try {
-      await endSession(token, sessionId)
+  const endMutation = useMutation({
+    mutationFn: (sessionId: number) => endSession(token!, sessionId),
+    onSuccess: (_, sessionId) => {
       toast.success("Session ended")
       if (currentSession?.id === sessionId) {
         setCurrentSession(null)
         setRecentResults([])
       }
-      await fetchSessions(token)
-    } catch (error: unknown) {
+      invalidateSessions()
+    },
+    onError: (error: unknown) => {
       toast.error(error instanceof Error ? error.message : "Failed to end session")
-    }
-  }, [currentSession, fetchSessions])
+    },
+  })
 
-  // Select session
-  const handleSelectSession = useCallback(async (token: string, session: CheckInSession) => {
+  const handleStartSession = useCallback(async (): Promise<boolean> => {
+    if (!sessionForm.branch_location.trim()) {
+      toast.error("Branch location is required")
+      return false
+    }
+    if (!token) return false
+    try {
+      await startMutation.mutateAsync(sessionForm)
+      return true
+    } catch {
+      return false
+    }
+  }, [sessionForm, token, startMutation])
+
+  const handleEndSession = useCallback(async (sessionId: number) => {
+    if (!token) return
+    await endMutation.mutateAsync(sessionId).catch(() => undefined)
+  }, [token, endMutation])
+
+  const handleSelectSession = useCallback(async (session: CheckInSession) => {
+    if (!token) return
     setCurrentSession(session)
     try {
       const results = await getSessionResults(token, session.id, { limit: 50 })
@@ -115,13 +121,12 @@ export function useBookDropProcessing() {
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
-  }, [])
+  }, [token])
 
-  // Check in item
   const handleCheckIn = useCallback(
-    async (e: React.FormEvent, token: string) => {
+    async (e: React.FormEvent) => {
       e.preventDefault()
-      if (!currentSession || !barcodeInput.trim()) return
+      if (!token || !currentSession || !barcodeInput.trim()) return
 
       setIsProcessing(true)
       try {
@@ -129,10 +134,8 @@ export function useBookDropProcessing() {
           barcode: barcodeInput.trim(),
         })
 
-        // Update recent results
         setRecentResults((prev) => [result, ...prev.slice(0, 9)])
 
-        // Show appropriate toast
         if (result.status === "success") {
           toast.success(`Checked in: ${result.item_title || result.barcode}`)
         } else if (result.status === "hold_triggered") {
@@ -147,7 +150,6 @@ export function useBookDropProcessing() {
 
         setBarcodeInput("")
 
-        // Refresh session data
         const updatedSession = await getSession(token, currentSession.id)
         setCurrentSession(updatedSession)
       } catch (error: unknown) {
@@ -156,28 +158,24 @@ export function useBookDropProcessing() {
         setIsProcessing(false)
       }
     },
-    [currentSession, barcodeInput]
+    [currentSession, barcodeInput, token]
   )
 
   return {
-    // State
-    sessions,
-    activeSessions,
+    sessions: sessionsQuery.data ?? [],
+    activeSessions: activeSessionsQuery.data ?? [],
     currentSession,
     sessionResults,
     recentResults,
     barcodeInput,
-    isLoading,
-    isSaving,
+    isLoading: sessionsQuery.isLoading || activeSessionsQuery.isLoading,
+    isSaving: startMutation.isPending,
     isProcessing,
     sessionForm,
-    // State setters
     setCurrentSession,
     setRecentResults,
     setBarcodeInput,
     setSessionForm,
-    // Handlers
-    fetchSessions,
     handleStartSession,
     handleEndSession,
     handleSelectSession,

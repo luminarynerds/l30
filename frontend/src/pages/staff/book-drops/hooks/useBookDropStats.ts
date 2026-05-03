@@ -1,42 +1,43 @@
-import { useState, useCallback } from "react"
-import { getStatisticsSummary, StatisticsSummary } from "@/api/book-drop-api"
-import toast from "react-hot-toast"
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { getStatisticsSummary } from "@/api/book-drop-api"
 
 export interface StatsDateRange {
   start: string
   end: string
 }
 
-export function useBookDropStats() {
-  const [statisticsSummary, setStatisticsSummary] = useState<StatisticsSummary | null>(null)
-  const [statsDateRange, setStatsDateRange] = useState<StatsDateRange>({
-    start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? '',
-    end: new Date().toISOString().split("T")[0] ?? '',
-  })
-  const [isLoading, setIsLoading] = useState(false)
+const today = () => new Date().toISOString().split("T")[0] ?? ""
+const daysAgo = (n: number) =>
+  new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? ""
 
-  // Fetch statistics
-  const fetchStatistics = useCallback(async (token: string) => {
-    setIsLoading(true)
-    try {
-      const summary = await getStatisticsSummary(token, statsDateRange.start, statsDateRange.end)
-      setStatisticsSummary(summary)
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load statistics")
-    } finally {
-      setIsLoading(false)
-    }
-  }, [statsDateRange])
+export const statsQueryKey = (start: string, end: string) =>
+  ["book-drop-stats", start, end] as const
+
+export function useBookDropStats(token: string | null) {
+  const [statsDateRange, setStatsDateRange] = useState<StatsDateRange>({
+    start: daysAgo(30),
+    end: today(),
+  })
+
+  const summaryQuery = useQuery({
+    queryKey: statsQueryKey(statsDateRange.start, statsDateRange.end),
+    queryFn: () => getStatisticsSummary(token!, statsDateRange.start, statsDateRange.end),
+    enabled: !!token,
+  })
+
+  const todayKey = today()
+  const todayQuery = useQuery({
+    queryKey: statsQueryKey(todayKey, todayKey),
+    queryFn: () => getStatisticsSummary(token!, todayKey, todayKey),
+    enabled: !!token,
+  })
 
   return {
-    // State
-    statisticsSummary,
+    statisticsSummary: summaryQuery.data ?? null,
+    todaySummary: todayQuery.data ?? null,
     statsDateRange,
-    isLoading,
-    // State setters
+    isLoading: summaryQuery.isLoading,
     setStatsDateRange,
-    setStatisticsSummary,
-    // Handlers
-    fetchStatistics,
   }
 }
