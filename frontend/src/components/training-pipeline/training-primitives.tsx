@@ -7,9 +7,9 @@ export function StatCard({ label, value, icon: Icon, sublabel, color }: {
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
           <p className={`text-2xl font-bold mt-1 ${color || 'text-lsc-dark dark:text-lsc-cream'}`}>{value}</p>
-          {sublabel && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>}
+          {sublabel && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>}
         </div>
         <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
           <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -31,7 +31,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
       <div className="w-full h-2.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{pct.toFixed(1)}% ready</p>
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{pct.toFixed(1)}% ready</p>
     </div>
   )
 }

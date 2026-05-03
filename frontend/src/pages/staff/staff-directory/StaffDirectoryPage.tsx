@@ -62,7 +62,7 @@ export default function StaffDirectoryPage() {
         <div className="mb-8">
           <div className="flex gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder={t('staffDirectory.searchByNameEmailOr')}

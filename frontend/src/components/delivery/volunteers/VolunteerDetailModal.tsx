@@ -15,7 +15,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Volunteer Profile</h2>
-            <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+            <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -31,19 +31,19 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
 
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Phone</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.phone}</p>
               </div>
               <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Total Hours</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Hours</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.total_volunteer_hours}h</p>
               </div>
               <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Total Deliveries</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Deliveries</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.total_deliveries}</p>
               </div>
               <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Max Deliveries/Week</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max Deliveries/Week</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.max_deliveries_per_week}</p>
               </div>
             </div>
@@ -93,7 +93,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                       className={`px-2 py-1 rounded text-xs font-medium ${
                         volunteer.available_days.includes(day)
                           ? 'bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70'
+                          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >
                       {day.slice(0, 3)}

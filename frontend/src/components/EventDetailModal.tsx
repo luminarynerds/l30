@@ -283,7 +283,7 @@ function RelatedEventsSection({
             </div>
 
             {/* Arrow indicator */}
-            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
           </div>
         ))}
       </div>

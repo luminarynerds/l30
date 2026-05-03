@@ -59,24 +59,24 @@ export function CommentsListTab({
                       {getStatusIcon(comment.status)}
                       {comment.status.replace('_', ' ')}
                     </span>
-                    <span className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {getCommentTypeIcon(comment.comment_type)}
                       {comment.comment_type.replace('_', ' ')}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 mb-2">
-                    <User className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                    <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {comment.commenter_name}
                     </span>
                     {comment.commenter_email && (
-                      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         ({comment.commenter_email})
                       </span>
                     )}
                     {comment.organization && (
-                      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         - {comment.organization}
                       </span>
                     )}
@@ -96,7 +96,7 @@ export function CommentsListTab({
                     )}
                   </p>
 
-                  <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                  <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>Submitted: {new Date(comment.submitted_at).toLocaleString()}</span>
                     {comment.moderated_at && (
                       <span>Moderated: {new Date(comment.moderated_at).toLocaleString()}</span>

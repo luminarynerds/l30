@@ -28,7 +28,7 @@ export function ActiveSession() {
     return () => clearInterval(timer)
   }, [currentSession])
 
-  if (loading) return <div className="animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
+  if (loading) return <div className="motion-safe:animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
   if (!currentSession) return null
 
   return (

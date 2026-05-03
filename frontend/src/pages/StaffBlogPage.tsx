@@ -36,25 +36,25 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_views.toLocaleString()}
           </p>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total Views</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Total Views</p>
         </div>
         <div className="rounded-xl bg-lsc-cream dark:bg-earth-700 p-3 text-center">
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {analytics.views_last_7_days.toLocaleString()}
           </p>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">This Week</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">This Week</p>
         </div>
         <div className="rounded-xl bg-lsc-cream dark:bg-earth-700 p-3 text-center">
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {analytics.views_last_30_days.toLocaleString()}
           </p>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">This Month</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">This Month</p>
         </div>
         <div className="rounded-xl bg-lsc-cream dark:bg-earth-700 p-3 text-center">
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {analytics.published_posts}
           </p>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Published</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Published</p>
         </div>
       </div>
 
@@ -80,10 +80,10 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
               ))}
             </div>
             <div className="flex justify-between mt-1">
-              <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40">
+              <span className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/40">
                 {analytics.views_by_day[0]?.date}
               </span>
-              <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40">
+              <span className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/40">
                 {analytics.views_by_day[analytics.views_by_day.length - 1]?.date}
               </span>
             </div>
@@ -101,7 +101,7 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
                 <li key={post.id} className="flex items-center gap-2 text-sm">
                   <span className="text-xs font-bold text-lsc-orange w-4 text-right">{i + 1}.</span>
                   <span className="truncate flex-1 text-lsc-dark dark:text-lsc-cream">{post.title}</span>
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 tabular-nums">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 tabular-nums">
                     {post.view_count.toLocaleString()} views
                   </span>
                 </li>
@@ -268,7 +268,7 @@ export default function StaffBlogPage(): React.ReactElement {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Blog Management
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
             {postsData?.total ?? 0} total posts &middot; {publishedCount} published &middot; {scheduledCount} scheduled &middot; {draftCount} drafts
           </p>
         </div>
@@ -278,7 +278,7 @@ export default function StaffBlogPage(): React.ReactElement {
             className={`flex items-center gap-2 px-3 py-2 rounded-2xl border text-sm font-medium transition-colors ${
               showAnalytics
                 ? "border-lsc-orange text-lsc-orange bg-lsc-orange/5"
-                : "border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60"
+                : "border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60"
             }`}
             aria-label="Toggle analytics"
           >
@@ -308,7 +308,7 @@ export default function StaffBlogPage(): React.ReactElement {
           className="flex gap-2 flex-1"
         >
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -357,7 +357,7 @@ export default function StaffBlogPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setSelectedIds(new Set())}
-            className="ml-auto text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange"
+            className="ml-auto text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
           >
             Clear
           </button>
@@ -366,7 +366,7 @@ export default function StaffBlogPage(): React.ReactElement {
 
       {/* Table */}
       {isLoading ? (
-        <div className="animate-pulse space-y-3">
+        <div className="motion-safe:animate-pulse space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-14 bg-lsc-cream dark:bg-earth-800 rounded-xl" />
           ))}
@@ -381,23 +381,23 @@ export default function StaffBlogPage(): React.ReactElement {
                     {postsData && selectedIds.size === postsData.items.length ? (
                       <CheckSquare className="w-4 h-4 text-lsc-orange" />
                     ) : (
-                      <Square className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
                     )}
                   </button>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Title
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Status
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Views
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Date
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Actions
                 </th>
               </tr>
@@ -410,13 +410,13 @@ export default function StaffBlogPage(): React.ReactElement {
                       {selectedIds.has(post.id) ? (
                         <CheckSquare className="w-4 h-4 text-lsc-orange" />
                       ) : (
-                        <Square className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                        <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
                       )}
                     </button>
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{post.title}</p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">
                       {post.author_name} &middot; {post.read_time_minutes} min read
                     </p>
                   </td>
@@ -438,10 +438,10 @@ export default function StaffBlogPage(): React.ReactElement {
                       </p>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-sm tabular-nums text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td className="px-4 py-3 text-right text-sm tabular-nums text-lsc-dark/70 dark:text-lsc-cream/60">
                     {(post.view_count ?? 0).toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     {post.status === "scheduled" && post.scheduled_at
                       ? new Date(post.scheduled_at).toLocaleDateString()
                       : post.published_at

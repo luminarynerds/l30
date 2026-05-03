@@ -105,7 +105,7 @@ export default function PanicAlertTracking(): React.ReactElement {
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle
               aria-hidden="true"
-              className={`w-4 h-4 ${hasActive ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`}
+              className={`w-4 h-4 ${hasActive ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/50'}`}
             />
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
           </div>
@@ -149,7 +149,7 @@ export default function PanicAlertTracking(): React.ReactElement {
         <div className="p-3 rounded-lg bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Cancelled (false alarm)</p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            {stats.cancelled_alerts} <span className="font-normal text-lsc-dark/60 dark:text-lsc-cream/60">({formatPercent(stats.false_alert_rate)})</span>
+            {stats.cancelled_alerts} <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/60">({formatPercent(stats.false_alert_rate)})</span>
           </p>
         </div>
         <div className="p-3 rounded-lg bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">

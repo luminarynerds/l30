@@ -4,7 +4,7 @@
  * Allows patrons to edit: phone, address, contact preferences.
  * Email change requires password verification and triggers re-verification.
  */
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Save, Mail, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
@@ -24,6 +24,14 @@ export function ProfileEditSection() {
   const [newEmail, setNewEmail] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
   const [isChangingEmail, setIsChangingEmail] = useState(false)
+  const [emailChangeError, setEmailChangeError] = useState('')
+  const emailChangeErrorRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (emailChangeError && emailChangeErrorRef.current) {
+      emailChangeErrorRef.current.focus()
+    }
+  }, [emailChangeError])
 
   const handleSaveProfile = async () => {
     if (!token) return
@@ -41,6 +49,7 @@ export function ProfileEditSection() {
   const handleEmailChange = async () => {
     if (!token || !newEmail || !currentPassword) return
     setIsChangingEmail(true)
+    setEmailChangeError('')
     try {
       await fetchApi('/patron/profile/change-email', {
         method: 'POST',
@@ -58,7 +67,9 @@ export function ProfileEditSection() {
       setNewEmail('')
       setCurrentPassword('')
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('toast.account.failedToChangeEmail'))
+      const msg = err instanceof Error ? err.message : t('toast.account.failedToChangeEmail')
+      setEmailChangeError(msg)
+      toast.error(msg)
     } finally {
       setIsChangingEmail(false)
     }
@@ -77,30 +88,34 @@ export function ProfileEditSection() {
         <fieldset className="space-y-3">
           <legend className="sr-only">Profile Information</legend>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="profile-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Name
             </label>
             <input
+              id="profile-name"
               type="text"
               value={`${user?.first_name || ''} ${user?.last_name || ''}`}
               disabled
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+              aria-disabled="true"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
               To change your name, please visit the circulation desk.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="profile-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Email
             </label>
             <div className="flex items-center gap-2">
               <input
+                id="profile-email"
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+                aria-disabled="true"
+                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
               />
               <button
                 onClick={() => setShowEmailChange(!showEmailChange)}
@@ -119,20 +134,43 @@ export function ProfileEditSection() {
                 Enter your new email and current password to request a change.
                 A verification link will be sent to your new email.
               </p>
-              <input
-                type="email"
-                placeholder={t('placeholder.account.newEmailAddress')}
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800"
-              />
-              <input
-                type="password"
-                placeholder={t('placeholder.account.currentPassword')}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800"
-              />
+              {emailChangeError && (
+                <p
+                  ref={emailChangeErrorRef}
+                  id="email-change-error"
+                  tabIndex={-1}
+                  role="alert"
+                  className="text-sm text-red-600 dark:text-red-400"
+                >
+                  {emailChangeError}
+                </p>
+              )}
+              <div>
+                <label htmlFor="new-email" className="sr-only">New email address</label>
+                <input
+                  id="new-email"
+                  type="email"
+                  placeholder={t('placeholder.account.newEmailAddress')}
+                  value={newEmail}
+                  onChange={(e) => { setNewEmail(e.target.value); if (emailChangeError) setEmailChangeError('') }}
+                  aria-invalid={!!emailChangeError}
+                  aria-describedby={emailChangeError ? 'email-change-error' : undefined}
+                  className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800"
+                />
+              </div>
+              <div>
+                <label htmlFor="current-password-for-email" className="sr-only">Current password</label>
+                <input
+                  id="current-password-for-email"
+                  type="password"
+                  placeholder={t('placeholder.account.currentPassword')}
+                  value={currentPassword}
+                  onChange={(e) => { setCurrentPassword(e.target.value); if (emailChangeError) setEmailChangeError('') }}
+                  aria-invalid={!!emailChangeError}
+                  aria-describedby={emailChangeError ? 'email-change-error' : undefined}
+                  className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800"
+                />
+              </div>
               <button
                 onClick={handleEmailChange}
                 disabled={isChangingEmail || !newEmail || !currentPassword}
@@ -147,11 +185,13 @@ export function ProfileEditSection() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="profile-phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Phone
             </label>
             <input
+              id="profile-phone"
               type="tel"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t('placeholder.account.5555555555')}
@@ -161,10 +201,12 @@ export function ProfileEditSection() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="profile-address" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Address
             </label>
             <textarea
+              id="profile-address"
+              autoComplete="street-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={t('components.account.profileEditSection.streetAddressCityStateZip')}

@@ -15,7 +15,7 @@ export function StationList() {
 
   useEffect(() => { fetchStations() }, [fetchStations])
 
-  if (loading) return <div className="animate-pulse h-48 bg-earth-100 dark:bg-earth-800 rounded-lg" />
+  if (loading) return <div className="motion-safe:animate-pulse h-48 bg-earth-100 dark:bg-earth-800 rounded-lg" />
 
   return (
     <Card className="w-full">

@@ -69,7 +69,7 @@ export default function StaffReviewsPage() {
                       {item?.cover_url ? (
                         <img
                           src={item.cover_url}
-                          alt=""
+                          alt={`Cover of ${item.title}`}
                           className="w-16 h-24 object-cover rounded-lg"
                           loading="lazy"
                         />
@@ -113,7 +113,7 @@ export default function StaffReviewsPage() {
                     )}
                     <div className="flex items-center justify-between mt-3 pt-3 border-t border-lsc-border/40 dark:border-earth-700/60">
                       {review.reviewer_name && (
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                           Reviewed by {review.reviewer_name}
                         </span>
                       )}

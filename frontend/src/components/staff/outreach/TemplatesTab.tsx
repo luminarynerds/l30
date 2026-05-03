@@ -75,7 +75,7 @@ export function TemplatesTab({
                       {template.notification_type.replace("_", " ")} via {template.channel}
                     </p>
                     {template.subject && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         Subject: {template.subject}
                       </p>
                     )}

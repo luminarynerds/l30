@@ -445,7 +445,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
             <div className="flex flex-wrap gap-4 items-center justify-between">
               <div className="flex flex-wrap gap-2 items-center">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -547,7 +547,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{equipment.name}</p>
                                 {equipment.manufacturer && (
-                                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                     {equipment.manufacturer} {equipment.model}
                                   </p>
                                 )}
@@ -786,7 +786,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{alert.title}</p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{alert.message}</p>
-                          <div className="flex flex-wrap gap-2 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <div className="flex flex-wrap gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {alert.equipment_name && <span>Equipment: {alert.equipment_name}</span>}
                             {alert.patron_name && <span>Patron: {alert.patron_name}</span>}
                             {alert.days_overdue && <span>Days overdue: {alert.days_overdue}</span>}
@@ -863,7 +863,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Retired Items</span>
-                      <span className="font-medium text-lsc-dark/60 dark:text-lsc-cream/70">{summaryData.retired_count}</span>
+                      <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{summaryData.retired_count}</span>
                     </div>
                   </div>
                 </div>
@@ -873,19 +873,19 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   <div className="space-y-2">
                     <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                       <span className="text-sm text-lsc-dark dark:text-lsc-cream">Utilization Report</span>
-                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     </button>
                     <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                       <span className="text-sm text-lsc-dark dark:text-lsc-cream">Popular Equipment</span>
-                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     </button>
                     <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                       <span className="text-sm text-lsc-dark dark:text-lsc-cream">Maintenance History</span>
-                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     </button>
                     <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                       <span className="text-sm text-lsc-dark dark:text-lsc-cream">Overdue Report</span>
-                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     </button>
                   </div>
                 </div>

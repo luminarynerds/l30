@@ -198,7 +198,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                           <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                             {name}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 capitalize">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
                             {member.role}
                           </p>
                         </div>
@@ -207,7 +207,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   No members yet. Be the first to join!
                 </p>
               )}
@@ -268,7 +268,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                         {mtg.title || 'Book Club Meeting'}
                       </h2>
                       <div className="flex flex-wrap items-center gap-3 mt-1">
-                        <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Clock className="w-3.5 h-3.5" />
                           {new Date(mtg.date).toLocaleTimeString('en-US', {
                             hour: 'numeric',
@@ -276,7 +276,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                           })}
                         </span>
                         {mtg.location && (
-                          <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             <MapPin className="w-3.5 h-3.5" />
                             {mtg.location}
                           </span>

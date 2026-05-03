@@ -206,7 +206,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 <div className="grid gap-4 md:grid-cols-2 mb-4">
                   {/* Primary Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
                       Primary Series
                     </h4>
                     <div className="flex flex-wrap gap-1">
@@ -224,7 +224,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
 
                   {/* Crossover Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
                       Crossover Series ({order.crossoverSeries.length})
                     </h4>
                     <div className="flex flex-wrap gap-1">
@@ -246,7 +246,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 </div>
 
                 {/* Stats */}
-                <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
                   <span className="flex items-center gap-1">
                     <BookMarked className="w-4 h-4" aria-hidden="true" />
                     {order.totalIssues} Issues

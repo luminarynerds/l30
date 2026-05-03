@@ -122,7 +122,7 @@ export function FinesReviewSection() {
       <div className="text-center py-12">
         <CheckCircle className="w-12 h-12 text-lsc-green mx-auto mb-3" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">No Fines</h3>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           Your account is in good standing. Keep it up!
         </p>
       </div>
@@ -146,7 +146,7 @@ export function FinesReviewSection() {
           </div>
         </div>
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-medium mb-1">Total Fines</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-medium mb-1">Total Fines</div>
           <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             {finesData.total_fines}
           </div>
@@ -174,9 +174,9 @@ export function FinesReviewSection() {
                     </span>
                   </div>
                   {fine.description && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{fine.description}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{fine.description}</p>
                   )}
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                     {formatDate(fine.created_at)}
                   </p>
                 </div>
@@ -191,15 +191,15 @@ export function FinesReviewSection() {
                   )}
                 </div>
                 {isExpanded ? (
-                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 )}
               </button>
 
               {isExpanded && (
                 <div className="px-4 pb-4 border-t border-sage/10">
-                  <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 mb-2">
+                  <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 mt-3 mb-2">
                     Payment History
                   </h4>
                   {loadingPayments === fine.id ? (
@@ -214,18 +214,18 @@ export function FinesReviewSection() {
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {formatCurrency(p.amount)}
                             </span>
-                            <span className="text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
                               via {p.payment_method}
                             </span>
                           </div>
-                          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">
                             {formatDate(p.created_at)}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 py-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 py-2">
                       No payments recorded yet.
                     </p>
                   )}

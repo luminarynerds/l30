@@ -83,7 +83,7 @@ export function DeliveriesTab() {
                     <CalendarDays className="w-5 h-5 text-sage" />
                     <div>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(d.scheduled_date)}</p>
-                      {d.time_window && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{d.time_window}</p>}
+                      {d.time_window && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{d.time_window}</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -120,7 +120,7 @@ export function DeliveriesTab() {
                     <Package className="w-5 h-5 text-sage shrink-0" />
                     <div>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(d.scheduled_date)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                         {d.items_count} item{d.items_count !== 1 ? "s" : ""}
                         {d.items_delivered > 0 && ` delivered`}
                       </p>
@@ -128,7 +128,7 @@ export function DeliveriesTab() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={statusBadge(d.status)}>{formatStatus(d.status)}</span>
-                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />}
+                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />}
                   </div>
                 </button>
                 {expandedId === d.id && (
@@ -208,7 +208,7 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
         <div key={step.label} className="flex items-center gap-1 shrink-0">
           <div className="flex flex-col items-center">
             <div className={`w-3 h-3 rounded-full ${step.done ? "bg-sage" : "bg-earth-300 dark:bg-earth-600"}`} />
-            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? "text-sage font-medium" : "text-lsc-dark/40 dark:text-lsc-cream/60"}`}>
+            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? "text-sage font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/60"}`}>
               {step.label}
             </span>
           </div>

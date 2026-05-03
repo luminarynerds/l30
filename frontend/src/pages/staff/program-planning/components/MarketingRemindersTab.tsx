@@ -80,7 +80,7 @@ function MarketingRemindersTab() {
       ) : !reminders?.length ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <Bell className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noUpcomingMarketingMilestonesAll')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('programPlanning.noUpcomingMarketingMilestonesAll')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -107,11 +107,11 @@ function MarketingRemindersTab() {
                     <p className={`text-sm font-medium text-lsc-dark dark:text-lsc-cream ${reminder.completed ? 'line-through' : ''}`}>
                       {reminder.description}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {reminder.milestone_type.replace(/_/g, ' ')} &middot; Due: {new Date(reminder.due_date).toLocaleDateString()}
                     </p>
                     {!notesOpen && reminder.notes && (
-                      <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50 truncate mt-0.5">{reminder.notes}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate mt-0.5">{reminder.notes}</p>
                     )}
                   </div>
                   <button

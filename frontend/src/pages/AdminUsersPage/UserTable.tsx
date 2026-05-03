@@ -82,9 +82,9 @@ const UserTable: React.FC<UserTableProps> = ({
         <div className="relative inline-block mb-6">
           <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
             {searchQuery ? (
-              <UserX className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <UserX className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             ) : (
-              <Users className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Users className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
           </div>
           {searchQuery && (
@@ -249,7 +249,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         disabled={user.is_locked}
                         className={`p-2 rounded-lg transition-colors ${
                           user.is_locked
-                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
+                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/70 dark:text-lsc-cream/70'
                             : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                         }`}
                         aria-label={
@@ -375,7 +375,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   disabled={user.is_locked}
                   className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                     user.is_locked
-                      ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
+                      ? 'opacity-50 cursor-not-allowed text-lsc-dark/70 dark:text-lsc-cream/70'
                       : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                   }`}
                   title={

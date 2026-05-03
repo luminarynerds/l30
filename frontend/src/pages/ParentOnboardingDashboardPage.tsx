@@ -121,7 +121,7 @@ export default function ParentOnboardingDashboardPage() {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Parent Onboarding Dashboard')}
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {t('Overview of parent onboarding services and activities')}
           </p>
         </div>
@@ -185,10 +185,10 @@ export default function ParentOnboardingDashboardPage() {
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('Recent Sessions')}
             </h2>
-            <Calendar className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+            <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
           </div>
           {dashboard.recent_sessions.length === 0 ? (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
               {t('No recent sessions')}
             </p>
           ) : (
@@ -204,7 +204,7 @@ export default function ParentOnboardingDashboardPage() {
                       {session.patron_name ?? `Patron #${session.patron_id}`}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                         {formatDate(session.scheduled_date)}
                       </span>
                       <StatusBadge status={session.status} />
@@ -226,7 +226,7 @@ export default function ParentOnboardingDashboardPage() {
             <Clock className="w-5 h-5 text-red-400" />
           </div>
           {dashboard.overdue_assignments.length === 0 ? (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
               {t('No overdue check-ins')}
             </p>
           ) : (
@@ -269,10 +269,10 @@ export default function ParentOnboardingDashboardPage() {
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('Upcoming Home Visits')}
           </h2>
-          <Home className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+          <Home className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
         </div>
         {dashboard.upcoming_visits.length === 0 ? (
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
             {t('No upcoming home visits')}
           </p>
         ) : (
@@ -288,7 +288,7 @@ export default function ParentOnboardingDashboardPage() {
                   </span>
                   <StatusBadge status={visit.status} />
                 </div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 space-y-1">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                   <p>{formatDate(visit.scheduled_date)}{visit.scheduled_time ? ` at ${visit.scheduled_time}` : ''}</p>
                   <p className="capitalize">{visit.purpose.replace(/_/g, ' ')}</p>
                   {visit.visitor_name && <p>{t('Visitor')}: {visit.visitor_name}</p>}

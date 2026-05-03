@@ -72,7 +72,7 @@ export function LifecycleStagesView({ timeline, alerts, onJumpToTimelineForStage
               </div>
               <div className="p-4 max-h-64 overflow-y-auto">
                 {stageEvents.length === 0 ? (
-                  <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/70 py-4">
+                  <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-4">
                     No events in this stage
                   </p>
                 ) : (
@@ -86,7 +86,7 @@ export function LifecycleStagesView({ timeline, alerts, onJumpToTimelineForStage
                           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                             {formatEventType(event.event_type)}
                           </span>
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {formatLifecycleDate(event.created_at)}
                           </span>
                         </div>

@@ -44,7 +44,7 @@ export default function ActiveCommentPeriodBanner() {
                 {period.description && (
                   <span className="ml-1">— {period.description}</span>
                 )}
-                <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   <Clock className="h-3 w-3" />
                   <span>Closes {formatDeadline(period.closes_at)}</span>
                 </div>

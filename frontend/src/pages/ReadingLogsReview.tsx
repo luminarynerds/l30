@@ -158,7 +158,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "read-to-reduce"
                   ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
-                  : "border-b-2 border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
+                  : "border-b-2 border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
               <Book aria-hidden="true" className="w-4 h-4" />
@@ -174,7 +174,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "programs"
                   ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
-                  : "border-b-2 border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
+                  : "border-b-2 border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
               <Trophy aria-hidden="true" className="w-4 h-4" />
@@ -301,7 +301,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     ))}
                   </div>
                   {hasMore && (
-                    <div className="p-3 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 border-t border-lsc-border dark:border-earth-700">
+                    <div className="p-3 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/60 border-t border-lsc-border dark:border-earth-700">
                       Showing first 50 pending logs
                     </div>
                   )}

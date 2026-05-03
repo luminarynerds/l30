@@ -72,7 +72,7 @@ export default function IndieAuthorBrowsePage() {
       {/* Search Bar */}
       <div className="mb-8">
         <div className="relative">
-          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
+          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
           <input
             type="text"
             placeholder={t('placeholder.indieAuthorBrowse.searchAuthorsByName')}
@@ -152,7 +152,7 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
           {author.bio && (
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-1" title={author.bio}>{author.bio}</p>
           )}
-          <div className="flex gap-2 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
             <span>{author.approved_books} books</span>
             <span>•</span>
             <span>{author.total_borrows} borrows</span>

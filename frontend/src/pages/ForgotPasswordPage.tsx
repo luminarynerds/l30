@@ -107,7 +107,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:text-lsc-dark/60 !text-white font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:text-lsc-dark/70 !text-white font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
           </button>

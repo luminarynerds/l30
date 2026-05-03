@@ -60,7 +60,7 @@ export function ComposeResponseModal({
                   by {review.reviewer_name || 'Anonymous'}
                 </span>
                 <StarRating rating={review.review_rating} />
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatDate(review.review_created_at)}
                 </span>
               </div>
@@ -85,12 +85,12 @@ export function ComposeResponseModal({
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 Be professional and helpful in your response
               </span>
               <span className={clsx(
                 'text-xs',
-                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/60 dark:text-lsc-cream/70'
+                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )}>
                 {content.length}/2000
               </span>

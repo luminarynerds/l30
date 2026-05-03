@@ -55,7 +55,7 @@ export function OverviewTab({
           onChange={(e) => setAnalyticsStart(e.target.value)}
           className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         />
-        <span className="text-lsc-dark/50 dark:text-lsc-cream/70">to</span>
+        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
         <input
           type="date"
           value={analyticsEnd}
@@ -137,7 +137,7 @@ export function OverviewTab({
               </div>
               {Object.keys(serviceAnalytics.volunteer_analytics.hours_by_activity_type).length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">Hours by Activity</p>
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Hours by Activity</p>
                   {Object.entries(serviceAnalytics.volunteer_analytics.hours_by_activity_type).map(([type, hours]) => (
                     <div key={type} className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       <span className="capitalize">{type.replace(/_/g, ' ')}</span>

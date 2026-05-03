@@ -375,7 +375,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         </span>
                       </div>
                       <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedPost.title}</h2>
-                      <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                         <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {selectedPost.author?.full_name || 'Staff'}</span>
                         <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDate(selectedPost.created_at)}</span>
                       </div>
@@ -384,15 +384,15 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <div className="flex items-center gap-1">
                         {isAdmin && (
                           <>
-                            <button onClick={() => handleTogglePin(selectedPost)} title={selectedPost.pinned ? 'Unpin' : 'Pin'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={selectedPost.pinned ? 'Unpin post' : 'Pin post'}>
+                            <button onClick={() => handleTogglePin(selectedPost)} title={selectedPost.pinned ? 'Unpin' : 'Pin'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={selectedPost.pinned ? 'Unpin post' : 'Pin post'}>
                               <Pin className={`w-4 h-4 ${selectedPost.pinned ? 'text-amber-600' : ''}`} />
                             </button>
-                            <button onClick={() => handleArchivePost(selectedPost)} title={selectedPost.archived ? 'Unarchive' : 'Archive'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={selectedPost.archived ? 'Unarchive post' : 'Archive post'}>
+                            <button onClick={() => handleArchivePost(selectedPost)} title={selectedPost.archived ? 'Unarchive' : 'Archive'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={selectedPost.archived ? 'Unarchive post' : 'Archive post'}>
                               <Archive className="w-4 h-4" />
                             </button>
                           </>
                         )}
-                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={t('aria.staffMessageBoard.editPost')}>
+                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={t('aria.staffMessageBoard.editPost')}>
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500" aria-label={t('aria.staffMessageBoard.deletePost')}>
@@ -414,14 +414,14 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   </h3>
 
                   {selectedPost.replies.length === 0 && (
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 italic mb-4">{t('staffMessageBoard.noRepliesYetBeThe')}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 italic mb-4">{t('staffMessageBoard.noRepliesYetBeThe')}</p>
                   )}
 
                   <div className="space-y-4 mb-6">
                     {selectedPost.replies.map((reply: BoardReply) => (
                       <div key={reply.id} className="border-l-2 border-lsc-border dark:border-earth-600 pl-4 py-2">
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                             <User className="w-3.5 h-3.5" />
                             <span className="font-medium">{reply.author?.full_name || 'Staff'}</span>
                             <span>&middot;</span>
@@ -473,7 +473,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <Plus className="w-4 h-4" /> New Post
                     </button>
                     <div className="flex items-center gap-1">
-                      <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                      <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                       <select
                         value={categoryFilter}
                         onChange={e => { setCategoryFilter(e.target.value); setPage(1) }}
@@ -488,7 +488,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   </div>
                   <form onSubmit={handleSearch} className="flex gap-2">
                     <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/60" />
                       <input
                         type="text"
                         value={searchInput}
@@ -505,12 +505,12 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
                 {/* Posts */}
                 {loading ? (
-                  <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">Loading posts...</div>
+                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">Loading posts...</div>
                 ) : posts.length === 0 ? (
                   <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                     <Coffee className="w-12 h-12 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" />
-                    <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">No posts yet</p>
-                    <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">{t('staffMessageBoard.startTheConversationByCreating')}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">No posts yet</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('staffMessageBoard.startTheConversationByCreating')}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -530,8 +530,8 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                               </span>
                             </div>
                             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={post.title}>{post.title}</h3>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 line-clamp-2" title={post.content}>{post.content}</p>
-                            <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 line-clamp-2" title={post.content}>{post.content}</p>
+                            <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                               <span className="flex items-center gap-1"><User className="w-3 h-3" /> {post.author?.full_name || 'Staff'}</span>
                               <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {formatDate(post.created_at)}</span>
                               <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.reply_count} {post.reply_count === 1 ? 'reply' : 'replies'}</span>
@@ -553,7 +553,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                     >
                       <ChevronLeft className="w-4 h-4" /> Previous
                     </button>
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                       Page {page} of {pages} ({total} posts)
                     </span>
                     <button

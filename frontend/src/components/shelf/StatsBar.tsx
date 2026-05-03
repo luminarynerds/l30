@@ -103,7 +103,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
                 <span className="text-lsc-border dark:text-earth-600" aria-hidden="true">·</span>
                 <button
                   onClick={() => setShowGoalModal(true)}
-                  className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light"
+                  className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light"
                 >
                   <Target className="w-3.5 h-3.5" aria-hidden="true" />
                   Set a reading goal

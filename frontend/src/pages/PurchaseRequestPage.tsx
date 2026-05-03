@@ -184,7 +184,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
           className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'request'
               ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
+              : 'border-transparent text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}
         >
           <Send className="w-4 h-4 inline mr-2" />
@@ -195,7 +195,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
           className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'history'
               ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
+              : 'border-transparent text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}
         >
           <Clock className="w-4 h-4 inline mr-2" />
@@ -304,7 +304,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
 
           {/* Duplicate warning */}
           {isCheckingDup && (
-            <div className="flex items-center text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <div className="flex items-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
               Checking our catalog...
             </div>
@@ -352,7 +352,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
           ) : requests.length === 0 ? (
             <div className="text-center py-12">
               <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
               <button
                 onClick={() => setActiveTab('request')}
                 className="mt-3 text-brand-600 dark:text-brand-400 hover:underline text-sm font-medium"
@@ -371,9 +371,9 @@ export default function PurchaseRequestPage(): React.ReactElement {
                         <StatusBadge status={req.status} />
                       </div>
                       {req.author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {req.author}</p>}
-                      {req.isbn && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">ISBN: {req.isbn}</p>}
+                      {req.isbn && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">ISBN: {req.isbn}</p>}
                       {req.patron_notes && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2 italic">"{req.patron_notes}"</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">"{req.patron_notes}"</p>
                       )}
                       {req.decline_reason && (
                         <div className="mt-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
@@ -382,14 +382,14 @@ export default function PurchaseRequestPage(): React.ReactElement {
                           </p>
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                         Submitted {new Date(req.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     {(req.status === 'pending' || req.status === 'under_review') && (
                       <button
                         onClick={() => handleCancelClick(req.id)}
-                        className="text-sm text-lsc-dark/60 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
+                        className="text-sm text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
                         title="Cancel request"
                       >
                         <X className="w-5 h-5" />

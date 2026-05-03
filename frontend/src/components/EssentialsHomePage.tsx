@@ -20,7 +20,7 @@ function formatTo12Hour(time: string): string {
 }
 
 export default function EssentialsHomePage() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -86,7 +86,7 @@ export default function EssentialsHomePage() {
             </span>
             <span className="text-[#8A8A85]" aria-hidden="true">|</span>
             <time className="text-[#8A8A85]" dateTime={now.toISOString()}>
-              {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+              {now.toLocaleDateString(language, { weekday: 'long', month: 'long', day: 'numeric' })}
             </time>
           </div>
 

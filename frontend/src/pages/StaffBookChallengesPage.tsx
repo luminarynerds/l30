@@ -200,7 +200,7 @@ export default function StaffBookChallengesPage() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+            <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filter:</span>
           </div>
           <select
@@ -714,7 +714,7 @@ function ChallengeDetailModal({
                 challenge.notes.map((note) => (
                   <div key={note.id} className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-3">
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.note}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {note.created_at ? new Date(note.created_at).toLocaleString() : 'Just now'}
                     </p>
                   </div>

@@ -534,16 +534,18 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium">Date</label>
+            <label htmlFor="hour-log-date" className="text-sm font-medium">Date</label>
             <Input
+              id="hour-log-date"
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
             />
           </div>
           <div>
-            <label className="text-sm font-medium">Hours</label>
+            <label htmlFor="hour-log-hours" className="text-sm font-medium">Hours</label>
             <Input
+              id="hour-log-hours"
               type="number"
               placeholder={t('placeholder.volunteerManagement.3')}
               step="0.5"
@@ -552,11 +554,11 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
             />
           </div>
           <div>
-            <label className="text-sm font-medium">Activity Type</label>
+            <label htmlFor="hour-log-activity-type" className="text-sm font-medium">Activity Type</label>
             <Select value={formData.activity_type} onValueChange={(value) =>
               setFormData({ ...formData, activity_type: value })
             }>
-              <SelectTrigger>
+              <SelectTrigger id="hour-log-activity-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -568,8 +570,9 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium">Description</label>
+            <label htmlFor="hour-log-description" className="text-sm font-medium">Description</label>
             <Textarea
+              id="hour-log-description"
               placeholder={t('components.volunteerManagement.whatDidYouDo')}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}

@@ -384,7 +384,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
           <Home className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
           Homepage Content
         </h1>
-        <p className="mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           Manage homepage quick links and library hours
         </p>
       </div>
@@ -397,7 +397,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
             'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
             activeTab === 'quick-links'
               ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
+              : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
           )}
         >
           <LinkIcon className="w-4 h-4" />
@@ -409,7 +409,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
             'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
             activeTab === 'library-hours'
               ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
+              : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
           )}
         >
           <Clock className="w-4 h-4" />
@@ -443,7 +443,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {sortedLinks.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <td colSpan={6} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/50">
                         No quick links yet. Add your first one.
                       </td>
                     </tr>
@@ -456,7 +456,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{link.label}</td>
-                        <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60">
                           <span className="line-clamp-1 max-w-xs" title={link.url}>{link.url}</span>
                         </td>
                         <td className="px-4 py-3">
@@ -478,7 +478,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded disabled:opacity-30"
                               aria-label={t('aria.indieReadingList.moveUp')}
                             >
-                              <ArrowUp className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                              <ArrowUp className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                             </button>
                             <button
                               onClick={() => moveLink(link.id, 'down')}
@@ -486,7 +486,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded disabled:opacity-30"
                               aria-label={t('aria.indieReadingList.moveDown')}
                             >
-                              <ArrowDown className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                              <ArrowDown className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                             </button>
                           </div>
                         </td>
@@ -497,7 +497,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors"
                               aria-label={t('aria.staffEditorialManager.edit')}
                             >
-                              <Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                              <Pencil className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                             </button>
                             {qlDeleteId === link.id ? (
                               <div className="flex items-center gap-1">
@@ -571,7 +571,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {weekly.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <td colSpan={4} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/50">
                         No weekly schedule configured yet.
                       </td>
                     </tr>
@@ -607,7 +607,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               onChange={(e) => updateDay(day.day_of_week, { is_closed: e.target.checked })}
                               className="rounded border-lsc-border dark:border-earth-600 text-red-500 focus:ring-red-500"
                             />
-                            <span className={clsx('text-sm', day.is_closed ? 'text-red-600 dark:text-red-400 font-medium' : 'text-lsc-dark/60 dark:text-lsc-cream/60')}>
+                            <span className={clsx('text-sm', day.is_closed ? 'text-red-600 dark:text-red-400 font-medium' : 'text-lsc-dark/70 dark:text-lsc-cream/60')}>
                               Closed
                             </span>
                           </label>
@@ -652,7 +652,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {overrides.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <td colSpan={4} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/50">
                         No date overrides. Use these for holidays and special hours.
                       </td>
                     </tr>
@@ -671,7 +671,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             <span>{formatTime(o.open_time)} - {formatTime(o.close_time)}</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{o.reason || '-'}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60">{o.reason || '-'}</td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <button
@@ -679,7 +679,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors"
                               aria-label={t('aria.staffEditorialManager.edit')}
                             >
-                              <Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                              <Pencil className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                             </button>
                             {overrideDeleteId === o.id ? (
                               <div className="flex items-center gap-1">
@@ -759,7 +759,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 >
                   <IconPreview name={qlForm.icon} className="text-lsc-orange" />
                   <span className="flex-1">{qlForm.icon}</span>
-                  <ChevronRight className={clsx('w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 transition-transform', iconPickerOpen && 'rotate-90')} />
+                  <ChevronRight className={clsx('w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 transition-transform', iconPickerOpen && 'rotate-90')} />
                 </button>
                 {iconPickerOpen && (
                   <div className="mt-2 p-3 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50 grid grid-cols-6 gap-2">
@@ -776,7 +776,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             : 'hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70',
                         )}
                       >
-                        <IconPreview name={name} className={qlForm.icon === name ? 'text-white' : 'text-lsc-dark/60 dark:text-lsc-cream/60'} />
+                        <IconPreview name={name} className={qlForm.icon === name ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/60'} />
                         <span className="truncate w-full text-center leading-tight" title={name}>{name}</span>
                       </button>
                     ))}

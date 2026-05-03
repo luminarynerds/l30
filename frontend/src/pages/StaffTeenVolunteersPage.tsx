@@ -122,7 +122,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Teen Volunteer Program</h1>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Manage teen volunteer enrollment and service hours</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Manage teen volunteer enrollment and service hours</p>
             </div>
           </div>
           <button onClick={fetchData} aria-label="Refresh data" className="p-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors">
@@ -146,7 +146,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{stat.label}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
                   </div>
                 </div>
               </div>
@@ -190,7 +190,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
               <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : volunteers.length === 0 ? (
-            <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
               <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No teen volunteers found.</p>
             </div>
@@ -247,7 +247,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
             </h2>
           </div>
           {board.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">No advisory board members.</div>
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">No advisory board members.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

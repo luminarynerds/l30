@@ -178,14 +178,14 @@ export function HoursTab({
                       <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                         {log.activity_type.replace(/_/g, ' ')}
                       </td>
-                      <td className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/70">{log.notes ?? '—'}</td>
+                      <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">{log.notes ?? '—'}</td>
                       <td className="px-4 py-2">
                         {log.verified ? (
                           <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-xs">
                             <CheckCircle className="w-3.5 h-3.5" /> Verified
                           </span>
                         ) : (
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">Unverified</span>
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Unverified</span>
                         )}
                       </td>
                       <td className="px-4 py-2">

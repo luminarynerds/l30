@@ -57,7 +57,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
             Add Knowledge Base Entry
           </h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label={t('aria.authModals.close')}>
+          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label={t('aria.authModals.close')}>
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -109,7 +109,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
               {form.tags?.map(t => (
                 <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>

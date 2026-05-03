@@ -186,7 +186,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {ebook.average_rating
                 ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
-                : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
+                : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
               }
             </span>
             {!settings.noFOMO && ebook.total_borrows > 0 && (

@@ -101,7 +101,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2">
                     <Tag className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{formatGenre(work.genre_form)}</dd>
                     </div>
                   </div>
@@ -110,7 +110,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2">
                     <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Language</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Language</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.language}</dd>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2">
                     <Clock className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Origin Date</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Origin Date</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.origin_date}</dd>
                     </div>
                   </div>
@@ -128,7 +128,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2">
                     <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Dewey Classification</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Dewey Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</dd>
                     </div>
                   </div>
@@ -137,7 +137,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2">
                     <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">LC Classification</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">LC Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</dd>
                     </div>
                   </div>
@@ -146,7 +146,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                   <div className="flex items-start gap-2 sm:col-span-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Series</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Series</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">
                         {work.series_title}
                         {work.series_number && ` (vol. ${work.series_number})`}
@@ -166,14 +166,14 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                     definition="An Instance is a specific published edition or format of a Work — for example, the 2019 paperback edition or the audiobook version. One Work can have many Instances."
                   />
                 </span>
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {work.instances.length} edition{work.instances.length !== 1 ? 's' : ''}
                 </span>
               </div>
               <h3 id="instances-heading" className="sr-only">Editions and Formats</h3>
 
               {work.instances.length === 0 ? (
-                <div className="rounded-lg border border-lsc-border dark:border-earth-700 px-5 py-6 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+                <div className="rounded-lg border border-lsc-border dark:border-earth-700 px-5 py-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                   No editions recorded for this work yet.
                 </div>
               ) : (
@@ -185,7 +185,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
               )}
             </section>
 
-            <div className="flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-4">
+            <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-4">
               <Database className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>
                 Metadata sourced from BIBFRAME catalog. Results are cached for up to 1 hour to ensure fast loading.

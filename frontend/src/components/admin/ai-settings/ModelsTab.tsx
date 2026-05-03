@@ -94,7 +94,7 @@ export function ModelsTab({
                 <DangerButton onClick={() => onDeleteAllowedModel(m.id)}><Trash2 className="h-4 w-4" /></DangerButton>
               </div>
             </div>
-            <div className="mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
               Max tokens: {m.max_tokens_limit} | Temperature: {m.allowed_temperature_min} - {m.allowed_temperature_max}
               {m.description && ` | ${m.description}`}
             </div>
@@ -104,7 +104,7 @@ export function ModelsTab({
 
       {allowedModels.length === 0 && !editingModel && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/50 py-8">
             No model allowlist configured. All installed Ollama models are currently available.
             Add models here to restrict which ones can be used.
           </p>

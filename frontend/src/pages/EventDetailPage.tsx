@@ -131,7 +131,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
                 )}
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -195,7 +195,7 @@ export default function EventDetailPage() {
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
           <AlertTriangle className="w-10 h-10 text-earth-400 dark:text-earth-500" aria-hidden="true" />
           <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-lg">{t('events.detail.eventNotFound')}</p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('events.detail.eventNotFoundHint')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('events.detail.eventNotFoundHint')}</p>
           <Link
             to="/events"
             className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
@@ -267,7 +267,7 @@ export default function EventDetailPage() {
           <div className="relative h-56 sm:h-72 md:h-80 rounded-xl overflow-hidden mb-8">
             <img
               src={event.image_url}
-              alt=""
+              alt={`Image for ${event.title}`}
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
             />

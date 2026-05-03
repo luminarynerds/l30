@@ -256,14 +256,14 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                         <Database className="w-4 h-4" /><span className="text-xs uppercase">DB Connections</span>
                       </div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{systemHealth.db_connection_active}</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{systemHealth.db_connection_idle} idle</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.db_connection_idle} idle</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <Zap className="w-4 h-4" /><span className="text-xs uppercase">API Response (p50)</span>
                       </div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{systemHealth.api_response_p50_ms.toFixed(0)}ms</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">p95: {systemHealth.api_response_p95_ms.toFixed(0)}ms</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">p95: {systemHealth.api_response_p95_ms.toFixed(0)}ms</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -278,21 +278,21 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                       <p className={`text-2xl font-bold ${systemHealth.error_rate_percent > 1 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
                         {systemHealth.error_rate_percent.toFixed(2)}%
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{systemHealth.error_count_last_hour} errors/hour</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.error_count_last_hour} errors/hour</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <Clock className="w-4 h-4" /><span className="text-xs uppercase">DB Query Avg</span>
                       </div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{systemHealth.db_query_avg_time_ms.toFixed(1)}ms</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{systemHealth.db_slow_queries} slow queries</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.db_slow_queries} slow queries</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <Activity className="w-4 h-4" /><span className="text-xs uppercase">Share Events</span>
                       </div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{systemHealth.share_events_last_hour}</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{systemHealth.share_events_last_24h} last 24h</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.share_events_last_24h} last 24h</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -335,10 +335,10 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getSeverityColor(alert.severity)}`}>{alert.severity}</span>
-                            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">{alert.alert_type}</span>
+                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{alert.alert_type}</span>
                           </div>
                           <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{alert.description}</p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {alert.change_count} changes detected - {new Date(alert.detected_at).toLocaleString()}
                           </p>
                         </div>
@@ -377,7 +377,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{alert.alert_type}</span>
                       </div>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{alert.description}</p>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span>{alert.pending_count} pending</span>
                         <span>{alert.overdue_count} overdue</span>
                       </div>
@@ -415,7 +415,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                           {threshold.enabled ? 'Enabled' : 'Disabled'}
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span>Warning: {threshold.warning_level}</span>
                         <span>Critical: {threshold.critical_level}</span>
                         <span>Window: {threshold.time_window_minutes} min</span>

@@ -294,7 +294,7 @@ export function TaskBreakdownForm({
                   'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
                   isCurrent && 'bg-lsc-orange text-white ring-4 ring-lsc-orange/20',
                   !isCurrent && isCompleted && 'bg-green-500 text-white',
-                  !isCurrent && !isCompleted && 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70',
+                  !isCurrent && !isCompleted && 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
                   isClickable && 'cursor-pointer hover:scale-110',
                   !isClickable && 'cursor-not-allowed'
                 )}
@@ -333,7 +333,7 @@ export function TaskBreakdownForm({
 
         {/* Step title and description */}
         <div className="text-center mt-4">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
             Step {currentStepIndex + 1} of {steps.length}
           </p>
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -345,7 +345,7 @@ export function TaskBreakdownForm({
             </p>
           )}
           {currentStepData.optional && (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               (Optional)
             </p>
           )}

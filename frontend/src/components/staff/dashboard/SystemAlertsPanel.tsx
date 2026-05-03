@@ -34,7 +34,7 @@ const SystemAlertsPanel: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="motion-safe:animate-pulse text-lsc-dark/70 dark:text-lsc-cream/70">
           Loading alerts...
         </div>
       </div>

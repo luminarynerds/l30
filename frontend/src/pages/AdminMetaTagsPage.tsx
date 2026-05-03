@@ -241,7 +241,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70"
             aria-hidden="true"
           />
           <input
@@ -285,7 +285,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <Globe
-                          className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70"
+                          className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70"
                           aria-hidden="true"
                         />
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -297,7 +297,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                           size="sm"
                         />
                       </div>
-                      <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mb-2">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         {tag.page_path}
                       </p>
                       {tag.title && (

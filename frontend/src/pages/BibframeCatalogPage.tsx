@@ -179,7 +179,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
             <Database className="w-3.5 h-3.5" aria-hidden="true" />
             Results cached up to 1 hr
           </div>
@@ -190,12 +190,12 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <Layers className="w-3 h-3" aria-hidden="true" />
             Work — abstract content
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
             <Package className="w-3 h-3" aria-hidden="true" />
             Instance — edition / format
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-600 text-white text-xs font-semibold">
             <BookOpen className="w-3 h-3" aria-hidden="true" />
             Item — physical / digital copy
@@ -207,7 +207,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70"
               aria-hidden="true"
             />
             <input
@@ -224,7 +224,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         </p>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="bf-sort" className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+          <label htmlFor="bf-sort" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
             <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Sort by</span>
           </label>
@@ -322,7 +322,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
               Unable to load BIBFRAME catalog
             </p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               The catalog service may be temporarily unavailable. Please try again shortly.
             </p>
             <button
@@ -341,7 +341,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg font-medium">
               No Works found
             </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 max-w-sm mx-auto">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 max-w-sm mx-auto">
               {hasSearch || hasFilters
                 ? 'Try adjusting your search terms or clearing some filters.'
                 : 'The BIBFRAME catalog is empty. Records can be imported from MARC or cataloged directly.'}

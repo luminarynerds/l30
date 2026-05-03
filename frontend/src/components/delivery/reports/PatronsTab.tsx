@@ -55,7 +55,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
                   <tr key={patron.patron_id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
                     <td className="px-4 py-3">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.patron_name}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{patron.patron_library_card}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{patron.patron_library_card}</p>
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -70,7 +70,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
                     <td className="px-4 py-3 text-lsc-dark/80 dark:text-lsc-cream/80">{patron.total_deliveries}</td>
                     <td className="px-4 py-3 text-lsc-dark/80 dark:text-lsc-cream/80">
                       {patron.total_items_delivered}
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 ml-1">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
                         ({patron.average_items_per_delivery?.toFixed(1)} avg)
                       </span>
                     </td>

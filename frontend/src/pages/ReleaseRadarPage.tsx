@@ -213,7 +213,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
   /* Sub-component: Skeleton Loader for Release Cards */
   const ReleaseSkeleton = () => (
-    <div className="relative pl-16 pb-8 animate-pulse">
+    <div className="relative pl-16 pb-8 motion-safe:animate-pulse">
       <div className="absolute left-4 w-5 h-5 rounded-full bg-lsc-cream dark:bg-lsc-brown" />
       <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 flex gap-4">
         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex-shrink-0" />
@@ -232,7 +232,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
   /* Sub-component: Skeleton Loader for Author Cards */
   const AuthorCardSkeleton = () => (
-    <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 animate-pulse">
+    <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 motion-safe:animate-pulse">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown" />

@@ -86,7 +86,7 @@ export function InstancePanel({ instance, index }: InstancePanelProps): React.Re
               </span>
             )}
           </div>
-          <div className="flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
+          <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-wrap">
             {instance.publisher && (
               <span>{instance.publisher}</span>
             )}
@@ -116,8 +116,8 @@ export function InstancePanel({ instance, index }: InstancePanelProps): React.Re
             </span>
           )}
           {expanded
-            ? <ChevronUp className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
-            : <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+            ? <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            : <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           }
         </div>
       </button>
@@ -125,14 +125,14 @@ export function InstancePanel({ instance, index }: InstancePanelProps): React.Re
       {expanded && (
         <div className="bg-lsc-white dark:bg-earth-800">
           {instance.items.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 px-4 py-3 italic">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 px-4 py-3 italic">
               No physical copies recorded for this edition.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label={`Copies of ${instance.title ?? 'this edition'}`}>
                 <thead>
-                  <tr className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide border-b border-lsc-border dark:border-earth-700">
+                  <tr className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide border-b border-lsc-border dark:border-earth-700">
                     <th className="py-2 px-3 text-left">Barcode</th>
                     <th className="py-2 px-3 text-left">Call Number</th>
                     <th className="py-2 px-3 text-left">Branch</th>

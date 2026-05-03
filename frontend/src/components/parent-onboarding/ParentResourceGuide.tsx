@@ -69,7 +69,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
 
   if (loading) {
     return (
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 animate-pulse">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:animate-pulse">
         <div className="h-6 bg-earth-200 dark:bg-earth-700 rounded w-1/3 mb-6" />
         <div className="space-y-4">
           {[1, 2, 3].map(i => (

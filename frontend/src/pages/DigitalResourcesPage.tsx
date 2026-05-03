@@ -504,7 +504,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </div>
           ))}
         </dl>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center mt-4">
           {t('digitalResources.useCaseGuide.noSingleVendorNote')}
         </p>
       </div>
@@ -540,7 +540,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {t('digitalResources.goDeeperDesc')}
         </p>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 italic">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-6 italic">
           {t('digitalResources.goDeeperGrant')}
         </p>
         <div className="space-y-3">
@@ -598,7 +598,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Migration notice for patrons looking for old services */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
         <div className="flex gap-4">
-          <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
+          <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -613,7 +613,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </p>
 
             <p className="text-sm mt-2">
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic mr-2">{t('digitalResources.completedMarch2026')}</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 italic mr-2">{t('digitalResources.completedMarch2026')}</span>
               <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 {t('digitalResources.readFullTransitionPlan')} &rarr;
               </Link>

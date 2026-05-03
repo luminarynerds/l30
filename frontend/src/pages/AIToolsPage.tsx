@@ -273,9 +273,9 @@ export default function AIToolsPage(): React.ReactElement {
           <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Looking for eBooks, movies, or music?</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">See all digital resources</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">See all digital resources</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
         <Link
           to="/about/ai-policy"
@@ -284,9 +284,9 @@ export default function AIToolsPage(): React.ReactElement {
           <ShieldCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Our position on AI in collections</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Read the full AI policy</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Read the full AI policy</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
       </div>
 
@@ -339,7 +339,7 @@ export default function AIToolsPage(): React.ReactElement {
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           What's Changed Since We Launched
         </h2>
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mb-6">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mb-6">
           Measured October 2025 – March 2026, compared to the same period one year prior.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
@@ -443,7 +443,7 @@ export default function AIToolsPage(): React.ReactElement {
               </p>
             </div>
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-6">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-6">
             More stories from patrons like Marcus Williams, Sarah Nguyen, and others are available at the library.
           </p>
         </div>
@@ -659,7 +659,7 @@ export default function AIToolsPage(): React.ReactElement {
             <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               The Actual Hardware
             </h3>
-            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Last updated: March 2026</span>
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Last updated: March 2026</span>
           </div>
           <div className="space-y-4 max-w-2xl">
             <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
@@ -792,7 +792,7 @@ export default function AIToolsPage(): React.ReactElement {
 
       {/* Legal — short note with link to /ai/legal */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 flex items-start gap-3">
-        <Scale className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <Scale className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           AI tools are statistical models, not experts. Content may not be copyrightable under current US guidance. All vendor integrations comply with COPPA and Terms of Service.{' '}
           <Link to="/ai/legal" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">

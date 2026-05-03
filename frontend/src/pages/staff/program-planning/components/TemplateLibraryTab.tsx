@@ -38,7 +38,7 @@ function TemplateCard({
         </span>
         <button
           onClick={onDelete}
-          className="text-lsc-dark/40 hover:text-red-500 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
+          className="text-lsc-dark/70 hover:text-red-500 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
           aria-label={`Deactivate ${template.name}`}
         >
           <Trash2 className="w-4 h-4" />
@@ -50,12 +50,12 @@ function TemplateCard({
       </h3>
 
       {template.description && (
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={template.description}>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={template.description}>
           {template.description}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+      <div className="flex flex-wrap gap-2 mb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span className="flex items-center gap-1">
           <Users className="w-3 h-3" />
           {template.target_audience}
@@ -112,7 +112,7 @@ function TemplateLibraryTab() {
       {/* Actions Bar */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder={t('placeholder.programPlanning.searchTemplates')}
@@ -155,7 +155,7 @@ function TemplateLibraryTab() {
       ) : filteredTemplates.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noTemplatesFoundCreateOne')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('programPlanning.noTemplatesFoundCreateOne')}</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

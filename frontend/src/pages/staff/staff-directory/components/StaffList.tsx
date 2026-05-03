@@ -51,7 +51,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
             </div>
             <div className="flex flex-col gap-2 text-right">
               {member.email && (
-                <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
                   <Mail className="w-3 h-3" />
                   <a href={`mailto:${member.email}`} className="truncate" title={member.email}>
                     {member.email}
@@ -59,7 +59,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
                 </div>
               )}
               {member.phone && (
-                <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
                   <Phone className="w-3 h-3" />
                   <span>{member.phone}</span>
                 </div>
@@ -67,7 +67,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
             </div>
           </div>
           {member.department && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {member.department}
             </p>
           )}

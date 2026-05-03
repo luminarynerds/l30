@@ -87,11 +87,11 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Series List */}
           <div className="lg:col-span-1">
-            <h2 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider mb-3">Series ({seriesList?.length || 0})</h2>
+            <h2 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wider mb-3">Series ({seriesList?.length || 0})</h2>
             {isLoading ? (
               <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
             ) : !seriesList?.length ? (
-              <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" /><p className="text-sm">No series yet</p>
               </div>
             ) : (
@@ -101,13 +101,13 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{s.title}</h3>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{s.publisher} &middot; {s.comic_format.replace('_', ' ')}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{s.publisher} &middot; {s.comic_format.replace('_', ' ')}</p>
                       </div>
                       <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
                     </div>
                     <div className="flex gap-2 mt-1">
                       {s.is_ongoing && <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Ongoing</span>}
-                      {s.total_issues_published && <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{s.total_issues_published} issues</span>}
+                      {s.total_issues_published && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{s.total_issues_published} issues</span>}
                     </div>
                   </button>
                 ))}
@@ -118,7 +118,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
           {/* Series Detail + Issues */}
           <div className="lg:col-span-2">
             {!selectedSeriesId ? (
-              <div className="text-center py-16 text-lsc-dark/50 dark:text-lsc-cream/50 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/50 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <Library className="w-16 h-16 mx-auto mb-3 opacity-30" /><p>Select a series to view details</p>
               </div>
             ) : (
@@ -126,12 +126,12 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 {seriesDetail && (
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 mb-4">
                     <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{seriesDetail.title}</h2>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{seriesDetail.publisher} {seriesDetail.publisher_imprint ? `/ ${seriesDetail.publisher_imprint}` : ''}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{seriesDetail.publisher} {seriesDetail.publisher_imprint ? `/ ${seriesDetail.publisher_imprint}` : ''}</p>
                     {seriesDetail.description && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{seriesDetail.description}</p>}
                     <div className="flex flex-wrap gap-2 mt-3">
                       <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs">{seriesDetail.comic_format.replace('_', ' ')}</span>
                       {seriesDetail.is_ongoing && <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 rounded text-xs text-green-800 dark:text-green-400">Ongoing</span>}
-                      {seriesDetail.first_publication_year && <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{seriesDetail.first_publication_year}{seriesDetail.last_publication_year ? ` - ${seriesDetail.last_publication_year}` : ' - present'}</span>}
+                      {seriesDetail.first_publication_year && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{seriesDetail.first_publication_year}{seriesDetail.last_publication_year ? ` - ${seriesDetail.last_publication_year}` : ' - present'}</span>}
                     </div>
                     {seriesDetail.genres?.length ? <div className="flex gap-1 mt-2">{seriesDetail.genres.map(g => <span key={g} className="px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 rounded text-xs text-purple-800 dark:text-purple-300">{g}</span>)}</div> : null}
                   </div>
@@ -152,7 +152,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                           <span className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">#{issue.issue_number}</span>
                           {issue.issue_title && <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{issue.issue_title}</span>}
                         </div>
-                        <div className="flex gap-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                           {issue.writers?.length ? <span>W: {issue.writers.join(', ')}</span> : null}
                           {issue.artists?.length ? <span>A: {issue.artists.join(', ')}</span> : null}
                           {issue.page_count && <span>{issue.page_count}p</span>}
@@ -161,7 +161,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">No issues cataloged yet</div>
+                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">No issues cataloged yet</div>
                 )}
               </div>
             )}
@@ -174,7 +174,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Comic Series</h3>
-                <button onClick={() => setShowAddSeries(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowAddSeries(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleCreateSeries} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
                 <div><label className={labelCls}>Title *</label><input type="text" required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className={inputCls} /></div>
@@ -204,7 +204,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Quick Add Issue</h3>
-                <button onClick={() => setShowAddIssue(false)}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowAddIssue(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleAddIssue} className="p-4 space-y-4">
                 <div className="grid grid-cols-2 gap-4">

@@ -11,7 +11,7 @@ export function PrintRelease() {
 
   const heldJobs = jobs.filter(j => j.status === 'held' || j.status === 'submitted')
 
-  if (loading) return <div className="animate-pulse h-32 bg-earth-100 dark:bg-earth-800 rounded-lg" />
+  if (loading) return <div className="motion-safe:animate-pulse h-32 bg-earth-100 dark:bg-earth-800 rounded-lg" />
 
   return (
     <Card className="w-full">

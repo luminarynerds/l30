@@ -288,7 +288,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             { label: 'Processed', value: stats.by_status.processed || 0, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map(s => (
             <div key={s.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-3 text-center">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{s.label}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{s.label}</p>
               <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
             </div>
           ))}
@@ -308,7 +308,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-                : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
+                : 'border-transparent text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
             {tab.icon}
@@ -520,7 +520,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 ml-auto">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">
               {queueDonations.length} donation{queueDonations.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -555,7 +555,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         )}
                       </div>
                       {don.author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {don.author}</p>}
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {don.isbn && <span>ISBN: {don.isbn}</span>}
                         {don.material_type && <span>Type: {don.material_type}</span>}
                         {don.is_anonymous ? (
@@ -567,7 +567,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         {don.received_by_name && <span>By: {don.received_by_name}</span>}
                       </div>
                       {don.condition_notes && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           Condition: {don.condition_notes}
                         </p>
                       )}
@@ -577,7 +577,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         </p>
                       )}
                       {don.estimated_value != null && don.estimated_value > 0 && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           Est. value: ${(don.estimated_value / 100).toFixed(2)}
                         </p>
                       )}
@@ -665,12 +665,12 @@ export default function StaffDonationsPage(): React.ReactElement {
               <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
                 <thead className="bg-lsc-cream dark:bg-earth-800">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Title</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Author</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Donor</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">Reviewed By</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Title</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Author</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Donor</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Date</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Reviewed By</th>
                   </tr>
                 </thead>
                 <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">

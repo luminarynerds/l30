@@ -74,7 +74,7 @@ function StatCard({
         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${iconClass}`}>{icon}</div>
       </div>
       <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">{value}</div>
-      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</div>
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{label}</div>
     </div>
   )
 }
@@ -111,7 +111,7 @@ function MostTargetedBooks({ mostBanned }: { mostBanned: MostBannedBook[] }): Re
                 <p className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
                   {book.title}
                 </p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={book.author}>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 truncate" title={book.author}>
                   {book.author}
                 </p>
                 <p className="text-xs text-red-600 dark:text-red-400 font-semibold mt-1.5">
@@ -140,7 +140,7 @@ function StateBansBreakdown({ banStats }: { banStats: BanStats }): React.ReactEl
         </div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
           States with the most ban activity — your letters matter most here.
         </p>
         <div className="space-y-2.5">
@@ -161,7 +161,7 @@ function StateBansBreakdown({ banStats }: { banStats: BanStats }): React.ReactEl
                   {entry.count}
                 </span>
                 <span
-                  className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate"
+                  className="hidden sm:inline text-xs text-lsc-dark/70 dark:text-lsc-cream/60 w-28 truncate"
                   title={US_STATES_MAP[entry.state] ?? entry.state}
                 >
                   {US_STATES_MAP[entry.state] ?? entry.state}

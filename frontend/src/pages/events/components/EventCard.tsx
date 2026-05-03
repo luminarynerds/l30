@@ -90,7 +90,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
               className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                 isBookmarked
                   ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800'
+                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800'
               }`}
               aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
               aria-pressed={isBookmarked}
@@ -169,7 +169,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   <div
                     className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                       isUrgent
-                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 animate-pulse'
+                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse'
                         : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
                     }`}
                     role="timer"

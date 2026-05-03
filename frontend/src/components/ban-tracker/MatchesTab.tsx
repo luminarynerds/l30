@@ -89,11 +89,11 @@ export function MatchesTab({
                   {match.ban_type}
                 </span>
                 {match.reason_category && (
-                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
                     {formatReason(match.reason_category)}
                   </span>
                 )}
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                   {formatDate(match.date_reported)}
                 </span>
               </div>

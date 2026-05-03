@@ -326,7 +326,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
 
         {checkoutsLoading ? (
-          <div className="animate-pulse space-y-3">
+          <div className="motion-safe:animate-pulse space-y-3">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -359,7 +359,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   <div className="flex items-start gap-4">
                     {/* Book icon placeholder */}
                     <div className="flex-shrink-0 w-12 h-16 rounded-lg bg-cream dark:bg-lsc-dark flex items-center justify-center">
-                      <Book className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                      <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -415,7 +415,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
 
         {holdsLoading ? (
-          <div className="animate-pulse space-y-3">
+          <div className="motion-safe:animate-pulse space-y-3">
             {[1, 2].map((i) => (
               <div
                 key={i}
@@ -454,7 +454,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     {hold.status === 'ready' ? (
                       <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                     ) : (
-                      <Clock className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                      <Clock className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     )}
                   </div>
 

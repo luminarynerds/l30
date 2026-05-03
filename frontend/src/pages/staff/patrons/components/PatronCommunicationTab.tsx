@@ -88,7 +88,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-1 justify-center ${
               comm.communicationSubTab === tab.id
                 ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
             }`}
           >
             {tab.icon}
@@ -133,7 +133,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                     comm.setShowNoteForm(false)
                     comm.setEditingNote(null)
                   }}
-                  className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -163,7 +163,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                 onChange={(e) => comm.setNoteContent(e.target.value)}
                 placeholder={t('placeholder.patronCommunicationTab.enterNoteContent')}
                 rows={4}
-                className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
+                className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
               />
 
               {/* Actions */}
@@ -191,7 +191,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
 
           {/* Notes list */}
           {comm.patronNotes.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
               <StickyNote className="w-10 h-10 mx-auto mb-2 opacity-40" />
               <p className="text-sm">{t('patronCommunicationTab.noStaffNotesForThis')}</p>
             </div>
@@ -210,12 +210,12 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                         >
                           {getNoteCategoryLabel(note.category)}
                         </span>
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(note.created_at).toLocaleString()}
                         </span>
                         {note.author_name && (
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                             by {note.author_name}
                           </span>
                         )}
@@ -224,7 +224,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                         {note.content}
                       </p>
                       {note.updated_at && (
-                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-2 italic">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2 italic">
                           Updated: {new Date(note.updated_at).toLocaleString()}
                         </p>
                       )}
@@ -233,14 +233,14 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       <button
                         onClick={() => comm.handleEditNote(note)}
                         title="Edit note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-accent transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-accent transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => setConfirmDeleteNoteId(note.id)}
                         title="Delete note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -279,7 +279,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
       {comm.communicationSubTab === "messages" && (
         <div className="space-y-3">
           {comm.patronMessages.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
               <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-40" />
               <p className="text-sm">{t('patronCommunicationTab.noMessagesSentToThis')}</p>
             </div>
@@ -299,9 +299,9 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="shrink-0">
                         {msg.channel === "email" ? (
-                          <Mail className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                         ) : (
-                          <Phone className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <Phone className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -316,11 +316,11 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                           </span>
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                             {new Date(msg.sent_at).toLocaleString()}
                           </span>
                           {msg.sender_name && (
-                            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                               by {msg.sender_name}
                             </span>
                           )}
@@ -335,9 +335,9 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       </div>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 shrink-0" />
                     )}
                   </button>
 
@@ -345,7 +345,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                   {isExpanded && (
                     <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700">
                       <div className="mt-3 space-y-2">
-                        <div className="flex gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <div className="flex gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                           <span>Channel: {getMessageChannelLabel(msg.channel)}</span>
                           {msg.recipient_email && <span>To: {msg.recipient_email}</span>}
                           {msg.recipient_phone && <span>To: {msg.recipient_phone}</span>}
@@ -450,7 +450,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               value={comm.messageSubject}
               onChange={(e) => comm.setMessageSubject(e.target.value)}
               placeholder={t('placeholder.staffPatronSegmentation.messageSubject')}
-              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
             />
           </div>
 
@@ -464,9 +464,9 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               onChange={(e) => comm.setMessageBody(e.target.value)}
               placeholder={t('placeholder.askLibrarian.typeYourMessage')}
               rows={6}
-              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
+              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
             />
-            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
               Use {"{patron_name}"} to insert the patron's name automatically.
             </p>
           </div>

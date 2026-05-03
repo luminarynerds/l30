@@ -53,7 +53,7 @@ export default function ProgressBar({ percent, currentPage, totalPages, onPageSu
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
         >
           Cancel
         </button>
@@ -75,7 +75,7 @@ export default function ProgressBar({ percent, currentPage, totalPages, onPageSu
         />
       </div>
       {/* Label */}
-      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 block group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 block group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
         {label}
       </span>
     </button>

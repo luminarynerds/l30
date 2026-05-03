@@ -89,7 +89,7 @@ export function ScheduleTab({
                     </div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 truncate" title={delivery.delivery_address}>{delivery.delivery_address}</p>
                     {(delivery.scheduled_time_start || delivery.scheduled_time_end) && (
-                      <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                      <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                         <Clock className="w-3 h-3" />
                         <span>
                           {delivery.scheduled_time_start && delivery.scheduled_time_end
@@ -105,19 +105,19 @@ export function ScheduleTab({
                     )}
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Package className="w-3 h-3" />
                       <span>{delivery.items_count}</span>
                     </div>
                     {delivery.route_name && (
-                      <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <MapPin className="w-3 h-3" />
                         <span>{delivery.route_name}</span>
                       </div>
                     )}
                     <button
                       onClick={() => onViewDelivery(delivery)}
-                      className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
+                      className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
                       title="View details"
                     >
                       <Eye className="w-4 h-4" />

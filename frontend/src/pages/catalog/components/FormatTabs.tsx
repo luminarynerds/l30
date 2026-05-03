@@ -154,7 +154,7 @@ export function FormatTabs({
         className="space-y-4"
       >
         {singleFormat && (
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-medium uppercase tracking-wide">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 font-medium uppercase tracking-wide">
             {activeFormat.label} edition
           </p>
         )}

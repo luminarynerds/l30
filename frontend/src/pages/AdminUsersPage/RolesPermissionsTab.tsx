@@ -71,7 +71,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
         </div>
       ) : roles.length === 0 ? (
         <div className="text-center py-20 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-          <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" />
+          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Contact your system administrator to create roles.
@@ -123,7 +123,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                     </button>
                     <button
                       onClick={() => setEditingRole(role)}
-                      className="px-3 py-4 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors opacity-0 group-hover:opacity-100"
+                      className="px-3 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors opacity-0 group-hover:opacity-100"
                       title={`Edit ${role.name}`}
                       aria-label={`Edit ${role.name}`}
                     >
@@ -209,7 +209,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                   <div className="divide-y divide-earth-200 dark:divide-earth-700">
                     {permissionsByCategory.length === 0 ? (
                       <div className="p-8 text-center">
-                        <Key className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" />
+                        <Key className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                           No permissions available
                         </p>

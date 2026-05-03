@@ -52,7 +52,7 @@ export default function BetaInvitePage() {
         {status === 'loading' && (
           <div className="text-center py-8">
             <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Verifying your invite...</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Verifying your invite...</p>
           </div>
         )}
 
@@ -80,7 +80,7 @@ export default function BetaInvitePage() {
                   <div key={f.title} className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                     <Icon className="w-6 h-6 text-lsc-orange mb-2" />
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h3>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{f.desc}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{f.desc}</p>
                   </div>
                 )
               })}
@@ -102,7 +102,7 @@ export default function BetaInvitePage() {
               </Link>
             </div>
 
-            <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-6">
+            <p className="text-center text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-6">
               Beta access is limited. By joining, you agree to our{' '}
               <Link to="/terms" className="underline">Terms</Link> and{' '}
               <Link to="/privacy" className="underline">Privacy Policy</Link>.

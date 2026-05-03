@@ -380,7 +380,7 @@ export default function BlogFormPage(): React.ReactElement {
   if (loadingPost) {
     return (
       <div className="max-w-4xl mx-auto flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -391,7 +391,7 @@ export default function BlogFormPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate("/staff/blog")}
-          className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange"
+          className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to blog management
@@ -422,7 +422,7 @@ export default function BlogFormPage(): React.ReactElement {
             disabled={isSaving}
             className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 font-medium hover:border-lsc-orange/40"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
             Save draft
           </button>
           <button
@@ -463,17 +463,17 @@ export default function BlogFormPage(): React.ReactElement {
 
           {loadingVersions ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
+              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : versions.length === 0 ? (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4">No previous versions yet. Versions are created each time you save changes.</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 py-4">No previous versions yet. Versions are created each time you save changes.</p>
           ) : selectedVersion ? (
             /* Version detail view */
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => setSelectedVersion(null)}
-                  className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange"
+                  className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
@@ -484,23 +484,23 @@ export default function BlogFormPage(): React.ReactElement {
                   <RotateCcw className="w-3.5 h-3.5" /> Restore this version
                 </button>
               </div>
-              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 Version {selectedVersion.version_number} -- {new Date(selectedVersion.created_at).toLocaleString()}
                 {selectedVersion.created_by && ` by ${selectedVersion.created_by}`}
               </div>
               <div className="space-y-3">
                 <div>
-                  <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/40 uppercase tracking-wide">Title</span>
+                  <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/40 uppercase tracking-wide">Title</span>
                   <p className="mt-1 text-lsc-dark dark:text-lsc-cream">{selectedVersion.title}</p>
                 </div>
                 {selectedVersion.tldr && (
                   <div>
-                    <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/40 uppercase tracking-wide">TL;DR</span>
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/40 uppercase tracking-wide">TL;DR</span>
                     <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedVersion.tldr}</p>
                   </div>
                 )}
                 <div>
-                  <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/40 uppercase tracking-wide">Content</span>
+                  <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/40 uppercase tracking-wide">Content</span>
                   <div
                     className="mt-1 prose prose-sm dark:prose-invert max-w-none p-4 rounded-xl bg-lsc-cream/30 dark:bg-earth-900/50 border border-lsc-border dark:border-earth-700"
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedVersion.body) }}
@@ -521,11 +521,11 @@ export default function BlogFormPage(): React.ReactElement {
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       v{v.version_number}
                     </span>
-                    <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                    <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 truncate">
                       {v.title}
                     </span>
                   </div>
-                  <div className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 whitespace-nowrap ml-4">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/40 whitespace-nowrap ml-4">
                     {new Date(v.created_at).toLocaleDateString()}{" "}
                     {new Date(v.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     {v.created_by && ` -- ${v.created_by}`}
@@ -625,7 +625,7 @@ export default function BlogFormPage(): React.ReactElement {
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Content
             </label>
-            {editor && (
+            {editor && (<>
               {/* Hidden file input for image upload - must be outside editor container */}
               <input
                 ref={fileInputRef}
@@ -698,7 +698,7 @@ export default function BlogFormPage(): React.ReactElement {
                     <LinkIcon className="w-4 h-4" />
                   </ToolbarButton>
                   <ToolbarButton onClick={addImage} active={false} label="Upload image">
-                    {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                    {isUploading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ImageIcon className="w-4 h-4" />}
                   </ToolbarButton>
                 </div>
                 {/* Editor content */}
@@ -709,13 +709,13 @@ export default function BlogFormPage(): React.ReactElement {
                   onDragOver={handleEditorDragOver}
                 />
                 {isUploading && (
-                  <div className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 bg-lsc-cream/50 dark:bg-earth-700/50 border-t border-lsc-border dark:border-earth-700">
-                    <Loader2 className="w-3 h-3 animate-spin" />
+                  <div className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 bg-lsc-cream/50 dark:bg-earth-700/50 border-t border-lsc-border dark:border-earth-700">
+                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
                     Uploading image...
                   </div>
                 )}
               </div>
-            )}
+            </>)}
           </div>
 
           {/* Tags */}
@@ -780,7 +780,7 @@ export default function BlogFormPage(): React.ReactElement {
                     >
                       {tag.name}
                       {tag.post_count != null && (
-                        <span className="ml-2 text-xs text-lsc-dark/40 dark:text-lsc-cream/40">({tag.post_count})</span>
+                        <span className="ml-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/40">({tag.post_count})</span>
                       )}
                     </button>
                   ))}
@@ -867,7 +867,7 @@ export default function BlogFormPage(): React.ReactElement {
               className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
             {scheduleDate && (
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                 Will publish at {new Date(scheduleDate).toLocaleString()}. Use the Schedule button to save.
               </p>
             )}
@@ -956,7 +956,7 @@ function ToolbarButton({
       className={`p-2 rounded-lg transition-colors ${
         active
           ? "bg-lsc-orange/20 text-lsc-orange"
-          : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
+          : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
       }`}
       aria-label={label}
       aria-pressed={active}

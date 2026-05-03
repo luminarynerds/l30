@@ -541,7 +541,7 @@ export default function AccountPage(): React.ReactElement {
                   className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
                     isActive
                       ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/60 dark:text-lsc-cream/80 shadow-sm'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 shadow-sm'
                   }`}
                 >
                   <Icon className="w-4 h-4 flex-shrink-0" />
@@ -574,7 +574,7 @@ export default function AccountPage(): React.ReactElement {
                 </div>
                 <div>
                   <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{user?.first_name} {user?.last_name}</p>
-                  {user?.library_card && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('account.cardLabel', { num: user.library_card })}</p>}
+                  {user?.library_card && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('account.cardLabel', { num: user.library_card })}</p>}
                   {(dueSoonCount > 0 || overdueCount > 0) && (
                     <p className="text-xs font-semibold mt-0.5 flex items-center gap-1">
                       {overdueCount > 0 ? (
@@ -597,7 +597,7 @@ export default function AccountPage(): React.ReactElement {
               <nav className="p-2" aria-label={t('account.navAccount')}>
                 {navSections.map((section, si) => (
                   <div key={section.label} className={si > 0 ? 'mt-1 pt-1 border-t border-lsc-border/50 dark:border-earth-700/50' : ''}>
-                    <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
+                    <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/40">
                       {section.label}
                     </p>
                     {section.items.map((tab) => {
@@ -611,7 +611,7 @@ export default function AccountPage(): React.ReactElement {
                           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
                             isActive
                               ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
-                              : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                              : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-dark dark:hover:text-lsc-cream'
                           }`}
                         >
                           <Icon className="w-5 h-5 flex-shrink-0" />
@@ -622,7 +622,7 @@ export default function AccountPage(): React.ReactElement {
                                 ? 'bg-red-600 text-white'
                                 : isActive
                                   ? 'bg-lsc-orange text-white'
-                                  : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10 text-lsc-dark/60 dark:text-lsc-cream/60'
+                                  : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10 text-lsc-dark/70 dark:text-lsc-cream/60'
                             }`}>
                               {tab.badge}
                             </span>
@@ -665,7 +665,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'checkouts' && (
                 <>
                 {indieBorrowError && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4 flex items-center gap-2">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                     Some ebook data couldn&apos;t be loaded. Library checkouts are still shown below.
                   </p>
@@ -785,7 +785,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'author-dashboard' && user?.indie_author && (
                 <div>
                   <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.authorDashboard')}</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">{t('account.authorDashboardDesc')}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('account.authorDashboardDesc')}</p>
                   <Link
                     to="/indie/dashboard"
                     className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"

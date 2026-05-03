@@ -820,7 +820,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Equipment usage statistics
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -829,7 +829,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Income breakdown
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -838,7 +838,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Safety incident summary
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                   </button>
                 </div>
       </div>
@@ -850,7 +850,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Resource</h3>
-                <button onClick={() => setShowResourceModal(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"><XCircle className="w-5 h-5" /></button>
+                <button onClick={() => setShowResourceModal(false)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"><XCircle className="w-5 h-5" /></button>
               </div>
               <form onSubmit={handleAddResource} className="p-4 space-y-4">
                 <div>

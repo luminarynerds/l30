@@ -685,7 +685,7 @@ export default function SemanticSearchPage() {
 
       <div ref={resultsRef} className="mt-6 space-y-3">
         {loading && (
-          <div className="space-y-3 animate-pulse">
+          <div className="space-y-3 motion-safe:animate-pulse">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 flex gap-4">
                 <div className="w-16 h-24 bg-earth-200 dark:bg-earth-700 rounded-lg flex-shrink-0" />

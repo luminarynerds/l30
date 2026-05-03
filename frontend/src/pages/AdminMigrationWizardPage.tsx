@@ -87,7 +87,7 @@ export default function AdminMigrationWizardPage() {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Loading migration history...</p>
             </div>
           ) : !history || history.items.length === 0 ? (
-            <div className="p-6 text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+            <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
               No migrations yet. Start your first migration to get started!
             </div>
           ) : (
@@ -140,7 +140,7 @@ export default function AdminMigrationWizardPage() {
                             </>
                           )}
                           <br />
-                          <span className="text-xs text-lsc-dark/60">of {item.total_rows} total</span>
+                          <span className="text-xs text-lsc-dark/70">of {item.total_rows} total</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -295,7 +295,7 @@ function TemplateCard({ title, description, requiredFields, optionalFields, samp
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
       <div className="mt-3 space-y-2 flex-1">
         <div>
-          <span className="text-xs font-medium text-lsc-dark/60 dark:text-earth-400 uppercase tracking-wide">Required</span>
+          <span className="text-xs font-medium text-lsc-dark/70 dark:text-earth-400 uppercase tracking-wide">Required</span>
           <div className="flex flex-wrap gap-1 mt-1">
             {requiredFields.map((f) => (
               <span key={f} className="px-2 py-0.5 text-xs rounded bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 font-mono">
@@ -305,7 +305,7 @@ function TemplateCard({ title, description, requiredFields, optionalFields, samp
           </div>
         </div>
         <div>
-          <span className="text-xs font-medium text-lsc-dark/60 dark:text-earth-400 uppercase tracking-wide">Optional</span>
+          <span className="text-xs font-medium text-lsc-dark/70 dark:text-earth-400 uppercase tracking-wide">Optional</span>
           <div className="flex flex-wrap gap-1 mt-1">
             {optionalFields.map((f) => (
               <span key={f} className="px-2 py-0.5 text-xs rounded bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-mono">
@@ -317,7 +317,7 @@ function TemplateCard({ title, description, requiredFields, optionalFields, samp
       </div>
       {fieldNotes && Object.keys(fieldNotes).length > 0 && (
         <div className="mt-3 border-t border-lsc-border dark:border-earth-700 pt-3">
-          <span className="text-xs font-medium text-lsc-dark/60 dark:text-earth-400 uppercase tracking-wide">Accepted Values</span>
+          <span className="text-xs font-medium text-lsc-dark/70 dark:text-earth-400 uppercase tracking-wide">Accepted Values</span>
           <dl className="mt-1 space-y-1">
             {Object.entries(fieldNotes).map(([field, note]) => (
               <div key={field} className="text-xs">

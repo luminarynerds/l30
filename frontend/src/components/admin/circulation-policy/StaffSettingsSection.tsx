@@ -156,7 +156,7 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
                       <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{role.name}</h4>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{role.description}</p>
                     </div>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{role.memberCount} member{role.memberCount !== 1 ? 's' : ''}</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{role.memberCount} member{role.memberCount !== 1 ? 's' : ''}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {renderToggle(role.active, () => {
@@ -176,7 +176,7 @@ export function StaffSettingsSection({ onBack }: StaffSettingsSectionProps) {
                   <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: dept.color }} />
                   <div className="flex-1">
                     <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{dept.name}</h4>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{dept.headCount} staff</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{dept.headCount} staff</span>
                   </div>
                   {renderToggle(dept.active, () => {
                     const updated = [...departments]; updated[idx] = { ...dept, active: !dept.active }; setDepartments(updated)

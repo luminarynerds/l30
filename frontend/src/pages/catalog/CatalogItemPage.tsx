@@ -285,7 +285,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label={t('aria.catalogItem.loadingItemDetails')}>
-        <div className="flex flex-col items-center gap-3"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading item details...</p></div>
+        <div className="flex flex-col items-center gap-3"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Loading item details...</p></div>
       </div>
     )
   }
@@ -293,7 +293,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (error || !item) {
     return (
       <div className="text-center py-12">
-        <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+        <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           We couldn't find this item
         </h1>
@@ -489,7 +489,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
                 {/* Star Rating */}
                 <div className={clsx("flex items-center gap-2 transition-opacity", reviews.isSubmitting && "opacity-50")}>
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Rate this item:</span>
+                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Rate this item:</span>
                   <div
                     className="flex items-center gap-0.5"
                     role="radiogroup"
@@ -526,7 +526,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   </div>
                   {reviews.userRating && (
                     <button
-                      className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
+                      className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
                       onClick={reviews.handleDeleteRating}
                       disabled={reviews.isSubmitting}
                       aria-label={t('aria.catalogItem.removeYourRating')}
@@ -534,7 +534,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       Clear
                     </button>
                   )}
-                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light animate-pulse">Saving...</span>}
+                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-pulse">Saving...</span>}
                 </div>
 
                 {/* Aggregate Rating */}
@@ -589,7 +589,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           You May Also Like
         </h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">Available items are highlighted</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">Available items are highlighted</p>
         <ItemReviews item={item} />
       </div>
 
@@ -599,7 +599,7 @@ export default function CatalogItemPage(): React.ReactElement {
         if (moodLabels.length === 0) return null
         return (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">More like this:</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">More like this:</span>
             {moodLabels.map((m) => (
               <Link
                 key={m.slug}

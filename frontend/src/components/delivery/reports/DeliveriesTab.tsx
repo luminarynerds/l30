@@ -53,7 +53,7 @@ export function DeliveriesTab({
                 onChange={(e) => setAnalyticsStart(e.target.value)}
                 className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded text-xs text-lsc-dark dark:text-lsc-cream"
               />
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">to</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
               <input
                 type="date"
                 value={analyticsEnd}
@@ -96,7 +96,7 @@ export function DeliveriesTab({
                         style={{ width: `${deliveryAnalytics.total_deliveries > 0 ? (count / deliveryAnalytics.total_deliveries) * 100 : 0}%` }}
                       />
                     </div>
-                    <span className="w-8 text-right text-lsc-dark/60 dark:text-lsc-cream/70">{count}</span>
+                    <span className="w-8 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{count}</span>
                   </div>
                 ))}
               </div>

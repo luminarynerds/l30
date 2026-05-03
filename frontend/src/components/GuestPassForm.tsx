@@ -66,12 +66,13 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Guest Name */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+        <label htmlFor="guest-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Guest Name *
         </label>
         <div className="relative">
           <Users className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
+            id="guest-name"
             type="text"
             value={formData.guest_name}
             onChange={(e) =>
@@ -86,12 +87,13 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Email */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+        <label htmlFor="guest-email" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Email (optional)
         </label>
         <div className="relative">
           <Mail className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
+            id="guest-email"
             type="email"
             value={formData.guest_email || ""}
             onChange={(e) =>
@@ -105,12 +107,13 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Phone */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+        <label htmlFor="guest-phone" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Phone (optional)
         </label>
         <div className="relative">
           <Phone className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
+            id="guest-phone"
             type="tel"
             value={formData.guest_phone || ""}
             onChange={(e) =>
@@ -124,10 +127,11 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Max Sessions */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+        <label htmlFor="guest-max-sessions" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Max Sessions
         </label>
         <select
+          id="guest-max-sessions"
           value={formData.max_sessions}
           onChange={(e) =>
             setFormData({
@@ -146,10 +150,11 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Session Duration */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+        <label htmlFor="guest-max-duration" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
           Max Duration per Session
         </label>
         <select
+          id="guest-max-duration"
           value={formData.max_duration_minutes_per_session}
           onChange={(e) =>
             setFormData({
@@ -167,10 +172,10 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
       </div>
 
       {/* Computer Types */}
-      <div className="mb-6">
-        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+      <fieldset className="mb-6">
+        <legend className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           Allowed Computer Types (leave empty for all)
-        </label>
+        </legend>
         <div className="space-y-2">
           {computerTypes.map((type) => (
             <label key={type.value} className="flex items-center gap-2">
@@ -184,7 +189,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       {/* Submit Button */}
       <button

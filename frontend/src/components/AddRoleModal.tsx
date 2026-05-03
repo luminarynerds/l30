@@ -1,5 +1,5 @@
 import React from 'react'
-import { Loader2, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { createRole } from '@/api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
@@ -65,24 +65,8 @@ export default function AddRoleModal({
 
   return (
     <AccessibleModal isOpen={isOpen} onClose={handleClose} title="Create New Role">
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Create New Role
-            </h2>
-            <button
-              onClick={handleClose}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-              aria-label={t('aria.addRoleModal.closeModal')}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
           {/* Form */}
-          <form onSubmit={handleFormSubmit} className="p-6 space-y-4">
+          <form onSubmit={handleFormSubmit} className="space-y-4">
             {/* Submit Error */}
             {form.errors.submit && (
               <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
@@ -168,8 +152,6 @@ export default function AddRoleModal({
               </button>
             </div>
           </form>
-        </div>
-      </div>
     </AccessibleModal>
   )
 }

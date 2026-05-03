@@ -139,7 +139,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
                     ? "border-sage text-sage-700 dark:text-sage-300"
                     : disabled
                       ? "border-transparent text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed"
-                      : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-sage hover:border-sage/50"
+                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-sage hover:border-sage/50"
                 }`}
               >
                 <Icon className="w-4 h-4" />

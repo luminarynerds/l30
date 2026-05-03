@@ -138,7 +138,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
           {item.author}
         </p>
       )}
-      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
         {item.is_large_print && <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">(LP)</span>}

@@ -56,7 +56,7 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ElementType; 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700">
-      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
     </div>
   )
@@ -198,7 +198,7 @@ export default function CommunityOutcomesDashboardPage() {
             ))}
           </select>
         )}
-        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 ml-auto">
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">
           <Calendar size={12} className="inline mr-1" />
           {range.start} to {range.end}
         </span>
@@ -220,7 +220,7 @@ export default function CommunityOutcomesDashboardPage() {
           ))}
         </div>
       ) : (
-        <p className="text-center text-lsc-dark/60 dark:text-lsc-cream/70 py-12">
+        <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-12">
           No data available for the selected period.
         </p>
       )}

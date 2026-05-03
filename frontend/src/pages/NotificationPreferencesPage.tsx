@@ -294,17 +294,17 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   {categoryPrefs.length}
                 </span>
-                {isExpanded ? <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />}
+                {isExpanded ? <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
               </button>
 
               {isExpanded && (
                 <div className="border-t border-lsc-border dark:border-earth-700">
                   {/* Column headers */}
                   <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] gap-4 px-6 py-2 bg-lsc-cream/30 dark:bg-earth-900/30">
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">Type</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">Email</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">In-App</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">SMS</span>
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Type</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Email</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">In-App</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">SMS</span>
                   </div>
 
                   {categoryPrefs.map(pref => (
@@ -318,7 +318,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{pref.description}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{pref.description}</p>
                       </div>
                       <label className="w-16 flex items-center justify-center cursor-pointer">
                         <input
@@ -374,7 +374,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable digest mode</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('notificationPreferences.batchNotificationsIntoADaily')}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationPreferences.batchNotificationsIntoADaily')}</p>
           </div>
         </label>
 
@@ -422,7 +422,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable quiet hours</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('notificationPreferences.notificationsWillBeHeldUntil')}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationPreferences.notificationsWillBeHeldUntil')}</p>
           </div>
         </label>
 
@@ -450,7 +450,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         )}
 
         {quietHoursEnabled && (
-          <p className="mt-3 pl-8 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex items-start gap-1.5">
+          <p className="mt-3 pl-8 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-1.5">
             <Info className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" />
             Urgent notifications (hold ready, overdue) are always delivered regardless of quiet hours settings.
           </p>
