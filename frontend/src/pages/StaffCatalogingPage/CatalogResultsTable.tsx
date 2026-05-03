@@ -82,7 +82,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
               <tr><td colSpan={7} className="px-4 py-16 text-center">
                 <Search aria-hidden="true" className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Search the catalog to get started</p>
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Search by title, author, ISBN, or barcode</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">Search by title, author, ISBN, or barcode</p>
               </td></tr>
             ) : searchResults.items.length === 0 ? (
               <tr><td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No items found</td></tr>

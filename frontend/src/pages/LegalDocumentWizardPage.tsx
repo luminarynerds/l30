@@ -254,7 +254,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       {form.plain_language_title || form.title}
                     </p>
                     {form.plain_language_title && form.plain_language_title !== form.title && (
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{form.title}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{form.title}</p>
                     )}
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {form.form_number && <span className="font-mono">{form.form_number}</span>}
@@ -372,7 +372,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
               <div key={idx} className="flex items-center gap-3 text-sm text-lsc-dark dark:text-earth-50">
                 <div className="w-4 h-4 border-2 border-lsc-border dark:border-earth-700 rounded flex-shrink-0" />
                 <span>{item.item}</span>
-                {item.form_number && <span className="font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/70">({item.form_number})</span>}
+                {item.form_number && <span className="font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({item.form_number})</span>}
               </div>
             ))}
           </div>

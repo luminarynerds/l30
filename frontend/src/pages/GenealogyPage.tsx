@@ -103,7 +103,7 @@ function LatestCoursesWidget({ courses }: { courses: GenealogyDashboard['latest_
               <span className={`text-xs px-2 py-0.5 rounded-full ${difficultyColors[course.difficulty_level] || difficultyColors.beginner}`}>
                 {course.difficulty_level}
               </span>
-              <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Clock className="w-3 h-3" />
                 {course.duration_minutes} min
               </span>
@@ -129,7 +129,7 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
           <Upload className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={sub.title}>{sub.title}</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
               {sub.material_type} &middot; by {sub.submitter_name}
               {sub.date_or_period && ` &middot; ${sub.date_or_period}`}
             </p>
@@ -245,7 +245,7 @@ export default function GenealogyPage(): React.ReactElement {
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
           <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-          <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/70">Loading...</span>
+          <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</span>
         </div>
       ) : dashboard && (
         <div className="grid grid-cols-2 gap-4">

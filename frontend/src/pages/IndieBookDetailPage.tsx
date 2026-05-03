@@ -226,7 +226,7 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       />
       <div className="flex items-center justify-between mt-3">
-        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
           {reviewText.length}/2000
         </span>
         <button
@@ -491,7 +491,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                         {list.name} ({list.item_count})
                       </button>
                     )) : (
-                      <p className="px-3 py-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="px-3 py-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                         No lists yet.{' '}
                         <Link to="/account?tab=lists" className="text-lsc-orange hover:underline">
                           Create one from your dashboard
@@ -710,7 +710,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 italic mt-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/60 italic mt-4">
               No reviews yet. Be the first to share your thoughts!
             </p>
           )}
@@ -742,7 +742,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <h3 id="embed-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Embed This Book</h3>
                 <button
                   onClick={() => setShowEmbedModal(false)}
-                  className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   aria-label={t('aria.indieBookDetail.closeEmbedModal')}
                 >
                   <AlertCircle className="w-5 h-5" />

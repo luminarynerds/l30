@@ -102,7 +102,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
 
   if (suggestions.length === 0) {
     return (
-      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
         <FileText className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>No template suggestions available at this time.</p>
         <button
@@ -151,7 +151,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                   </div>
                 </div>
 
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 line-clamp-2" title={suggestion.description}>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3 line-clamp-2" title={suggestion.description}>
                   {suggestion.description}
                 </p>
 
@@ -187,7 +187,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                             {item.title}
                           </p>
                           {item.author && (
-                            <p className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate" title={item.author ?? ''}>
+                            <p className="text-lsc-dark/70 dark:text-lsc-cream/50 truncate" title={item.author ?? ''}>
                               {item.author}
                             </p>
                           )}

@@ -119,7 +119,7 @@ export default function CatalogLandingPanel({
                 <ExploreIcon name={card.icon} />
                 <div>
                   <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{t(card.titleKey)}</h3>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{t(card.descKey)}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{t(card.descKey)}</p>
                 </div>
               </Link>
             ))}
@@ -152,7 +152,7 @@ export default function CatalogLandingPanel({
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate" title={list.name}>{list.name}</h3>
                   {list.description && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 line-clamp-2" title={list.description}>{list.description}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 line-clamp-2" title={list.description}>{list.description}</p>
                   )}
                   <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                     {list.item_count || 0} {t('catalog.landing.items') || 'items'}

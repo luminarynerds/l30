@@ -123,7 +123,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
   return (
     <div className="space-y-4">
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
           <Inbox className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No pending requests</p>
           <p className="text-sm mt-1">{t('selectorDashboard.allPatronPurchaseRequestsHave')}</p>
@@ -155,7 +155,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
                     <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{req.title}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{req.author ?? '—'}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{req.isbn ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{formatDate(req.created_at)}</td>
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60">{formatDate(req.created_at)}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1.5 flex-wrap">
                         {inCatalog && (
@@ -205,7 +205,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
           <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
             Previous
           </Button>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center px-3">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center px-3">
             Page {page} of {Math.ceil(queue.total / queue.per_page)}
           </span>
           <Button size="sm" variant="secondary" disabled={page >= Math.ceil(queue.total / queue.per_page)} onClick={() => setPage(p => p + 1)}>

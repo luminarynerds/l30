@@ -74,7 +74,7 @@ function ShelfToastContent({
         <span className="text-lsc-border dark:text-earth-600" aria-hidden="true">·</span>
         <button
           onClick={onUndo}
-          className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+          className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
         >
           Undo
         </button>

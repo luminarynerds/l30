@@ -67,7 +67,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.temporarilyUnavailable')}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.feedbackPrefix')}{' '}
                 <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">
                   {branding.contact_email}

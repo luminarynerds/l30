@@ -57,7 +57,7 @@ export default function ReleasesTable({
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
           {t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}
         </p>
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
           Follow authors in the Release Radar to track their upcoming books, then refresh here.
         </p>
       </div>
@@ -137,7 +137,7 @@ export default function ReleasesTable({
                       {formatReleaseDate(release.book.release_date, release.book.is_date_exact)}
                     </div>
                     {days !== null && days >= 0 && (
-                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/50 dark:text-lsc-cream/50")}>
+                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/50")}>
                         {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}
                       </div>
                     )}
@@ -159,13 +159,13 @@ export default function ReleasesTable({
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={release.book.title}>
                           {release.book.title}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={release.author_name}>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={release.author_name}>
                           {release.author_name}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <td className="px-4 py-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {release.book.isbn_13 || "-"}
                   </td>
                   <td className="px-4 py-3">
@@ -185,7 +185,7 @@ export default function ReleasesTable({
                         {release.demand_score}
                       </span>
                     ) : (
-                      <span className="text-lsc-dark/40 dark:text-lsc-cream/60">-</span>
+                      <span className="text-lsc-dark/70 dark:text-lsc-cream/60">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -200,7 +200,7 @@ export default function ReleasesTable({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Showing {(page - 1) * perPage + 1}-{Math.min(page * perPage, total)} of {total} releases
           </p>
           <div className="flex items-center gap-2">

@@ -124,19 +124,19 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
         <div className="mb-6 space-y-4">
           {/* Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder={t('components.account.historySection.searchByTitleOrAuthor')}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
               aria-label={t('aria.account.searchCheckoutHistory')}
             />
             {searchQuery && (
               <button
                 onClick={() => handleSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
                 aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-4 h-4" />
@@ -250,7 +250,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                   .map((page, index, array) => (
                     <React.Fragment key={page}>
                       {index > 0 && array[index - 1] !== page - 1 && (
-                        <span className="px-2 text-lsc-dark/40 dark:text-lsc-cream/70">...</span>
+                        <span className="px-2 text-lsc-dark/70 dark:text-lsc-cream/70">...</span>
                       )}
                       <button
                         onClick={() => setCurrentPage(page)}

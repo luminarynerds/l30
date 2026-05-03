@@ -29,7 +29,7 @@ export default function ResourcesSection(): React.ReactElement {
                 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
                 Visit →
               </span>
             </div>

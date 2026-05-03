@@ -79,7 +79,7 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
                   <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {log.generation_time_ms ? `${(log.generation_time_ms / 1000).toFixed(1)}s` : "—"}
                   </td>
-                  <td className="py-2 text-lsc-dark/60 dark:text-lsc-cream/60 max-w-xs truncate" title={log.prompt_preview || "—"}>
+                  <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/60 max-w-xs truncate" title={log.prompt_preview || "—"}>
                     {log.prompt_preview || "—"}
                   </td>
                 </tr>
@@ -87,7 +87,7 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
             </tbody>
           </table>
           {usageLogs.length === 0 && (
-            <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">{t('admin.adminAISettings.noAiUsageLoggedYet')}</p>
+            <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/50 py-8">{t('admin.adminAISettings.noAiUsageLoggedYet')}</p>
           )}
         </div>
       </SectionCard>

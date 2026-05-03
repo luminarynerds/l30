@@ -22,7 +22,7 @@ export default function QuietModeBanner({ onEnable, onDismiss }: QuietModeBanner
       </button>
       <button
         onClick={onDismiss}
-        className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream flex-shrink-0"
+        className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream flex-shrink-0"
         aria-label={t('catalog.banner.dismiss')}
       >
         <X className="w-4 h-4" />

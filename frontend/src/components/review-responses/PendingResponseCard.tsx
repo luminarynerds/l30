@@ -52,7 +52,7 @@ export function PendingResponseCard({
               {response.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 whitespace-nowrap">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
             {formatDate(response.created_at)}
           </span>
         </div>

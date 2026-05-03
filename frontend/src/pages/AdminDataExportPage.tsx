@@ -113,7 +113,7 @@ export default function AdminDataExportPage(): React.ReactElement {
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60">
+                <tr className="text-left text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60">
                   <th className="py-2">Table</th>
                   <th className="py-2 text-right">Rows</th>
                 </tr>
@@ -132,7 +132,7 @@ export default function AdminDataExportPage(): React.ReactElement {
               </tbody>
             </table>
             {manifest.notes.length > 0 && (
-              <ul className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 list-disc list-inside space-y-1">
+              <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 list-disc list-inside space-y-1">
                 {manifest.notes.map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}
@@ -140,7 +140,7 @@ export default function AdminDataExportPage(): React.ReactElement {
             )}
           </div>
         ) : (
-          <div className="p-8 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="p-8 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             No manifest available
           </div>
         )}

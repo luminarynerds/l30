@@ -240,7 +240,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       </section>
 
       {/* Attribution footer */}
-      <div className="mt-8 text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="mt-8 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
         Data provided by{' '}
         <a
           href={sourceUrl}

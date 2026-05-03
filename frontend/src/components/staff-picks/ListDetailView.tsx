@@ -182,7 +182,7 @@ export function ListDetailView({
                     key={item.id}
                     className="p-4 flex items-start gap-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
                   >
-                    <div className="flex flex-col items-center gap-1 text-lsc-dark/40 dark:text-lsc-cream/70">
+                    <div className="flex flex-col items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <button
                         onClick={() => onMoveItem(item, "up")}
                         disabled={index === 0}

@@ -323,7 +323,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                            <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               <span className="flex items-center gap-1">
                                 <User className="w-3 h-3" />
                                 {entry.user_name}
@@ -409,7 +409,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                           <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
                             <span className="font-medium">Reason:</span> {request.reason}
                           </p>
-                          <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+                          <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                             <span className="flex items-center gap-1">
                               <User className="w-3 h-3" />
                               Requested by: {request.requested_by_name}

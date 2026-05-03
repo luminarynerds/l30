@@ -114,14 +114,14 @@ export function EnrollmentTab({
           <div className="flex items-start gap-2">
             <MapPin className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Delivery Address</dt>
+              <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Delivery Address</dt>
               <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.delivery_address}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2">
             <Phone className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Contact Phone</dt>
+              <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Contact Phone</dt>
               <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{editing
                 ? <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} className={inputCls} />
                 : enrollment.contact_phone
@@ -131,7 +131,7 @@ export function EnrollmentTab({
           <div className="flex items-start gap-2">
             <CalendarDays className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Frequency</dt>
+              <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Frequency</dt>
               <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatStatus(enrollment.delivery_frequency)}</dd>
             </div>
           </div>
@@ -139,7 +139,7 @@ export function EnrollmentTab({
             <div className="flex items-start gap-2">
               <User className="w-4 h-4 text-sage mt-0.5 shrink-0" />
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Volunteer</dt>
+                <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Volunteer</dt>
                 <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.assigned_volunteer_name}</dd>
               </div>
             </div>
@@ -148,7 +148,7 @@ export function EnrollmentTab({
             <div className="flex items-start gap-2">
               <Truck className="w-4 h-4 text-sage mt-0.5 shrink-0" />
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Next Delivery</dt>
+                <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Next Delivery</dt>
                 <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(enrollment.next_scheduled_delivery)}</dd>
               </div>
             </div>
@@ -156,7 +156,7 @@ export function EnrollmentTab({
           <div className="flex items-start gap-2">
             <Package className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Total Deliveries</dt>
+              <dt className="text-lsc-dark/70 dark:text-lsc-cream/60">Total Deliveries</dt>
               <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.total_deliveries}</dd>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function EnrollmentTab({
                   {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Pause className="w-4 h-4" />}
                   Pause
                 </button>
-                <button onClick={() => setShowPauseForm(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label={t('aria.enrollmentManagement.cancelPause')}>
+                <button onClick={() => setShowPauseForm(false)} className="text-lsc-dark/70 dark:text-lsc-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label={t('aria.enrollmentManagement.cancelPause')}>
                   <X className="w-4 h-4" />
                 </button>
               </div>

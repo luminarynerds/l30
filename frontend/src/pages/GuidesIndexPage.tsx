@@ -133,7 +133,7 @@ export default function GuidesIndexPage(): React.ReactElement {
         </div>
 
         <div className="mt-8 text-center">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Need help with something not listed here?{' '}
             <Link to="/tech" className="text-lsc-orange hover:underline font-medium">
               Visit our Tech Support page

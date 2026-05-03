@@ -95,7 +95,7 @@ export default function ReadingAdvisor() {
           <Sparkles className="w-5 h-5 text-purple-500" aria-hidden="true" />
           {t('catalog.advisor.letsFindSomething')}
         </h3>
-        <button onClick={() => { setIsOpen(false); reset() }} className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
+        <button onClick={() => { setIsOpen(false); reset() }} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
           {t('catalog.advisor.close')}
         </button>
       </div>
@@ -178,13 +178,13 @@ export default function ReadingAdvisor() {
           {isLoading && (
             <div className="flex items-center gap-3 py-6 justify-center">
               <Loader2 className="w-5 h-5 text-purple-500 motion-safe:animate-spin" aria-hidden="true" />
-              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('catalog.advisor.finding')}</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('catalog.advisor.finding')}</span>
             </div>
           )}
 
           {!isLoading && data && data.length === 0 && (
             <div className="text-center py-4">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">
                 {t('catalog.advisor.noExactMatches')}
               </p>
               <button onClick={reset} className="text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
@@ -204,7 +204,7 @@ export default function ReadingAdvisor() {
                     <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                      {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
+                      {item.author && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{item.author}</p>}
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
                       {item.subjects?.split(',').slice(0, 2).map(s => s.trim()).filter(Boolean).map(s => (

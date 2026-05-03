@@ -229,7 +229,7 @@ export default function AskLibrarianPage() {
                           <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.1s" }}></div>
                           <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.2s" }}></div>
                         </div>
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
                       </div>
                     </div>
                   </div>

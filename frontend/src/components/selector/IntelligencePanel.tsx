@@ -124,7 +124,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
         <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Search External Catalogs</h3>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
             <input
               type="text"
               value={searchQuery}
@@ -146,10 +146,10 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
               <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-600">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={r.title}>{r.title}</p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {r.author ?? 'Unknown'} {r.isbn ? `· ${r.isbn}` : ''} {r.price != null ? `· ${formatCurrency(r.price)}` : ''}
                   </p>
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">{r.source}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{r.source}</span>
                 </div>
                 <Button
                   size="sm"
@@ -191,7 +191,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />}
+                    {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />}
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{INSIGHT_LABELS[key] ?? key}</span>
                     <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
                       {items.length}
@@ -214,7 +214,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
                       <div key={i} className="flex items-center justify-between px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/20">
                         <div className="min-w-0 flex-1 mr-3">
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={`${item.author ?? ''} — ${item.reason}`}>{item.author ?? ''} — {item.reason}</p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={`${item.author ?? ''} — ${item.reason}`}>{item.author ?? ''} — {item.reason}</p>
                         </div>
                         <Button
                           size="sm"

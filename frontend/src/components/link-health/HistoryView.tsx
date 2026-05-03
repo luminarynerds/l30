@@ -67,11 +67,11 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
                         )}
                       </div>
                     </div>
-                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(check.checked_at).toLocaleString()}
                     </span>
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {check.response_time_ms !== null && (
                       <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                         {formatResponseTime(check.response_time_ms)}
@@ -98,7 +98,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
                     </p>
                   )}
                   {check.final_url && check.final_url !== check.url && (
-                    <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Redirected to: {check.final_url}
                     </p>
                   )}

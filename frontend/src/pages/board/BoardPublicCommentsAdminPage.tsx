@@ -438,7 +438,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+            <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <label htmlFor="meeting-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               Filter by Meeting:
             </label>

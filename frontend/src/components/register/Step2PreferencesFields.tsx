@@ -206,7 +206,7 @@ export function Step2PreferencesFields({
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+          className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
         >
           {isLoading ? (
             <>
@@ -219,7 +219,7 @@ export function Step2PreferencesFields({
         </button>
       </div>
 
-      <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+      <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         You can update these preferences anytime in your account settings.
       </p>
     </>

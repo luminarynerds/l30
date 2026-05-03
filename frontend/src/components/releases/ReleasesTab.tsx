@@ -273,7 +273,7 @@ export function ReleasesTab({
               {releases.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center">
-                    <BookOpen className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-3" />
+                    <BookOpen className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No releases found</p>
                   </td>
                 </tr>
@@ -304,7 +304,7 @@ export function ReleasesTab({
                           />
                         ) : (
                           <div className="w-10 h-14 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center">
-                            <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                            <BookOpen className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                           </div>
                         )}
                         <div>
@@ -312,7 +312,7 @@ export function ReleasesTab({
                             {release.book.title}
                           </p>
                           {release.book.isbn_13 && (
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               {release.book.isbn_13}
                             </p>
                           )}
@@ -332,7 +332,7 @@ export function ReleasesTab({
                     <td className="px-4 py-3">{getAgeRatingBadge(release.book.age_rating)}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                        <Users className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <span
                           className={`font-medium ${
                             release.demand_score >= 5

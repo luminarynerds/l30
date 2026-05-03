@@ -80,7 +80,7 @@ export default function LegalCollectionCard({
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
                   {collection.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {collection.situation.replace(/[-_]/g, ' ')}
                 </p>
               </div>
@@ -100,12 +100,12 @@ export default function LegalCollectionCard({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Clock className="w-4 h-4" />
                 <span>{collection.estimated_time_minutes ? `${collection.estimated_time_minutes} min` : 'Variable'}</span>
               </div>
 
-              <div className="flex items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Zap className="w-4 h-4" />
                 <span className="capitalize">{collection.complexity_level || 'intermediate'}</span>
               </div>
@@ -216,7 +216,7 @@ export default function LegalCollectionCard({
           {/* Reading level */}
           {collection.reading_level && (
             <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <strong>Reading level:</strong> {collection.reading_level.replace('_', ' ')}
               </p>
             </div>

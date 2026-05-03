@@ -5,7 +5,7 @@ export function ProgressBar({ value, max, color = 'bg-lsc-orange' }: { value: nu
       <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded-full h-2">
         <div className={`${color} h-2 rounded-full transition-all`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 w-8 text-right">{pct}%</span>
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-8 text-right">{pct}%</span>
     </div>
   )
 }

@@ -150,8 +150,8 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
             {/* Account Status (read-only) */}
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <UserCheck className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60">
+                <UserCheck className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60">
                   {t('patronAccountSettings.accountStatus')}
                 </h3>
               </div>
@@ -159,7 +159,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
                 <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[settings.account_status] || statusColors.active}`}>
                   {t(`patronAccountSettings.status.${settings.account_status}`)}
                 </span>
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/40">
                   {t('patronAccountSettings.statusReadOnly')}
                 </span>
               </div>
@@ -168,8 +168,8 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
             {/* Notification Preferences */}
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <Bell className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60">
+                <Bell className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60">
                   {t('patronAccountSettings.notifications')}
                 </h3>
               </div>
@@ -198,8 +198,8 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
             {/* Privacy Controls */}
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <Shield className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60">
+                <Shield className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60">
                   {t('patronAccountSettings.privacy')}
                 </h3>
               </div>
@@ -270,7 +270,7 @@ function ToggleRow({ label, description, checked, onChange }: ToggleRowProps) {
         <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {label}
         </div>
-        <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">
           {description}
         </div>
       </div>

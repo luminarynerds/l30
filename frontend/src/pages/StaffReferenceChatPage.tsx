@@ -102,7 +102,7 @@ export default function StaffReferenceChatPage() {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Reference Chat
             </h1>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
               Answer patron chat questions and log them for reference statistics
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function StaffReferenceChatPage() {
                 ))}
               </div>
             ) : sessions.length === 0 ? (
-              <div className="p-6 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                 No active chat sessions
               </div>
             ) : (
@@ -162,14 +162,14 @@ export default function StaffReferenceChatPage() {
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                         <Clock className="h-3 w-3" />
                         {new Date(session.last_message_at).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </div>
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                         {session.message_count} msg{session.message_count !== 1 ? "s" : ""}
                       </span>
                     </div>
@@ -189,7 +189,7 @@ export default function StaffReferenceChatPage() {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {selectedSession.agent_name} - Session
                 </h3>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-mono">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">
                   {selectedSession.session_id}
                 </p>
               </div>
@@ -212,7 +212,7 @@ export default function StaffReferenceChatPage() {
                               <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
                                 Patron
                               </span>
-                              <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 ml-2">
+                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                                 {new Date(msg.created_at).toLocaleString()}
                               </span>
                             </div>
@@ -226,7 +226,7 @@ export default function StaffReferenceChatPage() {
                       <div className="flex justify-end">
                         <div className="max-w-[80%]">
                           <div className="flex items-center justify-end gap-1 mb-1">
-                            <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mr-2">
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mr-2">
                               {new Date(msg.created_at).toLocaleString()}
                             </span>
                             <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-green-600 dark:text-green-400" : "text-lsc-orange"}`}>
@@ -293,7 +293,7 @@ export default function StaffReferenceChatPage() {
                     <Send className="h-5 w-5" />
                   </button>
                 </div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                   Your reply will be sent to the patron and automatically logged as a reference question for IMLS/PLA statistics.
                 </p>
               </div>
@@ -302,7 +302,7 @@ export default function StaffReferenceChatPage() {
             <div className="flex-1 flex items-center justify-center p-8 text-center">
               <div>
                 <MessageSquare className="h-12 w-12 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-3" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/60">
                   Select a chat session to view the conversation and reply
                 </p>
               </div>

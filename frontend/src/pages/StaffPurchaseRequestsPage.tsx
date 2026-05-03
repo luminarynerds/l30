@@ -289,7 +289,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-                : 'border-transparent text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
+                : 'border-transparent text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
             {tab.icon}
@@ -319,7 +319,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <option value="true">Has Catalog Duplicate</option>
               <option value="false">No Duplicate</option>
             </select>
-            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 ml-auto">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto">
               {totalRequests} request{totalRequests !== 1 ? 's' : ''}
             </span>
           </div>
@@ -346,7 +346,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setSelected(new Set())}
-                className="text-sm text-lsc-dark/60 hover:text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto"
+                className="text-sm text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto"
               >
                 Clear selection
               </button>
@@ -410,14 +410,14 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                         )}
                       </div>
                       {req.author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">by {req.author}</p>}
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         {req.isbn && <span>ISBN: {req.isbn}</span>}
                         <span>Type: {req.material_type}</span>
                         <span>Patron: {req.patron_name || `#${req.patron_id}`}</span>
                         <span>Submitted: {new Date(req.created_at).toLocaleDateString()}</span>
                       </div>
                       {req.patron_notes && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 italic">"{req.patron_notes}"</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 italic">"{req.patron_notes}"</p>
                       )}
                       {req.staff_notes && (
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">Staff note: {req.staff_notes}</p>
@@ -522,25 +522,25 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 { label: 'Cancelled', value: stats.cancelled_count, color: 'text-earth-600 dark:text-earth-400' },
               ].map(stat => (
                 <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{stat.label}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
                   <p className={`text-2xl font-bold ${stat.color} dark:text-lsc-cream mt-1`}>{stat.value}</p>
                 </div>
               ))}
               <div className="md:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Fulfillment Rate</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fulfillment Rate</p>
                 <p className="text-3xl font-bold text-brand-600 dark:text-brand-400 mt-1">{stats.fulfillment_rate}%</p>
                 <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2 mt-2">
                   <div className="bg-brand-600 h-2 rounded-full" style={{ width: `${Math.min(100, stats.fulfillment_rate)}%` }} />
                 </div>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToReview')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToReview')}</p>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                   {stats.avg_days_to_review !== null ? stats.avg_days_to_review : '--'}
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToFulfill')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPurchaseRequests.avgDaysToFulfill')}</p>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                   {stats.avg_days_to_fulfill !== null ? stats.avg_days_to_fulfill : '--'}
                 </p>

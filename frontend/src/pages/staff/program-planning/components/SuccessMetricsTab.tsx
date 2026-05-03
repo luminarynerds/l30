@@ -67,7 +67,7 @@ function SuccessMetricsTab() {
       return (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <LayoutGrid className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Need at least 2 programs with attendance rate and cost data for the matrix view.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Need at least 2 programs with attendance rate and cost data for the matrix view.</p>
         </div>
       )
     }
@@ -93,7 +93,7 @@ function SuccessMetricsTab() {
 
     return (
       <div>
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mb-3 text-center">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-3 text-center">
           Median attendance rate: {medianRate}% &middot; Median cost/person: ${medianCost.toFixed(2)}
         </p>
         <div className="grid grid-cols-2 gap-3">
@@ -134,7 +134,7 @@ function SuccessMetricsTab() {
             </ul>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40">
+        <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] text-lsc-dark/70 dark:text-lsc-cream/40">
           <p className="text-right">High Cost &larr;</p>
           <p>&rarr; Low Cost</p>
         </div>
@@ -175,19 +175,19 @@ function SuccessMetricsTab() {
       {metricsData?.summary && (
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Total Programs</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">Total Programs</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).total_programs ?? 0}
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Avg Attendance</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">Avg Attendance</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).average_attendance ?? '---'}
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase mb-1">Recommended Repeat</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">Recommended Repeat</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {(metricsData.summary as Record<string, number>).programs_recommended_repeat ?? 0}
             </p>
@@ -203,7 +203,7 @@ function SuccessMetricsTab() {
             className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5 transition-colors ${
               view === 'table'
                 ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium'
-                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             <BarChart3 className="w-4 h-4" />
@@ -214,7 +214,7 @@ function SuccessMetricsTab() {
             className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5 transition-colors ${
               view === 'matrix'
                 ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium'
-                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-earth-100 dark:hover:bg-earth-700'
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -231,7 +231,7 @@ function SuccessMetricsTab() {
       ) : !metricsData?.programs.length ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noCompletedProgramsWithMetrics')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('programPlanning.noCompletedProgramsWithMetrics')}</p>
         </div>
       ) : view === 'matrix' ? (
         renderMatrix()
@@ -240,15 +240,15 @@ function SuccessMetricsTab() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-lsc-border dark:border-earth-700">
-                <th className="text-left p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Program</th>
-                <th className="text-left p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Date</th>
-                <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Attendance</th>
-                <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Target</th>
-                <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Rate</th>
-                <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Budget</th>
-                <th className="text-right p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Cost/Person</th>
-                <th className="text-center p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Rating</th>
-                <th className="text-center p-3 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Repeat?</th>
+                <th className="text-left p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Program</th>
+                <th className="text-left p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Date</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Attendance</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Target</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Rate</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Budget</th>
+                <th className="text-right p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Cost/Person</th>
+                <th className="text-center p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Rating</th>
+                <th className="text-center p-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Repeat?</th>
               </tr>
             </thead>
             <tbody>

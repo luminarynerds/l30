@@ -369,7 +369,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
                       <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={submission.title}>
                         {submission.title}
                       </h3>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {submission.material_type}
                       </p>
                     </div>
@@ -389,7 +389,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
                   </div>
 
                   <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Shared by <strong>{submission.submitter_name}</strong>
                     </p>
                   </div>

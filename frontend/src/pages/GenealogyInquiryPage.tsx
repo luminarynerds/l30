@@ -136,7 +136,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={inquiry.description}>
             {inquiry.description}
           </p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
             <Clock className="w-3 h-3" />
             Submitted {new Date(inquiry.created_at).toLocaleDateString()}
           </p>
@@ -150,7 +150,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
         <div className="border-t border-lsc-border dark:border-earth-700 p-5 space-y-4">
           {/* Progress bar */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
               Status Progress
             </p>
             <InquiryProgressBar status={inquiry.status} />
@@ -161,7 +161,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {/* Description */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
+            <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
               Your Question
             </p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
@@ -171,7 +171,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {inquiry.current_challenges && (
             <div>
-              <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
+              <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
                 Challenges Mentioned
               </p>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
@@ -413,7 +413,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               className={clsx(inputClass, 'resize-none')}
               placeholder={'Tell us about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.'}
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               The more detail you provide, the better our staff can help you.
             </p>
           </div>
@@ -459,7 +459,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           <Send className="w-4 h-4" />
           {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
         </button>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Response within 2 business days
         </p>
       </div>
@@ -581,7 +581,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                   'flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px',
                   activeTab === tab.id
                     ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 )}
               >
                 {tab.icon}
@@ -653,7 +653,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                             Course #{enrollment.course_id}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             Enrolled {new Date(enrollment.enrolled_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -705,9 +705,9 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>
         <a
           href="/genealogy/archives"
@@ -718,9 +718,9 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>
       </div>
     </div>

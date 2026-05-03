@@ -63,7 +63,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
 export function PatronHoldsTab({ holds }: PatronHoldsTabProps) {
   if (!holds || holds.length === 0) {
     return (
-      <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/60">
         <Bookmark className="w-14 h-14 mx-auto mb-4 opacity-40 stroke-[1.5]" />
         <p className="text-lg font-medium mb-1">No active holds</p>
         <p className="text-sm">This patron has no items on hold.</p>
@@ -116,13 +116,13 @@ export function PatronHoldsTab({ holds }: PatronHoldsTabProps) {
                     {hold.item_title || "Unknown Title"}
                   </h4>
                   {hold.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={hold.item_author}>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 truncate" title={hold.item_author}>
                       {hold.item_author}
                     </p>
                   )}
 
                   {/* Detail row */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5" />
                       Placed {formatDate(placedDate)}

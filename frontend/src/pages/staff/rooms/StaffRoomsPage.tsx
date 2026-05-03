@@ -672,7 +672,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         max={60}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                         Minutes after start time before marking as no-show
                       </p>
                     </div>
@@ -730,7 +730,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Operating Hours
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
                   Set the default operating hours for room availability. Individual rooms can override these settings.
                 </p>
                 <div className="space-y-2">
@@ -743,7 +743,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => updateOperatingHours(day, 'open', e.target.value)}
                         className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                       />
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">to</span>
                       <input
                         type="time"
                         value={settings.operatingHours[day]?.close ?? '21:00'}
@@ -757,7 +757,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           onChange={(e) => updateOperatingHours(day, 'isOpen', e.target.checked)}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Open</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Open</span>
                       </label>
                     </div>
                   ))}

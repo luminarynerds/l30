@@ -165,7 +165,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
                   </div>
 
                   {/* Stats */}
-                  <div className="flex items-center gap-4 mt-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-4 mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>{arc.seriesCount} {arc.seriesCount === 1 ? 'series' : 'series'}</span>
                     <span className="text-lsc-border dark:text-earth-300">•</span>
                     <span>{arc.issueCount} {arc.issueCount === 1 ? 'issue' : 'issues'}</span>

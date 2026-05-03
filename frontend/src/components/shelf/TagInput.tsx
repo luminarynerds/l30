@@ -98,7 +98,7 @@ export default function TagInput({
             placeholder={tags.length === 0 ? 'Add tag...' : ''}
             maxLength={maxLength}
             aria-label={t('aria.shelf.addATag')}
-            className="flex-1 min-w-[60px] text-xs bg-transparent text-lsc-dark dark:text-lsc-cream outline-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
+            className="flex-1 min-w-[60px] text-xs bg-transparent text-lsc-dark dark:text-lsc-cream outline-none placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40"
           />
         )}
       </div>

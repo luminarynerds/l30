@@ -125,7 +125,7 @@ export default function HappeningNowSection({
             >
               {data.active_readers}
             </span>
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               books being read right now
             </span>
           </div>
@@ -159,11 +159,11 @@ export default function HappeningNowSection({
                     <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate" title={update.author.pen_name}>
                       {update.author.pen_name}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1" title={update.title || update.body.slice(0, 60)}>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 line-clamp-1" title={update.title || update.body.slice(0, 60)}>
                       {update.title || update.body.slice(0, 60)}
                     </p>
                     {update.published_at && (
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                         {formatTimeAgo(update.published_at)}
                       </span>
                     )}
@@ -207,7 +207,7 @@ export default function HappeningNowSection({
                         {book.title}
                       </p>
                       {book.author_name && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate">
                           {book.author_name}
                         </p>
                       )}

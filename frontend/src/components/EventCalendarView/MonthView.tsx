@@ -130,7 +130,7 @@ const MonthView = React.memo(function MonthView({
       {/* Mobile: list view grouped by date */}
       <div className="block sm:hidden">
         {mobileDays.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             No events this month
           </div>
         ) : (
@@ -166,7 +166,7 @@ const MonthView = React.memo(function MonthView({
                     <span>
                       {date.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}
                     </span>
-                    <span className="ml-auto text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}
                     </span>
                   </button>

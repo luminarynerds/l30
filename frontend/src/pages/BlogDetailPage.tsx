@@ -125,7 +125,7 @@ export default function BlogDetailPage(): React.ReactElement {
   if (error || !post) {
     return (
       <div className="max-w-3xl mx-auto text-center py-12">
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Post not found.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Post not found.</p>
         <Link to="/blog" className="text-lsc-orange hover:underline mt-2 inline-block">
           Back to blog
         </Link>
@@ -164,7 +164,7 @@ export default function BlogDetailPage(): React.ReactElement {
         {/* Back link */}
         <Link
           to="/blog"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to blog
@@ -188,7 +188,7 @@ export default function BlogDetailPage(): React.ReactElement {
             {post.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" aria-hidden="true" />
               {post.author_name}
@@ -232,7 +232,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Share buttons */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mr-1">Share:</span>
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mr-1">Share:</span>
           <button
             onClick={handleCopyLink}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
@@ -328,7 +328,7 @@ export default function BlogDetailPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
-            {post.author_role && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{post.author_role}</p>}
+            {post.author_role && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{post.author_role}</p>}
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
             </p>
@@ -343,9 +343,9 @@ export default function BlogDetailPage(): React.ReactElement {
                 to={`/blog/${prevPost.slug}`}
                 className="flex-1 flex items-center gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors"
               >
-                <ChevronLeft className="w-5 h-5 shrink-0 text-lsc-dark/40" aria-hidden="true" />
+                <ChevronLeft className="w-5 h-5 shrink-0 text-lsc-dark/70" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Previous in series</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Previous in series</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{prevPost.title}</p>
                 </div>
               </Link>
@@ -358,10 +358,10 @@ export default function BlogDetailPage(): React.ReactElement {
                 className="flex-1 flex items-center justify-end gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors text-right"
               >
                 <div className="min-w-0">
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Next in series</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Next in series</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{nextPost.title}</p>
                 </div>
-                <ChevronRight className="w-5 h-5 shrink-0 text-lsc-dark/40" aria-hidden="true" />
+                <ChevronRight className="w-5 h-5 shrink-0 text-lsc-dark/70" aria-hidden="true" />
               </Link>
             ) : (
               <div className="flex-1" />

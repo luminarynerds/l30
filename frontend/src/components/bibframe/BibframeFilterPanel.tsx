@@ -172,7 +172,7 @@ export function BibframeFilterPanel({
               aria-label={t('aria.bibframeCatalog.yearFrom')}
               className={inputClass}
             />
-            <span className="text-lsc-dark/50 dark:text-lsc-cream/70 text-xs flex-shrink-0">—</span>
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs flex-shrink-0">—</span>
             <input
               type="number"
               value={filters.year_max}
@@ -198,7 +198,7 @@ export function BibframeFilterPanel({
         </div>
       </div>
 
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1.5 pt-1">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1.5 pt-1">
         <Info className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
         Author and subject filters search within BIBFRAME Work metadata fields. For precise authority-controlled searches, use the Linked Data or SPARQL tools.
       </p>

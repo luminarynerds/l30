@@ -35,7 +35,7 @@ export function ReviewNeedingResponseCard({
               {review.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formatDate(review.review_created_at)}
           </span>
         </div>

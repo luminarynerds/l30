@@ -186,7 +186,7 @@ export default function CatalogImageUpload({
             <span className="text-sm">Uploading...</span>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex flex-col items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/60">
             <Upload className="w-6 h-6" aria-hidden="true" />
             <span className="text-sm font-medium">
               Drop image here or click to browse

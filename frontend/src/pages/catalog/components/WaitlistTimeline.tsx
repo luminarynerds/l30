@@ -74,7 +74,7 @@ export function WaitlistTimeline({
                     'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
                     !reduceMotion && 'motion-safe:animate-pulse',
                   ],
-                  node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
+                  node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border-dashed'
                 )}
               >
                 {node.state === 'completed' ? '✓' : idx + 1}
@@ -113,7 +113,7 @@ export function WaitlistTimeline({
                   'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
                   !reduceMotion && 'motion-safe:animate-pulse',
                 ],
-                node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
+                node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border-dashed'
               )}
             >
               {node.state === 'completed' ? '✓' : idx + 1}

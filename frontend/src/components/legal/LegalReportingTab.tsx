@@ -70,7 +70,7 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
               <button
                 disabled
                 title="Coming soon"
-                className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 cursor-not-allowed flex items-center gap-1"
+                className="text-xs text-lsc-dark/70 dark:text-lsc-cream/40 cursor-not-allowed flex items-center gap-1"
               >
                 <BarChart3 className="w-3 h-3" />
                 View Report

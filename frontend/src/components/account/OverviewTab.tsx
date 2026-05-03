@@ -163,7 +163,7 @@ export function OverviewTab({
           </div>
           {(checkoutsLoading && indieBorrowsLoading) ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" />
               <span className="sr-only">{t('account.loadingCheckouts')}</span>
             </div>
           ) : dueSoonItems.length === 0 ? (
@@ -192,7 +192,7 @@ export function OverviewTab({
                       <p className={`text-xs font-medium ${
                         overdue ? 'text-red-600 dark:text-red-400' :
                         (dueToday || dueTomorrow) ? 'text-amber-600 dark:text-amber-400' :
-                        'text-lsc-dark/60 dark:text-lsc-cream/60'
+                        'text-lsc-dark/70 dark:text-lsc-cream/60'
                       }`}>
                         {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : `Due ${formatDate(dueDate)}`}
                       </p>
@@ -238,7 +238,7 @@ export function OverviewTab({
           </div>
           {holdsLoading ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" />
               <span className="sr-only">{t('account.loadingHolds')}</span>
             </div>
           ) : readyHolds.length > 0 ? (
@@ -258,7 +258,7 @@ export function OverviewTab({
                 </div>
               ))}
               {pendingHolds.length > 0 && (
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                   +{pendingHolds.length} pending {pendingHolds.length === 1 ? 'hold' : 'holds'}
                 </p>
               )}
@@ -274,7 +274,7 @@ export function OverviewTab({
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 No holds ready for pickup
               </p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                 {pendingHolds.length} {pendingHolds.length === 1 ? 'hold' : 'holds'} waiting in queue
               </p>
               <button
@@ -304,10 +304,10 @@ export function OverviewTab({
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 ${outstandingFines.toFixed(2)}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                 {finesSummary.outstanding_count} outstanding {finesSummary.outstanding_count === 1 ? 'fine' : 'fines'}
               </p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                 Pay at any branch or by phone
               </p>
             </div>
@@ -329,7 +329,7 @@ export function OverviewTab({
           <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('account.myEbooks')}</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('account.viewAllBorrowedEbooks')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('account.viewAllBorrowedEbooks')}</p>
           </div>
           <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
         </button>
@@ -451,7 +451,7 @@ export function OverviewTab({
                           <span className={`px-2 py-0.5 rounded-full font-medium ${
                             isToday ? 'bg-lsc-orange/20 text-lsc-orange' :
                             isTomorrow ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
-                            'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/60 dark:text-lsc-cream/60'
+                            'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/60'
                           }`}>
                             {isToday ? t('account.today') : isTomorrow ? t('account.tomorrow') : t('account.inDays', { count: diffDays })}
                           </span>

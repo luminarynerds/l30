@@ -35,13 +35,13 @@ export default function DashboardSection({
           {icon}
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title}>{title}</h2>
           {collapsed
-            ? <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
-            : <ChevronUp aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+            ? <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0" />
+            : <ChevronUp aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0" />
           }
         </button>
         <button
           onClick={() => onHide(id)}
-          className="p-1.5 text-lsc-dark/40 hover:text-red-500 dark:text-lsc-cream/60 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ml-2"
+          className="p-1.5 text-lsc-dark/70 hover:text-red-500 dark:text-lsc-cream/60 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ml-2"
           aria-label={`Hide ${title} section`}
           title="Hide this section"
         >

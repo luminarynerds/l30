@@ -218,7 +218,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {group.title}
                 </h2>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{group.features.length} features</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{group.features.length} features</p>
               </div>
               <div className="space-y-4">
                 {group.features.map(({ key, label, description }) => {
@@ -283,7 +283,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Configuration Values
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
           </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-4 bg-lsc-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">
@@ -327,7 +327,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
               Changes are applied immediately and affect all users. Staff members may need to
               refresh their sessions or browser to see the changes reflected in their UI.
             </p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-lsc-border/30 dark:border-earth-700/30">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-lsc-border/30 dark:border-earth-700/30">
               Last updated: {features?.updated_at ? new Date(features.updated_at).toLocaleString() : 'Never'}
             </p>
           </div>

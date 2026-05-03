@@ -51,7 +51,7 @@ export function RoomStatsPanel({
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Rooms</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalRooms}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{stats.activeRooms} active</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{stats.activeRooms} active</p>
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -60,7 +60,7 @@ export function RoomStatsPanel({
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reservations</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalReservations}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">total bookings</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">total bookings</p>
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -69,7 +69,7 @@ export function RoomStatsPanel({
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
           </div>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pendingCount}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">awaiting review</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">awaiting review</p>
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -80,7 +80,7 @@ export function RoomStatsPanel({
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {stats.totalRooms > 0 ? Math.round((stats.activeRooms / stats.totalRooms) * 100) : 0}%
           </p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">rooms active</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">rooms active</p>
         </div>
       </div>
 

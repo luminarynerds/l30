@@ -162,16 +162,16 @@ export default function AdminSettingsHubPage() {
     >
       {/* Search */}
       <div className="mb-6 relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
         <input
           type="text"
           placeholder={t('placeholder.adminSettingsHub.searchSettings')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
         />
         {searchQuery && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
             {filteredItems} result{filteredItems !== 1 ? "s" : ""}
           </span>
         )}
@@ -181,7 +181,7 @@ export default function AdminSettingsHubPage() {
         {filteredCategories.length === 0 ? (
           <div className="text-center py-12">
             <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <p className="mt-4 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/60">
               No settings match &ldquo;{searchQuery}&rdquo;
             </p>
             <button
@@ -208,7 +208,7 @@ export default function AdminSettingsHubPage() {
                       <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {category.title}
                       </h2>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                         {category.items.length} setting{category.items.length !== 1 ? "s" : ""}
                       </p>
                     </div>
@@ -224,7 +224,7 @@ export default function AdminSettingsHubPage() {
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                               {item.label}
                             </p>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 truncate">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
                               {item.description}
                             </p>
                           </div>

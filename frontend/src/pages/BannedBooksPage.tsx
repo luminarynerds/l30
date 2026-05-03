@@ -160,7 +160,7 @@ export default function BannedBooksPage() {
           <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Challenge Statistics
           </h2>
-          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">All Time</span>
         </div>
         {statsLoading ? (
           <div className="motion-safe:animate-pulse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -370,7 +370,7 @@ export default function BannedBooksPage() {
                       </div>
                     )}
                   </div>
-                  <div className="text-right text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div>{new Date(challenge.date_received).toLocaleDateString()}</div>
                     {challenge.date_resolved && (
                       <div className="text-green-600 dark:text-green-400">
@@ -415,7 +415,7 @@ export default function BannedBooksPage() {
             You will receive a written response within 30 days.
           </p>
 
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             You'll need the title of the material and a description of your concern. Takes about 5 minutes.
           </p>
           <button
@@ -623,7 +623,7 @@ export default function BannedBooksPage() {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 National Ban Tracker
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 Track book bans and challenges happening across the country in real time.
               </p>
             </div>
@@ -640,7 +640,7 @@ export default function BannedBooksPage() {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 Take Action
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 Find your representatives and use letter templates to advocate against book bans.
               </p>
             </div>

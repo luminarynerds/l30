@@ -105,7 +105,7 @@ export function ItemOverview({
             </p>
           )}
           {item.series_name && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               <Link
                 to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
                 className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"

@@ -71,7 +71,7 @@ export function LifecycleSearchPanel({
           ) : (
             <>
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <input
                   type="text"
                   value={searchId}
@@ -110,13 +110,13 @@ export function LifecycleSearchPanel({
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>{result.title}</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={result.author ?? undefined}>{result.author}</p>
               </div>
-              <div className="flex items-center gap-3 shrink-0 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="flex items-center gap-3 shrink-0 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 {result.barcode && <span className="font-mono">{result.barcode}</span>}
                 {result.call_number && <span>{result.call_number}</span>}
                 {result.condition && (
                   <span className="px-2 py-0.5 text-xs rounded bg-lsc-cream dark:bg-lsc-brown/50">{result.condition}</span>
                 )}
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">Copy #{result.copy_id}</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Copy #{result.copy_id}</span>
               </div>
               <ArrowRight className="w-4 h-4 text-lsc-orange shrink-0" />
             </button>

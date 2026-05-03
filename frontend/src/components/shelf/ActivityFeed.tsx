@@ -26,7 +26,7 @@ export default function ActivityFeed() {
           Activity
         </h2>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6 text-center">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Your reading activity will appear here as you track your progress.
           </p>
         </div>
@@ -47,9 +47,9 @@ export default function ActivityFeed() {
           Activity & Milestones
         </h2>
         {collapsed ? (
-          <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
         ) : (
-          <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
+          <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
         )}
       </button>
 
@@ -63,7 +63,7 @@ export default function ActivityFeed() {
           {/* Streak display (opt-in) */}
           {preferences.show_reading_activity && activities.length > 0 && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border/40 dark:border-earth-700/60 px-3 py-2">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                 {activities.length} reading {activities.length === 1 ? 'entry' : 'entries'} logged recently
               </p>
             </div>
@@ -77,7 +77,7 @@ export default function ActivityFeed() {
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                     {a.summary}
                   </p>
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0 ml-3">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 shrink-0 ml-3">
                     {new Date(a.occurred_at).toLocaleDateString()}
                   </span>
                 </div>

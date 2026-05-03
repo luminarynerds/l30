@@ -29,7 +29,7 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
       <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
         {heading}
       </h2>
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">
         {t('catalog.newArrivals.subtitle')}
       </p>
       <div
@@ -61,7 +61,7 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
                 </div>
               ) : (
                 <div className="w-full h-10 rounded-lg bg-lsc-border dark:bg-earth-700 mb-2 flex items-center justify-center">
-                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
                     {item.item_type}
                   </span>
                 </div>
@@ -73,7 +73,7 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
                 {item.title}
               </h3>
               {item.author && (
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={item.author}>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={item.author}>
                   {item.author}
                 </p>
               )}

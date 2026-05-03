@@ -260,7 +260,7 @@ export default function ExpandableFormCard({
 
       {/* Footer */}
       <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
         </div>
 

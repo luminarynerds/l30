@@ -67,15 +67,15 @@ function PatronCard({
           : "bg-lsc-cream dark:bg-lsc-brown/50 border border-lsc-border dark:border-earth-700"
       }`}
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/50 mb-2">
         {label}
       </p>
       <p className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{name}</p>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{patron.email}</p>
       {patron.library_card && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {patron.library_card}</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">Card: {patron.library_card}</p>
       )}
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
         Created: {new Date(patron.created_at).toLocaleDateString()}
       </p>
     </div>
@@ -145,9 +145,9 @@ function DuplicatesList({
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{dup.email}</p>
                 {dup.phone && (
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{dup.phone}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">{dup.phone}</p>
                 )}
-                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   <span>{dup.total_checkouts} checkouts</span>
                   <span>{dup.total_holds} holds</span>
                   <span>${dup.fines_balance.toFixed(2)} fines</span>
@@ -228,7 +228,7 @@ function MergePreviewPanel({
         <label className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Checkouts</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               {preview.checkouts_to_transfer} active checkout{preview.checkouts_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -244,7 +244,7 @@ function MergePreviewPanel({
         <label className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Holds</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               {preview.holds_to_transfer} active hold{preview.holds_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -260,7 +260,7 @@ function MergePreviewPanel({
         <label className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Fines</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               {preview.fines_to_transfer} fine{preview.fines_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -276,7 +276,7 @@ function MergePreviewPanel({
         <label className="flex items-center justify-between py-2 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Reading History</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
               {preview.history_records_to_transfer} history record{preview.history_records_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>

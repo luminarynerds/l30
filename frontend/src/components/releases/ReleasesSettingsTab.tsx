@@ -70,7 +70,7 @@ export function ReleasesSettingsTab({
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Configure how patrons receive notifications about new releases from authors they follow.
                 </p>
-                <p className="mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Coming soon...
                 </p>
               </div>

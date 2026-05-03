@@ -45,7 +45,7 @@ export function FilterBar({
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
             aria-label={t('aria.catalog.clearAllFilters')}
           >
             <X className="w-3 h-3" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function FilterBar({
         {/* Search */}
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60"
             aria-hidden="true"
           />
           <input

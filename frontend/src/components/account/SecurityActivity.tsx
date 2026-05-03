@@ -76,7 +76,7 @@ export const SecurityActivity: React.FC = () => {
     <div>
       {loading ? (
         <div className="flex justify-center py-8" role="status" aria-label={t('aria.account.loadingSecurityActivity')}>
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
         </div>
       ) : error ? (
         <div className="text-center py-6" role="alert">
@@ -105,7 +105,7 @@ export const SecurityActivity: React.FC = () => {
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {item.action_label}
                     </p>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
                       <span>
                         {timeAgo(item.timestamp)}
                         <span className="sr-only"> ({new Date(item.timestamp).toLocaleString()})</span>

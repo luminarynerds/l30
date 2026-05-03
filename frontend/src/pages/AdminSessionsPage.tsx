@@ -106,7 +106,7 @@ export default function AdminSessionsPage() {
     <AdminShell title="Course Sessions" icon={<Calendar className="w-5 h-5" />}>
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => selectedCourse ? setSelectedCourse(null) : navigate('/staff/admin/courses')} aria-label="Go back" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange">
+        <button onClick={() => selectedCourse ? setSelectedCourse(null) : navigate('/staff/admin/courses')} aria-label="Go back" className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -180,7 +180,7 @@ export default function AdminSessionsPage() {
 
               <div className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
                 {(sessions[mod.id] || []).length === 0 ? (
-                  <p className="px-4 py-3 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No sessions scheduled</p>
+                  <p className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No sessions scheduled</p>
                 ) : (
                   (sessions[mod.id] || []).map(session => {
                     const date = new Date(session.scheduled_at)

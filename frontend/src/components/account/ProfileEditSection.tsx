@@ -84,9 +84,9 @@ export function ProfileEditSection() {
               type="text"
               value={`${user?.first_name || ''} ${user?.last_name || ''}`}
               disabled
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
               To change your name, please visit the circulation desk.
             </p>
           </div>
@@ -100,7 +100,7 @@ export function ProfileEditSection() {
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
               />
               <button
                 onClick={() => setShowEmailChange(!showEmailChange)}

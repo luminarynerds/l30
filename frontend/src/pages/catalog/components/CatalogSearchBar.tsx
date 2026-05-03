@@ -33,7 +33,7 @@ function KeyboardShortcutHelp() {
         type="button"
         onClick={() => setOpen(prev => !prev)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors"
+        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors"
         aria-label={t('catalog.keyboardShortcuts', 'Keyboard shortcuts')}
         aria-expanded={open}
       >
@@ -228,10 +228,10 @@ export default function CatalogSearchBar({
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={suggestion.title ?? undefined}>{suggestion.title}</p>
                 {suggestion.suggestion_type === 'title' && suggestion.author && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={suggestion.author ?? undefined}>{suggestion.author}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={suggestion.author ?? undefined}>{suggestion.author}</p>
                 )}
                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{suggestion.book_count} items</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{suggestion.book_count} items</p>
                 )}
               </div>
               {suggestion.item_type && (

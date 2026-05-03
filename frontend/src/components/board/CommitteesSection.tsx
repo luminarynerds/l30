@@ -399,7 +399,7 @@ export default function CommitteesSection({
                     {isAdmin && committee.status === 'active' && (
                       <button
                         onClick={() => toast(t('components.board.committeesSection.memberManagementComingSoon'))}
-                        className="flex items-center gap-1 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 cursor-default opacity-75"
+                        className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/50 cursor-default opacity-75"
                       >
                         <UserPlus className="w-4 h-4" />
                         Add Member (Coming Soon)
@@ -423,14 +423,14 @@ export default function CommitteesSection({
                               </span>
                             )}
                           </div>
-                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             Since {new Date(member.appointed_date).toLocaleDateString()}
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
                       No active members in this committee
                     </p>
                   )}

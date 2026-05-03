@@ -227,7 +227,7 @@ export default memo(function CatalogListCard({
         {/* Read-aloud icon button - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
           <button
-            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
+            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()

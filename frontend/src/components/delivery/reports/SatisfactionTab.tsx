@@ -56,7 +56,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
               {metric.value?.toFixed(1) ?? 'N/A'}
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{metric.label}</p>
-            {metric.value && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">/ 5.0</p>}
+            {metric.value && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">/ 5.0</p>}
           </div>
         ))}
       </div>
@@ -101,7 +101,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
                       <span className="w-8 text-right font-medium text-lsc-dark dark:text-lsc-cream">{month.average_rating.toFixed(1)}</span>
                     </>
                   ) : (
-                    <span className="text-lsc-dark/50 dark:text-lsc-cream/70">No data</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">No data</span>
                   )}
                 </div>
               ))}

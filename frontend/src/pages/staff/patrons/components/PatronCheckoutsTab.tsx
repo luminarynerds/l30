@@ -67,7 +67,7 @@ const statusConfig: Record<DueStatus, {
 export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
   if (!checkouts || checkouts.length === 0) {
     return (
-      <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/60">
         <BookOpen className="w-14 h-14 mx-auto mb-4 opacity-40 stroke-[1.5]" />
         <p className="text-lg font-medium mb-1">No active checkouts</p>
         <p className="text-sm">This patron has no items currently checked out.</p>
@@ -118,13 +118,13 @@ export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
                     {checkout.item_title || "Unknown Title"}
                   </h4>
                   {checkout.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={checkout.item_author}>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 truncate" title={checkout.item_author}>
                       {checkout.item_author}
                     </p>
                   )}
 
                   {/* Date details */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {checkout.checked_out_at && (
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" />

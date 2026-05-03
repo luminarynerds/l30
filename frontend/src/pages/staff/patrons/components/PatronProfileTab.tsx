@@ -207,7 +207,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <button
                 onClick={cancelEditing}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
                 {t('patronProfileTab.cancel')}
@@ -228,7 +228,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.firstName')}</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.firstName')}</label>
                 <input
                   type="text"
                   value={firstName}
@@ -238,7 +238,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.lastName')}</label>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.lastName')}</label>
                 <input
                   type="text"
                   value={lastName}
@@ -249,17 +249,17 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.email')}</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.email')}</label>
               <input
                 type="email"
                 value={patron.email}
                 disabled
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-earth-100 dark:bg-earth-900 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-earth-100 dark:bg-earth-900 text-lsc-dark/70 dark:text-lsc-cream/50 cursor-not-allowed"
               />
-              <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.phone')}</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.phone')}</label>
               <input
                 type="tel"
                 value={phone}
@@ -269,7 +269,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.address')}</label>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.address')}</label>
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -328,15 +328,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.owed')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('patronProfileTab.owed')}</div>
                 <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{readingMinutes.minutes_owed}</div>
               </div>
               <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.logged')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('patronProfileTab.logged')}</div>
                 <div className="text-lg font-bold text-green-600">{readingMinutes.minutes_logged}</div>
               </div>
               <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.remaining')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('patronProfileTab.remaining')}</div>
                 <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-green-600' : 'text-amber-600'}`}>
                   {readingMinutes.minutes_remaining}
                 </div>
@@ -417,7 +417,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             )}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
             {t('patronProfileTab.clickLoadToViewReadingMinutes')}
           </p>
         )}

@@ -103,7 +103,7 @@ export function StateMap({
       </div>
 
       {/* Color legend */}
-      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
         <span>Fewer</span>
         <div className="flex gap-0.5">
           <div className="w-6 h-3 rounded-sm bg-yellow-100 dark:bg-yellow-900/30" />
@@ -211,7 +211,7 @@ export function StateMap({
           </span>
           <button
             onClick={() => onStateClick('')}
-            className="inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
             aria-label={t('aria.publicBanTracker.clearStateFilter')}
           >
             <X className="w-3 h-3" aria-hidden="true" />

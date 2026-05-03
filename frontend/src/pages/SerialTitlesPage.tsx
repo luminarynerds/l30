@@ -88,7 +88,7 @@ export default function SerialTitlesPage(): React.ReactElement {
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" />
           <input
             type="text"
             value={search}
@@ -131,13 +131,13 @@ export default function SerialTitlesPage(): React.ReactElement {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                     Loading...
                   </td>
                 </tr>
               ) : titles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                     No titles found.
                   </td>
                 </tr>

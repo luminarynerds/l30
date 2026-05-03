@@ -317,7 +317,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
               <div className="py-8 text-center">
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationsDropdown.noNotificationsYet')}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   {t('notificationsDropdown.allCaughtUp')}
                 </p>
               </div>
@@ -367,7 +367,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5" title={notification.message}>
                               {notification.message}
                             </p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                               {formatTimeAgo(notification.created_at)}
                             </p>
                           </div>

@@ -349,7 +349,7 @@ export default function BibframeWorkDetail({
                       )}
                     </div>
                     {onInstanceClick && (
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                      <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     )}
                   </div>
                 </div>

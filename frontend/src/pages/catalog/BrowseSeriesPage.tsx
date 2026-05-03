@@ -169,7 +169,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                   </h3>
 
                   {series.publisher && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {series.publisher}
                     </p>
                   )}
@@ -182,7 +182,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                     </span>
 
                     {series.firstIssueYear && (
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         Since {series.firstIssueYear}
                       </span>
                     )}

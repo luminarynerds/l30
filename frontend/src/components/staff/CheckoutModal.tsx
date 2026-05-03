@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { X, Loader2 } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { type Equipment } from '../../api/equipment-api'
@@ -30,19 +32,40 @@ export function CheckoutModal({
   onClose,
 }: CheckoutModalProps): React.ReactElement {
   const { t } = useTranslation()
+  const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    previousActiveElement.current = document.activeElement as HTMLElement
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+      previousActiveElement.current?.focus()
+    }
+  }, [])
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <div
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        role="presentation"
+        onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
+      >
+      <div
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-modal-title"
+      >
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="checkout-modal-title" className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Checkout Equipment
           </h2>
           <button
             onClick={onClose}
             className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
+            aria-label={t('aria.authModals.close')}
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <form
@@ -121,6 +144,7 @@ export function CheckoutModal({
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   )
 }

@@ -64,7 +64,7 @@ export function AvailabilityTab({ volunteers, availableOnDate, onAvailableDateCh
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</p>
                         {volunteer.assigned_patrons_count !== undefined && (
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                             {volunteer.assigned_patrons_count} patron{volunteer.assigned_patrons_count !== 1 ? 's' : ''}
                           </p>
                         )}

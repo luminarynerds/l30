@@ -93,7 +93,7 @@ const WeekView = React.memo(function WeekView({
                 <span>{day.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
               </div>
               {dayEvents.length === 0 ? (
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-3">
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-3">
                   No events
                 </div>
               ) : (
@@ -177,7 +177,7 @@ const WeekView = React.memo(function WeekView({
                 aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
                 {dayEvents.length === 0 ? (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
                     No events
                   </div>
                 ) : (

@@ -67,7 +67,7 @@ function ProgramPlansTab() {
       {isError && (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {(error as Error)?.message?.includes('404') || (error as Error)?.message?.includes('not found')
               ? `No plan found for program #${lookupId}`
               : 'Failed to load plan. Check the program ID and try again.'}
@@ -79,7 +79,7 @@ function ProgramPlansTab() {
       {!lookupId && !isLoading && (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Enter a program ID to view its plan details.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Enter a program ID to view its plan details.</p>
         </div>
       )}
       </div>
@@ -93,7 +93,7 @@ function ProgramPlansTab() {
             <InfoCard icon={DollarSign} label="Total Spent" value={`$${plan.total_spent.toFixed(2)}`} />
             <InfoCard icon={DollarSign} label="Remaining" value={`$${remaining.toFixed(2)}`} />
             <div className="bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
-              <div className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mb-1">
+              <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <ClipboardCheck className="w-3 h-3" />
                 Planning Status
               </div>
@@ -110,7 +110,7 @@ function ProgramPlansTab() {
           {/* Planning Notes */}
           {plan.planning_notes && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-              <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-1">Planning Notes</h3>
+              <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">Planning Notes</h3>
               <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.planning_notes}</p>
             </div>
           )}
@@ -118,17 +118,17 @@ function ProgramPlansTab() {
           {/* Budget Items */}
           <FormSection title={`Budget Items (${plan.budget_items.length})`} defaultOpen={plan.budget_items.length > 0}>
             {plan.budget_items.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No budget items.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No budget items.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-lsc-border dark:border-earth-700">
-                      <th className="text-left p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Description</th>
-                      <th className="text-left p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Category</th>
-                      <th className="text-right p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Estimated</th>
-                      <th className="text-right p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Actual</th>
-                      <th className="text-center p-2 text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">Status</th>
+                      <th className="text-left p-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Description</th>
+                      <th className="text-left p-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Category</th>
+                      <th className="text-right p-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Estimated</th>
+                      <th className="text-right p-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Actual</th>
+                      <th className="text-center p-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -156,18 +156,18 @@ function ProgramPlansTab() {
           {/* Supply Checklist */}
           <FormSection title={`Supply Checklist (${plan.supply_items.length})`} defaultOpen={plan.supply_items.length > 0}>
             {plan.supply_items.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No supply items.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No supply items.</p>
             ) : (
               <div className="space-y-2">
                 {plan.supply_items.map(item => (
                   <div key={item.id} className="flex items-center justify-between py-2 px-3 bg-earth-50 dark:bg-earth-700 rounded">
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.item_name}</span>
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 ml-2">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                         {item.quantity_on_hand}/{item.quantity_needed} {item.unit ?? 'units'}
                       </span>
                       {item.vendor && (
-                        <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50 ml-2">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
                           ({item.vendor})
                         </span>
                       )}
@@ -182,7 +182,7 @@ function ProgramPlansTab() {
           {/* Volunteers */}
           <FormSection title={`Volunteers (${plan.volunteer_assignments.length})`} defaultOpen={plan.volunteer_assignments.length > 0}>
             {plan.volunteer_assignments.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No volunteer assignments.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No volunteer assignments.</p>
             ) : (
               <div className="space-y-2">
                 {plan.volunteer_assignments.map(v => (
@@ -190,7 +190,7 @@ function ProgramPlansTab() {
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{v.role}</span>
                       {v.hours_worked != null && (
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 ml-2">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                           {v.hours_worked}h worked
                         </span>
                       )}
@@ -208,12 +208,12 @@ function ProgramPlansTab() {
             defaultOpen={plan.room_bookings.length + plan.equipment_bookings.length > 0}
           >
             {plan.room_bookings.length === 0 && plan.equipment_bookings.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No room or equipment bookings.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No room or equipment bookings.</p>
             ) : (
               <div className="space-y-3">
                 {plan.room_bookings.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-2">Rooms</h4>
+                    <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-2">Rooms</h4>
                     <div className="space-y-2">
                       {plan.room_bookings.map(r => (
                         <div key={r.id} className="flex items-center justify-between py-2 px-3 bg-earth-50 dark:bg-earth-700 rounded">
@@ -222,7 +222,7 @@ function ProgramPlansTab() {
                               Room {r.room_id ?? 'TBD'}
                             </span>
                             {(r.setup_time_minutes || r.teardown_time_minutes) && (
-                              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 ml-2">
+                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                                 {r.setup_time_minutes ? `${r.setup_time_minutes}m setup` : ''}
                                 {r.setup_time_minutes && r.teardown_time_minutes ? ' / ' : ''}
                                 {r.teardown_time_minutes ? `${r.teardown_time_minutes}m teardown` : ''}
@@ -237,7 +237,7 @@ function ProgramPlansTab() {
                 )}
                 {plan.equipment_bookings.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-2">Equipment</h4>
+                    <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-2">Equipment</h4>
                     <div className="space-y-2">
                       {plan.equipment_bookings.map(eq => (
                         <div key={eq.id} className="flex items-center justify-between py-2 px-3 bg-earth-50 dark:bg-earth-700 rounded">
@@ -245,7 +245,7 @@ function ProgramPlansTab() {
                             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                               {eq.equipment_type_requested}
                             </span>
-                            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 ml-2">
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                               x{eq.quantity}
                             </span>
                           </div>
@@ -262,17 +262,17 @@ function ProgramPlansTab() {
           {/* Marketing Milestones */}
           <FormSection title={`Marketing Milestones (${plan.marketing_milestones.length})`} defaultOpen={plan.marketing_milestones.length > 0}>
             {plan.marketing_milestones.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No marketing milestones.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No marketing milestones.</p>
             ) : (
               <div className="space-y-2">
                 {plan.marketing_milestones.map(m => (
                   <div key={m.id} className="flex items-center justify-between py-2 px-3 bg-earth-50 dark:bg-earth-700 rounded">
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{m.description}</span>
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 ml-2">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                         {m.milestone_type.replace(/_/g, ' ')}
                       </span>
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50 ml-2">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
                         Due: {new Date(m.due_date).toLocaleDateString()}
                       </span>
                     </div>
@@ -290,7 +290,7 @@ function ProgramPlansTab() {
           {/* Evaluation */}
           <FormSection title="Evaluation" defaultOpen={plan.evaluation !== null}>
             {!plan.evaluation ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60">No evaluation yet.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No evaluation yet.</p>
             ) : (
               <div className="space-y-4">
                 {/* Ratings */}
@@ -302,7 +302,7 @@ function ProgramPlansTab() {
                     { label: 'Engagement', value: plan.evaluation.engagement_rating },
                   ].map(r => (
                     <div key={r.label} className="bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mb-1">{r.label}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{r.label}</p>
                       {r.value ? (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           r.value === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
@@ -311,7 +311,7 @@ function ProgramPlansTab() {
                           'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
                         }`}>{r.value}</span>
                       ) : (
-                        <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/50">---</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">---</span>
                       )}
                     </div>
                   ))}
@@ -328,7 +328,7 @@ function ProgramPlansTab() {
                 {/* Budget Variance */}
                 {plan.evaluation.budget_variance != null && (
                   <div className="bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mb-1">Budget Variance</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Budget Variance</p>
                     <p className={`text-sm font-medium ${
                       plan.evaluation.budget_variance > 0 ? 'text-red-600' :
                       plan.evaluation.budget_variance < 0 ? 'text-green-600' :
@@ -344,25 +344,25 @@ function ProgramPlansTab() {
                 <div className="space-y-3">
                   {plan.evaluation.what_went_well && (
                     <div>
-                      <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-1">What Went Well</h4>
+                      <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-1">What Went Well</h4>
                       <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.evaluation.what_went_well}</p>
                     </div>
                   )}
                   {plan.evaluation.what_to_improve && (
                     <div>
-                      <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-1">What to Improve</h4>
+                      <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-1">What to Improve</h4>
                       <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.evaluation.what_to_improve}</p>
                     </div>
                   )}
                   {plan.evaluation.staff_notes && (
                     <div>
-                      <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-1">Staff Notes</h4>
+                      <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-1">Staff Notes</h4>
                       <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.evaluation.staff_notes}</p>
                     </div>
                   )}
                   {plan.evaluation.attendee_feedback_summary && (
                     <div>
-                      <h4 className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase mb-1">Attendee Feedback</h4>
+                      <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase mb-1">Attendee Feedback</h4>
                       <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{plan.evaluation.attendee_feedback_summary}</p>
                     </div>
                   )}
@@ -371,7 +371,7 @@ function ProgramPlansTab() {
                 {/* Repeat Recommendation */}
                 {plan.evaluation.recommend_repeat != null && (
                   <div className="flex items-center gap-2 bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">Recommend Repeat:</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Recommend Repeat:</span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       plan.evaluation.recommend_repeat
                         ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
@@ -380,7 +380,7 @@ function ProgramPlansTab() {
                       {plan.evaluation.recommend_repeat ? 'Yes' : 'No'}
                     </span>
                     {plan.evaluation.recommended_changes && (
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-2">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                         -- {plan.evaluation.recommended_changes}
                       </span>
                     )}

@@ -31,7 +31,7 @@ export default function ReadingShelfPage() {
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
+        <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Sign in to track your reading.</p>
         <Link to="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
@@ -81,7 +81,7 @@ export default function ReadingShelfPage() {
         <button
           onClick={() => setPrefsOpen(!prefsOpen)}
           aria-label={t('aria.readingShelf.shelfPreferences')}
-          className="w-8 h-8 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
+          className="w-8 h-8 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
         >
           <Settings className="w-4 h-4" aria-hidden="true" />
         </button>

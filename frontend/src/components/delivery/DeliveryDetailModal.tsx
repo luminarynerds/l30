@@ -15,7 +15,7 @@ export function DeliveryDetailModal({ delivery, onClose }: DeliveryDetailModalPr
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Delivery Details</h2>
-            <button onClick={onClose} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+            <button onClick={onClose} className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -40,12 +40,12 @@ export function DeliveryDetailModal({ delivery, onClose }: DeliveryDetailModalPr
                 </div>
               )}
               <div className="flex items-center gap-2 ml-0">
-                <Calendar className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
+                <Calendar className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{formatDate(delivery.scheduled_date)}</span>
               </div>
               {delivery.scheduled_time_start && (
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
+                  <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <span className="text-lsc-dark/80 dark:text-lsc-cream/80">
                     {delivery.scheduled_time_start}
                     {delivery.scheduled_time_end && ` – ${delivery.scheduled_time_end}`}
@@ -53,7 +53,7 @@ export function DeliveryDetailModal({ delivery, onClose }: DeliveryDetailModalPr
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <Package className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
+                <Package className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{delivery.items_count} items</span>
               </div>
             </div>

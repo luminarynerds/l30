@@ -201,7 +201,7 @@ export default function MigrationWizardPage() {
     <div className="flex flex-col items-center justify-center py-12">
       <RefreshCw className="w-12 h-12 text-lsc-orange motion-safe:animate-spin mb-4" />
       <p className="text-lsc-dark/70 dark:text-earth-300">Analyzing your file...</p>
-      <p className="text-sm text-lsc-dark/60 dark:text-earth-400 mt-2">
+      <p className="text-sm text-lsc-dark/70 dark:text-earth-400 mt-2">
         {job && `File: ${job.original_filename}`}
       </p>
     </div>
@@ -431,7 +431,7 @@ export default function MigrationWizardPage() {
                 className={`text-center text-sm font-medium ${
                   STEP_SEQUENCE.indexOf(step) >= i
                     ? 'text-lsc-orange'
-                    : 'text-lsc-dark/60 dark:text-earth-600'
+                    : 'text-lsc-dark/70 dark:text-earth-600'
                 }`}
               >
                 <div className="text-xs">{STEP_LABELS[s]}</div>
@@ -561,7 +561,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
         </div>
       ) : (
         <div className="space-y-2">
-          <Upload className="w-8 h-8 text-lsc-dark/60 mx-auto" />
+          <Upload className="w-8 h-8 text-lsc-dark/70 mx-auto" />
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.dragYourFileHereOr')}</p>
           <p className="text-sm text-lsc-dark/70 dark:text-earth-400">
             Supported formats: CSV, TSV, MARC (.mrc, .xml)

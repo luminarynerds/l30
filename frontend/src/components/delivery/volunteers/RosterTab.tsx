@@ -34,7 +34,7 @@ export function RosterTab({
     <div className="space-y-4">
       <div className="flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
           <input
             type="text"
             placeholder={t('placeholder.homeDeliveryVolunteers.searchVolunteers')}
@@ -73,7 +73,7 @@ export function RosterTab({
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{volunteer.user_email}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{volunteer.user_email}</p>
                 </div>
                 <VolunteerStatusBadge status={volunteer.status} />
               </div>

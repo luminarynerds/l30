@@ -136,7 +136,7 @@ export function CheckInTab({
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{session.session_name}</h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {session.session_date} &middot; <StatusBadge status={session.status} />
             </p>
           </div>
@@ -300,7 +300,7 @@ export function CheckInTab({
               className="flex gap-3 items-end"
             >
               <div>
-                <label className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Total Count</label>
+                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Count</label>
                 <input
                   type="number"
                   value={headCount}
@@ -334,7 +334,7 @@ export function CheckInTab({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-lsc-dark/60 dark:text-lsc-cream/70 border-b dark:border-earth-700">
+                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/70 border-b dark:border-earth-700">
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Method</th>
                   <th className="py-2 pr-4">Age Range</th>

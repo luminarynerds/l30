@@ -111,7 +111,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
 
   if (!data) {
     return (
-      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
         <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>Unable to load budget intelligence data.</p>
       </div>
@@ -155,7 +155,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {fund.name} — {fund.status === "critical" ? "Critical" : "Warning"}
                   </p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
                     {formatMoney(fund.available)} remaining at {formatMoney(fund.spending_velocity)}/month.
                     {fund.projected_exhaustion_date
                       ? ` Projected exhaustion: ${formatDate(fund.projected_exhaustion_date)}.`
@@ -172,28 +172,28 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-lsc-border dark:border-earth-700">
-              <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Fund
               </th>
-              <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Allocated
               </th>
-              <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Spent
               </th>
-              <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Available
               </th>
-              <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Velocity
               </th>
-              <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Exhaustion
               </th>
-              <th className="text-center py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+              <th className="text-center py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                 Status
               </th>
-              <th className="py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide w-32">
+              <th className="py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide w-32">
                 Burn Rate
               </th>
             </tr>
@@ -244,7 +244,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                           style={{ width: `${burnPct}%` }}
                         />
                       </div>
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 w-8 text-right">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 w-8 text-right">
                         {Math.round(burnPct)}%
                       </span>
                     </div>
@@ -266,22 +266,22 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-lsc-border dark:border-earth-700">
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     Fund
                   </th>
-                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     FY25 Allocated
                   </th>
-                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     FY25 Spent
                   </th>
-                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     FY26 Allocated
                   </th>
-                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     FY26 Spent
                   </th>
-                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
+                  <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/60 text-xs uppercase tracking-wide">
                     Change
                   </th>
                 </tr>
@@ -297,7 +297,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                       ? "text-green-600 dark:text-green-400"
                       : allocChange < 0
                         ? "text-red-600 dark:text-red-400"
-                        : "text-lsc-dark/50 dark:text-lsc-cream/50"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/50"
 
                   return (
                     <tr

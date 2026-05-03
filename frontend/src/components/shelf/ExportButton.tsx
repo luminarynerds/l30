@@ -36,7 +36,7 @@ export default function ExportButton() {
         onClick={handleExport}
         className={clsx(
           'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors',
-          'text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border dark:border-earth-600',
+          'text-lsc-dark/70 dark:text-lsc-cream/60 border border-lsc-border dark:border-earth-600',
           'hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700',
         )}
       >

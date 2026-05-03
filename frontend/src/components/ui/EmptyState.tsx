@@ -174,7 +174,7 @@ export function EmptyState({
       {/* Help Text (Optional) */}
       {helpText && (
         <p className={clsx(
-          'text-sm text-lsc-dark/60 dark:text-lsc-cream/70 max-w-md mx-auto mt-2'
+          'text-sm text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto mt-2'
         )}>
           {helpText}
         </p>

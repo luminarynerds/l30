@@ -54,7 +54,7 @@ export function TerminalList({
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[200px] max-w-md relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder={t('placeholder.staffSIP2.searchTerminals')}
