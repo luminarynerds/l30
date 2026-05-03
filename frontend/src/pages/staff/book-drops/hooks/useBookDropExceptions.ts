@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react"
+import { useCallback, useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   listExceptions,
   resolveException,
@@ -11,72 +12,79 @@ import { clean } from '@/lib/utils'
 export interface UseBookDropExceptionsReturn {
   exceptions: CheckInException[]
   isLoading: boolean
+  isSaving: boolean
   filter: ExceptionType | "all"
   page: number
   pageSize: number
   setFilter: (filter: ExceptionType | "all") => void
   setPage: (page: number) => void
-  fetchExceptions: (token: string) => Promise<void>
-  handleResolveException: (token: string, exceptionId: number, action: string) => Promise<boolean>
+  handleResolveException: (exceptionId: number, action: string) => Promise<boolean>
 }
 
-export function useBookDropExceptions(): UseBookDropExceptionsReturn {
-  const [exceptions, setExceptions] = useState<CheckInException[]>([])
-  const [isLoading, setIsLoading] = useState(false)
+export const exceptionsQueryKey = (
+  filter: ExceptionType | "all",
+  page: number,
+  pageSize: number,
+) => ["book-drop-exceptions", filter, page, pageSize] as const
+
+export function useBookDropExceptions(token: string | null): UseBookDropExceptionsReturn {
+  const queryClient = useQueryClient()
   const [filter, setFilter] = useState<ExceptionType | "all">("all")
   const [page, setPage] = useState(1)
   const pageSize = 20
 
-  const fetchExceptions = useCallback(
-    async (token: string) => {
-      setIsLoading(true)
-      try {
-        const exceptionType = filter === "all" ? undefined : filter
-        const exceptionsList = await listExceptions(token, clean({
-          exception_type: exceptionType,
-          resolved: false,
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        }))
-        setExceptions(exceptionsList)
-      } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : "Failed to load exceptions")
-      } finally {
-        setIsLoading(false)
-      }
+  const query = useQuery({
+    queryKey: exceptionsQueryKey(filter, page, pageSize),
+    queryFn: () => {
+      const exceptionType = filter === "all" ? undefined : filter
+      return listExceptions(token!, clean({
+        exception_type: exceptionType,
+        resolved: false,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
+      }))
     },
-    [filter, page, pageSize]
-  )
+    enabled: !!token,
+  })
+
+  const resolveMutation = useMutation({
+    mutationFn: ({ exceptionId, action }: { exceptionId: number; action: string }) =>
+      resolveException(token!, exceptionId, { action_taken: action }),
+    onSuccess: () => {
+      toast.success("Exception resolved")
+      queryClient.invalidateQueries({ queryKey: ["book-drop-exceptions"] })
+    },
+    onError: (error: unknown) => {
+      toast.error(error instanceof Error ? error.message : "Failed to resolve exception")
+    },
+  })
 
   const handleResolveException = useCallback(
-    async (token: string, exceptionId: number, action: string): Promise<boolean> => {
+    async (exceptionId: number, action: string): Promise<boolean> => {
       if (!action.trim()) {
         toast.error("Please enter the action taken")
         return false
       }
-
+      if (!token) return false
       try {
-        await resolveException(token, exceptionId, { action_taken: action })
-        toast.success("Exception resolved")
-        await fetchExceptions(token)
+        await resolveMutation.mutateAsync({ exceptionId, action })
         return true
-      } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : "Failed to resolve exception")
+      } catch {
         return false
       }
     },
-    [fetchExceptions]
+    [token, resolveMutation]
   )
 
   return {
-    exceptions,
-    isLoading,
+    exceptions: query.data ?? [],
+    isLoading: query.isLoading,
+    isSaving: resolveMutation.isPending,
     filter,
     page,
     pageSize,
     setFilter,
     setPage,
-    fetchExceptions,
     handleResolveException,
   }
 }

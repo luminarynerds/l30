@@ -226,6 +226,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="review-responses" element={<Auth><StaffReviewResponsesPage /></Auth>} />
       <Route path="book-drop" element={<Auth><BookDropManagementPage /></Auth>} />
       <Route path="book-drop/fast-process" element={<Auth><FastBookDropProcessPage /></Auth>} />
+      <Route path="book-drop/:tab" element={<Auth><BookDropManagementPage /></Auth>} />
       <Route path="reports/lost-damaged" element={<Auth><LostDamagedReportsPage /></Auth>} />
       <Route path="reports/makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><MakerspaceReportsPage /></Auth></RequireFeature>} />
       <Route path="reports/rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><RoomReservationReportsPage /></Auth></RequireFeature>} />
