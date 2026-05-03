@@ -1,5 +1,5 @@
 import { Calendar, Clock, Users, AlertCircle, CheckCircle2, Loader2, Info, X, LogIn } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { useRoomBookings } from '../features/rooms/useRoomBookings'
@@ -105,6 +105,22 @@ export default function RoomBookingPage() {
   const [checkingInId, setCheckingInId] = useState<number | null>(null)
   const [loadingBookings, setLoadingBookings] = useState(false)
 
+  // Inline form-level error shown when submit validation fails
+  const [formError, setFormError] = useState('')
+  const formErrorRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
+  // Track missing-required-field state for aria-invalid on contact fields
+  const [nameInvalid, setNameInvalid] = useState(false)
+  const [emailInvalid, setEmailInvalid] = useState(false)
+
+  // Focus the inline error when it appears
+  useEffect(() => {
+    if (formError && formErrorRef.current) {
+      formErrorRef.current.focus()
+    }
+  }, [formError])
+
   // Load rooms on mount
   useEffect(() => {
     fetchRooms()
@@ -161,9 +177,22 @@ export default function RoomBookingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError('')
+    setNameInvalid(false)
+    setEmailInvalid(false)
 
     if (!selectedRoom || !selectedSlot || !name || !email) {
+      const missing: string[] = []
+      if (!selectedRoom) missing.push('a room')
+      if (!selectedSlot) missing.push('a time slot')
+      if (!name) { setNameInvalid(true); missing.push('your name') }
+      if (!email) { setEmailInvalid(true); missing.push('your email') }
+      const msg = `Please provide ${missing.join(', ')} to continue.`
+      setFormError(msg)
       toast.error(t('roomBooking.pleaseFillInAllRequired'))
+      // Focus the first missing contact field if applicable
+      if (!name) nameRef.current?.focus()
+      else if (!email) emailRef.current?.focus()
       return
     }
 
@@ -252,6 +281,9 @@ export default function RoomBookingPage() {
     setSubmittedStatus('')
     setAvailability(null)
     setAvailabilityError(null)
+    setFormError('')
+    setNameInvalid(false)
+    setEmailInvalid(false)
   }
 
   // ── Success screen ──────────────────────────────────────────────
@@ -691,12 +723,16 @@ export default function RoomBookingPage() {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name *</label>
                   <input
+                    ref={nameRef}
                     type="text"
                     id="room-name"
                     value={name}
-                    onChange={e => setName(e.target.value)}
+                    onChange={e => { setName(e.target.value); if (nameInvalid) setNameInvalid(false) }}
                     placeholder={t('placeholder.roomBooking.johnDoe')}
                     autoComplete="name"
+                    aria-required="true"
+                    aria-invalid={nameInvalid}
+                    aria-describedby={nameInvalid ? 'room-form-error' : undefined}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
@@ -705,12 +741,16 @@ export default function RoomBookingPage() {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email *</label>
                   <input
+                    ref={emailRef}
                     type="email"
                     id="room-email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={e => { setEmail(e.target.value); if (emailInvalid) setEmailInvalid(false) }}
                     placeholder={t('placeholder.registrationModal.johnexamplecom')}
                     autoComplete="email"
+                    aria-required="true"
+                    aria-invalid={emailInvalid}
+                    aria-describedby={emailInvalid ? 'room-form-error' : undefined}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
@@ -729,6 +769,19 @@ export default function RoomBookingPage() {
                   />
                 </div>
               </div>
+
+              {/* Inline form error (shown when required fields are missing on submit) */}
+              {formError && (
+                <div
+                  ref={formErrorRef}
+                  id="room-form-error"
+                  tabIndex={-1}
+                  role="alert"
+                  className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-500 dark:border-red-700 rounded-xl text-sm text-red-700 dark:text-red-300"
+                >
+                  {formError}
+                </div>
+              )}
 
               {/* Approval notice */}
               {selectedRoomData?.requires_approval && (
