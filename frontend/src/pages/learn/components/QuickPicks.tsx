@@ -1,0 +1,58 @@
+import { Link } from "react-router-dom";
+import { Clock, Zap, Coffee, Target } from "lucide-react";
+import type { RecommendedCourse } from "@/types/learning";
+
+interface QuickPicksProps {
+  quickPicks: {
+    fiveMin: RecommendedCourse[];
+    fifteenMin: RecommendedCourse[];
+    thirtyMin: RecommendedCourse[];
+  };
+}
+
+export function QuickPicks({ quickPicks }: QuickPicksProps) {
+  if (quickPicks.fiveMin.length === 0 && quickPicks.fifteenMin.length === 0 && quickPicks.thirtyMin.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="mb-6">
+      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+        Got a few minutes?
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        {quickPicks.fiveMin.length > 0 && (
+          <Link
+            to={`/learn/course/${quickPicks.fiveMin[0]!.id}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors border border-green-200 dark:border-green-800"
+          >
+            <Zap className="w-4 h-4" />
+            <span className="font-medium">~10 min</span>
+            <span className="text-green-600 dark:text-green-300 truncate max-w-32" title={quickPicks.fiveMin[0]!.title}>{quickPicks.fiveMin[0]!.title}</span>
+          </Link>
+        )}
+        {quickPicks.fifteenMin.length > 0 && (
+          <Link
+            to={`/learn/course/${quickPicks.fifteenMin[0]!.id}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors border border-blue-200 dark:border-blue-800"
+          >
+            <Coffee className="w-4 h-4" />
+            <span className="font-medium">~15 min</span>
+            <span className="text-blue-600 dark:text-blue-300 truncate max-w-32" title={quickPicks.fifteenMin[0]!.title}>{quickPicks.fifteenMin[0]!.title}</span>
+          </Link>
+        )}
+        {quickPicks.thirtyMin.length > 0 && (
+          <Link
+            to={`/learn/course/${quickPicks.thirtyMin[0]!.id}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors border border-purple-200 dark:border-purple-800"
+          >
+            <Target className="w-4 h-4" />
+            <span className="font-medium">~30 min</span>
+            <span className="text-purple-600 dark:text-purple-300 truncate max-w-32" title={quickPicks.thirtyMin[0]!.title}>{quickPicks.thirtyMin[0]!.title}</span>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
