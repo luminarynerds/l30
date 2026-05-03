@@ -100,12 +100,12 @@ class UnifiedSearchResult:
         """Convert to dictionary."""
         return {
             "id": self.id,
-            "source": str(self.source),
+            "source": self.source.value,
             "source_id": self.source_id,
             "title": self.title,
             "author": self.author,
             "authors": self.authors,
-            "format": str(self.format),
+            "format": self.format.value,
             "format_details": self.format_details,
             "description": self.description,
             "cover_url": self.cover_url,

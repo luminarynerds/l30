@@ -109,7 +109,7 @@ async def _execute_catalog_search(
     count_query = select(func.count(CatalogItem.id))
 
     # Full-text search across multiple fields
-    if q:
+    if q and q != "*":
         search = f"%{_escape_ilike(q)}%"
         search_filter = or_(
             CatalogItem.title.ilike(search),
