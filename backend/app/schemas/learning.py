@@ -724,3 +724,22 @@ class CourseProgressResponse(BaseModel):
 
 class LessonPositionUpdate(BaseModel):
     position: float = 0
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Manager / Team progress (Wave 2 — Team tab on /staff/training)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+class TeamMemberProgress(BaseModel):
+    """Aggregated training progress for a single direct report."""
+
+    user_id: int
+    name: str = Field(..., description="Display name; full_name if set, email fallback.")
+    email: str
+    courses_total: int = Field(..., ge=0)
+    courses_completed: int = Field(..., ge=0)
+    overdue_count: int = Field(..., ge=0)
+    due_soon_count: int = Field(..., ge=0, description="Open enrollments due within 7 days.")
+    completion_rate: float = Field(..., ge=0, le=100, description="Percentage 0-100.")
+

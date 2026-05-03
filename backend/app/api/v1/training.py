@@ -371,6 +371,42 @@ async def get_skill_gap_analysis(
     )
 
 
+# ============ SKILLS SUMMARY (current user) ============
+
+
+class MySkillsSummary(BaseModel):
+    """Lightweight summary of the current user's skill coverage."""
+
+    skills_covered: int = Field(
+        ...,
+        description=(
+            "Count of skills where the user is at competent level or above "
+            "(current_level >= 3 on the 1-5 scale)."
+        ),
+    )
+
+
+@router.get("/skills/me/summary", response_model=MySkillsSummary)
+async def get_my_skills_summary(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Return a count of the current user's skills at competent level (>=3) or above.
+
+    Used by the staff training dashboard to show real progress metrics
+    in place of the previous fake-XP footer.
+    """
+    result = await db.execute(
+        select(func.count(UserSkill.id)).where(
+            UserSkill.user_id == current_user.id,
+            UserSkill.current_level >= 3,
+        )
+    )
+    count = result.scalar() or 0
+    return MySkillsSummary(skills_covered=int(count))
+
+
 # ============ SKILL QUESTIONS ============
 
 

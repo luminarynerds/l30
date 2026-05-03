@@ -40,7 +40,8 @@ export {
 } from './neurodivergent';
 
 // API
-export { skillsApi, learningApi } from './api';
+export { skillsApi, learningApi, trainingApi } from './api';
+export type { TeamMemberProgress } from './api';
 
 // Types
 export type {
@@ -68,6 +69,10 @@ export { CoursesTab } from './tabs/CoursesTab';
 export { SkillsTab } from './tabs/SkillsTab';
 export { CourseRow } from './tabs/CourseRow';
 export type { CourseRowProps } from './tabs/CourseRow';
+export { TeamTab } from './tabs/TeamTab';
+export { TeamMemberRow } from './team/TeamMemberRow';
+export type { TeamMemberRowProps } from './team/TeamMemberRow';
+export { useTeamMembership } from './team/useTeamMembership';
 
 // Training utils (Wave 1: real configurable deadlines)
 export {

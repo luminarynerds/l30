@@ -60345,6 +60345,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/team/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Team Progress
+         * @description Aggregated training progress for the caller's direct reports
+         *     (via StaffOnboarding.manager_id). Staff-only. Returns [] when the caller has no reports.
+         */
+        get: operations["get_team_progress_api_v1_learning_team_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/progress/{course_id}": {
         parameters: {
             query?: never;
@@ -139746,6 +139767,37 @@ export interface components {
          * TeamFatigueResponse
          * @description Fatigue summary for a team/branch.
          */
+        /**
+         * TeamMemberProgress
+         * @description Aggregated training progress for a single direct report.
+         */
+        TeamMemberProgress: {
+            /** User Id */
+            user_id: number;
+            /**
+             * Name
+             * @description Display name; full_name if set, email fallback.
+             */
+            name: string;
+            /** Email */
+            email: string;
+            /** Courses Total */
+            courses_total: number;
+            /** Courses Completed */
+            courses_completed: number;
+            /** Overdue Count */
+            overdue_count: number;
+            /**
+             * Due Soon Count
+             * @description Open enrollments due within 7 days.
+             */
+            due_soon_count: number;
+            /**
+             * Completion Rate
+             * @description Percentage 0-100.
+             */
+            completion_rate: number;
+        };
         TeamFatigueResponse: {
             /** Branch Id */
             branch_id: number;
@@ -258239,6 +258291,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrolledCourse"][];
+                };
+            };
+        };
+    };
+    get_team_progress_api_v1_learning_team_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberProgress"][];
                 };
             };
         };
