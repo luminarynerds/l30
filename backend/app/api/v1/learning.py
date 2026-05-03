@@ -15,10 +15,22 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment, UserPreferences
+from ...models.learning import (
+    Course,
+    CourseSkill,
+    Enrollment,
+    ExternalResource,
+    ExternalResourceEnrollment,
+    Lesson,
+    LessonProgress,
+    Module,
+    Skill,
+    UserPreferences,
+)
 from ...models.user import User, UserRole
 from ...schemas.learning import (
     AssignCourseRequest,
+    CourseBrief,
     CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
@@ -26,6 +38,7 @@ from ...schemas.learning import (
     ModuleCreate, ModuleUpdate, ModuleResponse,
     LessonCreate, LessonUpdate, LessonResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
+    SkillBrief,
     UserPreferencesResponse, UserPreferencesUpdate,
     CourseProgressResponse, StatusResponse, TeamMemberProgress
 )
@@ -117,6 +130,29 @@ async def get_user_completed_course_ids(
     return {row[0] for row in result.all()}
 
 
+def _skills_for_course(course: Course) -> List[SkillBrief]:
+    """Materialize a Course's eager-loaded course_skills into SkillBrief.
+
+    Wave 5: relies on `selectinload(Course.course_skills).joinedload(
+    CourseSkill.skill)` being applied upstream so we can read the
+    relationship synchronously without triggering a fresh query (avoids
+    N+1 on the trainings table).
+    """
+    out: List[SkillBrief] = []
+    for cs in getattr(course, "course_skills", []) or []:
+        skill = getattr(cs, "skill", None)
+        if skill is None:
+            continue
+        out.append(
+            SkillBrief(
+                id=skill.id,
+                name=skill.name,
+                level_taught=cs.level_taught,
+            )
+        )
+    return out
+
+
 async def get_prerequisite_courses_with_status(
     db: AsyncSession,
     prerequisite_ids: List[int],
@@ -180,13 +216,16 @@ async def list_courses(
         .subquery()
     )
 
-    # Main query with counts joined
+    # Main query with counts joined.
+    # Wave 5: eager-load course_skills + their Skill so the SkillBrief
+    # mapping is a single round-trip instead of N+1 per row.
     query = (
         select(
             Course,
             func.coalesce(module_counts.c.module_count, 0).label("module_count"),
             func.coalesce(lesson_counts.c.lesson_count, 0).label("lesson_count"),
         )
+        .options(selectinload(Course.course_skills).joinedload(CourseSkill.skill))
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
         .where(Course.is_published == True)
@@ -218,6 +257,7 @@ async def list_courses(
             **{c.name: getattr(course, c.name) for c in course.__table__.columns},
             module_count=module_count,
             lesson_count=lesson_count,
+            skills=_skills_for_course(course),
         )
         course_list.append(course_data)
 
@@ -236,7 +276,9 @@ async def get_course(
         .options(
             selectinload(Course.modules)
             .selectinload(Module.lessons)
-            .selectinload(Lesson.variants)
+            .selectinload(Lesson.variants),
+            # Wave 5: eager-load skills for the chip strip on detail page too.
+            selectinload(Course.course_skills).joinedload(CourseSkill.skill),
         )
         .where(Course.id == course_id)
         .where(Course.deleted_at.is_(None))
@@ -486,6 +528,61 @@ async def list_all_courses_admin(
     return course_list
 
 
+# ============ SKILL → COURSES (Wave 5) ============
+
+
+@router.get("/skills/{skill_id}/courses", response_model=List[CourseBrief])
+async def list_courses_for_skill(
+    skill_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """List the courses that build a given skill (Wave 5).
+
+    Powers the "Show N courses that build this skill" disclosure on the
+    Skills tab. Staff-only (`require_staff`) — this view is part of the
+    staff training admin surface; patrons consume the public course list
+    instead.
+
+    Returns a list of `CourseBrief` ordered by course title for predictable
+    rendering. 404 if the skill doesn't exist (so the frontend can show a
+    clean error rather than an empty disclosure that's actually wrong).
+    """
+    # Confirm the skill exists — distinguishes "no courses tagged yet"
+    # (200 + []) from "no such skill" (404).
+    skill = await db.get(Skill, skill_id)
+    if skill is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found"
+        )
+
+    # Single round-trip: pull the association rows + their joined Course in
+    # one query. Filter out soft-deleted and unpublished courses so the
+    # public-facing chip → reverse view stays consistent with what users
+    # can actually open.
+    result = await db.execute(
+        select(CourseSkill)
+        .options(selectinload(CourseSkill.course))
+        .where(CourseSkill.skill_id == skill_id)
+    )
+    rows = result.scalars().all()
+
+    briefs: List[CourseBrief] = []
+    for cs in rows:
+        course = cs.course
+        if course is None or course.deleted_at is not None:
+            continue
+        if not course.is_published:
+            continue
+        briefs.append(
+            CourseBrief(id=course.id, title=course.title, level_taught=cs.level_taught)
+        )
+
+    # Stable, plain-language ordering for the disclosure list.
+    briefs.sort(key=lambda b: b.title.lower())
+    return briefs
+
+
 # ============ MODULES ============
 
 
@@ -699,10 +796,18 @@ async def list_my_courses(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """List courses the current user is enrolled in with progress."""
-    # Get enrollments with courses
+    # Get enrollments with courses.
+    # Wave 5: eager-load course_skills + their Skill so the inline chip strip
+    # on the trainings table doesn't trigger N+1 round-trips per row. The
+    # `Course.skills` @property reads `course_skills` from `__dict__`, so
+    # the relationship MUST be loaded here.
     result = await db.execute(
         select(Enrollment)
-        .options(selectinload(Enrollment.course))
+        .options(
+            selectinload(Enrollment.course)
+            .selectinload(Course.course_skills)
+            .joinedload(CourseSkill.skill)
+        )
         .where(Enrollment.user_id == current_user.id)
         .order_by(Enrollment.enrolled_at.desc())
     )

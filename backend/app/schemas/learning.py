@@ -195,11 +195,46 @@ class CourseUpdate(BaseModel):
     duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Course ↔ Skill (Wave 5)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+class SkillBrief(BaseModel):
+    """Tiny skill payload embedded in course responses.
+
+    Kept intentionally small — chip rendering only needs the name and the
+    level taught. Pulling the full Skill payload into every course response
+    would balloon the trainings table response with no UI win.
+    """
+
+    id: int
+    name: str
+    level_taught: int = Field(..., ge=1, le=5)
+
+    class Config:
+        from_attributes = True
+
+
+class CourseBrief(BaseModel):
+    """Tiny course payload for the reverse skill → courses lookup."""
+
+    id: int
+    title: str
+    level_taught: int = Field(..., ge=1, le=5)
+
+    class Config:
+        from_attributes = True
+
+
 class CourseResponse(CourseBase):
     id: int
     is_published: bool
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
+    # Wave 5: skills this course builds. Empty list when the course has no
+    # tagged skills yet — the frontend chip strip simply renders nothing.
+    skills: List[SkillBrief] = Field(default_factory=list)
 
     class Config:
         from_attributes = True

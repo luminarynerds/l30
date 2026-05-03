@@ -117,6 +117,30 @@ export const skillsApi = {
 
 // Learning Course API Types
 
+/**
+ * Wave 5: tiny skill payload embedded inside course responses for chip
+ * rendering. Mirrors `backend/app/schemas/learning.py::SkillBrief`. Kept
+ * intentionally small — only what the trainings-table chip strip and the
+ * SkillsList disclosure list need.
+ */
+export interface SkillBrief {
+  id: number;
+  name: string;
+  /** 1–5 scale; rendered as "L3" in the chip and "Level taught: 3" in lists. */
+  level_taught: number;
+}
+
+/**
+ * Wave 5: tiny course payload returned by GET /skills/{id}/courses for the
+ * "Show N courses that build this skill" disclosure on the Skills tab.
+ * Mirrors `backend/app/schemas/learning.py::CourseBrief`.
+ */
+export interface CourseBrief {
+  id: number;
+  title: string;
+  level_taught: number;
+}
+
 export interface Course {
   id: number;
   title: string;
@@ -129,6 +153,11 @@ export interface Course {
   xp_reward: number;
   /** Days a learner has to complete after enrollment; null = no deadline. */
   duration_days: number | null;
+  /**
+   * Wave 5: skills this course builds. Always present on responses; empty
+   * when no associations exist yet (so chip renderers can no-op safely).
+   */
+  skills: SkillBrief[];
 }
 
 export interface Module {
@@ -235,6 +264,8 @@ export interface CourseListItem {
   lesson_count: number;
   /** Days a learner has to complete after enrollment; null = no deadline. */
   duration_days: number | null;
+  /** Wave 5: skills this course builds (chip strip on the trainings table). */
+  skills: SkillBrief[];
 }
 
 /**
@@ -336,6 +367,17 @@ export const learningApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  },
+
+  /**
+   * Wave 5: courses that build a given skill — drives the
+   * "Show N courses that build this skill" disclosure on the Skills tab.
+   * Staff-only on the backend (`require_staff` → 403 for patrons); we let
+   * that 403 propagate so callers can render an explicit error rather than
+   * silently showing an empty list.
+   */
+  async getCoursesForSkill(skillId: number): Promise<CourseBrief[]> {
+    return fetchLearningApi<CourseBrief[]>(`/skills/${skillId}/courses`);
   },
 
   async getTeamProgress(): Promise<TeamMemberProgress[]> {

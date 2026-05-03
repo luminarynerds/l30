@@ -16,6 +16,7 @@ import React from 'react';
 import clsx from 'clsx';
 import { AlertCircle, BookOpen, CheckCircle2 } from 'lucide-react';
 import type { CourseProgress } from '../api';
+import { CourseSkillChips } from '../CourseSkillChips';
 import { getDueDate } from '../utils/dueDate';
 
 export interface CourseRowProps {
@@ -124,6 +125,16 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
                 </span>
               )}
             </div>
+            {/*
+             * Wave 5: skill chips for this course. Visual-only inside the
+             * table row — the row itself is `role="link"`, so a button
+             * inside would create nested interactives. Deeper navigation
+             * lives on the Skills tab disclosure instead.
+             */}
+            <CourseSkillChips
+              skills={course.course.skills ?? []}
+              className="mt-1"
+            />
             {course.course.estimated_minutes && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 ~{course.course.estimated_minutes} min
