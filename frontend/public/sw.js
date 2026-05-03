@@ -1127,3 +1127,65 @@ async function syncPendingPanicAlerts() {
 }
 
 console.log('[SW] Service worker script loaded, version:', CACHE_VERSION);
+// ============================================================================
+// Push Notification Handling - SOS/Panic Alert Aware
+// ============================================================================
+
+self.addEventListener('push', (event) => {
+  if (!event.data) return
+
+  const data = event.data.json()
+  const isSOS = data.tag === 'panic-alert' || data.alertType === 'panic_alert'
+
+  const options = {
+    body: data.body || 'Emergency alert triggered',
+    icon: '/icon-192x192.png',
+    badge: '/badge-72x72.png',
+    vibrate: isSOS ? [200, 100, 200, 100, 200, 100, 200] : [100, 50, 100],
+    tag: data.tag || (isSOS ? 'panic-alert' : 'general'),
+    renotify: isSOS,
+    requireInteraction: isSOS,
+    silent: false,
+    data: {
+      dateOfArrival: Date.now(),
+      url: data.url || '/',
+      alertId: data.alertId,
+    },
+    actions: isSOS
+      ? [
+          { action: 'respond', title: 'Respond Now' },
+          { action: 'dismiss', title: 'Dismiss' },
+        ]
+      : [
+          { action: 'view', title: 'View' },
+          { action: 'close', title: 'Close' },
+        ],
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title || 'Alert', options))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+
+  const data = event.notification.data || {}
+  let targetUrl = '/'
+
+  if (event.action === 'respond' || event.notification.tag === 'panic-alert') {
+    targetUrl = '/staff/panic-alerts'
+  } else if (data.url) {
+    targetUrl = data.url
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          client.navigate(targetUrl)
+          return client.focus()
+        }
+      }
+      return clients.openWindow(targetUrl)
+    })
+  )
+})
