@@ -625,7 +625,7 @@ export default function BlogFormPage(): React.ReactElement {
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Content
             </label>
-            {editor && (
+            {editor && (<>
               {/* Hidden file input for image upload - must be outside editor container */}
               <input
                 ref={fileInputRef}
@@ -715,7 +715,7 @@ export default function BlogFormPage(): React.ReactElement {
                   </div>
                 )}
               </div>
-            )}
+            </>)}
           </div>
 
           {/* Tags */}
