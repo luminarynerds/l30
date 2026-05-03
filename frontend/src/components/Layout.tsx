@@ -231,6 +231,28 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
       isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
     )}>
+      {/* Skip links for accessibility — must be first focusable elements in the DOM */}
+      <div className="contents">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+        >
+          {t('a11y.skipToContent', 'Skip to main content')}
+        </a>
+        <a
+          href="#main-navigation"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+        >
+          {t('navigation.skipToNavigation', 'Skip to navigation')}
+        </a>
+        <a
+          href="#footer"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+        >
+          {t('footer.skipToFooter', 'Skip to footer')}
+        </a>
+      </div>
+
       {/* Panic Alert System - keyboard shortcut only */}
       {isStaffUser && (
         <PanicErrorBoundary>
@@ -240,28 +262,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           />
         </PanicErrorBoundary>
       )}
-
-      {/* Skip links for accessibility - includes skip to navigation */}
-      <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
-        <a
-          href="#main-navigation"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
-        >
-          {t('navigation.skipToNavigation') || 'Skip to navigation'}
-        </a>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
-        >
-          {t('navigation.skipToMainContent')}
-        </a>
-        <a
-          href="#footer"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
-        >
-          {t('footer.skipToFooter')}
-        </a>
-      </div>
 
       {/* Sticky Header Container */}
       <div

@@ -568,6 +568,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
 
   return (
     <aside
+      id={isMobile ? 'mobile-staff-sidebar' : undefined}
       className={clsx(
         'bg-lsc-white dark:bg-earth-800 overflow-y-auto overflow-x-hidden scrollbar-thin transition-all duration-200 flex flex-col',
         isMobile

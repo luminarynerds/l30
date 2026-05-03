@@ -71,10 +71,10 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         isMobile={true}
       />
 
-      {/* Main content area */}
+      {/* Main content area — note: <main id="main-content"> is already in the outer Layout wrapper */}
       <div className="flex-1 min-w-0 overflow-auto">
         {/* Mobile header with hamburger toggle */}
-        <div className="lg:hidden sticky top-0 z-20 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-20 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between" aria-label="Staff portal mobile header">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title || 'Staff Portal'}>
             {title || 'Staff Portal'}
           </h2>
@@ -82,6 +82,8 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange transition-colors"
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={sidebarOpen}
+            aria-controls="mobile-staff-sidebar"
           >
             {sidebarOpen ? (
               <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -89,7 +91,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
               <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
             )}
           </button>
-        </div>
+        </header>
 
         {/* Page content */}
         <div className="p-4 lg:p-6 space-y-6">
