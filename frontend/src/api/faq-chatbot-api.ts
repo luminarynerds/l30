@@ -47,3 +47,50 @@ export interface TrendingQuestion {
 export async function getTrendingQuestions(limit = 5): Promise<TrendingQuestion[]> {
   return fetchApi<TrendingQuestion[]>(`/faq-chatbot/trending?days=7&limit=${limit}`)
 }
+
+export interface SeasonalFAQ {
+  id: number
+  knowledge_entry_id: number
+  season: string
+  start_date: string
+  end_date: string
+  seasonal_note: string | null
+  is_active: boolean
+}
+
+export async function getSeasonalFAQs(): Promise<SeasonalFAQ[]> {
+  return fetchApi<SeasonalFAQ[]>("/faq-chatbot/seasonal")
+}
+
+export interface LibrarianHandoffRequest {
+  message: string
+  contact_method: "email" | "phone" | "in_person"
+  patron_name?: string
+  conversation_context: Array<{ role: string; text: string }>
+}
+
+export interface LibrarianHandoffResponse {
+  success: boolean
+  message: string
+  estimated_wait: string
+}
+
+export async function requestLibrarianHandoff(
+  data: LibrarianHandoffRequest
+): Promise<LibrarianHandoffResponse> {
+  return fetchApi<LibrarianHandoffResponse>("/faq-chatbot/handoff", {
+    method: "POST",
+    body: data,
+  })
+}
+
+export interface ConversationHistoryItem {
+  id: number
+  question: string
+  answer: string | null
+  created_at: string
+}
+
+export async function getChatbotHistory(limit = 10): Promise<ConversationHistoryItem[]> {
+  return fetchApi<ConversationHistoryItem[]>(`/faq-chatbot/history?limit=${limit}`)
+}

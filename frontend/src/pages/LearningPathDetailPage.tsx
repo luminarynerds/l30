@@ -1,8 +1,9 @@
 import * as Sentry from "@sentry/browser"
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
+import LearningPathRoadmap, { type PathStep } from "../components/learning-paths/LearningPathRoadmap";
 import { useAuth } from "../contexts/AuthContext";
 import { getLearningPath, enrollInLearningPath, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -53,6 +54,34 @@ export default function LearningPathDetailPage() {
       setEnrolling(false);
     }
   };
+
+  const roadmapSteps: PathStep[] = useMemo(() => {
+    if (!path?.courses || !path.is_enrolled) return []
+
+    const sorted = [...path.courses].sort((a, b) => a.sort_order - b.sort_order)
+    let foundInProgress = false
+
+    return sorted.map((course) => {
+      let status: PathStep['status']
+
+      if (course.is_completed) {
+        status = 'completed'
+      } else if (!course.can_access) {
+        status = 'locked'
+      } else if (!foundInProgress) {
+        status = 'in_progress'
+        foundInProgress = true
+      } else {
+        status = 'available'
+      }
+
+      return {
+        courseId: course.course_id,
+        title: course.course_title || `Course ${course.course_id}`,
+        status,
+      }
+    })
+  }, [path])
 
   if (loading) {
     return (
@@ -105,6 +134,13 @@ export default function LearningPathDetailPage() {
         isAuthenticated={isAuthenticated}
         onEnroll={handleEnroll}
       />
+
+      {roadmapSteps.length > 0 && (
+        <div className="mt-6 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8 border border-lsc-border dark:border-earth-700 max-w-4xl mx-auto">
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Your Progress</h2>
+          <LearningPathRoadmap steps={roadmapSteps} />
+        </div>
+      )}
     </div>
   );
 }

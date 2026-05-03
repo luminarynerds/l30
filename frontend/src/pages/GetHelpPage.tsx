@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
 import { usePageTitle } from "@/hooks/usePageTitle"
+import SeasonalFAQBanner from "@/components/SeasonalFAQBanner"
 
 interface HelpCard {
   title: string
@@ -62,7 +63,7 @@ const helpCards: HelpCard[] = [
 
 export default function GetHelpPage(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
-  const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag))
+  const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag as any))
   usePageTitle("Get Help")
 
   return (
@@ -71,6 +72,7 @@ export default function GetHelpPage(): React.ReactElement {
       subtitle="Find the right support for your needs"
       icon={HelpCircle}
     >
+      <SeasonalFAQBanner />
       <section aria-labelledby="help-cards-heading">
         <h2 id="help-cards-heading" className="sr-only">
           Support options

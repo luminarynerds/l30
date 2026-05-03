@@ -4,7 +4,7 @@ import { useTranslation } from "@/i18n";
 
 interface LearnHeaderProps {
   isAuthenticated: boolean;
-  firstName?: string;
+  firstName?: string | undefined;
 }
 
 export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {

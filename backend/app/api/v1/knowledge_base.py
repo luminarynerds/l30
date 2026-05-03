@@ -9,7 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.knowledge_base import KnowledgeEntry
+from ...models.knowledge_base import DecisionTree, KnowledgeEntry
 from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user, get_optional_user
@@ -73,6 +73,21 @@ class ReadAlikeResponse(BaseModel):
     reason: str
     added_by_name: Optional[str] = None
     created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+
+
+class DecisionTreePublicResponse(BaseModel):
+    id: int
+    title: str
+    description: str | None = None
+    category: str
+    tree_data: Any
+    view_count: int
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -312,6 +327,48 @@ async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) 
 
     entry.helpful_count += 1
     await db.commit()
+
+
+
+
+@router.get("/decision-trees", response_model=List[DecisionTreePublicResponse])
+async def get_public_decision_trees(
+    category: str | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+) -> List[DecisionTreePublicResponse]:
+    query = select(DecisionTree).where(DecisionTree.is_published == True)
+
+    if category:
+        query = query.where(DecisionTree.category == category)
+
+    query = query.order_by(DecisionTree.view_count.desc())
+
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get("/decision-trees/{tree_id}", response_model=DecisionTreePublicResponse)
+async def get_public_decision_tree(
+    tree_id: int, db: AsyncSession = Depends(get_db)
+) -> DecisionTreePublicResponse:
+    result = await db.execute(
+        select(DecisionTree).where(
+            DecisionTree.id == tree_id,
+            DecisionTree.is_published == True,
+        )
+    )
+    tree = result.scalar_one_or_none()
+
+    if not tree:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Decision tree not found",
+        )
+
+    tree.view_count += 1
+    await db.commit()
+
+    return tree
 
 
 # ============================================================================

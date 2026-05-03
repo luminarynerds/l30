@@ -2,18 +2,31 @@
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3, Play, Zap, Coffee, Target, Lightbulb, Star, Shuffle, RefreshCw } from 'lucide-react';
+import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, TrendingUp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import { logger } from '@/utils/logger';
-import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
+import { GentleProgress } from '../components/training';
 import { API_BASE } from '@/api/types'
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n'
 import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
 import { getRecentlyViewed, getLastLesson } from '../services/learning-storage';
 import { usePageTitle } from '@/hooks/usePageTitle'
+import {
+  LearnHeader,
+  QuickResumeBanner,
+  QuickPicks,
+  CourseSearchBar,
+  RecentlyViewed,
+  InProgressCourses,
+  CompletedCourses,
+  RecommendedCourses,
+  LearningPathsSection,
+  CourseCollections,
+  EmptyState,
+  LearnSidebar,
+} from './learn/components';
 
 export { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 
@@ -202,472 +215,76 @@ export default function LearnPage() {
   return (
     <main className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div>
-            {isAuthenticated ? (
-              <>
-                <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  Welcome back, {user?.first_name}
-                </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('learn.continueYourLearningJourney')}</p>
-              </>
-            ) : (
-              <>
-                <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  Library Learning Center
-                </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Free courses designed with your learning style in mind
-                </p>
-              </>
-            )}
-          </div>
-          <div className="flex gap-3">
-            {isAuthenticated ? (
-              <Link
-                to="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
-              >
-                <Settings aria-hidden="true" className="w-5 h-5" />
-                <span className="hidden sm:inline">Settings</span>
-              </Link>
-            ) : (
-              <Link
-                to="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
-              >
-                <GraduationCap aria-hidden="true" className="w-5 h-5" />
-                <span className="hidden sm:inline">Sign In</span>
-              </Link>
-            )}
-            <Link
-              to="/learn/catalog"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-2.5 rounded-xl font-medium"
-            >
-              <Sparkles aria-hidden="true" className="w-5 h-5" />
-              Browse Courses
-            </Link>
-          </div>
-        </div>
+        <LearnHeader isAuthenticated={isAuthenticated} firstName={user?.first_name} />
 
-        {/* Quick Resume Banner */}
         {lastLesson && !searchTerm && (
-          <Link
-            to={`/learn/course/${lastLesson.courseId}/lesson/${lastLesson.lessonId}`}
-            className="block mb-6 bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl border border-lsc-orange/30 dark:border-lsc-orange/40 p-4 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/30 transition-colors">
-                <Play aria-hidden="true" className="w-5 h-5 text-lsc-orange ml-0.5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('learn.pickUpWhereYouLeft')}</p>
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={lastLesson.lessonTitle}>{lastLesson.lessonTitle}</h3>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`from ${lastLesson.courseTitle}`}>from {lastLesson.courseTitle}</p>
-              </div>
-              <div className="flex-shrink-0">
-                <span className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm group-hover:bg-lsc-orange/90">
-                  Resume <ChevronRight className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-          </Link>
+          <QuickResumeBanner lastLesson={lastLesson} />
         )}
 
-        {/* "Got X minutes?" Quick Picks */}
-        {!searchTerm && (quickPicks.fiveMin.length > 0 || quickPicks.fifteenMin.length > 0 || quickPicks.thirtyMin.length > 0) && (
-          <div className="mb-6">
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-              Got a few minutes?
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {quickPicks.fiveMin.length > 0 && (
-                <Link
-                  to={`/learn/course/${quickPicks.fiveMin[0]!.id}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors border border-green-200 dark:border-green-800"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span className="font-medium">~10 min</span>
-                  <span className="text-green-600 dark:text-green-300 truncate max-w-32" title={quickPicks.fiveMin[0]!.title}>{quickPicks.fiveMin[0]!.title}</span>
-                </Link>
-              )}
-              {quickPicks.fifteenMin.length > 0 && (
-                <Link
-                  to={`/learn/course/${quickPicks.fifteenMin[0]!.id}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors border border-blue-200 dark:border-blue-800"
-                >
-                  <Coffee className="w-4 h-4" />
-                  <span className="font-medium">~15 min</span>
-                  <span className="text-blue-600 dark:text-blue-300 truncate max-w-32" title={quickPicks.fifteenMin[0]!.title}>{quickPicks.fifteenMin[0]!.title}</span>
-                </Link>
-              )}
-              {quickPicks.thirtyMin.length > 0 && (
-                <Link
-                  to={`/learn/course/${quickPicks.thirtyMin[0]!.id}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors border border-purple-200 dark:border-purple-800"
-                >
-                  <Target className="w-4 h-4" />
-                  <span className="font-medium">~30 min</span>
-                  <span className="text-purple-600 dark:text-purple-300 truncate max-w-32" title={quickPicks.thirtyMin[0]!.title}>{quickPicks.thirtyMin[0]!.title}</span>
-                </Link>
-              )}
-            </div>
-          </div>
+        {!searchTerm && (
+          <QuickPicks quickPicks={quickPicks} />
         )}
 
-        {/* Search Bar */}
         {enrolledCourses.length > 0 && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <input
-                type="text"
-                placeholder={t('placeholder.learn.searchYourCourses')}
-                aria-label={t('learn.searchYourEnrolledCourses')}
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60"
-              />
-            </div>
-          </div>
+          <CourseSearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
         )}
 
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Gentle Progress */}
             {enrolledCourses.length > 0 && (
               <GentleProgress completed={completedLessons} total={totalLessons} showPercentage />
             )}
 
-            {/* Recently Viewed */}
             {recentlyViewed.length > 0 && !searchTerm && (
-              <div>
-                <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <History aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  Recently Viewed
-                </h2>
-                <div className="flex gap-3 overflow-x-auto pb-2">
-                  {recentlyViewed.map(course => (
-                    <Link
-                      key={course.id}
-                      to={`/learn/course/${course.id}`}
-                      className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
-                    >
-                      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream whitespace-nowrap">{course.title}</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <RecentlyViewed courses={recentlyViewed} />
             )}
 
-            {/* In Progress */}
             {inProgress.length > 0 && (
-              <div>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  Continue Learning
-                </h2>
-                <div className="space-y-4">
-                  {inProgress.map(({ course, progress_percentage, completed_lessons, total_lessons }) => (
-                    <Link 
-                      key={course.id} 
-                      to={`/learn/course/${course.id}`}
-                      className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md transition-shadow"
-                    >
-                      <div className="p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">{course.title}</h3>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={course.description}>{course.description}</p>
-                          </div>
-                          <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
-                            <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
-                          </div>
-                        </div>
-                        <div className="mt-4">
-                          <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                            <span>{completed_lessons} of {total_lessons} lessons</span>
-                            {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
-                          </div>
-                          <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-                            <div className="h-full bg-lsc-orange rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <InProgressCourses courses={inProgress} />
             )}
 
-            {/* Completed */}
             {completed.length > 0 && (
-              <div>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  Completed
-                </h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {completed.map(({ course }) => (
-                    <Link 
-                      key={course.id} 
-                      to={`/learn/course/${course.id}`}
-                      className="flex items-center gap-4 p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors"
-                    >
-                      <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-earth-300 truncate" title={course.title}>{course.title}</h3>
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">View certificate</p>
-                      </div>
-                      <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <CompletedCourses courses={completed} />
             )}
 
-            {/* Recommended for You */}
             {recommendations.length > 0 && !searchTerm && (
-              <div>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Compass aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  Recommended for You
-                </h2>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {recommendations.map(course => (
-                    <Link
-                      key={course.id}
-                      to={`/learn/course/${course.id}`}
-                      className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
-                    >
-                      <CourseThumbnail title={course.title} size="sm" className="w-full rounded-t-xl" />
-                      <div className="p-4">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1" title={course.title}>{course.title}</h3>
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
-                          <TrendingUp className="w-3 h-3" />
-                          {course.reason}
-                        </p>
-                        <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
-                          {course.estimated_minutes && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {course.estimated_minutes} min
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <RecommendedCourses courses={recommendations} />
             )}
 
-            {/* Learning Paths */}
             {learningPaths.length > 0 && !searchTerm && (
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                    <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                    Learning Paths
-                  </h2>
-                  <Link to="/learning-paths" className="text-sm text-lsc-orange hover:underline flex items-center gap-1">
-                    View all <ChevronRight className="w-4 h-4" />
-                  </Link>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {learningPaths.slice(0, 2).map(path => (
-                    <Link
-                      key={path.id}
-                      to={`/learning-paths/${path.id}`}
-                      className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md hover:border-lsc-orange dark:hover:border-lsc-orange transition-all"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/30 flex items-center justify-center flex-shrink-0">
-                        <GraduationCap aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={path.title}>{path.title}</h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {path.total_courses} courses
-                          {path.is_enrolled && path.progress !== undefined && ` • ${path.progress}% complete`}
-                        </p>
-                      </div>
-                      <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <LearningPathsSection paths={learningPaths} />
             )}
 
-            {/* Course Collections */}
             {courseCollections.length > 0 && !searchTerm && (
-              <div>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Star aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  Course Collections
-                </h2>
-                <div className="space-y-4">
-                  {courseCollections.map(collection => {
-                    const IconComponent = collection.icon;
-                    return (
-                      <div key={collection.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                        <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-                            <IconComponent aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                          </div>
-                          <div>
-                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{collection.title}</h3>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{collection.description}</p>
-                          </div>
-                        </div>
-                        <div className="p-4 flex gap-3 overflow-x-auto">
-                          {collection.courses.map(course => (
-                            <Link
-                              key={course.id}
-                              to={`/learn/course/${course.id}`}
-                              className="flex-shrink-0 w-48 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors group"
-                            >
-                              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange" title={course.title}>{course.title}</h4>
-                              <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                                {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
-                                {course.estimated_minutes && (
-                                  <span className="flex items-center gap-1">
-                                    <Clock className="w-3 h-3" />
-                                    {course.estimated_minutes}m
-                                  </span>
-                                )}
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <CourseCollections collections={courseCollections} />
             )}
 
-            {/* Empty State */}
             {enrolledCourses.length === 0 && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
-                {isAuthenticated ? (
-                  <>
-                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.readyToStartLearning')}</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('learn.exploreOurCoursesAndFind')}</p>
-                    <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
-                      Explore Courses
-                      <ChevronRight aria-hidden="true" className="w-5 h-5" />
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.registerToTakeClasses')}</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-                      Browse our courses freely. Create a free account to enroll in classes and track your progress.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
-                        Create Free Account
-                        <ChevronRight aria-hidden="true" className="w-5 h-5" />
-                      </Link>
-                      <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-6 py-3 rounded-xl font-medium">
-                        Browse Courses
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
+              <EmptyState
+                isAuthenticated={isAuthenticated}
+                searchTerm={searchTerm}
+                hasEnrolledCourses={false}
+                onClearSearch={() => setSearchTerm('')}
+              />
             )}
 
-            {/* Search No Results */}
             {searchTerm && filteredEnrolled.length === 0 && enrolledCourses.length > 0 && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-                <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No courses match "{searchTerm}"</p>
-                <button onClick={() => setSearchTerm('')} className="text-sm text-lsc-orange hover:underline mt-2">
-                  Clear search
-                </button>
-              </div>
+              <EmptyState
+                isAuthenticated={isAuthenticated}
+                searchTerm={searchTerm}
+                hasEnrolledCourses={true}
+                onClearSearch={() => setSearchTerm('')}
+              />
             )}
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {isAuthenticated ? (
-              <UserStatsCard hideGamification={preferences.hide_gamification} />
-            ) : (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Start Learning Today</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                  Create a free account to enroll in courses, track your progress, and earn certificates.
-                </p>
-                <Link
-                  to="/account"
-                  className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2.5 rounded-xl font-medium"
-                >
-                  Sign Up Free
-                </Link>
-              </div>
-            )}
-
-            {/* Motivational Message (for enrolled users) */}
-            {isAuthenticated && enrolledCourses.length > 0 && (
-              <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-brown/10 dark:from-lsc-orange/10 dark:to-lsc-brown/20 rounded-xl p-4 border border-lsc-orange/20 dark:border-lsc-orange/30">
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{motivationalMessage}</p>
-              </div>
-            )}
-
-            {/* Daily Learning Tip */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-                  {dailyTip && <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
-                </div>
-                <div>
-                  <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">{t('learn.tipOfTheDay')}</h3>
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip?.tip}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Quick Links</h3>
-              <div className="space-y-2">
-                <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                  <BookOpen aria-hidden="true" className="w-5 h-5" />
-                  Course Catalog
-                </Link>
-                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                  <GraduationCap aria-hidden="true" className="w-5 h-5" />
-                  Learning Paths
-                </Link>
-                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                  <Sparkles aria-hidden="true" className="w-5 h-5" />
-                  AI Literacy Labs
-                </Link>
-                {isAuthenticated && (
-                  <>
-                    <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                      <Award aria-hidden="true" className="w-5 h-5" />
-                      My Achievements
-                    </Link>
-                    <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                      <BarChart3 aria-hidden="true" className="w-5 h-5" />
-                      Analytics
-                    </Link>
-                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
-                      <Settings aria-hidden="true" className="w-5 h-5" />
-                      Account Settings
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+          <LearnSidebar
+            isAuthenticated={isAuthenticated}
+            hideGamification={preferences.hide_gamification}
+            hasEnrolledCourses={enrolledCourses.length > 0}
+            motivationalMessage={motivationalMessage}
+            dailyTip={dailyTip}
+          />
         </div>
       </div>
     </main>

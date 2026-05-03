@@ -142,9 +142,21 @@ export function CoursesTab(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['all-courses'] });
       toast.success(t('toast.staffTrainingDashboard.enrolledSuccessfully'));
     },
-    onError: (err: unknown) =>
-      toast.error(err instanceof Error ? err.message : t('toast.staffTrainingDashboard.failedToEnroll')),
+    onError: (err: unknown) => {
+      const message = err instanceof Error ? err.message : t('toast.staffTrainingDashboard.failedToEnroll');
+      toast.error(message, { duration: 5000 });
+    },
   });
+
+  const completedCourseIds = useMemo(() => {
+    if (!courses?.length) return new Set<number>();
+    return new Set(
+      courses
+        .filter((c: CourseProgress) => c.enrollment.completed_at)
+        .map((c: CourseProgress) => c.course?.id)
+        .filter(Boolean) as number[]
+    );
+  }, [courses]);
 
   const availableCourses = useMemo(() => {
     try {

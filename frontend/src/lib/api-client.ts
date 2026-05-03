@@ -212,6 +212,7 @@ export const api = {
   async get<T = any>(url: string, options?: { params?: Record<string, unknown>; signal?: AbortSignal }): Promise<T> {
     const opts: RequestOptions = { method: 'GET' }
     if (options?.params) opts.params = options.params
+    if (options?.signal) opts.signal = options.signal
     return apiClient<T>(stripBase(url), opts)
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
