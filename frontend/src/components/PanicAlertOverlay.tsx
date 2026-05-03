@@ -1,0 +1,173 @@
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+import { getActivePanicAlerts, acknowledgePanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
+import { useAlertAudio } from '@/hooks/useAlertAudio'
+
+const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
+
+/**
+ * Global panic alert overlay for managers.
+ * Polls for active alerts and shows fullscreen disruptive banner + audio alarm.
+ * Mount this at app root level so it works regardless of current page.
+ */
+export default function PanicAlertOverlay() {
+  const { user, isAuthenticated } = useAuth()
+  const { start: startAlarm, stop: stopAlarm } = useAlertAudio()
+  const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
+  const [showBanner, setShowBanner] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const [acknowledging, setAcknowledging] = useState(false)
+  const previousCountRef = useRef(0)
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const isManager = user && MANAGER_ROLES.includes(user.role)
+
+  // Poll for active alerts every 5 seconds
+  useEffect(() => {
+    if (!isAuthenticated || !isManager) return
+
+    const poll = async () => {
+      try {
+        const alerts = await getActivePanicAlerts()
+        setActiveAlerts(alerts)
+      } catch {
+        // Silent fail on poll
+      }
+    }
+
+    poll()
+    pollIntervalRef.current = setInterval(poll, 5000)
+
+    return () => {
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
+    }
+  }, [isAuthenticated, isManager])
+
+  // Trigger alarm when NEW alerts appear
+  useEffect(() => {
+    const currentCount = activeAlerts.length
+
+    if (currentCount > previousCountRef.current && currentCount > 0) {
+      setShowBanner(true)
+      setDismissed(false)
+      if (!muted) startAlarm()
+
+      // Browser push notification
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const latest = activeAlerts[0]
+        navigator.serviceWorker?.ready.then((reg) => {
+          reg.showNotification('PANIC ALERT', {
+            body: latest.situation_notes || 'Emergency alert triggered by staff',
+            icon: '/icon-192x192.png',
+            tag: 'panic-alert',
+            requireInteraction: true,
+            vibrate: [200, 100, 200, 100, 200],
+          } as NotificationOptions)
+        })
+      }
+    }
+
+    if (currentCount === 0 && previousCountRef.current > 0) {
+      stopAlarm()
+      setShowBanner(false)
+    }
+
+    previousCountRef.current = currentCount
+  }, [activeAlerts, muted, startAlarm, stopAlarm])
+
+  // Request notification permission on mount for managers
+  useEffect(() => {
+    if (isManager && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission()
+    }
+  }, [isManager])
+
+  const handleAcknowledge = async () => {
+    if (activeAlerts.length === 0) return
+    setAcknowledging(true)
+    try {
+      await acknowledgePanicAlert(activeAlerts[0].id)
+      stopAlarm()
+      setShowBanner(false)
+      setDismissed(true)
+    } catch {
+      stopAlarm()
+      setShowBanner(false)
+    } finally {
+      setAcknowledging(false)
+    }
+  }
+
+  const handleDismiss = () => {
+    stopAlarm()
+    setShowBanner(false)
+    setDismissed(true)
+  }
+
+  const toggleMute = () => {
+    if (muted) {
+      setMuted(false)
+      if (activeAlerts.length > 0 && showBanner) startAlarm()
+    } else {
+      setMuted(true)
+      stopAlarm()
+    }
+  }
+
+  if (!isManager || !showBanner || dismissed || activeAlerts.length === 0) {
+    return null
+  }
+
+  const latest = activeAlerts[0]
+
+  return (
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-red-600/95 animate-pulse">
+      <div className="text-center text-white max-w-lg mx-auto p-8">
+        <ShieldAlert className="h-24 w-24 mx-auto mb-6 animate-bounce" />
+        <h1 className="text-4xl font-black mb-4">PANIC ALERT</h1>
+        <p className="text-2xl font-semibold mb-2">
+          {latest.situation_notes || 'Staff needs immediate help'}
+        </p>
+        {latest.branch_id && (
+          <p className="text-xl mb-2 flex items-center justify-center gap-2">
+            <MapPin className="h-5 w-5" />
+            Branch #{latest.branch_id}
+          </p>
+        )}
+        <p className="text-lg opacity-90 mb-8">
+          {activeAlerts.length} active alert{activeAlerts.length > 1 ? 's' : ''}
+        </p>
+        <div className="flex gap-4 justify-center flex-wrap">
+          <button
+            onClick={handleAcknowledge}
+            disabled={acknowledging}
+            className="px-8 py-4 bg-white text-red-700 font-bold text-lg rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+          >
+            {acknowledging ? 'Acknowledging...' : 'Acknowledge & Respond'}
+          </button>
+          <button
+            onClick={handleDismiss}
+            className="px-8 py-4 bg-red-800 text-white font-bold text-lg rounded-lg hover:bg-red-900 transition-colors"
+          >
+            Dismiss
+          </button>
+          <button
+            onClick={toggleMute}
+            className="px-4 py-4 bg-red-800/50 text-white rounded-lg hover:bg-red-900 transition-colors"
+            title={muted ? 'Unmute alarm' : 'Mute alarm'}
+          >
+            {muted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+          </button>
+        </div>
+        <a
+          href="/staff/panic-alerts"
+          className="inline-block mt-6 text-white/80 underline hover:text-white"
+        >
+          Go to panic alerts dashboard
+        </a>
+      </div>
+    </div>
+  )
+}
