@@ -38,3 +38,12 @@ export async function submitChatbotFeedback(
     skipJsonParse: true,
   })
 }
+
+export interface TrendingQuestion {
+  question: string
+  ask_count: number
+}
+
+export async function getTrendingQuestions(limit = 5): Promise<TrendingQuestion[]> {
+  return fetchApi<TrendingQuestion[]>(`/faq-chatbot/trending?days=7&limit=${limit}`)
+}
