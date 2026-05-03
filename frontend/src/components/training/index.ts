@@ -59,3 +59,27 @@ export type {
   CourseProgress,
   UserStats,
 } from './api';
+
+// Training Tabs (Wave 0 split of StaffTrainingDashboard)
+export { TrainingTabNav } from './tabs/TrainingTabNav';
+export type { TrainingTabDescriptor, TrainingTabNavProps } from './tabs/TrainingTabNav';
+export { tabIdFor, panelIdFor } from './tabs/tabIds';
+export { CoursesTab } from './tabs/CoursesTab';
+export { SkillsTab } from './tabs/SkillsTab';
+export { CourseRow } from './tabs/CourseRow';
+export type { CourseRowProps } from './tabs/CourseRow';
+
+// Training utils (Wave 0 extraction; Wave 1 will swap simulated impl)
+export {
+  getSimulatedDueDate,
+  getTrainingStatus,
+  getDaysUntilDue,
+} from './utils/dueDate';
+export type {
+  StatusFilter,
+  SortField,
+  SortDirection,
+  TrainingTab,
+  Alert as TrainingAlert,
+  MonthlyCompletion,
+} from './utils/dueDate';
