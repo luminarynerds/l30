@@ -68,6 +68,7 @@ class Course(Base, TimestampMixin):
     quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
     prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
+    duration_days = Column(Integer, nullable=True)  # Days a learner has to complete after enrollment; NULL = no deadline
 
     # Soft delete
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
@@ -86,6 +87,49 @@ class Course(Base, TimestampMixin):
     certificates = relationship(
         "Certificate", back_populates="course", cascade="all, delete-orphan"
     )
+    # Wave 5: course ↔ skill association objects.
+    # `cascade="all, delete-orphan"` is OK per CLAUDE.md — `CourseSkill` rows
+    # have no independent meaning without their parent course.
+    course_skills = relationship(
+        "CourseSkill",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+
+    @property
+    def skills(self):
+        """SkillBrief-shaped view of `course_skills` for pydantic.
+
+        Wave 5: Pydantic's `from_attributes=True` looks up `course.skills`
+        when serializing `CourseResponse`/`CourseWithModules`. The underlying
+        relationship is named `course_skills` (association object), so we
+        expose this property to bridge the names. Returns plain dicts so
+        pydantic can validate against `SkillBrief` without needing the
+        schema imported here (would be a layer violation).
+
+        IMPORTANT: this is a read-only property. It assumes the caller has
+        eager-loaded `course_skills` + `skill` (via `selectinload(...)
+        .joinedload(...)`); accessing it on a not-loaded relationship in an
+        async session would raise `MissingGreenlet`. Endpoints that don't
+        load it should not hit this path — pydantic will simply receive an
+        empty iterable when `course_skills` is not present.
+        """
+        out = []
+        course_skills = self.__dict__.get("course_skills")
+        if not course_skills:
+            return out
+        for cs in course_skills:
+            skill = cs.__dict__.get("skill") if cs is not None else None
+            if skill is None:
+                continue
+            out.append(
+                {
+                    "id": skill.id,
+                    "name": skill.name,
+                    "level_taught": cs.level_taught,
+                }
+            )
+        return out
 
 
 class Module(Base):
@@ -218,6 +262,23 @@ class Enrollment(Base):
     )
     enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
+    due_at = Column(DateTime(timezone=True), nullable=True, index=True)  # Computed at enroll time from course.duration_days
+    # Wave 4: required vs recommended split + manager assignment workflow.
+    # `is_required` defaults to False at the DB level so existing rows are
+    # treated as recommended (self-enrolled) without a backfill. Indexed
+    # because the staff trainings table renders Required and Recommended
+    # sections with separate filters.
+    is_required = Column(
+        Boolean, nullable=False, server_default=text("false"), index=True
+    )
+    # SET NULL so deleting the assigning manager doesn't cascade-delete
+    # enrollments — the trail just loses its attribution.
+    assigned_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Relationships
     course = relationship("Course", back_populates="enrollments")
@@ -381,6 +442,53 @@ class Skill(Base, TimestampMixin):
     questions = relationship(
         "SkillAssessmentQuestion", back_populates="skill", cascade="all, delete-orphan"
     )
+    # Wave 5: reverse side of the course ↔ skill association.
+    course_skills = relationship(
+        "CourseSkill",
+        back_populates="skill",
+        cascade="all, delete-orphan",
+    )
+
+
+class CourseSkill(Base):
+    """Course ↔ Skill association object (Wave 5).
+
+    Each row says "this course teaches this skill at this level (1-5)".
+    Modeled as an association *object* rather than a plain ``secondary``
+    table so we can carry the `level_taught` payload — the skill chips on
+    the trainings table render this number as "L3", and the SkillsList
+    expandable region uses it to label "Level taught: 3" per course.
+    """
+
+    __tablename__ = "course_skills"
+    __table_args__ = (
+        UniqueConstraint("course_id", "skill_id", name="uq_course_skill"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(
+        Integer,
+        ForeignKey("courses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    skill_id = Column(
+        Integer,
+        ForeignKey("skills.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # 1-5 scale, mirroring `UserSkill.current_level` and
+    # `RoleRequiredSkill.required_level`. server_default keeps inserts
+    # cheap when the level is unknown.
+    level_taught = Column(Integer, nullable=False, server_default="1")
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    # Relationships
+    course = relationship("Course", back_populates="course_skills")
+    skill = relationship("Skill", back_populates="course_skills")
 
 
 class UserSkill(Base):

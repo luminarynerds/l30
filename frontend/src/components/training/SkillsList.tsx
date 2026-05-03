@@ -1,9 +1,120 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
+import { ChevronRight, Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import type { Skill } from './types';
-import { skillsApi } from './api';
+import type { CourseBrief } from './api';
+import { skillsApi, learningApi } from './api';
 import ConfirmDialog from '../ConfirmDialog';
 import { useTranslation} from '@/i18n'
+
+/**
+ * Wave 5: "Show N courses that build this skill" expandable region.
+ *
+ * Lazy-loaded — the courses query only fires after the disclosure is opened
+ * (`enabled: expanded`), and TanStack Query caches the result so re-opening
+ * the same skill doesn't re-fetch. Collapsed by default — predictable
+ * layout for nd users; only one row grows when activated.
+ *
+ * Accessibility:
+ *   - The toggle is a real `<button aria-expanded aria-controls>` pointing
+ *     at the panel's `id` (disclosure pattern, no hidden state mismatch).
+ *   - Caret rotation via `motion-safe:` so users with prefers-reduced-motion
+ *     don't see a spin.
+ *   - Loading reserves min-height to avoid the collapsed → fetching →
+ *     loaded layout shift.
+ *   - Each course is rendered as a real `<a href>` so right-click / Cmd-click
+ *     / keyboard navigation behave like normal browser links.
+ */
+function SkillCoursesDisclosure({ skill }: { skill: Skill }): React.ReactElement {
+  const [expanded, setExpanded] = useState(false);
+  const skillIdNum = Number(skill.id);
+  const panelId = `skill-courses-panel-${skill.id}`;
+  const buttonId = `skill-courses-toggle-${skill.id}`;
+
+  const {
+    data: courses,
+    isLoading,
+    isError,
+  } = useQuery<CourseBrief[]>({
+    queryKey: ['courses-for-skill', skillIdNum],
+    queryFn: () => learningApi.getCoursesForSkill(skillIdNum),
+    enabled: expanded && Number.isFinite(skillIdNum),
+    staleTime: 60_000,
+  });
+
+  const count = courses?.length ?? 0;
+  const triggerLabel = expanded
+    ? 'Hide courses'
+    : `Show courses that build this skill${
+        courses && !isLoading ? ` (${count})` : ''
+      }`;
+
+  return (
+    <div className="mt-2">
+      <button
+        id={buttonId}
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+      >
+        <ChevronRight
+          aria-hidden="true"
+          className={`w-3.5 h-3.5 motion-safe:transition-transform ${
+            expanded ? 'rotate-90' : ''
+          }`}
+        />
+        <span>{triggerLabel}</span>
+      </button>
+      {expanded && (
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby={buttonId}
+          className="mt-2 min-h-[40px] rounded-lg border border-lsc-border bg-lsc-cream/40 dark:border-earth-700 dark:bg-earth-900/40 p-3"
+        >
+          {isLoading && (
+            <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <Loader2
+                aria-hidden="true"
+                className="w-4 h-4 motion-safe:animate-spin"
+              />
+              <span>Loading courses…</span>
+            </div>
+          )}
+          {isError && !isLoading && (
+            <p className="text-sm text-red-600 dark:text-red-400">
+              Could not load courses for this skill. Try again later.
+            </p>
+          )}
+          {!isLoading && !isError && courses && courses.length === 0 && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              No courses build this skill yet.
+            </p>
+          )}
+          {!isLoading && !isError && courses && courses.length > 0 && (
+            <ul className="space-y-1.5">
+              {courses.map((c) => (
+                <li key={c.id} className="text-sm">
+                  <a
+                    href={`/learn/course/${c.id}`}
+                    className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded"
+                  >
+                    {c.title}
+                  </a>
+                  <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/60">
+                    Level taught: {c.level_taught}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface FiltersState {
   search: string;
@@ -210,8 +321,15 @@ export const SkillsList: React.FC<{
                   key={skill.id}
                   className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
                 >
-                  <td className="px-6 py-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                    {skill.name}
+                  <td className="px-6 py-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream align-top">
+                    <div>{skill.name}</div>
+                    {/*
+                     * Wave 5: lazy disclosure of courses that build this
+                     * skill. Collapsed by default; expanding it triggers
+                     * GET /api/v1/learning/skills/{id}/courses on first
+                     * open and caches the result.
+                     */}
+                    <SkillCoursesDisclosure skill={skill} />
                   </td>
                   <td className="px-6 py-4 text-sm">
                     <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream">
