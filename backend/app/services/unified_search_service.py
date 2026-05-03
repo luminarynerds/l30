@@ -265,10 +265,12 @@ class UnifiedSearchService:
     ) -> list[UnifiedSearchResult]:
         """Search local catalog items using ILIKE matching."""
         try:
-            search_term = f"%{query}%"
-            stmt = (
-                select(CatalogItem)
-                .where(
+            is_browse = query in ("", "*")
+            stmt = select(CatalogItem).where(CatalogItem.status != ItemStatus.withdrawn)
+
+            if not is_browse:
+                search_term = f"%{query}%"
+                stmt = stmt.where(
                     or_(
                         CatalogItem.title.ilike(search_term),
                         CatalogItem.author.ilike(search_term),
@@ -277,10 +279,8 @@ class UnifiedSearchService:
                         CatalogItem.description.ilike(search_term),
                     )
                 )
-                .where(CatalogItem.status != ItemStatus.withdrawn)
-                .order_by(CatalogItem.title)
-                .limit(limit)
-            )
+
+            stmt = stmt.order_by(CatalogItem.title).limit(limit)
 
             result = await self.db.execute(stmt)
             items = result.scalars().all()
