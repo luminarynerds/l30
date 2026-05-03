@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { resetPassword } from '../api/api'
 import { validatePassword, validatePasswordMatch } from '../utils/authValidation'
@@ -17,6 +17,18 @@ export default function ResetPasswordPage(): React.ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState('')
+  // Track which field caused the validation failure so we can set aria-invalid correctly
+  const [passwordError, setPasswordError] = useState(false)
+  const [confirmError, setConfirmError] = useState(false)
+  const errorRef = useRef<HTMLDivElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
+
+  // Focus the error summary when errors appear so screen readers announce it
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.focus()
+    }
+  }, [error])
 
   useEffect(() => {
     if (!token) {
@@ -37,17 +49,22 @@ export default function ResetPasswordPage(): React.ReactElement {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setPasswordError(false)
+    setConfirmError(false)
 
     // Validate password
     const passwordValidation = validatePassword(password)
     if (!passwordValidation.isValid && passwordValidation.error) {
+      setPasswordError(true)
       setError(passwordValidation.error)
+      passwordRef.current?.focus()
       return
     }
 
     // Validate password match
     const matchValidation = validatePasswordMatch(password, confirmPassword)
     if (!matchValidation.isValid && matchValidation.error) {
+      setConfirmError(true)
       setError(matchValidation.error)
       return
     }
@@ -108,7 +125,13 @@ export default function ResetPasswordPage(): React.ReactElement {
           <fieldset className="space-y-4">
           <legend className="sr-only">{t('auth.resetPassword')}</legend>
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm">
+            <div
+              ref={errorRef}
+              id="reset-password-error"
+              tabIndex={-1}
+              className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm"
+              role="alert"
+            >
               {error}
             </div>
           )}
@@ -118,16 +141,18 @@ export default function ResetPasswordPage(): React.ReactElement {
               {t('auth.newPassword')}
             </label>
             <input
+              ref={passwordRef}
               id="password"
               type="password"
               autoComplete="new-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(false) }}
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('auth.newPasswordPlaceholder')}
               required
               minLength={8}
-              aria-describedby="password-requirements"
+              aria-invalid={passwordError}
+              aria-describedby={passwordError ? 'reset-password-error password-requirements' : 'password-requirements'}
             />
             <p id="password-requirements" className="mt-1.5 text-xs text-lsc-dark/70 dark:text-earth-300">
               {t('auth.passwordRequirements')}
@@ -143,10 +168,12 @@ export default function ResetPasswordPage(): React.ReactElement {
               type="password"
               autoComplete="new-password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => { setConfirmPassword(e.target.value); if (confirmError) setConfirmError(false) }}
               className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder={t('auth.confirmPasswordPlaceholder')}
               required
+              aria-invalid={confirmError}
+              aria-describedby={confirmError ? 'reset-password-error' : undefined}
             />
           </div>
           </fieldset>
