@@ -68,6 +68,7 @@ class Course(Base, TimestampMixin):
     quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
     prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
+    duration_days = Column(Integer, nullable=True)  # Days a learner has to complete after enrollment; NULL = no deadline
 
     # Soft delete
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
@@ -218,6 +219,7 @@ class Enrollment(Base):
     )
     enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
+    due_at = Column(DateTime(timezone=True), nullable=True, index=True)  # Computed at enroll time from course.duration_days
 
     # Relationships
     course = relationship("Course", back_populates="enrollments")

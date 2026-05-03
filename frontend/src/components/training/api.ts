@@ -127,6 +127,8 @@ export interface Course {
   estimated_minutes: number | null;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   xp_reward: number;
+  /** Days a learner has to complete after enrollment; null = no deadline. */
+  duration_days: number | null;
 }
 
 export interface Module {
@@ -154,7 +156,12 @@ export interface CourseProgress {
   progress_percentage: number;
   completed_lessons: number;
   total_lessons: number;
-  enrollment: { enrolled_at: string; completed_at: string | null };
+  enrollment: {
+    enrolled_at: string;
+    completed_at: string | null;
+    /** Configured deadline; null = no deadline. */
+    due_at: string | null;
+  };
 }
 
 export interface UserStats {
@@ -178,6 +185,8 @@ export interface CourseListItem {
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   module_count: number;
   lesson_count: number;
+  /** Days a learner has to complete after enrollment; null = no deadline. */
+  duration_days: number | null;
 }
 
 export const learningApi = {

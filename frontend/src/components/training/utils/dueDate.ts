@@ -1,9 +1,15 @@
 /**
- * Training due-date helpers (Wave 0 extraction).
+ * Training due-date helpers.
  *
- * NOTE: `getSimulatedDueDate` is intentionally a placeholder; Wave 1 will
- * swap the implementation to read real due dates from the API. Behavior here
- * must match the original page exactly.
+ * Wave 1: swapped the simulated `enrolled_at + 30 days` shim for the real
+ * configured deadline that the backend now stores on `Enrollment.due_at`.
+ *
+ * Semantics:
+ *   - `due_at` is null when the course has no `duration_days` configured —
+ *     i.e. there is no deadline, and the enrollment can never be "overdue".
+ *   - `due_at` is a wall-clock instant (TIMESTAMP WITH TIME ZONE on the
+ *     backend, ISO-8601 on the wire). All comparisons here are in that
+ *     absolute timeline; we never re-derive due from enrolled_at.
  */
 import type { CourseProgress } from '../api';
 
@@ -28,12 +34,20 @@ export interface MonthlyCompletion {
   label: string;
 }
 
-export function getSimulatedDueDate(enrolledAt: string): Date {
+/**
+ * Resolve an enrollment's configured deadline.
+ *
+ * Returns `null` when no deadline is configured (Course.duration_days was
+ * null when the learner enrolled). Callers must treat null as "never
+ * overdue, never due-soon" — not as a fallback to the current time.
+ */
+export function getDueDate(enrollment: { due_at: string | null }): Date | null {
+  if (!enrollment?.due_at) return null;
   try {
-    const enrolled = new Date(enrolledAt);
-    return new Date(enrolled.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const d = new Date(enrollment.due_at);
+    return Number.isNaN(d.getTime()) ? null : d;
   } catch (_err) {
-    return new Date();
+    return null;
   }
 }
 
@@ -44,8 +58,9 @@ export function getTrainingStatus(
     if (!progress?.enrollment) return 'not_started';
     if (progress.enrollment.completed_at) return 'completed';
     if (progress.progress_percentage > 0) {
-      const dueDate = getSimulatedDueDate(progress.enrollment.enrolled_at);
-      if (new Date() > dueDate) return 'overdue';
+      const dueDate = getDueDate(progress.enrollment);
+      // No deadline configured -> can never be overdue.
+      if (dueDate && new Date() > dueDate) return 'overdue';
       return 'in_progress';
     }
     return 'not_started';
@@ -54,12 +69,17 @@ export function getTrainingStatus(
   }
 }
 
-export function getDaysUntilDue(enrolledAt: string): number {
+/**
+ * Days remaining until the enrollment's due date. Negative when overdue.
+ * Returns `null` when there is no configured deadline.
+ */
+export function getDaysUntilDue(enrollment: { due_at: string | null }): number | null {
+  const dueDate = getDueDate(enrollment);
+  if (!dueDate) return null;
   try {
-    const dueDate = getSimulatedDueDate(enrolledAt);
     const now = new Date();
     return Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   } catch (_err) {
-    return 0;
+    return null;
   }
 }

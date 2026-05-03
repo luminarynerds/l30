@@ -31,7 +31,7 @@ import clsx from 'clsx';
 import { useTranslation } from '@/i18n';
 import { learningApi, type CourseProgress, type CourseListItem } from '../api';
 import {
-  getSimulatedDueDate,
+  getDueDate,
   getTrainingStatus,
   getDaysUntilDue,
   type StatusFilter,
@@ -114,13 +114,15 @@ export function CoursesTab(): React.ReactElement {
     let nextDeadline: Date | null = null;
     courses.forEach((course) => {
       if (course.enrollment.completed_at) return;
-      const dueDate = getSimulatedDueDate(course.enrollment.enrolled_at);
+      const dueDate = getDueDate(course.enrollment);
+      // No deadline configured -> skip (never overdue, never due-soon).
+      if (!dueDate) return;
       if (dueDate < now) {
         overdueCount++;
       } else if (dueDate <= sevenDaysFromNow) {
         dueSoonCount++;
       }
-      if (!course.enrollment.completed_at && dueDate > now) {
+      if (dueDate > now) {
         if (!nextDeadline || dueDate < nextDeadline) {
           nextDeadline = dueDate;
         }
@@ -136,18 +138,22 @@ export function CoursesTab(): React.ReactElement {
     const alertsList: Alert[] = [];
     courses.forEach((course) => {
       if (course.enrollment.completed_at) return;
-      const dueDate = getSimulatedDueDate(course.enrollment.enrolled_at);
+      const dueDate = getDueDate(course.enrollment);
+      // No deadline configured -> never alert.
+      if (!dueDate) return;
+      const daysUntil = getDaysUntilDue(course.enrollment);
       if (dueDate < now) {
+        const overdueBy = daysUntil === null ? 0 : Math.abs(daysUntil);
         alertsList.push({
           id: `overdue-${course.course.id}`,
           type: 'overdue',
           courseTitle: course.course.title,
           courseId: course.course.id,
-          message: `Training is ${Math.abs(getDaysUntilDue(course.enrollment.enrolled_at))} days overdue`,
+          message: `Training is ${overdueBy} day${overdueBy !== 1 ? 's' : ''} overdue`,
           dueDate,
         });
       } else if (dueDate <= sevenDaysFromNow) {
-        const daysLeft = getDaysUntilDue(course.enrollment.enrolled_at);
+        const daysLeft = daysUntil ?? 0;
         alertsList.push({
           id: `due-soon-${course.course.id}`,
           type: 'due_soon',
@@ -373,7 +379,7 @@ export function CoursesTab(): React.ReactElement {
                   ? '-'
                   : kpis.nextDeadline
                     ? kpis.nextDeadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                    : 'None'}
+                    : 'No deadlines'}
               </p>
             </div>
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
