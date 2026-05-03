@@ -8,6 +8,7 @@ import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface AvailabilitySlot {
   start_time: string
@@ -79,7 +80,8 @@ function canCancel(booking: Booking): boolean {
 
 // eslint-disable-next-line complexity
 export default function RoomBookingPage() {
-  usePageTitle('Book a Room', 'Reserve meeting rooms and study spaces at L/30 Library. Free for community groups and individuals.')
+  const branding = useBranding()
+  usePageTitle('Book a Room', `Reserve meeting rooms and study spaces at ${branding.library_short_name}. Free for community groups and individuals.`)
   const { t } = useTranslation()
   const { rooms, bookings, loading: roomsLoading, error: roomsError, fetchRooms, fetchBookings, cancelBooking, checkInBooking } = useRoomBookings()
 
@@ -836,7 +838,7 @@ export default function RoomBookingPage() {
               Questions about room reservations?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Contact us at <a href="mailto:howdy@l30.org" className="text-lsc-orange hover:underline font-semibold">howdy@l30.org</a> for help with room reservations.
+              Contact us at <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline font-semibold">{branding.contact_email}</a> for help with room reservations.
             </p>
             <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
               Contact us &rarr;

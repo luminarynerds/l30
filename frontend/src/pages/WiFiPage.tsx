@@ -4,9 +4,11 @@ import toast from 'react-hot-toast'
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function WiFiPage() {
-  usePageTitle('Free WiFi', 'Connect to free high-speed WiFi at L/30 Library. Network name, password, and connection instructions.')
+  const branding = useBranding()
+  usePageTitle('Free WiFi', `Connect to free high-speed WiFi at ${branding.library_short_name}. Network name, password, and connection instructions.`)
   const [showPassword, setShowPassword] = useState(false)
   const [copied, setCopied] = useState<string | null>(null)
 

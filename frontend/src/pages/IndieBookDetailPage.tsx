@@ -59,6 +59,7 @@ import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
+import { useBranding } from '@/contexts/BrandingContext'
 
 function formatGenre(genre: string): string {
   try {
@@ -248,6 +249,7 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
 
 // eslint-disable-next-line complexity
 export default function IndieBookDetailPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   const { settings } = useAccessibility()
   const { slug } = useParams<{ slug: string }>()
@@ -358,9 +360,9 @@ export default function IndieBookDetailPage(): React.ReactElement {
     if (book) {
       document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
     } else if (!isLoading && (error || !book)) {
-      document.title = 'Book Not Found — L/30 Community Library'
+      document.title = `Book Not Found — ${branding.library_name}`
     }
-    return () => { document.title = 'L/30 Community Library' }
+    return () => { document.title = branding.library_name }
   }, [book, isLoading, error])
 
   if (isLoading) {

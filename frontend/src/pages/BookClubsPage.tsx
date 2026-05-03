@@ -11,11 +11,13 @@ import { clean } from '@/lib/utils'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const SAMPLE_GENRES = ['Fiction', 'Mystery', 'Sci-Fi', 'Non-Fiction', 'Biography', 'History']
 
 export default function BookClubsPage(): React.ReactElement {
-  usePageTitle('Book Clubs', 'Join a book club at L/30 Library. Browse active clubs, see current reads, and sign up.')
+  const branding = useBranding()
+  usePageTitle('Book Clubs', `Join a book club at ${branding.library_short_name}. Browse active clubs, see current reads, and sign up.`)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
   const [clubs, setClubs] = useState<BookClubListItem[]>([])

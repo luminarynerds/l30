@@ -31,6 +31,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { fetchApi, type RequestOptions } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { t } from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 
 // ---------------------------------------------------------------------------
 // Types — mirrors MetisLib Pydantic schemas
@@ -465,6 +466,7 @@ function QuestionForm({
 // ---------------------------------------------------------------------------
 
 export default function AmaDetailPage(): React.ReactElement {
+  const branding = useBranding()
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)
 
@@ -623,10 +625,10 @@ export default function AmaDetailPage(): React.ReactElement {
   // ------- Page title -------
   useEffect(() => {
     if (session) {
-      document.title = `${session.title} — AMA | L/30 Library`
+      document.title = `${session.title} — AMA | ${branding.library_short_name}`
     }
     return () => {
-      document.title = 'L/30 Library'
+      document.title = branding.library_name
     }
   }, [session])
 

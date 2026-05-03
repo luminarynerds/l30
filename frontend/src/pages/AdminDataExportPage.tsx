@@ -8,8 +8,10 @@ import {
   exportLibrarySystem,
   type ExportManifest,
 } from '../api/domains/admin/admin-data-export-api'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function AdminDataExportPage(): React.ReactElement {
+  const branding = useBranding()
   const [manifest, setManifest] = useState<ExportManifest | null>(null)
   const [loadingManifest, setLoadingManifest] = useState(true)
   const [exporting, setExporting] = useState(false)
@@ -73,15 +75,15 @@ export default function AdminDataExportPage(): React.ReactElement {
           <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-red-900 dark:text-red-200">
             <p className="font-semibold mb-1">
-              Leaving L30? You can request a full data wipe after export.
+              Leaving {branding.library_short_name}? You can request a full data wipe after export.
             </p>
             <p>
               Download and verify the archive below, then email{' '}
               <a
-                href="mailto:support@l30.org"
+                href={`mailto:${branding.contact_email}`}
                 className="underline font-medium"
               >
-                support@l30.org
+                {branding.contact_email}
               </a>{' '}
               from an admin account to request permanent deletion of this
               library system. Deletion is irreversible and runs after a 7-day

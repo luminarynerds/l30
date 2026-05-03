@@ -27,6 +27,7 @@ import { ReportCard } from '@/components/ban-tracker/ReportCard'
 import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSection'
 import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
 import { useBanTracker } from '@/hooks/useBanTracker'
+import { useBranding } from '@/contexts/BrandingContext'
 
 function StatCard({
   value,
@@ -148,6 +149,7 @@ function Pagination({
 }
 
 export default function PublicBanTrackerPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   const {
     stats,
@@ -513,7 +515,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               </p>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Catalog Matches</h3>
               <p>
-                Books marked "In Our Catalog" are titles we carry at L/30 Library.
+                Books marked "In Our Catalog" are titles we carry at {branding.library_short_name}.
                 We believe access to challenged books is fundamental to intellectual freedom, and
                 we are committed to keeping these titles available to our community.
               </p>

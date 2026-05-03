@@ -26,6 +26,7 @@ import {
   type ContentRating,
 } from '@/api/indie-catalog-api'
 import { t } from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
   g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -127,6 +128,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 }
 
 export default function IndieGenrePage(): React.ReactElement {
+  const branding = useBranding()
   const { genre } = useParams<{ genre: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parseInt(searchParams.get('page') || '1', 10)
@@ -155,7 +157,7 @@ export default function IndieGenrePage(): React.ReactElement {
     if (data) {
       document.title = `${formatGenreName(data.genre)} Books | Indie eBooks`
     }
-    return () => { document.title = 'L/30 Library' }
+    return () => { document.title = branding.library_name }
   }, [data])
 
   if (isLoading) {

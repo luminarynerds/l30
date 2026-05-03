@@ -41,6 +41,7 @@ import {
 import { getRatingInfo } from '@/utils/content-ratings'
 import HappeningNowSection from '@/components/indie/HappeningNowSection'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
+import { useBranding } from '@/contexts/BrandingContext'
 
 function formatGenreName(name: string): string {
   return name
@@ -160,6 +161,7 @@ function SectionHeader({
 }
 
 export default function IndieDiscoverPage(): React.ReactElement {
+  const branding = useBranding()
   const { user } = useAuth()
 
   const { data, isLoading, error } = useQuery({
@@ -199,7 +201,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     document.title = 'Discover Indie Books | Local Authors, Local Stories'
-    return () => { document.title = 'L/30 Community Library' }
+    return () => { document.title = branding.library_name }
   }, [])
 
   if (isLoading) {

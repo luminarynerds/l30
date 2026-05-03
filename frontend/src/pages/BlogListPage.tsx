@@ -6,8 +6,10 @@ import { Search, Tag as TagIcon, ChevronLeft, ChevronRight } from "lucide-react"
 import { getBlogPosts, getBlogTags } from "@/services/blog-api"
 import BlogCard from "@/components/BlogCard"
 import { usePageMeta } from "@/hooks/usePageMeta"
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function BlogListPage(): React.ReactElement {
+  const branding = useBranding()
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTag = searchParams.get("tag") || undefined
   const searchQuery = searchParams.get("q") || ""
@@ -18,7 +20,7 @@ export default function BlogListPage(): React.ReactElement {
 
   usePageMeta({
     title: "Blog",
-    description: "Practical insights on library technology, vendor strategy, and digital literacy from the L30 Library team.",
+    description: `Practical insights on library technology, vendor strategy, and digital literacy from the ${branding.library_short_name} team.`,
     canonicalPath: "/blog",
   })
 
@@ -37,7 +39,7 @@ export default function BlogListPage(): React.ReactElement {
     const link = document.createElement("link")
     link.rel = "alternate"
     link.type = "application/atom+xml"
-    link.title = "L30 Library Blog"
+    link.title = `${branding.library_short_name} Blog`
     link.href = "/api/v1/blog/feed"
     document.head.appendChild(link)
     return () => {

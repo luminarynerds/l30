@@ -4,6 +4,7 @@ import { Loader2, Calendar, BookOpen, Heart, Bell, Search, User, Baby, X, Plus, 
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const API_BASE = "/api/v1/releases"
 const PAGE_SIZE = 10
@@ -94,7 +95,8 @@ const getAgeIcon = (rating: string) => {
 }
 
 export default function ReleaseRadarPage(): React.ReactElement {
-  usePageTitle('Release Radar', 'Discover new books, movies, and music coming to L/30 Library. Browse upcoming releases and place holds.')
+  const branding = useBranding()
+  usePageTitle('Release Radar', `Discover new books, movies, and music coming to ${branding.library_short_name}. Browse upcoming releases and place holds.`)
   const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<"timeline" | "authors">("timeline")

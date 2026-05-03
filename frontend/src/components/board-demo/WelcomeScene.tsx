@@ -1,15 +1,17 @@
 import { BookOpen, Users, TrendingUp, Star, Clock } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 import { AnimatedCounter, StaggeredList } from './DemoAnimations'
 import { SCENES } from './board-demo-data'
 
 export function WelcomeScene() {
+  const branding = useBranding()
   const { t } = useTranslation()
   return (
     <div className="space-y-8">
       <div className="text-center space-y-4">
         <h2 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">
-          L/30 Library System
+          {branding.product_name} System
         </h2>
         <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           A modern library platform built for our community&mdash;by people who understand what a small town library means.

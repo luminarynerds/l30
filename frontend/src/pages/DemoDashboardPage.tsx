@@ -146,7 +146,7 @@ export default function DemoDashboardPage(): React.ReactElement {
   useEffect(() => {
     if (!token) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- initial state for static mode
-      setLibraryName('L/30 Community Library')
+      setLibraryName(branding.library_name)
       setLoading(false)
       return
     }

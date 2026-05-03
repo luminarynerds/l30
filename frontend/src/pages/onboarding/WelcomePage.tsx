@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, Search, Bookmark, Calendar, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { useBranding } from '@/contexts/BrandingContext'
 import { API_BASE } from '@/api/types'
 import { t } from '@/i18n'
 
@@ -15,6 +16,7 @@ const VALUE_PROPS = [
 export default function WelcomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const branding = useBranding()
   const { skipWelcomeWizard } = useOnboarding()
 
   const handleContinue = async () => {
@@ -54,7 +56,7 @@ export default function WelcomePage(): React.ReactElement {
               Welcome{user?.first_name ? `, ${user.first_name}` : ''}!
             </h1>
             <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
-              Welcome to L/30 Community Library
+              Welcome to {branding.library_name}
             </p>
           </div>
 
