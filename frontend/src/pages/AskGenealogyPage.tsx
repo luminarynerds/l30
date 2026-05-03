@@ -6,6 +6,7 @@ import { clsx } from '@/utils/helpers'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import { RequiredMark } from '@/components/ui/RequiredMark'
 
 export default function AskGenealogyPage(): React.ReactElement {
   const branding = useBranding()
@@ -171,7 +172,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="firstName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              First Name <span className="text-red-600">*</span>
+              First Name <RequiredMark />
             </label>
             <input
               type="text"
@@ -186,7 +187,7 @@ export default function AskGenealogyPage(): React.ReactElement {
           </div>
           <div>
             <label htmlFor="lastName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Last Name <span className="text-red-600">*</span>
+              Last Name <RequiredMark />
             </label>
             <input
               type="text"
@@ -205,7 +206,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Email <span className="text-red-600">*</span>
+              Email <RequiredMark />
             </label>
             <input
               type="email"
@@ -264,7 +265,7 @@ export default function AskGenealogyPage(): React.ReactElement {
           <div className="space-y-4">
             <div>
               <label htmlFor="researchType" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                What kind of research help do you need? <span className="text-red-600">*</span>
+                What kind of research help do you need? <RequiredMark />
               </label>
               <select
                 id="researchType"
@@ -290,7 +291,7 @@ export default function AskGenealogyPage(): React.ReactElement {
 
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Your Question or Details <span className="text-red-600">*</span>
+                Your Question or Details <RequiredMark />
               </label>
               <textarea
                 id="description"

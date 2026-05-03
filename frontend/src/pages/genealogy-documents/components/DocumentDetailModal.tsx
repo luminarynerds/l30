@@ -59,8 +59,8 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label={t('aria.authModals.close')}>
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded-lg" aria-label={t('aria.authModals.close')}>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

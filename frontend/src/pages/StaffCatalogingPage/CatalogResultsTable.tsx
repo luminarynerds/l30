@@ -114,10 +114,10 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                 <td className="px-4 py-3 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || item.barcode || "-"}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
+                    <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
                       <Edit aria-hidden="true" className="w-4 h-4" />
                     </button>
-                    <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl">
+                    <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl">
                       <Trash2 aria-hidden="true" className="w-4 h-4" />
                     </button>
                   </div>
@@ -131,10 +131,10 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
         <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Page {currentPage} of {searchResults.pages} ({searchResults.total} items)</p>
           <div className="flex items-center gap-2">
-            <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page" className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+            <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page" className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
               <ChevronLeft aria-hidden="true" className="w-5 h-5" />
             </button>
-            <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= searchResults.pages} aria-label="Next page" className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+            <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= searchResults.pages} aria-label="Next page" className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
               <ChevronRight aria-hidden="true" className="w-5 h-5" />
             </button>
           </div>

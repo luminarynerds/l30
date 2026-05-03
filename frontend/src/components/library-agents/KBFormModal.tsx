@@ -59,7 +59,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
             Add Knowledge Base Entry
           </h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label={t('aria.authModals.close')}>
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label={t('aria.authModals.close')}>
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>

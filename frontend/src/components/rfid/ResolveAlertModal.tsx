@@ -17,7 +17,7 @@ export function ResolveAlertModal({ resolveNotes, setResolveNotes, onResolve, on
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
-          <button onClick={onClose} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label={t('staffRFID.closeResolveAlertForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
+          <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label={t('staffRFID.closeResolveAlertForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
         </div>
         <div className="p-6 space-y-4">
           <div>

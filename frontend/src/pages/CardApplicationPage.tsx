@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard, Info } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation} from '@/i18n'
+import { RequiredMark } from '@/components/ui/RequiredMark'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -291,7 +292,7 @@ export default function CardApplicationPage(): React.ReactElement {
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="first_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                        First Name <span className="text-red-500">*</span>
+                        First Name <RequiredMark />
                       </label>
                       <input
                         type="text"
@@ -306,7 +307,7 @@ export default function CardApplicationPage(): React.ReactElement {
                     </div>
                     <div>
                       <label htmlFor="last_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                        Last Name <span className="text-red-500">*</span>
+                        Last Name <RequiredMark />
                       </label>
                       <input
                         type="text"
@@ -332,7 +333,7 @@ export default function CardApplicationPage(): React.ReactElement {
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                        Email <span className="text-red-500">*</span>
+                        Email <RequiredMark />
                       </label>
                       <input
                         type="email"
@@ -384,7 +385,7 @@ export default function CardApplicationPage(): React.ReactElement {
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="address_line1" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                        Street Address <span className="text-red-500">*</span>
+                        Street Address <RequiredMark />
                       </label>
                       <input
                         type="text"
@@ -414,7 +415,7 @@ export default function CardApplicationPage(): React.ReactElement {
                     <div className="grid md:grid-cols-3 gap-4">
                       <div>
                         <label htmlFor="city" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                          City <span className="text-red-500">*</span>
+                          City <RequiredMark />
                         </label>
                         <input
                           type="text"
@@ -429,7 +430,7 @@ export default function CardApplicationPage(): React.ReactElement {
                       </div>
                       <div>
                         <label htmlFor="state" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                          State <span className="text-red-500">*</span>
+                          State <RequiredMark />
                         </label>
                         <select
                           id="state"
@@ -447,7 +448,7 @@ export default function CardApplicationPage(): React.ReactElement {
                       </div>
                       <div>
                         <label htmlFor="zip_code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                          ZIP Code <span className="text-red-500">*</span>
+                          ZIP Code <RequiredMark />
                         </label>
                         <input
                           type="text"

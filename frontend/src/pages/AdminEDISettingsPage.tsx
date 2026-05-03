@@ -26,7 +26,8 @@ import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 import { getVendors, type Vendor } from "@/api/acquisition-api"
 import { useTranslation} from '@/i18n'
-import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import type { StatusVariant } from '@/components/ui/StatusBadge'
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -211,20 +212,20 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     }
   }
 
-  const getStatusColor = (status: string) => {
+  const getTxStatusVariant = (status: string): StatusVariant => {
     switch (status.toLowerCase()) {
       case "processed":
       case "acknowledged":
-        return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
+        return "success"
       case "pending":
       case "sent":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "neutral"
       case "failed":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
+        return "danger"
       case "retry":
-        return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+        return "warning"
       default:
-        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
+        return "neutral"
     }
   }
 
@@ -382,21 +383,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {profile.vendor_name || `Vendor #${profile.vendor_id}`}
                             </span>
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full ${
-                              profile.is_enabled
-                                ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                                : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
-                            }`}>
-                              {profile.is_enabled
-                                ? <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                                : <XCircle className="w-3 h-3" aria-hidden="true" />
-                              }
+                            <StatusBadge variant={profile.is_enabled ? 'success' : 'neutral'}>
                               {profile.is_enabled ? "Enabled" : "Disabled"}
-                            </span>
+                            </StatusBadge>
                             {profile.is_test_mode && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
-                                Test Mode
-                              </span>
+                              <StatusBadge variant="warning">Test Mode</StatusBadge>
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -500,9 +491,9 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {tx.direction === "outbound" ? "→" : "←"} {tx.vendor_name || "Unknown"}
                           </span>
-                          <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(tx.status)}`}>
+                          <StatusBadge variant={getTxStatusVariant(tx.status)}>
                             {tx.status}
-                          </span>
+                          </StatusBadge>
                         </div>
                         <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           {tx.po_number && <span>PO: {tx.po_number}</span>}
@@ -562,8 +553,8 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
       {/* Profile Modal */}
       {showProfileModal && (
-        <ModalBackdrop onClose={() => setShowProfileModal(false)} title={editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === 'Escape') setShowProfileModal(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="edi-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 id="edi-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
@@ -674,7 +665,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </ModalBackdrop>
+        </div>
       )}
 
       <ConfirmDialog

@@ -3,7 +3,8 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { Monitor, Plus, Loader2, X, Edit, Wifi, Printer as PrinterIcon } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import type { StatusVariant } from '@/components/ui/StatusBadge'
 
 
 interface ComputerData {
@@ -71,7 +72,7 @@ export default function AdminComputersPage(): React.ReactElement {
     catch { toast.error('Failed to update status') }
   }
 
-  const statusColor = (s: string) => ({ available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400', in_use: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400', maintenance: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400', out_of_order: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' }[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300')
+  const statusVariant = (s: string): StatusVariant => ({ available: 'success', in_use: 'info', maintenance: 'warning', out_of_order: 'danger' }[s] as StatusVariant || 'neutral')
   const typeLabel = (t: string) => ({ adult: 'Adult', teen: 'Teen', kids: "Children's", accessible: 'Accessible' }[t] || t)
   const inputCls = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
@@ -120,7 +121,7 @@ export default function AdminComputersPage(): React.ReactElement {
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(comp.status)}`}>{comp.status.replace('_', ' ')}</span>
+                    <StatusBadge variant={statusVariant(comp.status)}>{comp.status.replace('_', ' ')}</StatusBadge>
                     <button onClick={() => openEdit(comp)} className="p-1 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/40"><Edit className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
@@ -140,7 +141,7 @@ export default function AdminComputersPage(): React.ReactElement {
         )}
 
         {showModal && (
-          <ModalBackdrop title="Internet">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
@@ -171,7 +172,7 @@ export default function AdminComputersPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </ModalBackdrop>
+          </div>
         )}
       </div>
     </AdminShell>
