@@ -30,6 +30,7 @@ interface Resource {
   features?: string[] // Key features list
   offlineAccess?: boolean // Can access offline
   downloadLimits?: string // e.g., "5 per week"
+  noSignupRequired?: boolean // True when no account/library card needed
   // Transparency fields
   privacyPolicyUrl?: string // Link to vendor's privacy policy
   // Getting started + data removal info
@@ -63,7 +64,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+    <div id={`resource-card-${resourceId}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
@@ -89,10 +90,37 @@ function ResourceCard({ resource, expanded, onToggle }: {
           </p>
 
           {/* Quick metadata in collapsed view */}
-          {resource.timeEstimate && (
-            <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>{t('digitalResources.readyIn', { time: resource.timeEstimate })}</span>
+          {(resource.timeEstimate || resource.difficulty || resource.offlineAccess === true || resource.noSignupRequired) && (
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {resource.timeEstimate && (
+                <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <span>{t('digitalResources.readyIn', { time: resource.timeEstimate })}</span>
+                </div>
+              )}
+              {resource.difficulty && (
+                <span
+                  aria-label={`${t('digitalResources.difficulty.label')}: ${t(`digitalResources.difficulty.${resource.difficulty}`)}`}
+                  className={clsx(
+                    'rounded-full px-2.5 py-1 text-xs font-medium',
+                    resource.difficulty === 'easy' && 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200',
+                    resource.difficulty === 'medium' && 'bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light',
+                    resource.difficulty === 'advanced' && 'bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark dark:text-lsc-cream',
+                  )}
+                >
+                  {t(`digitalResources.difficulty.${resource.difficulty}`)}
+                </span>
+              )}
+              {resource.offlineAccess === true && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark/80 dark:text-lsc-cream/80">
+                  {t('digitalResources.chipOffline')}
+                </span>
+              )}
+              {resource.noSignupRequired && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark/80 dark:text-lsc-cream/80">
+                  {t('digitalResources.chipNoSignup')}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -182,7 +210,9 @@ function ResourceCard({ resource, expanded, onToggle }: {
             )}
 
             {/* Privacy & Transparency section */}
-            {resource.privacyPolicyUrl && (
+            {resource.privacyPolicyUrl && (() => {
+              const isExternal = resource.privacyPolicyUrl.startsWith('http')
+              return (
               <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex items-start gap-3">
                   <Shield className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -194,12 +224,11 @@ function ResourceCard({ resource, expanded, onToggle }: {
                       {t('digitalResources.thirdPartyPrivacy')}{' '}
                       <a
                         href={resource.privacyPolicyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                       >
                         {t('digitalResources.readTheirPrivacyPolicy')}
-                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        {isExternal && <ExternalLink className="w-3 h-3" aria-hidden="true" />}
                       </a>
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -215,7 +244,8 @@ function ResourceCard({ resource, expanded, onToggle }: {
                   </div>
                 </div>
               </div>
-            )}
+              )
+            })()}
 
             {/* Exit strategy section - transparency and empowerment */}
             {resource.usageGuide && (
@@ -241,7 +271,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const useCaseGuide = useMemo(() => [
     { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
-    { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
+    { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal Music', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
     { need: t('digitalResources.useCaseGuide.newspapersMagazines'), service: 'PressReader', note: t('digitalResources.useCaseGuide.sevenThousandPlusPublications') },
     { need: t('digitalResources.useCaseGuide.learnALanguage'), service: 'Mango Languages', note: t('digitalResources.useCaseGuide.seventyPlusLanguages') },
     { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
@@ -297,6 +327,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       ],
       offlineAccess: true,
       downloadLimits: t('digitalResources.metisLibrary.downloadLimits'),
+      privacyPolicyUrl: '/privacy',
       usageGuide: {
         service: 'MetisLibrary',
         getStarted: [
@@ -397,11 +428,16 @@ export default function DigitalResourcesPage(): React.ReactElement {
       deviceSupport: t('digitalResources.ancestryLibrary.deviceSupport'),
       features: [t('digitalResources.ancestryLibrary.feature1'), t('digitalResources.ancestryLibrary.feature2'), t('digitalResources.ancestryLibrary.feature3'), t('digitalResources.ancestryLibrary.feature4'), t('digitalResources.ancestryLibrary.feature5')],
       offlineAccess: false,
+      noSignupRequired: true,
       privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
       usageGuide: {
         service: 'Ancestry Library Edition',
-        getStarted: ['Visit any library computer during operating hours', 'No account or library card needed for in-library use', 'Search records, save results to USB or email'],
-        dataRemoval: 'No account is created. Browser history is cleared when the session ends.',
+        getStarted: [
+          t('digitalResources.ancestryLibrary.guideStep1'),
+          t('digitalResources.ancestryLibrary.guideStep2'),
+          t('digitalResources.ancestryLibrary.guideStep3'),
+        ],
+        dataRemoval: t('digitalResources.ancestryLibrary.dataRemoval'),
       },
     },
   ], [t])
@@ -415,6 +451,25 @@ export default function DigitalResourcesPage(): React.ReactElement {
         next.add(name)
       }
       return next
+    })
+  }
+
+  const openAndScrollTo = (name: string): void => {
+    setExpandedItems(prev => {
+      if (prev.has(name)) return prev
+      const next = new Set(prev)
+      next.add(name)
+      return next
+    })
+    const targetId = `resource-card-${sanitizeId(name)}`
+    // Defer until after the expansion paint
+    requestAnimationFrame(() => {
+      const el = document.getElementById(targetId)
+      if (!el) return
+      const prefersReducedMotion = typeof window !== 'undefined'
+        && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
     })
   }
 
@@ -438,7 +493,13 @@ export default function DigitalResourcesPage(): React.ReactElement {
               </dt>
               <span className="border-b border-dotted border-lsc-dark/30 dark:border-lsc-cream/30 flex-1 min-w-4" aria-hidden="true" />
               <dd className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">
-                {item.service}
+                <button
+                  type="button"
+                  onClick={() => openAndScrollTo(item.service)}
+                  className="hover:text-lsc-orange dark:hover:text-lsc-orange-light underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded"
+                >
+                  {item.service}
+                </button>
               </dd>
             </div>
           ))}
@@ -483,20 +544,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.goDeeperGrant')}
         </p>
         <div className="space-y-3">
-          {otherResources.length > 0 ? (
-            otherResources.map(resource => (
-              <ResourceCard
-                key={resource.name}
-                resource={resource}
-                expanded={expandedItems.has(resource.name)}
-                onToggle={() => toggleItem(resource.name)}
-              />
-            ))
-          ) : (
-            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
-              {t('digitalResources.noResourcesFound')}
-            </div>
-          )}
+          {otherResources.map(resource => (
+            <ResourceCard
+              key={resource.name}
+              resource={resource}
+              expanded={expandedItems.has(resource.name)}
+              onToggle={() => toggleItem(resource.name)}
+            />
+          ))}
         </div>
       </section>
 

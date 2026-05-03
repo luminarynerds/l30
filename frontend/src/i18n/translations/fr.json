@@ -5545,7 +5545,6 @@
     "goDeeper": "Aller plus loin",
     "goDeeperDesc": "De la musique que vous gardez pour toujours. Des langues que vous apprenez vraiment. Des compétences professionnelles qui vous font embaucher. Le tout gratuitement.",
     "goDeeperGrant": "Ces ressources sont financées en partie par la Bibliothèque d'État de l'Ohio grâce à des subventions étatiques et fédérales.",
-    "noResourcesFound": "Aucune ressource trouvée dans cette catégorie.",
     "reassurance": "Vous n'avez pas besoin d'utiliser tout cela. Commencez par un seul. Ou commencez par un livre — c'est toujours la meilleure technologie jamais inventée.",
     "aboutOurNumbers": "À propos de nos chiffres :",
     "aboutOurNumbersText": "Nous avons accès à des milliers de livres numériques via le catalogue partagé de MetisLibrary et notre programme d'Auteurs Indépendants. Les licences de livres numériques sont souvent beaucoup plus chères que les copies imprimées et peuvent expirer après un certain nombre de prêts ou une période de temps, donc nous ne pouvons pas toujours acheter un accès illimité. Certains services utilisent des limites mensuelles de prêt au lieu de listes d'attente. Nous listons ces limites pour que vous sachiez à quoi vous attendre.",
@@ -5566,7 +5565,15 @@
     "stopRentingStartBuilding": "Arrêtez de louer. Commencez à construire.",
     "stopRentingDesc": "Pourquoi payer mensuellement pour des outils que vous pourriez posséder ? Nos ateliers pratiques vous apprennent à créer des assistants IA personnalisés, automatiser votre flux de travail et résoudre de vrais problèmes avec du code. Aucune expérience requise.",
     "exploreAiToolsClass": "Explorer le cours sur les outils d'IA",
-    "seeAllEvents": "Voir tous les événements"
+    "seeAllEvents": "Voir tous les événements",
+    "chipOffline": "Offline ✓",
+    "chipNoSignup": "No signup",
+    "difficulty": {
+      "label": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "advanced": "Advanced"
+    }
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",

@@ -5291,7 +5291,21 @@
     "digitalAccessForEveryone": "Digital Access for Everyone",
     "everyResourceOnThisPage": "Every resource on this page is free. Every one works with just a library card. No subscriptions. No trials. No tricks.",
     "wePrioritizeOpenSourceIndie": "We prioritize open-source, indie, and library-controlled platforms.",
-    "ourPositionOnAiContent": "Our position on AI content:"
+    "ourPositionOnAiContent": "Our position on AI content:",
+    "chipOffline": "Offline ✓",
+    "chipNoSignup": "No signup",
+    "difficulty": {
+      "label": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "advanced": "Advanced"
+    },
+    "ancestryLibrary": {
+      "guideStep1": "Visit the library during operating hours",
+      "guideStep2": "No account or library card needed for in-library use",
+      "guideStep3": "Search records, save results to USB or email",
+      "dataRemoval": "No account is created. Browser history is cleared when the session ends."
+    }
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",
