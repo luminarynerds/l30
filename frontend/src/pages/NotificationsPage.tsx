@@ -420,7 +420,7 @@ export default function NotificationsPage(): React.ReactElement {
         />
 
         {lastRefreshed && !loading && (
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-3">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mb-3">
             {formatRelativeTime(lastRefreshed)}
           </p>
         )}
@@ -529,7 +529,7 @@ export default function NotificationsPage(): React.ReactElement {
 
         <KeyboardShortcutsHelp />
 
-        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="mt-4 text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
         </p>
       </div>

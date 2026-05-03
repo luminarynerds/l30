@@ -288,7 +288,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="commenter_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Email <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+          Email <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(optional)</span>
         </label>
         <input
           type="email"
@@ -303,7 +303,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Subject <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+          Subject <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(optional)</span>
         </label>
         <input
           type="text"
@@ -331,7 +331,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           disabled={submitting}
           className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
         />
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
           {formData.comment_text.length}/5000 characters
         </p>
       </div>
@@ -518,11 +518,11 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
                           {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {formatDateTime(period.opens_at)} - {formatDateTime(period.closes_at)}
                       </p>
                       {period.description && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {period.description}
                         </p>
                       )}

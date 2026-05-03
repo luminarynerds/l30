@@ -361,7 +361,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                           {request.description}
                         </p>
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <span className="flex items-center gap-1">
                             <User className="w-3 h-3" />
                             {request.requester_name}

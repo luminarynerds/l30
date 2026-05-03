@@ -162,7 +162,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                         <div className="flex items-center gap-2">
                           {isExpanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{category}</span>
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">({categoryResources.length})</span>
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">({categoryResources.length})</span>
                         </div>
                       </button>
                       {isExpanded && (
@@ -172,7 +172,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                               <Toggle checked={resource.is_active} onChange={(v) => updateMutation.mutate({ id: resource.id, data: { is_active: v } })} />
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">{resource.name}</span>
-                                {resource.url && <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2 truncate">{resource.url}</span>}
+                                {resource.url && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2 truncate">{resource.url}</span>}
                               </div>
                               <div className="flex gap-1">
                                 {PAGE_CONTEXT_OPTIONS.map((ctx) => (
@@ -247,7 +247,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                           className="mt-1 rounded border-lsc-border" />
                         <div>
                           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{suggestion.name}</span>
-                          {suggestion.url && <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{suggestion.url}</span>}
+                          {suggestion.url && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">{suggestion.url}</span>}
                           {suggestion.description && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{suggestion.description}</p>}
                         </div>
                       </label>

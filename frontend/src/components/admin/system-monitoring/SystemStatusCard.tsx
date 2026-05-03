@@ -57,7 +57,7 @@ export function SystemStatusCard({
           {metrics.map((m) => (
             <span
               key={m.label}
-              className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60"
+              className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60"
             >
               <span className="font-medium text-lsc-dark dark:text-lsc-cream">{m.value}</span>{' '}{m.label}
             </span>

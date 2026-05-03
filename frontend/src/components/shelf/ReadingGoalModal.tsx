@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Target } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { clsx } from '@/utils/helpers'
 import { t } from '@/i18n'
 
@@ -20,9 +21,16 @@ export default function ReadingGoalModal({
 }: ReadingGoalModalProps) {
   const [value, setValue] = useState(currentTarget?.toString() || '')
   const inputRef = useRef<HTMLInputElement>(null)
+  const previousActiveElement = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
+    previousActiveElement.current = document.activeElement as HTMLElement
+    document.body.style.overflow = 'hidden'
     inputRef.current?.focus()
+    return () => {
+      document.body.style.overflow = ''
+      previousActiveElement.current?.focus()
+    }
   }, [])
 
   useEffect(() => {
@@ -46,23 +54,26 @@ export default function ReadingGoalModal({
   const isValid = !isNaN(parsed) && parsed > 0 && parsed <= 500
 
   return (
-    <>
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <>
       <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
-        aria-label={`Set reading goal for ${year}`}
+        aria-modal="true"
+        aria-labelledby="reading-goal-modal-title"
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
       >
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 w-full max-w-sm p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 id="reading-goal-modal-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               {currentTarget ? 'Edit' : 'Set'} Reading Goal
             </h2>
             <button
               onClick={onClose}
               aria-label={t('aria.authModals.close')}
-              className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
             >
               <X className="w-5 h-5" />
             </button>
@@ -86,7 +97,7 @@ export default function ReadingGoalModal({
               placeholder={t('placeholder.shelf.eg24')}
               className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
               No pressure — you can change or remove this anytime.
             </p>
 
@@ -98,7 +109,7 @@ export default function ReadingGoalModal({
                   'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                   isValid
                     ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
-                    : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/60 cursor-not-allowed',
+                    : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 cursor-not-allowed',
                 )}
               >
                 {currentTarget ? 'Update Goal' : 'Set Goal'}
@@ -116,6 +127,7 @@ export default function ReadingGoalModal({
           </form>
         </div>
       </div>
-    </>
+      </>
+    </FocusTrap>
   )
 }

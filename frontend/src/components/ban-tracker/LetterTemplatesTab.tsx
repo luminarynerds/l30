@@ -218,7 +218,7 @@ export function LetterTemplatesTab({
                 onClick={() => onToggleExpand(template.id)}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <FileText className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+                  <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0" />
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                     {template.title}
                   </span>
@@ -242,7 +242,7 @@ export function LetterTemplatesTab({
                     {template.is_active ? (
                       <Eye className="w-4 h-4 text-green-600 dark:text-green-400" />
                     ) : (
-                      <EyeOff className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
+                      <EyeOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     )}
                   </button>
                   <button
@@ -253,7 +253,7 @@ export function LetterTemplatesTab({
                     className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
                     title="Edit"
                   >
-                    <Edit className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                    <Edit className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                   </button>
                   <button
                     onClick={(e) => {
@@ -278,7 +278,7 @@ export function LetterTemplatesTab({
                   <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono bg-lsc-white dark:bg-earth-800 p-3 rounded-lg border border-lsc-border dark:border-earth-700 max-h-64 overflow-y-auto">
                     {template.body_template}
                   </pre>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-2">
                     Updated {formatDate(template.updated_at)}
                   </p>
                 </div>

@@ -152,7 +152,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {record.author} {record.publication_year && `(${record.publication_year})`}{record.edition && ` — ${record.edition}`}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                         {[record.publisher, record.isbn && `ISBN: ${record.isbn}`, record.lc_call_number].filter(Boolean).join(' · ')}
                       </p>
                     </div>

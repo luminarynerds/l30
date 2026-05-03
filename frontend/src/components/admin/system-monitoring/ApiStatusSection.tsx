@@ -174,7 +174,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
                 </div>
               </div>
               {summary && (
-                <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                   <Database className="w-4 h-4" />
                   <span>DB: {summary.database}</span>
                 </div>
@@ -187,7 +187,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
               <Server className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Monitored Endpoints</h2>
               {endpointsSummary && (
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 ml-auto">{endpointsSummary.total_endpoints} total</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 ml-auto">{endpointsSummary.total_endpoints} total</span>
               )}
             </div>
             {isLoading ? (
@@ -210,7 +210,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
                           <span className="font-medium text-lsc-dark dark:text-lsc-cream">{endpoint.name}</span>
                           <span className={`px-1.5 py-0.5 text-xs font-mono font-medium rounded ${getMethodColor(endpoint.method)}`}>{endpoint.method}</span>
                         </div>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 font-mono">{endpoint.path}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">{endpoint.path}</p>
                         {endpoint.error && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{endpoint.error}</p>
                         )}
@@ -218,7 +218,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
                     </div>
                     <div className="flex items-center gap-3">
                       {endpoint.response_time_ms != null && (
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{endpoint.response_time_ms}ms</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{endpoint.response_time_ms}ms</span>
                       )}
                       <span className={`px-2 py-1 text-xs font-medium rounded-lg ${getStatusColor(endpoint.status)}`}>{endpoint.status}</span>
                     </div>
@@ -229,7 +229,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           </div>
 
           {summary && (
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/50">
               Last checked: {new Date(summary.timestamp).toLocaleString()}
             </p>
           )}

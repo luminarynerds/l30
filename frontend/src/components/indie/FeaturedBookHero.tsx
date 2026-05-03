@@ -132,8 +132,8 @@ export default function FeaturedBookHero({
               <StarRating rating={book.average_rating} />
             )}
             {!shouldHideFOMO && book.total_borrows > 0 && (
-              <span className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                <Users className="h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                <Users className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
                 {book.total_borrows} reader{book.total_borrows === 1 ? '' : 's'}
               </span>
             )}
@@ -141,7 +141,7 @@ export default function FeaturedBookHero({
 
           {/* Description */}
           {book.description && (
-            <p className="max-w-2xl text-sm leading-relaxed text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2" title={book.description}>
+            <p className="max-w-2xl text-sm leading-relaxed text-lsc-dark/70 dark:text-lsc-cream/60 line-clamp-2" title={book.description}>
               {book.description}
             </p>
           )}
@@ -159,7 +159,7 @@ export default function FeaturedBookHero({
                 Borrow
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/50">
                 Unavailable
               </span>
             )}

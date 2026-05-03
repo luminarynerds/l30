@@ -143,7 +143,7 @@ export function LifecycleBulkView({
                 {item.status === "queued" && (
                   <button
                     onClick={() => onRemoveQueueItem(i)}
-                    className="p-1 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 dark:hover:text-red-400"
+                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/40 hover:text-red-500 dark:hover:text-red-400"
                   >
                     <X className="w-4 h-4" />
                   </button>

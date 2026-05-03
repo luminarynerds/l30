@@ -55,7 +55,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
           <button
             onClick={onClose}
             aria-label={t('aria.shelf.closeTagManager')}
-            className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -63,7 +63,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
 
         <div className="p-4">
           {tags.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-4">
               No tags yet. Add tags to your books to organize your shelf.
             </p>
           ) : (
@@ -94,7 +94,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => setEditingTag(null)}
                         aria-label={t('aria.shelf.cancelEditing')}
-                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                       >
                         <X className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -112,7 +112,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       </button>
                       <button
                         onClick={() => setConfirmDelete(null)}
-                        className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                       >
                         No
                       </button>
@@ -125,14 +125,14 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => startEdit(tag)}
                         aria-label={`Rename tag ${tag}`}
-                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => setConfirmDelete(tag)}
                         aria-label={`Delete tag ${tag}`}
-                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

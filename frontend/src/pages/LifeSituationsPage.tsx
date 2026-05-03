@@ -184,7 +184,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                 </h2>
               </div>
               <ChevronDown
-                className={`w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 transition-transform ${
+                className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50 transition-transform ${
                   openSituation === situation.id ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -209,7 +209,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                           {label}
                         </span>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
                           {description}
                         </p>
                       </div>
@@ -242,7 +242,7 @@ export default function LifeSituationsPage(): React.ReactElement {
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Community Resources
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
               Food, housing, health, jobs, and family services — all free, no judgment.
             </p>
           </div>
@@ -340,11 +340,11 @@ export default function LifeSituationsPage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
               >
                 <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">{service.name}</h4>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1 mb-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center gap-1 mb-1">
                   <Phone aria-hidden="true" className="w-3 h-3" />
                   {service.phone}
                 </p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">{service.hours}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">{service.hours}</p>
                 <div className="flex flex-wrap gap-1">
                   {service.tags.map((tag) => (
                     <span

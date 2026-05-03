@@ -232,7 +232,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
         <div className="overflow-x-auto rounded-xl border border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-earth-800">
           <table className="min-w-full text-sm">
             <thead className="bg-lsc-cream/60 dark:bg-earth-900/50">
-              <tr className="text-left text-xs uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60">
+              <tr className="text-left text-xs uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60">
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Label</th>
                 <th className="px-4 py-3">Status</th>
@@ -244,10 +244,10 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             </thead>
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
               {loading && invites.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/60 dark:text-lsc-cream/60">Loading…</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/60">Loading…</td></tr>
               )}
               {!loading && invites.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/60 dark:text-lsc-cream/60">No invites yet. Generate one above.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/60">No invites yet. Generate one above.</td></tr>
               )}
               {invites.map(inv => (
                 <tr key={inv.id} className="text-lsc-dark dark:text-lsc-cream">
@@ -270,14 +270,14 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                       <button
                         onClick={() => copy(inv.code, 'Code')}
                         title="Copy code"
-                        className="rounded p-1.5 text-lsc-dark/60 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
+                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
                       >
                         <Copy className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => copy(inviteUrlFor(inv.code), 'Invite URL')}
                         title="Copy invite URL"
-                        className="rounded p-1.5 text-lsc-dark/60 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
+                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
                       >
                         <Link2 className="h-4 w-4" />
                       </button>
@@ -285,7 +285,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                         <button
                           onClick={() => handleRevoke(inv.id)}
                           title="Revoke invite"
-                          className="rounded p-1.5 text-lsc-dark/60 hover:bg-red-50 hover:text-red-600 dark:text-lsc-cream/60 dark:hover:bg-red-900/30"
+                          className="rounded p-1.5 text-lsc-dark/70 hover:bg-red-50 hover:text-red-600 dark:text-lsc-cream/60 dark:hover:bg-red-900/30"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

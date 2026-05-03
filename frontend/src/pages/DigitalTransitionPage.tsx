@@ -78,13 +78,13 @@ export default function DigitalTransitionPage(): React.ReactElement {
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl flex items-start gap-3">
             <div className="flex-1">
               <p><strong>Commercial eBook/audiobook platforms</strong></p>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (open-source, library-built), <strong>Project Gutenberg</strong> (75,000+ free classics), and our indie author catalog through MetisLibrary.</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (open-source, library-built), <strong>Project Gutenberg</strong> (75,000+ free classics), and our indie author catalog through MetisLibrary.</p>
             </div>
           </div>
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl flex items-start gap-3">
             <div className="flex-1">
               <p><strong>Commercial streaming/media platforms</strong></p>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (digital content) and <strong>Freegal</strong> (music streaming + downloads you keep).</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (digital content) and <strong>Freegal</strong> (music streaming + downloads you keep).</p>
             </div>
           </div>
         </div>

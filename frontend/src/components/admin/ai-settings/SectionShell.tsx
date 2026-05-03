@@ -77,7 +77,7 @@ export function SectionShell({
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   isActive
                     ? 'border-lsc-orange text-lsc-orange'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border'
+                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />

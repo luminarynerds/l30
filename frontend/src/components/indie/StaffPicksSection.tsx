@@ -85,7 +85,7 @@ function StaffPickCard({
           </h3>
 
           {/* Author */}
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate mb-1.5">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-1.5">
             by {book.author_pen_name}
           </p>
 

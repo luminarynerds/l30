@@ -117,7 +117,7 @@ export default function ParentHomeVisitsPage() {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('Home Visits')}
           </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {t('View your scheduled and past home visits.')}
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function ParentHomeVisitsPage() {
       {visits.length === 0 ? (
         <div className="text-center py-12">
           <Home className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No home visits scheduled')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No home visits scheduled')}</p>
         </div>
       ) : (
         <>
@@ -168,32 +168,32 @@ export default function ParentHomeVisitsPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                          <Calendar className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                           {formatDate(visit.scheduled_date)}
                         </div>
                         {visit.scheduled_time && (
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                            <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                             {visit.scheduled_time}
                             {visit.duration_minutes ? ` (${visit.duration_minutes} min)` : ''}
                           </div>
                         )}
                         {visit.visitor_name && (
                           <div className="flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                            <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                             {visit.visitor_name}
                           </div>
                         )}
                         {visit.address && (
                           <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                            <MapPin className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />
                             {visit.address}
                           </div>
                         )}
                       </div>
 
                       {visit.notes && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-3 italic">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-3 italic">
                           {visit.notes}
                         </p>
                       )}
@@ -231,7 +231,7 @@ export default function ParentHomeVisitsPage() {
                             <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                               {t(PURPOSE_LABELS[visit.purpose] ?? visit.purpose)}
                             </h3>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                               {formatDate(visit.scheduled_date)}
                               {visit.visitor_name ? ` - ${visit.visitor_name}` : ''}
                             </p>
@@ -243,7 +243,7 @@ export default function ParentHomeVisitsPage() {
                         </span>
                       </div>
                       {visit.outcomes && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                           <span className="font-medium">{t('Outcomes')}:</span> {visit.outcomes}
                         </p>
                       )}

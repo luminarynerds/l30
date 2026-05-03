@@ -54,7 +54,7 @@ export default function MoodResultsPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Mood not found</h1>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
           We could not find that mood. Try browsing from the catalog.
         </p>
         <Link to="/catalog" className="text-sm text-lsc-orange hover:underline">Back to catalog</Link>
@@ -68,7 +68,7 @@ export default function MoodResultsPage() {
       <div className="mb-6">
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors mb-3"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to catalog
@@ -80,7 +80,7 @@ export default function MoodResultsPage() {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {mood.label}
               </h1>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 {items.length} {items.length === 1 ? 'item' : 'items'} to explore
               </p>
             </div>
@@ -116,7 +116,7 @@ export default function MoodResultsPage() {
       {/* Results */}
       {!isLoading && !error && items.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             No items match this mood yet. Check back soon as we add more to the collection.
           </p>
         </div>

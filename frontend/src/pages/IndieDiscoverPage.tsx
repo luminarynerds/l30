@@ -284,7 +284,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                     {item.item.author_pen_name && (
                       <p className="text-xs text-lsc-orange truncate" title={item.item.author_pen_name}>{item.item.author_pen_name}</p>
                     )}
-                    <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1" title={item.feed_reason_detail || item.feed_reason}>
+                    <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/50 mt-1 line-clamp-1" title={item.feed_reason_detail || item.feed_reason}>
                       {item.feed_reason_detail || item.feed_reason}
                     </p>
                   </div>

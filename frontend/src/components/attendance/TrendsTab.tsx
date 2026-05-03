@@ -37,7 +37,7 @@ export function TrendsTab() {
 
           {roi.top_programs.length > 0 && (
             <div className="mt-5">
-              <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
+              <h4 className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
                 Top Programs by Attendance
               </h4>
               <div className="space-y-2">

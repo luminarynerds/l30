@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { registerForEvent, type Registration, type RegistrationCreate } from '@/api/events-api'
 import type { Event } from '@/services/api'
@@ -15,6 +16,17 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   const queryClient = useQueryClient()
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token } = useAuth()
+  const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  // Store trigger element and restore focus on close
+  useEffect(() => {
+    previousActiveElement.current = document.activeElement as HTMLElement
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+      previousActiveElement.current?.focus()
+    }
+  }, [])
   const [formData, setFormData] = useState<RegistrationCreate>({
     patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',
     patron_email: user?.email || '',
@@ -45,15 +57,26 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <div
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        role="presentation"
+        onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
+      >
+      <div
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="registration-modal-title"
+      >
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="registration-modal-title" className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success ? 'Registration Confirmed' : 'Register for Event'}
           </h2>
           <button
             onClick={onClose}
             className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+            aria-label={t('aria.authModals.close')}
           >
             <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
@@ -195,6 +218,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   )
 }

@@ -55,7 +55,7 @@ const CUTOVER_OPTIONS = [
 function phaseStatusIcon(status: string) {
   switch (status) {
     case 'locked':
-      return <Lock className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
+      return <Lock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
     case 'ready':
       return <div className="w-5 h-5 rounded-full border-2 border-blue-500" />
     case 'uploading':
@@ -70,7 +70,7 @@ function phaseStatusIcon(status: string) {
     case 'failed':
       return <XCircle className="w-5 h-5 text-red-500" />
     case 'rolled_back':
-      return <RefreshCw className="w-5 h-5 text-lsc-dark/60" />
+      return <RefreshCw className="w-5 h-5 text-lsc-dark/70" />
     default:
       return <div className="w-5 h-5 rounded-full border-2 border-lsc-border" />
   }
@@ -390,7 +390,7 @@ export default function MigrationProjectPage() {
                     >
                       <div>
                         <div className="font-medium text-lsc-dark dark:text-lsc-cream">{p.name}</div>
-                        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {p.source_system_name || p.source_system_type || 'Unknown source'} &middot;{' '}
                           {p.phases.filter(ph => ph.status === 'completed').length}/{p.phases.length} phases complete
                         </div>
@@ -399,7 +399,7 @@ export default function MigrationProjectPage() {
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${phaseStatusColor(p.status)}`}>
                           {p.status}
                         </span>
-                        <ChevronRight className="w-5 h-5 text-lsc-dark/60" />
+                        <ChevronRight className="w-5 h-5 text-lsc-dark/70" />
                       </div>
                     </button>
                   ))}
@@ -527,7 +527,7 @@ export default function MigrationProjectPage() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <Upload className="w-8 h-8 text-lsc-dark/60 mx-auto" />
+                          <Upload className="w-8 h-8 text-lsc-dark/70 mx-auto" />
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             Drop your file here or click to browse
                           </p>
@@ -699,7 +699,7 @@ export default function MigrationProjectPage() {
                     <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {p.created_records.toLocaleString()}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">records created</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">records created</div>
                   </div>
                 )
               })}

@@ -54,7 +54,7 @@ function StatsCard({ icon, label, value, subtext, color }: {
         {value}
       </div>
       {subtext && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{subtext}</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{subtext}</p>
       )}
     </div>
   )
@@ -429,7 +429,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
+                <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filter by type:</span>
               </div>
               <select

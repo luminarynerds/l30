@@ -8,8 +8,8 @@ const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; col
   { key: 'want_to_read', label: 'Want to Read', icon: Clock, color: 'text-blue-500 dark:text-blue-400' },
   { key: 'currently_reading', label: 'Currently Reading', icon: BookOpen, color: 'text-green-500 dark:text-green-400' },
   { key: 'on_hold', label: 'On Hold', icon: Pause, color: 'text-amber-500 dark:text-amber-400' },
-  { key: 'finished', label: 'Finished', icon: CheckCircle, color: 'text-lsc-dark/60 dark:text-lsc-cream/70' },
-  { key: 'did_not_finish', label: 'Did Not Finish', icon: XCircle, color: 'text-lsc-dark/60 dark:text-lsc-cream/70' },
+  { key: 'finished', label: 'Finished', icon: CheckCircle, color: 'text-lsc-dark/70 dark:text-lsc-cream/70' },
+  { key: 'did_not_finish', label: 'Did Not Finish', icon: XCircle, color: 'text-lsc-dark/70 dark:text-lsc-cream/70' },
 ]
 
 interface ShelfStatusPickerProps {
@@ -96,7 +96,7 @@ export default function ShelfStatusPicker({
             >
               <Icon className={clsx('w-4 h-4 flex-shrink-0', color)} aria-hidden="true" />
               {label}
-              {isActive && <span className="ml-auto text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Current</span>}
+              {isActive && <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Current</span>}
             </button>
           )
         })}

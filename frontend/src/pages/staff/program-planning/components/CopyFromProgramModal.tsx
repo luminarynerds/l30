@@ -133,7 +133,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Create a template from a successful past program. Budget, supplies, and marketing timeline will be copied.
           </p>
           <div ref={dropdownRef} className="relative">
@@ -142,7 +142,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 <div className="flex-1 min-w-0">
                   <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate block">{selectedProgram.title}</span>
-                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {formatDate(selectedProgram.date)}
                     {selectedProgram.category && ` · ${selectedProgram.category}`}
                   </span>
@@ -153,13 +153,13 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                   className="p-0.5 rounded hover:bg-earth-200 dark:hover:bg-earth-700 flex-shrink-0"
                   aria-label="Clear selected program"
                 >
-                  <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                  <X className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 </button>
               </div>
             ) : (
               <>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 pointer-events-none" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40 pointer-events-none" />
                   <input
                     id="copy-program-search"
                     ref={searchInputRef}
@@ -171,7 +171,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                     autoComplete="off"
                     className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
-                  {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                  {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/40" />}
                 </div>
                 {showDropdown && (
                   <ul
@@ -180,7 +180,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                     className="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg z-10"
                   >
                     {searchResults.length === 0 ? (
-                      <li className="px-3 py-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No programs found</li>
+                      <li className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No programs found</li>
                     ) : (
                       searchResults.map(ev => (
                         <li
@@ -191,7 +191,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                           className="px-3 py-2 cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700 border-b last:border-b-0 border-earth-100 dark:border-earth-800"
                         >
                           <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream block truncate">{ev.title}</span>
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                             {formatDate(ev.start_time)}
                             {ev.category && ` · ${ev.category}`}
                           </span>

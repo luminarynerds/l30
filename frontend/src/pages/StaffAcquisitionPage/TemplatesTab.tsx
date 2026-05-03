@@ -187,7 +187,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                     <td className="px-4 py-3">
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{tmpl.name}</p>
-                        {tmpl.description && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{tmpl.description}</p>}
+                        {tmpl.description && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{tmpl.description}</p>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.vendor_name || "\u2014"}</td>
@@ -252,7 +252,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                   <button type="button" onClick={addTemplateItem} className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-3 h-3" />Add Row</button>
                 </div>
                 {templateForm.template_items.length === 0 ? (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 py-2">No line items yet. Click "Add Row" to start.</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 py-2">No line items yet. Click "Add Row" to start.</p>
                 ) : (
                   <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
                     <table className="w-full text-sm">

@@ -309,7 +309,7 @@ function FilterContent({
             aria-label={t('catalog.filterOptions.yearFrom', 'From year')}
             className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
           />
-          <span className="text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
           <input
             type="number"
             placeholder={t('catalog.filterOptions.yearTo', 'To')}
@@ -426,7 +426,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
             {t('catalog.filters')}
           </h2>
           <button
-            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
+            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
             onClick={onDrawerClose}
             aria-label={t('catalog.closeFilters')}
           >

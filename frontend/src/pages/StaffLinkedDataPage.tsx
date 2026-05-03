@@ -360,7 +360,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               {/* Search */}
               <form onSubmit={handleSearch} className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -412,12 +412,12 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                               </span>
                               {work.language && <span>{work.language}</span>}
                             </div>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                               {work.instance_count || 0} instance(s)
                             </p>
                           </div>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                        <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                       </button>
                     ))}
                   </div>
@@ -489,7 +489,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                             {instance.instance_type}
                           </span>
                         </div>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           {instance.item_count || 0} item(s)
                         </p>
                       </div>

@@ -34,7 +34,7 @@ export default function RelatedCollections({
                     {collection.title}
                   </p>
                 </div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={collection.description}>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={collection.description}>
                   {collection.description}
                 </p>
               </div>

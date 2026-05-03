@@ -325,7 +325,7 @@ export default function MinutesSection({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               viewMode === 'list'
                 ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
             aria-label="List view"
           >
@@ -337,7 +337,7 @@ export default function MinutesSection({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               viewMode === 'timeline'
                 ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
             aria-label="Timeline view"
           >
@@ -506,7 +506,7 @@ export default function MinutesSection({
                                 {getStatusLabel(minutesItem)}
                               </span>
                             </div>
-                            <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                               <span>
                                 {new Date(minutesItem.meeting_date || minutesItem.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                               </span>

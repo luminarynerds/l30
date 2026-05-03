@@ -418,7 +418,7 @@ export default function LoginPage(): React.ReactElement {
         </div>
 
         {/* Security trust line */}
-        <div className="flex items-center justify-center gap-2 mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="flex items-center justify-center gap-2 mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
           <Shield className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <p>
             {t('accountSecurity.loginTrustLine')}{' '}
@@ -458,7 +458,7 @@ function IndieShowcase(): React.ReactElement | null {
             Indie Author Collection
           </h2>
         </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           Borrow local stories for free. Every checkout supports the author.
         </p>
       </div>

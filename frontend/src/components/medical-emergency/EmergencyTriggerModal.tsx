@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Plus, X, Loader2 } from 'lucide-react';
+import FocusTrap from 'focus-trap-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n';
 import { medicalEmergencyApi } from './medical-emergency-api';
@@ -12,6 +13,22 @@ interface EmergencyTriggerFormProps {
 export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFormProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const previousActiveElement = useRef<HTMLElement | null>(null);
+
+  // Store trigger element on open and restore focus on close
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement;
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      previousActiveElement.current?.focus();
+      previousActiveElement.current = null;
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
   const [emergencyType, setEmergencyType] = useState('medical_emergency');
   const [location, setLocation] = useState('');
   const [patronId, setPatronId] = useState('');
@@ -54,15 +71,26 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <div
+        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        role="presentation"
+        onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
+      >
+      <div
+        className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="emergency-trigger-modal-title"
+      >
         <div className="flex justify-between items-center mb-4">
-          <h3 className="font-serif text-lg font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
+          <h3 id="emergency-trigger-modal-title" className="font-serif text-lg font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
           <button
             onClick={() => setIsOpen(false)}
             className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
+            aria-label={t('aria.authModals.close')}
           >
-            <X className="w-6 h-6" />
+            <X className="w-6 h-6" aria-hidden="true" />
           </button>
         </div>
 
@@ -178,6 +206,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   );
 }

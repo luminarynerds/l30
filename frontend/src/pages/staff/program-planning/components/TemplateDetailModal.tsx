@@ -78,7 +78,7 @@ function TemplateDetailModal({
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="template-detail-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{template.name}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
-            <X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
 
@@ -93,7 +93,7 @@ function TemplateDetailModal({
 
           {template.description && (
             <div>
-              <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-1">Description</h3>
+              <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-1">Description</h3>
               <p className="text-lsc-dark dark:text-lsc-cream">{template.description}</p>
             </div>
           )}
@@ -101,7 +101,7 @@ function TemplateDetailModal({
           {/* Budget Items */}
           {template.template_budget_items.length > 0 && (
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">
                 <DollarSign className="w-4 h-4" /> Budget Items ({template.template_budget_items.length})
               </h3>
               <div className="space-y-1">
@@ -118,7 +118,7 @@ function TemplateDetailModal({
           {/* Supply Items */}
           {template.template_supply_items.length > 0 && (
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">
                 <Package className="w-4 h-4" /> Supply Checklist ({template.template_supply_items.length})
               </h3>
               <div className="space-y-1">
@@ -128,7 +128,7 @@ function TemplateDetailModal({
                       {item.item_name} (x{item.quantity})
                     </span>
                     {item.estimated_cost && (
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">~${item.estimated_cost}</span>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">~${item.estimated_cost}</span>
                     )}
                   </div>
                 ))}
@@ -139,14 +139,14 @@ function TemplateDetailModal({
           {/* Marketing Milestones */}
           {template.template_marketing_milestones.length > 0 && (
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">
                 <Calendar className="w-4 h-4" /> Marketing Timeline ({template.template_marketing_milestones.length})
               </h3>
               <div className="space-y-1">
                 {template.template_marketing_milestones.map(m => (
                   <div key={m.id} className="flex justify-between items-center py-2 px-3 bg-earth-50 dark:bg-earth-700 rounded">
                     <span className="text-sm text-lsc-dark dark:text-lsc-cream">{m.description}</span>
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{m.days_before_program}d before</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{m.days_before_program}d before</span>
                   </div>
                 ))}
               </div>
@@ -157,7 +157,7 @@ function TemplateDetailModal({
           <div className="grid grid-cols-2 gap-4">
             {template.equipment_needed && template.equipment_needed.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">Equipment Needed</h3>
+                <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">Equipment Needed</h3>
                 <div className="flex flex-wrap gap-1">
                   {template.equipment_needed.map(e => (
                     <span key={e} className="px-2 py-0.5 rounded-full text-xs bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80">
@@ -169,7 +169,7 @@ function TemplateDetailModal({
             )}
             {template.volunteer_roles_needed && template.volunteer_roles_needed.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">
+                <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">
                   Volunteer Roles ({template.volunteers_needed} needed)
                 </h3>
                 <div className="flex flex-wrap gap-1">

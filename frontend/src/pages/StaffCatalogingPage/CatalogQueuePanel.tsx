@@ -32,7 +32,7 @@ export default function CatalogQueuePanel({ activeStatus, onStatusClick }: Catal
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4">
+      <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/50 py-4">
         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
         Loading workflow status...
       </div>

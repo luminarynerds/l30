@@ -117,7 +117,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                       Code: {drop.code} | {drop.branch_location}
                       {drop.physical_location && ` - ${drop.physical_location}`}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       Backdating: {getBackdateModeLabel(drop.backdate_mode)}
                       {drop.exempt_overnight_fines && " | Exempt overnight fines"}
                     </p>

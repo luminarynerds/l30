@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import FocusTrap from 'focus-trap-react';
 import api from '../../api/api';
 import { useTranslation } from '@/i18n'
 
@@ -9,6 +10,16 @@ interface PrintCostConfirmationProps {
 export default function PrintCostConfirmation({ onClose }: PrintCostConfirmationProps) {
   const { t } = useTranslation()
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'cash' | 'account_balance'>('card');
+  const previousActiveElement = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previousActiveElement.current = document.activeElement as HTMLElement;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      previousActiveElement.current?.focus();
+    };
+  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,9 +50,19 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
-        <h2 className="text-2xl font-serif font-bold mb-4 text-lsc-dark dark:text-lsc-cream">Confirm Print Payment</h2>
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
+      <div
+        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+        role="presentation"
+        onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+      >
+      <div
+        className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="print-cost-modal-title"
+      >
+        <h2 id="print-cost-modal-title" className="text-2xl font-serif font-bold mb-4 text-lsc-dark dark:text-lsc-cream">Confirm Print Payment</h2>
 
         {error && (
           <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
@@ -133,6 +154,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   );
 }

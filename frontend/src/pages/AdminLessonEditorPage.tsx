@@ -396,7 +396,7 @@ export default function AdminLessonEditorPage() {
             {/* Facilitator Notes */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Facilitator Notes <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
+                Facilitator Notes <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
               </label>
               <textarea
                 value={lesson.facilitator_notes}
@@ -410,7 +410,7 @@ export default function AdminLessonEditorPage() {
             {/* Facilitator Notes */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Facilitator Notes <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
+                Facilitator Notes <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
               </label>
               <textarea
                 value={lesson.facilitator_notes}

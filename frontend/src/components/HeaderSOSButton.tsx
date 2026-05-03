@@ -164,7 +164,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
             </div>
             <div>
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.headerSOSButton.needHelp')}</h3>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{t('components.headerSOSButton.alertWillBeSentSilently')}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('components.headerSOSButton.alertWillBeSentSilently')}</p>
             </div>
           </div>
 
@@ -197,7 +197,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
             </div>
           )}
 
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-2 text-center">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2 text-center">
             {t('components.headerSOSButton.managersWillBeNotified')}
           </p>
         </div>

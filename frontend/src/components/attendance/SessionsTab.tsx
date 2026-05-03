@@ -56,7 +56,7 @@ export function SessionsTab({
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-lsc-dark/60 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-900 border-b dark:border-earth-700">
+                <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-900 border-b dark:border-earth-700">
                   <th className="py-3 px-4">Session</th>
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Status</th>
@@ -122,7 +122,7 @@ export function SessionsTab({
       ) : (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
           <CalendarCheck size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button
             onClick={onCreateSession}
             className="mt-3 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange text-sm font-medium"

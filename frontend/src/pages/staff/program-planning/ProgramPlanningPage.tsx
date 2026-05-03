@@ -94,7 +94,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.key
                   ? 'border-earth-600 text-earth-700 dark:border-earth-400 dark:text-earth-300'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
               <tab.icon className="w-4 h-4" />

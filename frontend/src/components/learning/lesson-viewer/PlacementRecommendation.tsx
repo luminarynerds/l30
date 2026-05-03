@@ -30,7 +30,7 @@ export function PlacementRecommendation({ quizResult, visible }: Props) {
         Your Recommended Starting Point
       </h3>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{recommendationFor(ws)}</p>
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-2">
         This is a suggestion, not a gate. You are in charge of your pace.
       </p>
     </div>

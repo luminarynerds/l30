@@ -82,7 +82,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
           <button
             onClick={resetAndClose}
             aria-label={t('aria.authModals.close')}
-            className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -134,7 +134,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
               {/* Page input or percentage fallback */}
               {totalPages ? (
                 <div>
-                  <label htmlFor="quick-page" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1 block">
+                  <label htmlFor="quick-page" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1 block">
                     What page are you on?
                   </label>
                   <input
@@ -152,7 +152,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                 </div>
               ) : (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">
                     How far along are you?
                   </p>
                   <div className="grid grid-cols-4 gap-2">
@@ -172,7 +172,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
 
               {/* Note */}
               <div className="mt-3">
-                <label htmlFor="quick-note" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1 block">
+                <label htmlFor="quick-note" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1 block">
                   Note (optional)
                 </label>
                 <input

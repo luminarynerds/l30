@@ -110,7 +110,7 @@ export default function ModulesSection({
                         className="
                           w-full bg-transparent border-0 p-0
                           text-lsc-dark dark:text-lsc-cream font-medium
-                          placeholder:text-lsc-dark/40 dark:text-lsc-cream/60 dark:placeholder:text-lsc-cream/40
+                          placeholder:text-lsc-dark/70 dark:text-lsc-cream/60 dark:placeholder:text-lsc-cream/40
                           focus:outline-none focus:ring-0
                         "
                       />
@@ -199,7 +199,7 @@ export default function ModulesSection({
                         className="
                           w-full bg-transparent border-0 p-0
                           text-sm text-lsc-dark/70 dark:text-lsc-cream/70
-                          placeholder:text-lsc-dark/40 dark:text-lsc-cream/60 dark:placeholder:text-lsc-cream/40
+                          placeholder:text-lsc-dark/70 dark:text-lsc-cream/60 dark:placeholder:text-lsc-cream/40
                           focus:outline-none focus:ring-0
                         "
                       />

@@ -107,9 +107,9 @@ export function RequestsTab() {
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">{req.request_details}</p>
                   )}
                   {req.notes && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{req.notes}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{req.notes}</p>
                   )}
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                     Requested {formatDate(req.created_at)}
                   </p>
                 </div>

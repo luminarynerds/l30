@@ -50,7 +50,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
               <div className="min-w-0">
                 <h3 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{release.book.title}</h3>
                 {release.book.subtitle && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{release.book.subtitle}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{release.book.subtitle}</p>
                 )}
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{release.author_name}</p>
                 <div className="flex flex-wrap gap-2 mt-3">
@@ -66,48 +66,48 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
 
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Release Date</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Release Date</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                   {formatReleaseDate(release.book.release_date, release.book.is_date_exact)}
                   {days !== null && (
                     days < 0 ? (
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">(released)</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-1">(released)</span>
                     ) : days === 0 ? (
                       <span className="text-xs text-lsc-orange ml-1">(today)</span>
                     ) : (
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">({days} days)</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-1">({days} days)</span>
                     )
                   )}
                 </p>
               </div>
               <div>
-                <p className="text-lsc-dark/50 dark:text-lsc-cream/50">List Price</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/50">List Price</p>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                   {release.book.list_price ? formatMoney(release.book.list_price) : "Not available"}
                 </p>
               </div>
               <div>
-                <p className="text-lsc-dark/50 dark:text-lsc-cream/50">ISBN-13</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/50">ISBN-13</p>
                 <p className="font-mono text-lsc-dark dark:text-lsc-cream">{release.book.isbn_13 || "-"}</p>
               </div>
               <div>
-                <p className="text-lsc-dark/50 dark:text-lsc-cream/50">ISBN-10</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/50">ISBN-10</p>
                 <p className="font-mono text-lsc-dark dark:text-lsc-cream">{release.book.isbn_10 || "-"}</p>
               </div>
               {release.book.publisher && (
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Publisher</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Publisher</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{release.book.publisher}</p>
                 </div>
               )}
               {release.book.page_count && (
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Pages</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Pages</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{release.book.page_count}</p>
                 </div>
               )}
               <div>
-                <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Patron Demand</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Patron Demand</p>
                 <p className="font-medium text-lsc-orange flex items-center gap-1">
                   {release.demand_score > 0 ? (
                     <>
@@ -115,7 +115,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
                       {release.demand_score} follower{release.demand_score !== 1 ? "s" : ""} tracking
                     </>
                   ) : (
-                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No followers yet</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No followers yet</span>
                   )}
                 </p>
               </div>
@@ -123,14 +123,14 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
 
             {release.book.description && (
               <div>
-                <p className="text-sm font-medium text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">Description</p>
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/50 mb-2">Description</p>
                 <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">{release.book.description}</p>
               </div>
             )}
 
             {release.book.raw_categories && release.book.raw_categories.length > 0 && (
               <div>
-                <p className="text-sm font-medium text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">Categories</p>
+                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/50 mb-2">Categories</p>
                 <div className="flex flex-wrap gap-2">
                   {release.book.raw_categories.map((cat, i) => (
                     <span key={i} className="px-2 py-1 text-xs bg-lsc-cream dark:bg-lsc-brown rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">

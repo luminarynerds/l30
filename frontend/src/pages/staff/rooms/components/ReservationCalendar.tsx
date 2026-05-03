@@ -113,7 +113,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
             {DAY_NAMES.map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 py-2"
+                className="text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/50 py-2"
               >
                 {day}
               </div>
@@ -171,7 +171,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                         </div>
                       ))}
                       {dayReservations.length > 2 && (
-                        <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 px-1">
+                        <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/50 px-1">
                           +{dayReservations.length - 2} more
                         </p>
                       )}
@@ -197,7 +197,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
           </h4>
 
           {selectedDateReservations.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
               No reservations scheduled for this date.
             </p>
           ) : (
@@ -211,7 +211,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                     <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                       {res.room_name || `Room #${res.room_id}`}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                       {new Date(res.start_time).toLocaleTimeString("en-US", {
                         hour: "numeric",
                         minute: "2-digit",

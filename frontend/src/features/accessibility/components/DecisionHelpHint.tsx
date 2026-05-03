@@ -227,7 +227,7 @@ export function DecisionHelpHint({
     <div className={clsx('inline-flex items-center group relative', className)}>
       <button
         type="button"
-        className="text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
+        className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
         aria-label={t('aria.accessibility.showHint')}
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}
@@ -351,7 +351,7 @@ export function FieldWithHint({
         </span>
 
         {description && (
-          <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+          <span className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
             {description}
           </span>
         )}

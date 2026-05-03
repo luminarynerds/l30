@@ -87,7 +87,7 @@ export default function ParentResourcesPage() {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('Welcome to Parenthood')}
         </h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 max-w-2xl mx-auto">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           {t('Your guide to local resources, services, and support for new and expecting parents in our community.')}
         </p>
         <div className="flex items-center justify-center gap-3 print:hidden">
@@ -107,7 +107,7 @@ export default function ParentResourcesPage() {
           <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+            className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
           >
             <Printer className="w-4 h-4" />
             {t('Print')}
@@ -119,7 +119,7 @@ export default function ParentResourcesPage() {
       {sections.length === 0 ? (
         <div className="text-center py-12">
           <BookOpen className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No resources available yet')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No resources available yet')}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -144,7 +144,7 @@ export default function ParentResourcesPage() {
                         {section.title}
                       </h2>
                       {section.description && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
                           {section.description}
                         </p>
                       )}
@@ -152,9 +152,9 @@ export default function ParentResourcesPage() {
                   </div>
                   <div className="print:hidden">
                     {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                      <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                      <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                     )}
                   </div>
                 </button>
@@ -162,7 +162,7 @@ export default function ParentResourcesPage() {
                 {(isExpanded || false) && (
                   <div className="border-t border-lsc-border dark:border-earth-700 print:border-t-0">
                     {section.items.length === 0 ? (
-                      <p className="p-5 text-sm text-lsc-dark/50 dark:text-lsc-cream/60">
+                      <p className="p-5 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                         {t('No items in this section')}
                       </p>
                     ) : (
@@ -177,7 +177,7 @@ export default function ParentResourcesPage() {
                                 {item.description}
                               </p>
                             )}
-                            <div className="flex flex-wrap gap-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <div className="flex flex-wrap gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                               {item.phone && (
                                 <a
                                   href={`tel:${item.phone}`}
@@ -206,12 +206,12 @@ export default function ParentResourcesPage() {
                               )}
                             </div>
                             {item.eligibility && (
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-2">
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
                                 <span className="font-medium">{t('Eligibility')}:</span> {item.eligibility}
                               </p>
                             )}
                             {item.notes && (
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1 italic">
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 italic">
                                 {item.notes}
                               </p>
                             )}

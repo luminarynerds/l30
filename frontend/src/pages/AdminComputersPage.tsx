@@ -83,7 +83,7 @@ export default function AdminComputersPage(): React.ReactElement {
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Monitor className="w-6 h-6 text-lsc-orange" /></div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Computer Management</h1>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{computers.length} computers across {branches.length} branches</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{computers.length} computers across {branches.length} branches</p>
             </div>
           </div>
           <button onClick={() => { resetForm(); setEditing(null); setShowModal(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm">
@@ -99,7 +99,7 @@ export default function AdminComputersPage(): React.ReactElement {
             { label: 'Maintenance', value: computers.filter(c => ['maintenance', 'out_of_order'].includes(c.status)).length, color: 'text-amber-700 dark:text-amber-400' },
           ].map(stat => (
             <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{stat.label}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
             </div>
           ))}
@@ -108,7 +108,7 @@ export default function AdminComputersPage(): React.ReactElement {
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
         ) : computers.length === 0 ? (
-          <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60"><Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" /><p>No computers configured</p></div>
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60"><Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" /><p>No computers configured</p></div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {computers.map(comp => (
@@ -116,11 +116,11 @@ export default function AdminComputersPage(): React.ReactElement {
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{comp.location}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(comp.status)}`}>{comp.status.replace('_', ' ')}</span>
-                    <button onClick={() => openEdit(comp)} className="p-1 text-lsc-dark/40 hover:text-lsc-orange dark:text-lsc-cream/40"><Edit className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => openEdit(comp)} className="p-1 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/40"><Edit className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -143,7 +143,7 @@ export default function AdminComputersPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
-                <button onClick={() => { setShowModal(false); setEditing(null) }}><X className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => { setShowModal(false); setEditing(null) }}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
                 <div className="grid grid-cols-2 gap-4">

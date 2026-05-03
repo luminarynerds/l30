@@ -72,19 +72,19 @@ export function SettingsTab() {
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
             <div>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Total Entries</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Total Entries</p>
               <p className="font-bold text-lsc-dark dark:text-lsc-cream">{retention.total_entries}</p>
             </div>
             <div>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Patron Interactions</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Patron Interactions</p>
               <p className="font-bold text-lsc-dark dark:text-lsc-cream">{retention.patron_interaction_entries}</p>
             </div>
             <div>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Expired</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Expired</p>
               <p className="font-bold text-amber-600 dark:text-amber-400">{retention.expired_entries}</p>
             </div>
             <div>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Retention Period</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Retention Period</p>
               <p className="font-bold text-lsc-dark dark:text-lsc-cream">{retention.retention_months} months</p>
             </div>
           </div>
@@ -100,12 +100,12 @@ export function SettingsTab() {
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Play className="w-4 h-4" /> Batch Processing
         </h3>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">
           Process unprocessed knowledge entries into scored training examples.
         </p>
         <div className="flex items-end gap-3">
           <div>
-            <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mb-1">Persona (optional)</label>
+            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 block mb-1">Persona (optional)</label>
             <input value={batchDomain} onChange={e => setBatchDomain(e.target.value)} placeholder={t('placeholder.adminTrainingPipeline.egSharedReference')}
               className="text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 w-48" />
           </div>
@@ -121,12 +121,12 @@ export function SettingsTab() {
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Download className="w-4 h-4" /> Export Training Data
         </h3>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">
           Download approved training examples as JSONL for fine-tuning.
         </p>
         <div className="flex items-end gap-3">
           <div>
-            <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mb-1">Persona Domain</label>
+            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 block mb-1">Persona Domain</label>
             <input value={exportDomain} onChange={e => setExportDomain(e.target.value)}
               className="text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 w-48" />
           </div>

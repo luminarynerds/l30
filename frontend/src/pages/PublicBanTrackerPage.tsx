@@ -49,7 +49,7 @@ function StatCard({
       <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
         {formatNumber(value)}
       </div>
-      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</div>
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{label}</div>
     </div>
   )
 }
@@ -94,7 +94,7 @@ function Pagination({
       className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6"
       aria-label={t('aria.publicBanTracker.pagination')}
     >
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
         Showing page {page} of {totalPages} ({formatNumber(total)} total reports)
       </p>
 
@@ -112,7 +112,7 @@ function Pagination({
           p === 'ellipsis' ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-2 text-lsc-dark/40 dark:text-lsc-cream/60"
+              className="px-2 text-lsc-dark/70 dark:text-lsc-cream/60"
               aria-hidden="true"
             >
               ...
@@ -270,7 +270,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             Ban Reports
           </h2>
           {!reportsLoading && (
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
               ({formatNumber(totalReports)} total)
             </span>
           )}
@@ -301,7 +301,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         {reportsLoading && (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-            <span className="ml-3 text-lsc-dark/60 dark:text-lsc-cream/60">Loading reports...</span>
+            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/60">Loading reports...</span>
           </div>
         )}
 
@@ -321,7 +321,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
         {/* Empty state */}
         {!reportsLoading && !reportsError && reports.length === 0 && (
-          <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/60">
             <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
             {hasActiveFilters ? (
               <>
@@ -541,10 +541,10 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <Scale className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <Scale className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">PEN America</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Index of School Book Bans, research, and advocacy resources</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Index of School Book Bans, research, and advocacy resources</div>
               </div>
             </a>
             <a
@@ -553,10 +553,10 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <BookOpen className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">ALA Banned Books</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Frequently challenged books, Banned Books Week, and freedom to read</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Frequently challenged books, Banned Books Week, and freedom to read</div>
               </div>
             </a>
             <a
@@ -565,30 +565,30 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <ShieldAlert className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <ShieldAlert className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">Office for Intellectual Freedom</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Reporting tools, support for librarians, and intellectual freedom resources</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Reporting tools, support for librarians, and intellectual freedom resources</div>
               </div>
             </a>
             <Link
               to="/banned-books"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <Library className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <Library className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">Our Intellectual Freedom Page</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Local challenge history, reconsideration requests, and our collection policy</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Local challenge history, reconsideration requests, and our collection policy</div>
               </div>
             </Link>
             <Link
               to="/advocacy"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <Megaphone className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <Megaphone className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">Advocacy Hub</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Find your representatives, draft letters, and take action against censorship</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Find your representatives, draft letters, and take action against censorship</div>
               </div>
             </Link>
             <a
@@ -597,10 +597,10 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-start gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:shadow-md transition-all group"
             >
-              <Users className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <Users className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">National Coalition Against Censorship</div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Anti-censorship advocacy, legal support, and educational materials</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Anti-censorship advocacy, legal support, and educational materials</div>
               </div>
             </a>
           </div>

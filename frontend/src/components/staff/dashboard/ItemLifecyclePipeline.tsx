@@ -99,7 +99,7 @@ export default function ItemLifecyclePipeline() {
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Item Lifecycle
         </h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Follow an item's journey through the library — click any stage to go there
         </p>
       </div>
@@ -120,7 +120,7 @@ export default function ItemLifecyclePipeline() {
                 <span className={`text-sm font-semibold ${stage.color}`}>
                   {stage.label}
                 </span>
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 text-center leading-tight">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 text-center leading-tight">
                   {stage.description}
                 </span>
               </button>
@@ -149,7 +149,7 @@ export default function ItemLifecyclePipeline() {
                   <span className={`text-sm font-semibold ${stage.color}`}>
                     {stage.label}
                   </span>
-                  <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate" title={stage.description}>
+                  <span className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={stage.description}>
                     {stage.description}
                   </span>
                 </div>

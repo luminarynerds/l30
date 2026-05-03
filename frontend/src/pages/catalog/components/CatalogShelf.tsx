@@ -58,7 +58,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={item.author}>{item.author}</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={item.author}>{item.author}</p>
       )}
       {shortTime && (
         <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{shortTime}</p>
@@ -101,7 +101,7 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
                 </span>
               )}
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</span>
-              {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline" title={`— ${item.author}`}>— {item.author}</span>}
+              {item.author && <span className="text-lsc-dark/70 dark:text-lsc-cream/50 truncate hidden sm:inline" title={`— ${item.author}`}>— {item.author}</span>}
             </Link>
           ))}
         </div>
@@ -114,10 +114,10 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
         <div className="flex gap-1">
-          <button onClick={() => scroll('left')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
+          <button onClick={() => scroll('left')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button onClick={() => scroll('right')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
+          <button onClick={() => scroll('right')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>

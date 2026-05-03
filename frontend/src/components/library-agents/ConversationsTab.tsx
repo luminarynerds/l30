@@ -55,7 +55,7 @@ export function ConversationsTab({
       </div>
 
       {conversations.length === 0 && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="text-center py-10 text-lsc-dark/70 dark:text-lsc-cream/70">
           <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>No conversations found.</p>
         </div>
@@ -76,11 +76,11 @@ export function ConversationsTab({
                 <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
                   Agent #{conv.agent_id}
                 </span>
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date(conv.created_at).toLocaleDateString()} {new Date(conv.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {conv.response_time_ms && (
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70 flex items-center gap-1">
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                     <Clock className="w-3 h-3" aria-hidden="true" />
                     {conv.response_time_ms}ms
                   </span>
@@ -100,7 +100,7 @@ export function ConversationsTab({
                   </span>
                 )}
                 {conv.detected_intent && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {conv.detected_intent.replace(/_/g, ' ')}
                   </span>
                 )}
@@ -110,28 +110,28 @@ export function ConversationsTab({
               </p>
             </div>
             {expandedId === conv.id ? (
-              <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronUp className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             )}
           </button>
           {expandedId === conv.id && (
             <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 pt-3 space-y-3">
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">User asked:</p>
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">User asked:</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg px-3 py-2">
                   {conv.user_message}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-lg px-3 py-2">
                   {conv.agent_response}
                 </p>
               </div>
               {conv.feedback_note && (
                 <div>
-                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">{conv.feedback_note}</p>
                 </div>
               )}

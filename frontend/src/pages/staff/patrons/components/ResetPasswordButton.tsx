@@ -110,7 +110,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   {t('resetPatronPassword.tempCodeExpiry')}
                 </p>
                 <div className="flex justify-end pt-2">
@@ -146,7 +146,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                       <Mail className="w-4 h-4" />
                       {t('resetPatronPassword.emailMethod')}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                       {t('resetPatronPassword.emailMethodDesc', { email: patronEmail })}
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                       <Hash className="w-4 h-4" />
                       {t('resetPatronPassword.tempCodeMethod')}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                       {t('resetPatronPassword.tempCodeMethodDesc')}
                     </div>
                   </div>

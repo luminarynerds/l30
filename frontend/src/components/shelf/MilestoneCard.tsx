@@ -18,11 +18,11 @@ export default function MilestoneCard({ milestone, onDismiss }: MilestoneCardPro
             {milestone.title}
           </p>
           {milestone.description && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
               {milestone.description}
             </p>
           )}
-          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
             {new Date(milestone.earned_at).toLocaleDateString()}
           </p>
         </div>
@@ -30,7 +30,7 @@ export default function MilestoneCard({ milestone, onDismiss }: MilestoneCardPro
           <button
             onClick={() => onDismiss(milestone.id)}
             aria-label={`Dismiss milestone: ${milestone.title}`}
-            className="shrink-0 text-lsc-dark/30 dark:text-lsc-cream/60 hover:text-lsc-dark/60 dark:hover:text-lsc-cream/60 transition-colors"
+            className="shrink-0 text-lsc-dark/30 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/60 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

@@ -608,14 +608,14 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {!collapsed && (
           <div className="px-2 pb-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Find a page... (⌘K)"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
           </div>
@@ -624,7 +624,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 px-3 py-1.5">
               <Star className="w-3.5 h-3.5 text-lsc-orange fill-current" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/50">
                 Favorites
               </span>
             </div>
@@ -636,7 +636,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {searchResults !== null ? (
           <div className="space-y-0.5 px-1">
             {searchResults.length === 0 ? (
-              <p className="px-3 py-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">No results</p>
+              <p className="px-3 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No results</p>
             ) : (
               searchResults.map((result) => {
                 const ResultIcon = result.icon
@@ -659,7 +659,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                     <ResultIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                     <div className="flex flex-col min-w-0">
                       <span className="whitespace-normal">{result.label}</span>
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">{result.categoryLabel}</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/40">{result.categoryLabel}</span>
                     </div>
                   </Link>
                 )
@@ -671,7 +671,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {favoriteItems.length > 0 && (
           <button
             onClick={() => setShowFullNav((prev) => !prev)}
-            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
+            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
             aria-expanded={showFullNav}
           >
             <span>Browse All</span>
@@ -715,9 +715,9 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 </span>
                 {!collapsed && (
                   isExpanded ? (
-                    <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                    <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   ) : (
-                    <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                    <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   )
                 )}
               </button>
@@ -743,7 +743,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                           'w-full flex items-center justify-between px-3 py-1.5 rounded-lg transition-colors text-xs font-semibold uppercase tracking-wider',
                           sgHasActive
                             ? 'text-lsc-orange dark:text-lsc-orange'
-                            : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70',
+                            : 'text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70',
                         )}
                         aria-expanded={!sgCollapsed}
                       >
@@ -781,7 +781,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           <button
             onClick={onToggleCollapse}
             className={clsx(
-              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors',
+              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors',
               collapsed ? 'justify-center' : 'gap-2',
             )}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

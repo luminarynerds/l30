@@ -203,8 +203,8 @@ export function GuardrailsTab({
               </DangerButton>
             </div>
           </div>
-          {g.description && <p className="mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{g.description}</p>}
-          <div className="mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-mono">
+          {g.description && <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{g.description}</p>}
+          <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50 font-mono">
             Priority: {g.priority} | Config: {JSON.stringify(g.rule_config).slice(0, 100)}...
           </div>
         </SectionCard>
@@ -212,7 +212,7 @@ export function GuardrailsTab({
 
       {guardrails.length === 0 && !editingGuardrail && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/50 py-8">
             No guardrails configured. Add guardrails to control AI behavior and protect patrons.
           </p>
         </SectionCard>

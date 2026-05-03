@@ -236,7 +236,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reset metrics when clearing</span>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Also reset hit/miss counters to start fresh statistics</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Also reset hit/miss counters to start fresh statistics</p>
               </div>
             </label>
           </div>
@@ -275,7 +275,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       {stats.redis_stats.connected ? <CheckCircle className="w-5 h-5 text-green-500" /> : <XCircle className="w-5 h-5 text-red-500" />}
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">Redis {stats.redis_stats.connected ? 'Connected' : 'Disconnected'}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           v{stats.redis_stats.version} &middot; Uptime: {stats.redis_stats.uptime_days} day{stats.redis_stats.uptime_days !== 1 ? 's' : ''} &middot; {stats.redis_stats.connected_clients} client{stats.redis_stats.connected_clients !== 1 ? 's' : ''}
                         </p>
                       </div>
@@ -286,22 +286,22 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><Zap className="w-4 h-4" /><span className="text-xs uppercase">Hit Rate</span></div>
                       <p className={`text-2xl font-bold ${getHitRateColor(totalStats.hitRate)}`}>{totalStats.hitRate.toFixed(1)}%</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Keyspace hit rate</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Keyspace hit rate</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><CheckCircle className="w-4 h-4 text-green-500" /><span className="text-xs uppercase">Keyspace Hits</span></div>
                       <p className="text-2xl font-bold text-green-600 dark:text-green-400">{totalStats.hits.toLocaleString()}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Served from cache</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Served from cache</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><XCircle className="w-4 h-4 text-red-500" /><span className="text-xs uppercase">Keyspace Misses</span></div>
                       <p className="text-2xl font-bold text-red-600 dark:text-red-400">{totalStats.misses.toLocaleString()}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Not found in cache</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Not found in cache</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><BarChart3 className="w-4 h-4" /><span className="text-xs uppercase">Total Lookups</span></div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalStats.total.toLocaleString()}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Since last restart</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Since last restart</p>
                     </div>
                   </div>
 
@@ -325,8 +325,8 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         </div>
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Usage</span>
-                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100).toFixed(1)}%</span>
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Usage</span>
+                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100).toFixed(1)}%</span>
                           </div>
                           <div className="bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
                             <div className="h-2 rounded-full bg-lsc-orange" style={{ width: `${Math.min((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100, 100)}%` }} />
@@ -404,7 +404,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       <div className="text-center py-8">
                         <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Metrics will appear after cached requests are made</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Metrics will appear after cached requests are made</p>
                       </div>
                     ) : (
                       <div className="space-y-3">
@@ -418,7 +418,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                                 <div className="flex items-center justify-between mb-2">
                                   <div>
                                     <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">{prefix}</p>
-                                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                       {total.toLocaleString()} total requests
                                       {data.errors > 0 && <span className="ml-2 text-red-500">({data.errors} errors)</span>}
                                     </p>
@@ -459,7 +459,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                               {(['<1min', '1-5min', '5-30min', '30min+'] as const).map((bucket) => (
                                 <div key={bucket} className="p-2 bg-lsc-white dark:bg-earth-600 rounded-lg">
                                   <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{buckets[bucket]}</p>
-                                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{bucket}</p>
+                                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{bucket}</p>
                                 </div>
                               ))}
                             </div>
@@ -477,22 +477,22 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><Clock className="w-4 h-4" /><span className="text-xs uppercase">Avg GET</span></div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{formatSeconds(stats.app_metrics.latency.avg_get_seconds)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Average read latency</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Average read latency</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><Clock className="w-4 h-4" /><span className="text-xs uppercase">Avg SET</span></div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{formatSeconds(stats.app_metrics.latency.avg_set_seconds)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Average write latency</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Average write latency</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><BarChart3 className="w-4 h-4" /><span className="text-xs uppercase">Total GETs</span></div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.app_metrics.latency.total_gets.toLocaleString()}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Read operations</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Read operations</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><BarChart3 className="w-4 h-4" /><span className="text-xs uppercase">Total SETs</span></div>
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.app_metrics.latency.total_sets.toLocaleString()}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Write operations</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Write operations</p>
                     </div>
                   </div>
 
@@ -502,7 +502,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg"><Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" /></div>
-                          <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Read Operations (GET)</h4><p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Cache lookups</p></div>
+                          <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Read Operations (GET)</h4><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Cache lookups</p></div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between"><span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Latency</span><span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">{formatSeconds(stats.app_metrics.latency.avg_get_seconds)}</span></div>
@@ -512,7 +512,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Zap className="w-5 h-5 text-purple-600 dark:text-purple-400" /></div>
-                          <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Write Operations (SET)</h4><p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Cache stores</p></div>
+                          <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Write Operations (SET)</h4><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Cache stores</p></div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between"><span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Latency</span><span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">{formatSeconds(stats.app_metrics.latency.avg_set_seconds)}</span></div>

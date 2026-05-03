@@ -70,19 +70,19 @@ function ProgressStats({ progress }: { progress: ShelfReadingProgress }) {
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{progress.total_items_scanned}</div>
-        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Scanned</div>
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Scanned</div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-green-600 dark:text-green-400">{progress.items_in_order}</div>
-        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">In Order</div>
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">In Order</div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{progress.items_out_of_order}</div>
-        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Out of Order</div>
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Out of Order</div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className={`text-2xl font-bold ${accuracyColor}`}>{accuracy.toFixed(1)}%</div>
-        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Accuracy</div>
+        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Accuracy</div>
       </div>
     </div>
   )
@@ -358,7 +358,7 @@ const StaffShelfReadingPage: React.FC = () => {
             </h3>
           </div>
           {scans.length === 0 ? (
-            <div className="p-8 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/50">
               {isDone ? "No items were scanned in this session." : "No items scanned yet. Start scanning barcodes above."}
             </div>
           ) : (
@@ -369,7 +369,7 @@ const StaffShelfReadingPage: React.FC = () => {
                     <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
                       {scan.catalog_title || "Unknown Title"}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate">
                       {scan.catalog_author && <span>{scan.catalog_author} &middot; </span>}
                       {scan.barcode} &middot; {scan.scanned_call_number || "No call number"}
                     </div>
@@ -468,7 +468,7 @@ const StaffShelfReadingPage: React.FC = () => {
       {sessions.length === 0 && !sessionsLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 text-center border border-lsc-border dark:border-earth-700">
           <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">
             {statusFilter ? "No sessions match this filter." : "No shelf reading sessions yet. Start one to begin verifying shelf order."}
           </p>
         </div>
@@ -487,14 +487,14 @@ const StaffShelfReadingPage: React.FC = () => {
                       <span className="font-medium text-lsc-dark dark:text-lsc-cream">{session.name}</span>
                       <StatusBadge status={session.status} />
                     </div>
-                    <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                       {session.branch_name} &middot; {session.location}
                       {session.call_number_start && <span> &middot; {session.call_number_start}{session.call_number_end ? `-${session.call_number_end}` : ""}</span>}
                     </div>
                   </div>
                   <div className="text-right text-sm">
                     <div className="text-lsc-dark dark:text-lsc-cream">{session.total_items_scanned} scanned</div>
-                    <div className="text-lsc-dark/60 dark:text-lsc-cream/60">{session.accuracy_percentage.toFixed(0)}% accuracy</div>
+                    <div className="text-lsc-dark/70 dark:text-lsc-cream/60">{session.accuracy_percentage.toFixed(0)}% accuracy</div>
                   </div>
                 </div>
               </button>

@@ -239,7 +239,7 @@ export default function HomePage(): React.ReactElement {
                   className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-lsc-white/10 motion-safe:transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
-                  <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+                  <X className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
                 </button>
               </Link>
             ))}
@@ -326,7 +326,7 @@ export default function HomePage(): React.ReactElement {
                   )}
                 </span>
                 {todayHoursLabel && (
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{todayHoursLabel}</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{todayHoursLabel}</p>
                 )}
               </div>
             </div>
@@ -410,12 +410,12 @@ export default function HomePage(): React.ReactElement {
                       {event.title}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                      <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         {eventDate.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' })}
                       </span>
                       {event.location && (
-                        <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <MapPin className="w-3 h-3" aria-hidden="true" />
                           <span className="truncate max-w-[7.5rem]" title={event.location}>{event.location}</span>
                         </span>
@@ -588,7 +588,7 @@ export default function HomePage(): React.ReactElement {
                   />
                 </div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm line-clamp-2 group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">{item.author || item.artist || item.director || ''}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{item.author || item.artist || item.director || ''}</p>
               </Link>
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
@@ -629,7 +629,7 @@ export default function HomePage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
               No blog posts yet.
             </p>
           )}
@@ -647,12 +647,12 @@ export default function HomePage(): React.ReactElement {
                 "{LIBRARY_QUOTES[quoteIndex]?.text}"
               </p>
               <footer className="mt-2">
-                <cite className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 not-italic">
+                <cite className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 not-italic">
                   {LIBRARY_QUOTES[quoteIndex]?.author}
                 </cite>
               </footer>
             </blockquote>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-6 max-w-lg mx-auto">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-6 max-w-lg mx-auto">
               {t('home.closing.subtext')}
             </p>
           </div>
@@ -673,7 +673,7 @@ export default function HomePage(): React.ReactElement {
             {isFeatureEnabled('board_features_enabled') && (
               <Link
                 to="/board/meetings"
-                className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
               >
                 {t('home.about.boardMeetings')} →
               </Link>

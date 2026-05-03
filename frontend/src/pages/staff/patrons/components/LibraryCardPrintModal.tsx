@@ -93,10 +93,10 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
           </div>
           <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">{patronName}</div>
           {libraryCardNumber && (
-            <div className="font-mono text-sm text-lsc-dark/60 dark:text-lsc-cream/60 tracking-wider">{libraryCardNumber}</div>
+            <div className="font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/60 tracking-wider">{libraryCardNumber}</div>
           )}
           {branch && (
-            <div className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-3">{branch}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-3">{branch}</div>
           )}
         </div>
 

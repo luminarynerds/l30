@@ -103,7 +103,7 @@ export default function BlogListPage(): React.ReactElement {
       {/* Search -- live debounced */}
       <div className="max-w-md mx-auto">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" aria-hidden="true" />
           <input
             type="search"
             value={searchInput}
@@ -160,7 +160,7 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Empty state */}
       {postsData && postsData.items.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
           <p>No posts found.</p>
         </div>
       )}
@@ -177,7 +177,7 @@ export default function BlogListPage(): React.ReactElement {
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             Previous
           </button>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Page {page} of {totalPages}
           </span>
           <button

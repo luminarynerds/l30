@@ -74,7 +74,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
           Show unprocessed only
         </label>
         <div className="flex-1" />
-        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           {filtered.length} shipment{filtered.length !== 1 ? "s" : ""}
         </span>
       </div>
@@ -88,7 +88,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
         <div className="text-center py-12">
           <Truck aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{t('components.acquisition.eDIShipmentsTab.noShipmentNoticesFound')}</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
             Shipment notices will appear here when vendors send EDI DESADV messages.
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                             </span>
                           )
                         ) : (
-                          <span className="text-lsc-dark/40 dark:text-lsc-cream/60">-</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
@@ -185,7 +185,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 Showing {(page - 1) * perPage + 1}-{Math.min(page * perPage, total)} of {total}
               </p>
               <div className="flex items-center gap-2">
@@ -226,7 +226,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                   <span className="truncate" title={selectedShipment.shipment_number || "Shipment"}>{selectedShipment.shipment_number || "Shipment"}</span>
                 </h2>
                 {selectedShipment.vendor_name && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 ml-7">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 ml-7">
                     {selectedShipment.vendor_name}
                   </p>
                 )}
@@ -245,19 +245,19 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
               {/* Info grid */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Ship Date</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Ship Date</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(selectedShipment.ship_date)}</p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Expected Delivery</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Expected Delivery</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(selectedShipment.expected_delivery_date)}</p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Carrier</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Carrier</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedShipment.carrier_name || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Tracking Number</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Tracking Number</p>
                   {selectedShipment.tracking_number ? (
                     (() => {
                       const url = buildTrackingUrl(selectedShipment.carrier_name, selectedShipment.tracking_number)
@@ -276,15 +276,15 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                       )
                     })()
                   ) : (
-                    <p className="text-lsc-dark/40 dark:text-lsc-cream/60">-</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/60">-</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Package Count</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Package Count</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedShipment.package_count}</p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Total Weight</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/50">Total Weight</p>
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {selectedShipment.total_weight != null
                       ? `${selectedShipment.total_weight} ${selectedShipment.weight_unit}`
@@ -306,7 +306,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
               {/* Status */}
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Status:</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Status:</span>
                   <span
                     className={
                       "px-2 py-0.5 text-xs font-medium rounded " +
@@ -319,7 +319,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                   </span>
                 </div>
                 {selectedShipment.processed_at && (
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50 text-xs">
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/50 text-xs">
                     Processed {formatDate(selectedShipment.processed_at)}
                   </span>
                 )}
@@ -328,7 +328,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
               {/* Related PO */}
               {selectedShipment.po_number && (
                 <div className="text-sm border-t border-lsc-border dark:border-earth-700 pt-4">
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Related PO: </span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Related PO: </span>
                   <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
                     {selectedShipment.po_number}
                   </span>

@@ -106,7 +106,7 @@ export function OverviewView({
           </button>
         </div>
         {brokenLinks.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-2" />
             <p>{t('admin.adminLinkHealth.noBrokenLinksDetected')}</p>
           </div>
@@ -118,7 +118,7 @@ export function OverviewView({
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={link.url}>
                     {link.url}
                   </p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {link.last_error_message || `HTTP ${link.last_http_status}`}
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export function OverviewView({
           </button>
         </div>
         {alerts.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Bell className="w-12 h-12 mx-auto text-green-500 mb-2" />
             <p>No open alerts</p>
           </div>

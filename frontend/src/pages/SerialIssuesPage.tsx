@@ -151,7 +151,7 @@ export default function SerialIssuesPage(): React.ReactElement {
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" />
           <input
             type="text"
             value={search}
@@ -243,13 +243,13 @@ export default function SerialIssuesPage(): React.ReactElement {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                     Loading...
                   </td>
                 </tr>
               ) : issues.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                     <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-30" />
                     No issues match.
                   </td>

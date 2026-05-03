@@ -72,7 +72,7 @@ export function GroupsView({
                       {group.member_count} members
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                  <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 </div>
               </button>
             ))}
