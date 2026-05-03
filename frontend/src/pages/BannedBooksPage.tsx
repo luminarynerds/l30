@@ -252,7 +252,7 @@ export default function BannedBooksPage() {
                 ? 'bg-lsc-orange text-white'
                 : s < step
                 ? 'bg-lsc-orange/30 text-lsc-dark dark:text-lsc-cream'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60'
             }`}
             aria-current={s === step ? 'step' : undefined}
           >
@@ -425,7 +425,7 @@ export default function BannedBooksPage() {
                           </div>
                         )}
                       </div>
-                      <div className="text-right text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <div>{new Date(challenge.date_received).toLocaleDateString()}</div>
                         {challenge.date_resolved && (
                           <div className="text-green-600 dark:text-green-400">
@@ -481,7 +481,7 @@ export default function BannedBooksPage() {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 {t('bannedBooks.nationalBanTracker')}
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 {t('bannedBooks.nationalBanTrackerDesc')}
               </p>
             </div>
@@ -498,7 +498,7 @@ export default function BannedBooksPage() {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                 {t('bannedBooks.takeAction')}
               </h3>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                 {t('bannedBooks.takeActionDesc')}
               </p>
             </div>
@@ -529,7 +529,7 @@ export default function BannedBooksPage() {
             <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Challenge Statistics
             </h2>
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">All Time</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
@@ -704,7 +704,7 @@ export default function BannedBooksPage() {
             You will receive a written response within 30 days.
           </p>
 
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             You'll need the title of the material and a description of your concern. Takes about 5 minutes.
           </p>
           <button
@@ -818,7 +818,7 @@ export default function BannedBooksPage() {
                       id="rc-complaint-counter"
                       className={`mt-1 text-xs ${
                         form.challenger_complaint.trim().length < COMPLAINT_MIN_LENGTH
-                          ? 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                          ? 'text-lsc-dark/70 dark:text-lsc-cream/60'
                           : 'text-green-600 dark:text-green-400'
                       }`}
                     >
