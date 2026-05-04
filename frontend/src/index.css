@@ -30,7 +30,7 @@
 
   /* Text */
   --text-muted: #A09CA8;
-  --text-muted-light: #8A8690;
+  --text-muted-light: #A8A4B0;
 
   /* Header & navigation */
   --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.2);
@@ -57,7 +57,7 @@
   --text-primary-dark: #1E1A24;
   --focus-bg-dark: #2A2530;
   --highlight-bg: #302838;
-  --focus-ring-color: #8B5E5E;
+  --focus-ring-color: #A07070;
 }
 
 /* Suppress all transitions during initial render to prevent FOUC/flicker */
@@ -76,6 +76,10 @@ body {
   background-color: #1E1A24;
   color: #F0ECF0;
   border-color: #4A4550;
+}
+/* WCAG 1.4.12 — ensure headings have comfortable line-height */
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.3;
 }
 }
 
@@ -110,7 +114,7 @@ body {
   --card-white: #FFFFFF;
   --border-light: #E0DCE4;
   --text-muted: #6E6A76;
-  --text-muted-light: #8A8690;
+  --text-muted-light: #706C78;
   --bg-subtle: #F0ECF0;
   --bg-muted: #E0DCE4;
   --text-heading: #1E1A24;
@@ -565,6 +569,16 @@ body {
 .dark [class*="text-lsc-cream/50"] {
   color: rgb(240 236 240 / 0.65) !important;
 }
+.dark [class*="text-lsc-cream/60"] {
+  color: rgb(240 236 240 / 0.70) !important;
+}
+/* text-earth-400 (#9E9AA6) fails 4.5:1 on both light and dark backgrounds */
+:root:not(.dark) .text-earth-400 {
+  color: #6E6A76 !important;
+}
+.dark .text-earth-400 {
+  color: #B8B4BC !important;
+}
 
 :root:not(.dark) .border-gray-700,
 :root:not(.dark) .border-gray-600,
@@ -578,13 +592,13 @@ body {
    ============================================================================ */
 
 ::placeholder {
-  color: #8A8690;
+  color: #A8A4B0;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 0.875em;
 }
 
 .light ::placeholder {
-  color: #8A8690;
+  color: #706C78;
 }
 
 /* ============================================================================
@@ -592,7 +606,7 @@ body {
    ============================================================================ */
 
 *:focus-visible {
-  outline: 2px solid var(--focus-ring-color, #8B5E5E);
+  outline: 2px solid var(--focus-ring-color, #A07070);
   outline-offset: 2px;
 }
 
@@ -609,7 +623,7 @@ textarea:focus-visible,
 [role="link"]:focus-visible,
 [role="tab"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--focus-ring-color, #8B5E5E);
+  outline: 2px solid var(--focus-ring-color, #A07070);
   outline-offset: 2px;
 }
 
@@ -784,7 +798,7 @@ textarea:focus-visible,
 /* --- Ring colors --- */
 .ring-blue-500, .ring-blue-600, .ring-indigo-500,
 .ring-violet-400, .ring-violet-500, .ring-purple-500 {
-  --tw-ring-color: var(--focus-ring-color, #8B5E5E) !important;
+  --tw-ring-color: var(--focus-ring-color, #A07070) !important;
 }
 
 /* --- Focus ring colors --- */
@@ -792,7 +806,7 @@ textarea:focus-visible,
 .focus\:ring-violet-400:focus, .focus\:ring-violet-500:focus,
 .focus-visible\:ring-blue-500:focus-visible,
 .focus-visible\:ring-violet-400:focus-visible {
-  --tw-ring-color: var(--focus-ring-color, #8B5E5E) !important;
+  --tw-ring-color: var(--focus-ring-color, #A07070) !important;
 }
 
 /* --- Gradient stops --- */
