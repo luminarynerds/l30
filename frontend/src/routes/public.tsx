@@ -22,7 +22,9 @@ const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
 const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
+const MyEquipmentPage = lazy(() => import("../pages/MyEquipmentPage"))
 const WiFiPage = lazy(() => import('../pages/WiFiPage'))
+const ComputersPage = lazy(() => import("../pages/ComputersPage"))
 const RoomBookingPage = lazy(() => import('../pages/RoomBookingPage'))
 const ContactPage = lazy(() => import('../pages/ContactPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
@@ -60,6 +62,7 @@ const BranchesPage = lazy(() => import('../pages/BranchesPage'))
 const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
 // SelfServiceTechSupportHub merged into TechSupportPage - redirect below
 const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
+const MyPrintJobsPage = lazy(() => import("../pages/MyPrintJobsPage"))
 const EmailAccountGuide = lazy(() => import('../pages/guides/EmailAccountGuide'))
 const WiFiTroubleshootingGuide = lazy(() => import('../pages/guides/WiFiTroubleshootingGuide'))
 const PasswordResetGuide = lazy(() => import('../pages/guides/PasswordResetGuide'))
@@ -203,8 +206,11 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="about/ai-policy" element={<AiPolicyPage />} />
       <Route path="tech" element={<TechSupportPage />} />
       <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
+      <Route path="equipment" element={withFeature('tech_services_enabled', withAuth(<MyEquipmentPage />))} />
+      <Route path="laptops" element={<Navigate to="/equipment" replace />} />
       <Route path="wifi" element={<WiFiPage />} />
       <Route path="rooms" element={withFeature('meeting_rooms_enabled', <RoomBookingPage />)} />
+      <Route path="computers" element={withFeature('tech_services_enabled', withAuth(<ComputersPage />))} />
       <Route path="branches" element={<BranchesPage />} />
       <Route path="locations" element={<BranchesPage />} />
       <Route path="contact" element={<ContactPage />} />
@@ -270,7 +276,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="hotspot" element={<Navigate to="/catalog?q=hotspot" replace />} />
       <Route path="guides" element={<GuidesIndexPage />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
-      <Route path="printing" element={<Navigate to="/guides/wireless-printing" replace />} />
+      <Route path="my-prints" element={withFeature("printing_enabled", withAuth(<MyPrintJobsPage />))} />
+      <Route path="printing" element={<Navigate to="/my-prints" replace />} />
       <Route path="guides/email-account" element={<EmailAccountGuide />} />
       <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />
       <Route path="guides/password-reset" element={<PasswordResetGuide />} />

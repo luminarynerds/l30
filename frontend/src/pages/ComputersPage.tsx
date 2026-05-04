@@ -9,7 +9,6 @@ import { ActiveSession } from '../features/computers/ActiveSession'
 import { WaitlistStatus } from '../features/computers/WaitlistStatus'
 import { ReservationCard } from '../features/computers/ReservationCard'
 import { t } from '@/i18n'
-import { AdminShell } from '../components/shells'
 
 type Tab = 'stations' | 'book' | 'session'
 
@@ -67,7 +66,7 @@ export default function ComputersPage() {
   )
 
   return (
-      <AdminShell title="Computer Management">
+    <>
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
@@ -146,6 +145,6 @@ export default function ComputersPage() {
       )}
     </div>
   
-      </AdminShell>
+    </>
     )
 }
