@@ -149,6 +149,7 @@ services:
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-ollama-local}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - WORKERS=1
       - RATE_LIMIT_ENABLED=true
       - TRUSTED_HOSTS=l30.org,localhost,l30-nginx

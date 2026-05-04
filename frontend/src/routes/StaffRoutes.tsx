@@ -110,6 +110,7 @@ const SerialsDashboardPage = lazy(() => import('../pages/SerialsDashboardPage'))
 const SerialTitlesPage = lazy(() => import('../pages/SerialTitlesPage'))
 const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
 
+const StaffSupportAgentPage = lazy(() => import('../pages/StaffSupportAgentPage'))
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
@@ -289,6 +290,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="print" element={<RequireFeature feature="printing_enabled"><Auth><StaffPrintManagementPage /></Auth></RequireFeature>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
+      <Route path="support" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffSupportAgentPage /></Auth></RequireFeature>} />
       <Route path="homepage" element={<Auth><StaffHomepageManagerPage /></Auth>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
