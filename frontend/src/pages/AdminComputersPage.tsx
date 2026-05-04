@@ -3,6 +3,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { Monitor, Plus, Loader2, X, Edit, Wifi, Printer as PrinterIcon } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 
 interface ComputerData {
@@ -139,7 +140,7 @@ export default function AdminComputersPage(): React.ReactElement {
         )}
 
         {showModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop title="Internet">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
@@ -170,7 +171,7 @@ export default function AdminComputersPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

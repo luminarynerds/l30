@@ -34,6 +34,7 @@ import type { SectionItem, InventorySection } from '@/api/mobile-scanning-api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ==================== Format Helpers ====================
 
@@ -183,7 +184,7 @@ function ScanFeed({
   onClose: () => void
 }) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title="Scan History">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Scan History</h3>
@@ -214,7 +215,7 @@ function ScanFeed({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
@@ -229,7 +230,7 @@ function MissingItemsPanel({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-red-600 dark:text-red-400">
@@ -259,7 +260,7 @@ function MissingItemsPanel({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

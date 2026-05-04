@@ -11,6 +11,7 @@ import {
   getDifficultyColor,
   type CourseTemplate,
 } from "./course-templates-data";
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AdminCourseTemplatesPage() {
   const { t } = useTranslation()
@@ -156,7 +157,7 @@ export default function AdminCourseTemplatesPage() {
       </div>
 
       {selectedTemplate && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => handleCreateFromTemplate(selectedTemplate)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
@@ -216,7 +217,7 @@ export default function AdminCourseTemplatesPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   );

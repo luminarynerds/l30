@@ -4,6 +4,7 @@ import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
 import { useAuth } from "../../../../contexts/AuthContext"
 import { resetPatronPassword } from "../../../../api/staff-api/patrons"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ResetPasswordButtonProps {
   patronId: number
@@ -78,7 +79,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={close} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -196,7 +197,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
               </div>
             )}
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </>
   )

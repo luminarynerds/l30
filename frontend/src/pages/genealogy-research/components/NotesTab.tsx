@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ResearchNote {
   id: number;
@@ -57,7 +58,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="New Research Note">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">New Research Note</h2>
         <div className="space-y-4">
@@ -114,7 +115,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

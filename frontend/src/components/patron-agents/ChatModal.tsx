@@ -9,6 +9,7 @@ import { t } from '@/i18n'
 import type { ChatMessage } from './types'
 import AgentAvatar from './AgentAvatar'
 import { getAvatarStyles } from './patron-agents-data'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | null }) {
   const [messages, setMessages] = useState<ChatMessage[]>([])

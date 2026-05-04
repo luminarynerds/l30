@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { documentsApi, type GenealogyDocument } from '@/api/genealogy-research-api'
 import { useTranslation } from '@/i18n'
 import { DOCUMENT_TYPES } from '../constants'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface UploadDocumentModalProps {
   projectId: number
@@ -41,7 +42,7 @@ export function UploadDocumentModal({ projectId, onClose, onCreated }: UploadDoc
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Upload className="w-5 h-5 text-amber-500" />
@@ -114,6 +115,6 @@ export function UploadDocumentModal({ projectId, onClose, onCreated }: UploadDoc
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

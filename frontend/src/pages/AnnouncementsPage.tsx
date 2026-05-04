@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const PRIORITY_KEYS = {
   normal: 'announcements.priorityNormal',
@@ -342,7 +343,7 @@ export default function AnnouncementsPage(): React.ReactElement {
 
         {/* Create/Edit Modal */}
         {showModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={handleSubmit} title="Dialog">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -414,12 +415,12 @@ export default function AnnouncementsPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* View Detail Modal */}
         {selectedAnnouncement && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setSelectedAnnouncement(null)} title="Dialog">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(selectedAnnouncement.priority)}`}>
@@ -442,7 +443,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 </div>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Delete Confirmation */}

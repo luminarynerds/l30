@@ -1,6 +1,7 @@
 import { Loader2, DoorOpen, Clock, Users, FileText, Check, X, LogIn, XCircle } from "lucide-react"
 import type { StaffReservationDetail } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReservationDetailModalProps {
   reservation: StaffReservationDetail | null
@@ -32,18 +33,18 @@ export function ReservationDetailModal({
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <ModalBackdrop title="Dialog">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
-      </div>
+      </ModalBackdrop>
     )
   }
 
   if (!reservation) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onReject} title="Reservation Details" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex justify-between items-start">
           <div>
@@ -186,6 +187,6 @@ export function ReservationDetailModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

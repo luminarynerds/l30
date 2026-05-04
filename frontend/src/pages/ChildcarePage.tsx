@@ -21,6 +21,7 @@ import {
 } from '@/api/parent-onboarding-api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -233,7 +234,7 @@ export default function ChildcarePage() {
 
       {/* Registration Modal */}
       {showRegisterModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={resetForm} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -334,7 +335,7 @@ export default function ChildcarePage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

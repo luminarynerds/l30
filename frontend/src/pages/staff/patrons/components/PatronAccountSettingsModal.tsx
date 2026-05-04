@@ -3,6 +3,7 @@ import { X, Bell, Shield, UserCheck, Loader2, Save } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
 import { fetchApi } from "../../../../api/fetchApi"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PatronAccountSettingsModalProps {
   isOpen: boolean
@@ -123,7 +124,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -233,7 +234,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

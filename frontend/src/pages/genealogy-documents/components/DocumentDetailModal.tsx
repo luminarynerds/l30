@@ -5,6 +5,7 @@ import { documentsApi, type GenealogyDocument, type PersonSummary } from '@/api/
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { STATUS_COLORS, getDocIcon } from '../constants'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DocumentDetailModalProps {
   doc: GenealogyDocument
@@ -46,7 +47,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-start gap-3">
@@ -163,7 +164,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

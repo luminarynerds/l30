@@ -3,6 +3,7 @@ import { Plus, Phone, UserCheck, AlertTriangle, X, Loader2, Users } from 'lucide
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { fairSchedulingApi } from '../api/fair-scheduling-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Callout {
   id: number
@@ -250,7 +251,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
 
       {/* Create Call-Out Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={handleCreate} title="New Call-Out">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-md mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -351,12 +352,12 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Candidates Drawer */}
       {drawerCalloutId !== null && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
+        <ModalBackdrop onClose={closeDrawer} title="Coverage Candidates">
           <div className="bg-lsc-white dark:bg-earth-800 border-l border-lsc-border dark:border-earth-700 w-full max-w-md h-full overflow-y-auto p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -423,7 +424,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
               </div>
             )}
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   )

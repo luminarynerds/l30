@@ -17,6 +17,7 @@ import {
 } from "@/api/order-templates-api"
 import { type Fund, type Vendor, formatMoney } from "./types"
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface TemplatesTabProps {
   token: string
@@ -210,7 +211,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
       </div>
 
       {showTemplateForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowTemplateForm(false)} title="Dialog" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingTemplate ? "Edit Template" : "Create Template"}</h2>
@@ -289,11 +290,11 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {showCreatePOFromTemplate && selectedTemplateForPO && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowCreatePOFromTemplate(false)} title="Create PO from Template">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create PO from Template</h2>
@@ -323,11 +324,11 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {showSaveAsTemplate && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowSaveAsTemplate(false)} title="Save as Template">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Save as Template</h2>
@@ -352,7 +353,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       <ConfirmDialog
         isOpen={confirmOpen}

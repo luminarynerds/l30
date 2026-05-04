@@ -9,6 +9,7 @@ import {
   type PermissionTemplate,
 } from '../../api/staff-api'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ApplyTemplateModalProps {
   roleName: string
@@ -24,7 +25,7 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
   onCancel,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <ModalBackdrop onClose={onCancel} title="Apply Template">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
           <div className="flex items-center justify-between">
@@ -74,7 +75,7 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

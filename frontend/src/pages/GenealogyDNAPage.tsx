@@ -13,6 +13,7 @@ import {
   type PersonSummary,
 } from '@/api/genealogy-research-api'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface GenealogyDNAPageProps {
   projectId: number
@@ -578,7 +579,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Dna className="w-5 h-5 text-purple-500" />
@@ -653,7 +654,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
@@ -707,7 +708,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
   const otherProfiles = profiles.filter(p => p.id !== profileId)
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Record DNA Match">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Record DNA Match</h2>
         <div className="space-y-4">
@@ -777,6 +778,6 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

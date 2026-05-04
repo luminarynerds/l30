@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { X, Printer, BookOpen } from "lucide-react"
 import { t } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface LibraryCardPrintModalProps {
   isOpen: boolean
@@ -74,7 +75,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title="Print Library Card">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Print Library Card</h2>
@@ -118,6 +119,6 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

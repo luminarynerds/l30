@@ -27,6 +27,7 @@ import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ function RatingDialog({
   const [hovering, setHovering] = useState<number>(0)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <ModalBackdrop onClose={onCancel} title="Return Book" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -145,7 +146,7 @@ function RatingDialog({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

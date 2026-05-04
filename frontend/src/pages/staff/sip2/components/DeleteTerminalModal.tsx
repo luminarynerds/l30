@@ -1,5 +1,6 @@
 import { AlertTriangle, Trash2, Loader2 } from "lucide-react"
 import type { SIP2Terminal } from "@/api/sip2-api"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DeleteTerminalModalProps {
   terminal: SIP2Terminal
@@ -15,7 +16,7 @@ export function DeleteTerminalModal({
   onCancel,
 }: DeleteTerminalModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onCancel} title="Delete Terminal" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -53,6 +54,6 @@ export function DeleteTerminalModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

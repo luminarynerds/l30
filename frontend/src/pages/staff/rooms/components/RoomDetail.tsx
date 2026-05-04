@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react"
 import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface RoomDetailProps {
   room: StaffRoom | null | undefined
@@ -50,7 +51,7 @@ export function RoomDetail({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Booking Settings">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -278,6 +279,6 @@ export function RoomDetail({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

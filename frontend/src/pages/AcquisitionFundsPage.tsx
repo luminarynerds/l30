@@ -22,6 +22,7 @@ import {
 } from '@/api/api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -335,7 +336,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
 
         {/* Create/Edit Modal */}
         {showModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={handleSubmit} title="Dialog">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -428,12 +429,12 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Rollover Modal */}
         {showRolloverModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowRolloverModal(false)} title="Rollover Funds">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Rollover Funds</h3>
@@ -477,7 +478,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

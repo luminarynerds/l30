@@ -7,6 +7,7 @@ import { PrintableBarcode } from "../../components/print"
 import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw, Library } from "lucide-react"
 import { ITEM_TYPES, ITEM_STATUSES, CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CatalogItemFormModalProps {
   isOpen: boolean
@@ -98,7 +99,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Dialog" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingItem ? "Edit Item" : "Add New Item"}</h2>
@@ -458,7 +459,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

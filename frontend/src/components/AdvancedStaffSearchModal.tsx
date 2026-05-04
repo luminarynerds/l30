@@ -21,6 +21,7 @@ import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type EntityType = 'patron' | 'item' | 'checkout' | 'event' | 'all';
 
@@ -238,7 +239,7 @@ export function AdvancedStaffSearchModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
+    <ModalBackdrop onClose={() => setQuery('')} title="Recent Searches">
       <div
         ref={modalRef}
         className="w-full max-w-2xl rounded-lg bg-lsc-white dark:bg-earth-800 shadow-lg"
@@ -403,7 +404,7 @@ export function AdvancedStaffSearchModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }
 

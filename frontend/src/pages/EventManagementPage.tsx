@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function EventManagementPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -352,7 +353,7 @@ export default function EventManagementPage(): React.ReactElement {
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={handleCloseModal} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -389,11 +390,11 @@ export default function EventManagementPage(): React.ReactElement {
               />
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowDeleteConfirm(null)} title="Delete Event" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -427,7 +428,7 @@ export default function EventManagementPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
     </AdminShell>
