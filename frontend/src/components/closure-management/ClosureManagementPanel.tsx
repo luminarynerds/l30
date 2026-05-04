@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface BranchClosure {
   id: number
@@ -118,7 +119,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
   ]
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <ModalBackdrop onClose={onClose} title="Closure Management">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white p-6 flex justify-between items-start">
@@ -308,6 +309,6 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

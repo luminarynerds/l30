@@ -3,6 +3,7 @@ import { UseMutationResult } from '@tanstack/react-query';
 import { DeliveryVolunteer } from '../../../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n';
 import { formatDate } from './volunteers-data';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface HoursLog {
   id: number;
@@ -36,7 +37,7 @@ export function HoursModal({
   const volunteerName = volunteers.find((v) => v.id === hoursVolunteerId)?.user_name;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Volunteer Hours">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
@@ -100,6 +101,6 @@ export function HoursModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

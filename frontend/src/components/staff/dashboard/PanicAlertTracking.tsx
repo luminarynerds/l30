@@ -105,7 +105,7 @@ export default function PanicAlertTracking(): React.ReactElement {
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle
               aria-hidden="true"
-              className={`w-4 h-4 ${hasActive ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/50'}`}
+              className={`w-4 h-4 ${hasActive ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/60'}`}
             />
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
           </div>

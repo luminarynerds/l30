@@ -38,7 +38,7 @@ export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highD
           High Demand
         </div>
         <p className="text-2xl font-bold text-lsc-orange mt-1">{highDemand}</p>
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">{newOnly} not in library</p>
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{newOnly} not in library</p>
       </div>
     </div>
   )

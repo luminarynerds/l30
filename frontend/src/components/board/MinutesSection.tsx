@@ -1,3 +1,4 @@
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react'
 import { API_BASE } from '@/api/types';
@@ -605,7 +606,7 @@ export default function MinutesSection({
 
       {/* Approve Confirmation */}
       {approveConfirm && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <ModalBackdrop onClose={() => { setApproveConfirm(null); setVoteResult('Approved unanimously'); }} title="Approve Minutes?">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Approve Minutes?
@@ -646,7 +647,7 @@ export default function MinutesSection({
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Delete Confirmation */}

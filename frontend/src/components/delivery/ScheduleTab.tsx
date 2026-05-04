@@ -117,7 +117,7 @@ export function ScheduleTab({
                     )}
                     <button
                       onClick={() => onViewDelivery(delivery)}
-                      className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
+                      className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange rounded"
                       title="View details"
                     >
                       <Eye className="w-4 h-4" />

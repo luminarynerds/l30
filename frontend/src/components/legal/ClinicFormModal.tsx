@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { XCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { LegalTopic } from '@/api/legal-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ClinicFormModalProps {
   onClose: () => void
@@ -29,7 +30,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
   })
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Schedule Legal Clinic">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
@@ -41,7 +42,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Title *</label>
             <input
-              type="text"
+              type="text" aria-label="Clinic title"
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -51,7 +52,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
-              <select
+              <select aria-label="Topic"
                 value={form.topic_id}
                 onChange={e => setForm(f => ({ ...f, topic_id: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -65,7 +66,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Capacity</label>
               <input
-                type="number"
+                type="number" aria-label="Capacity"
                 value={form.capacity}
                 onChange={e => setForm(f => ({ ...f, capacity: Number(e.target.value) }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -77,7 +78,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Date *</label>
               <input
-                type="date"
+                type="date" aria-label="Clinic date"
                 value={form.date}
                 onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -86,7 +87,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Start Time *</label>
               <input
-                type="time"
+                type="time" aria-label="Start time"
                 value={form.start_time}
                 onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -95,7 +96,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">End Time *</label>
               <input
-                type="time"
+                type="time" aria-label="End time"
                 value={form.end_time}
                 onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -117,7 +118,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Name</label>
                 <input
-                  type="text"
+                  type="text" aria-label="Location name"
                   value={form.location_name}
                   onChange={e => setForm(f => ({ ...f, location_name: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -127,7 +128,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Address</label>
                 <input
-                  type="text"
+                  type="text" aria-label="Location address"
                   value={form.location_address}
                   onChange={e => setForm(f => ({ ...f, location_address: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
@@ -137,7 +138,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
           )}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Description</label>
-            <textarea
+            <textarea aria-label="Description"
               value={form.description}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               rows={3}
@@ -147,7 +148,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Eligibility Notes</label>
-            <textarea
+            <textarea aria-label="Eligibility notes"
               value={form.eligibility_notes}
               onChange={e => setForm(f => ({ ...f, eligibility_notes: e.target.value }))}
               rows={2}
@@ -173,6 +174,6 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

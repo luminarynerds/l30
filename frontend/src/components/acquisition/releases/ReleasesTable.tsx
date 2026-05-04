@@ -57,7 +57,7 @@ export default function ReleasesTable({
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
           {t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}
         </p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
           Follow authors in the Release Radar to track their upcoming books, then refresh here.
         </p>
       </div>
@@ -137,7 +137,7 @@ export default function ReleasesTable({
                       {formatReleaseDate(release.book.release_date, release.book.is_date_exact)}
                     </div>
                     {days !== null && days >= 0 && (
-                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/50")}>
+                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/60")}>
                         {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}
                       </div>
                     )}

@@ -8,6 +8,7 @@ import {
   DocumentVersionCreate,
 } from '../../api/board-api'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DocumentVersionHistoryProps {
   documentId: number
@@ -91,7 +92,7 @@ export default function DocumentVersionHistory({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <ModalBackdrop onClose={onClose} title="Version History">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between flex-shrink-0">
@@ -199,7 +200,7 @@ export default function DocumentVersionHistory({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

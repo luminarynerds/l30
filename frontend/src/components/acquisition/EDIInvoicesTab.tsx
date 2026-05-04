@@ -23,6 +23,7 @@ import {
   type EDIInvoiceStatus,
 } from "@/api/domains/admin/edi-api"
 import { useTranslation} from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface EDIInvoicesTabProps {
   token: string
@@ -468,7 +469,8 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
 
       {/* Detail Modal */}
       {detailInvoice && (
-        <div
+                <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
+<div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
@@ -721,11 +723,13 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Dispute Modal */}
       {disputeTarget && (
-        <div
+                <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
+<div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
@@ -798,6 +802,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

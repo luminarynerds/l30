@@ -552,7 +552,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
               'p-1 rounded transition-colors flex-shrink-0',
               isFav
                 ? 'text-lsc-orange'
-                : 'text-lsc-dark/20 dark:text-lsc-cream/20 opacity-0 group-hover:opacity-100',
+                : 'text-lsc-dark/20 dark:text-lsc-cream/20 opacity-0 group-hover:opacity-100 focus:opacity-100',
             )}
             aria-label={isFav ? `Remove ${item.label} from favorites` : `Add ${item.label} to favorites`}
             title={isFav ? 'Remove from favorites' : 'Add to favorites'}
@@ -625,7 +625,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 px-3 py-1.5">
               <Star className="w-3.5 h-3.5 text-lsc-orange fill-current" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/50">
+              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60">
                 Favorites
               </span>
             </div>
@@ -637,7 +637,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {searchResults !== null ? (
           <div className="space-y-0.5 px-1">
             {searchResults.length === 0 ? (
-              <p className="px-3 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No results</p>
+              <p className="px-3 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No results</p>
             ) : (
               searchResults.map((result) => {
                 const ResultIcon = result.icon
@@ -672,7 +672,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {favoriteItems.length > 0 && (
           <button
             onClick={() => setShowFullNav((prev) => !prev)}
-            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
+            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
             aria-expanded={showFullNav}
           >
             <span>Browse All</span>
@@ -744,7 +744,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                           'w-full flex items-center justify-between px-3 py-1.5 rounded-lg transition-colors text-xs font-semibold uppercase tracking-wider',
                           sgHasActive
                             ? 'text-lsc-orange dark:text-lsc-orange'
-                            : 'text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70',
+                            : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70',
                         )}
                         aria-expanded={!sgCollapsed}
                       >

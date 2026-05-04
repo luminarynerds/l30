@@ -1,6 +1,7 @@
 import RichTextEditor from "../RichTextEditor";
 import { useTranslation } from '@/i18n';
 import { Goal } from "./strategic-types";
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   editingGoal: Goal;
@@ -13,7 +14,7 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
   const { t } = useTranslation();
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title={editingGoal.id ? "Edit Goal" : "Add Goal"}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
@@ -132,6 +133,6 @@ export default function GoalModal({ editingGoal, setEditingGoal, onSave, onClose
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

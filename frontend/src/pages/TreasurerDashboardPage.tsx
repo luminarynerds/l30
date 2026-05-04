@@ -19,6 +19,7 @@ import toast from 'react-hot-toast'
 import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type StatusFilter = 'all' | BillingStatus
 
@@ -647,7 +648,7 @@ export default function TreasurerDashboardPage() {
 
         {/* Payment Recording Modal */}
         {paymentModal.isOpen && (
-          <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setPaymentModal({ isOpen: false, billingId: null, paymentReference: '', isProcessing: false })} title="Record Payment">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full border border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
                 <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Record Payment</h2>
@@ -707,7 +708,7 @@ export default function TreasurerDashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

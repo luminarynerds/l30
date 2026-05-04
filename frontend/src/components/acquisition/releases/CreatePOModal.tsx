@@ -2,6 +2,7 @@ import { ShoppingCart, X } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "@/i18n"
 import type { Fund, Vendor } from "./types"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   selectedCount: number
@@ -26,7 +27,7 @@ export default function CreatePOModal({ selectedCount, vendors, funds, onClose, 
     "w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Create Purchase Order">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -85,6 +86,6 @@ export default function CreatePOModal({ selectedCount, vendors, funds, onClose, 
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

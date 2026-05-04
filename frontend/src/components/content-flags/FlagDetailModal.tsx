@@ -15,6 +15,7 @@ import {
 } from "../../api/contentFlagService"
 import { useTranslation } from '@/i18n'
 import { getStatusConfig, getFlagTypeConfig } from './FlagConfig'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface FlagDetailModalProps {
   flag: ContentFlag | null
@@ -100,7 +101,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <ModalBackdrop onClose={onClose} title="Flag Details">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
@@ -413,6 +414,6 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

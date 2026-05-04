@@ -17,6 +17,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { t } from '@/i18n'
 import { usePersistedState } from '@/hooks/usePersistedState'
+import FocusTrap from 'focus-trap-react'
 
 const ICON_MAP: Record<string, React.ElementType> = {
   ArrowRightLeft, Users, BookOpen, Package, BarChart3, TrendingUp,
@@ -324,7 +325,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
   if (!isOpen || !isStaffUser) return null
 
   return (
-    <>
+    <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}><>
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 z-[100] motion-safe:animate-fade-in"
@@ -458,6 +459,6 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           </div>
         </div>
       </div>
-    </>
+    </></FocusTrap>
   )
 }

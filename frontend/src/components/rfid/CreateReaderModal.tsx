@@ -1,6 +1,7 @@
 import { X, Check } from "lucide-react"
 import * as rfidSimulatorApi from "../../api/rfid-simulator-api"
 import { useTranslation } from "@/i18n"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CreateReaderModalProps {
   form: {
@@ -17,7 +18,7 @@ export function CreateReaderModal({ form, onSetForm, onClose, onSubmit }: Create
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Create Simulated Reader">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Simulated Reader</h2>
@@ -64,6 +65,6 @@ export function CreateReaderModal({ form, onSetForm, onClose, onSubmit }: Create
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

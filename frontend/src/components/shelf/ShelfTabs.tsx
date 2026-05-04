@@ -251,7 +251,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                       )}
 
                       {entry.private_notes && !isExpanded && (
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic" title={entry.private_notes}>{entry.private_notes}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 line-clamp-1 italic" title={entry.private_notes}>{entry.private_notes}</p>
                       )}
 
                       {/* Inline tag editor */}

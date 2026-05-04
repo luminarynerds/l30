@@ -1,6 +1,7 @@
 import { X, Check } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { READER_TYPES, READER_TYPE_LABELS } from "./staff-rfid-data"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReaderForm {
   name: string
@@ -23,7 +24,7 @@ export function AddReaderModal({ form, onChange, onSubmit, onClose }: Props) {
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Register RFID Reader">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
@@ -75,6 +76,6 @@ export function AddReaderModal({ form, onChange, onSubmit, onClose }: Props) {
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

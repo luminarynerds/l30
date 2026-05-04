@@ -140,7 +140,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
       </div>
 
       {items.length === 0 && (
-        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
           <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>No selection items to enrich.</p>
         </div>
@@ -233,7 +233,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
                   )}
 
                   {item.notes && (
-                    <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50 italic">
+                    <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 italic">
                       {item.notes}
                     </p>
                   )}

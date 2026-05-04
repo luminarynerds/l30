@@ -7,6 +7,7 @@ import {
   type VendorEDIProfile,
 } from "@/api/domains/admin/edi-api"
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface EDISendModalProps {
   isOpen: boolean
@@ -100,7 +101,7 @@ export default function EDISendModal({
     }).format(amount)
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Send EDI Order">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         {/* Header */}
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
@@ -268,6 +269,6 @@ export default function EDISendModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

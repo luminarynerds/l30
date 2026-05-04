@@ -250,7 +250,7 @@ export default function AuthorUpdateCard({
             'flex items-center gap-1.5 text-sm transition-colors',
             reacted
               ? 'text-red-500'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-500'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500'
           )}
           aria-label={reacted ? 'Remove reaction' : 'React with heart'}
         >

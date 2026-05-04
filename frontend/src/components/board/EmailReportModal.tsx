@@ -5,6 +5,7 @@ import { API_BASE } from '@/api/types';
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { useTranslation } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface EmailModalProps {
   reportId: number;
@@ -58,6 +59,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
   };
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="email-report-title">
       <div className="bg-lsc-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
@@ -148,5 +150,6 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
         </div>
       </div>
     </div>
+    </FocusTrap>
   );
 }

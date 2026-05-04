@@ -159,7 +159,7 @@ export default function FeaturedBookHero({
                 Borrow
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/50">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/60">
                 Unavailable
               </span>
             )}

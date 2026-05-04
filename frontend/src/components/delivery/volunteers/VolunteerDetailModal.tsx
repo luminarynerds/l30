@@ -2,6 +2,7 @@ import { X, CheckCircle, XCircle, Star } from 'lucide-react';
 import { DeliveryVolunteer } from '../../../api/homeDeliveryApi';
 import { VolunteerStatusBadge } from './VolunteerBadges';
 import { DAYS_OF_WEEK, formatDate } from './volunteers-data';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface VolunteerDetailModalProps {
   volunteer: DeliveryVolunteer;
@@ -10,7 +11,7 @@ interface VolunteerDetailModalProps {
 
 export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Volunteer Profile">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
@@ -138,6 +139,6 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

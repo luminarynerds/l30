@@ -66,7 +66,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/50"
+              className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/60"
               aria-label="Close preview"
             >
               <X className="w-5 h-5" />
@@ -98,7 +98,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
           {/* Footer */}
           {data && (
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex-shrink-0">
-              <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/50">
+              <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/60">
                 {data.preview_pct > 0
                   ? `This is approximately ${data.preview_pct}% of the book. Borrow to read the full version.`
                   : 'This is the book description. Borrow to read the full book.'}

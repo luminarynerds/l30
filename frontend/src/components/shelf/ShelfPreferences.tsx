@@ -16,7 +16,7 @@ export default function ShelfPreferences() {
         <label className="flex items-center justify-between cursor-pointer">
           <div>
             <span className="text-sm text-lsc-dark dark:text-lsc-cream">Show my reading activity</span>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Display streak and activity stats in the feed</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Display streak and activity stats in the feed</p>
           </div>
           <button
             role="switch"
@@ -39,7 +39,7 @@ export default function ShelfPreferences() {
         <label className="flex items-center justify-between cursor-pointer">
           <div>
             <span className="text-sm text-lsc-dark dark:text-lsc-cream">Show pace estimates</span>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Display avg pages/day and estimated finish date</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Display avg pages/day and estimated finish date</p>
           </div>
           <button
             role="switch"

@@ -1,8 +1,10 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useId } from 'react'
 import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { getActivePanicAlerts, acknowledgePanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
 import { useAlertAudio } from '@/hooks/useAlertAudio'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
 
@@ -14,6 +16,7 @@ const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
 export default function PanicAlertOverlay() {
   const { user, isAuthenticated } = useAuth()
   const { start: startAlarm, stop: stopAlarm } = useAlertAudio()
+  const { settings } = useAccessibility()
   const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
   const [showBanner, setShowBanner] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -21,6 +24,8 @@ export default function PanicAlertOverlay() {
   const [acknowledging, setAcknowledging] = useState(false)
   const previousCountRef = useRef(0)
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const titleId = useId()
 
   const isManager = user && MANAGER_ROLES.includes(user.role)
 
@@ -50,6 +55,7 @@ export default function PanicAlertOverlay() {
     const currentCount = activeAlerts.length
 
     if (currentCount > previousCountRef.current && currentCount > 0) {
+      previousFocusRef.current = document.activeElement as HTMLElement
       setShowBanner(true)
       setDismissed(false)
       if (!muted) startAlarm()
@@ -84,6 +90,14 @@ export default function PanicAlertOverlay() {
     }
   }, [isManager])
 
+  // Restore focus on dismiss
+  const restoreFocus = useCallback(() => {
+    if (previousFocusRef.current) {
+      previousFocusRef.current.focus()
+      previousFocusRef.current = null
+    }
+  }, [])
+
   const handleAcknowledge = async () => {
     if (activeAlerts.length === 0) return
     setAcknowledging(true)
@@ -92,9 +106,11 @@ export default function PanicAlertOverlay() {
       stopAlarm()
       setShowBanner(false)
       setDismissed(true)
+      restoreFocus()
     } catch {
       stopAlarm()
       setShowBanner(false)
+      restoreFocus()
     } finally {
       setAcknowledging(false)
     }
@@ -104,6 +120,7 @@ export default function PanicAlertOverlay() {
     stopAlarm()
     setShowBanner(false)
     setDismissed(true)
+    restoreFocus()
   }
 
   const toggleMute = () => {
@@ -121,53 +138,72 @@ export default function PanicAlertOverlay() {
   }
 
   const latest = activeAlerts[0]
+  const reduceMotion = settings.reduceMotion
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-red-600/95 animate-pulse">
-      <div className="text-center text-white max-w-lg mx-auto p-8">
-        <ShieldAlert className="h-24 w-24 mx-auto mb-6 animate-bounce" />
-        <h1 className="text-4xl font-black mb-4">PANIC ALERT</h1>
-        <p className="text-2xl font-semibold mb-2">
-          {latest.situation_notes || 'Staff needs immediate help'}
-        </p>
-        {latest.branch_id && (
-          <p className="text-xl mb-2 flex items-center justify-center gap-2">
-            <MapPin className="h-5 w-5" />
-            Branch #{latest.branch_id}
+    <FocusTrap
+      active={showBanner}
+      focusTrapOptions={{
+        escapeDeactivates: false,
+        allowOutsideClick: false,
+        returnFocusOnDeactivate: true,
+        fallbackFocus: () => document.body,
+      }}
+    >
+      <div
+        className={`fixed inset-0 z-[99999] flex items-center justify-center bg-red-600/95 ${reduceMotion ? '' : 'animate-pulse'}`}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={`${titleId}-desc`}
+      >
+        <div className="text-center text-white max-w-lg mx-auto p-8">
+          <ShieldAlert className={`h-24 w-24 mx-auto mb-6 ${reduceMotion ? '' : 'animate-bounce'}`} aria-hidden="true" />
+          <h1 id={titleId} className="text-4xl font-black mb-4">PANIC ALERT</h1>
+          <p id={`${titleId}-desc`} className="text-2xl font-semibold mb-2">
+            {latest.situation_notes || 'Staff needs immediate help'}
           </p>
-        )}
-        <p className="text-lg opacity-90 mb-8">
-          {activeAlerts.length} active alert{activeAlerts.length > 1 ? 's' : ''}
-        </p>
-        <div className="flex gap-4 justify-center flex-wrap">
-          <button
-            onClick={handleAcknowledge}
-            disabled={acknowledging}
-            className="px-8 py-4 bg-white text-red-700 font-bold text-lg rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+          {latest.branch_id && (
+            <p className="text-xl mb-2 flex items-center justify-center gap-2">
+              <MapPin className="h-5 w-5" aria-hidden="true" />
+              Branch #{latest.branch_id}
+            </p>
+          )}
+          <p className="text-lg opacity-90 mb-8">
+            {activeAlerts.length} active alert{activeAlerts.length > 1 ? 's' : ''}
+          </p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <button
+              onClick={handleAcknowledge}
+              disabled={acknowledging}
+              className="px-8 py-4 bg-white text-red-700 font-bold text-lg rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              aria-label={acknowledging ? 'Acknowledging alert' : 'Acknowledge and respond to panic alert'}
+            >
+              {acknowledging ? 'Acknowledging...' : 'Acknowledge & Respond'}
+            </button>
+            <button
+              onClick={handleDismiss}
+              className="px-8 py-4 bg-red-800 text-white font-bold text-lg rounded-lg hover:bg-red-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              aria-label="Dismiss panic alert"
+            >
+              Dismiss
+            </button>
+            <button
+              onClick={toggleMute}
+              className="px-4 py-4 bg-red-800/50 text-white rounded-lg hover:bg-red-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              aria-label={muted ? 'Unmute alarm' : 'Mute alarm'}
+            >
+              {muted ? <VolumeX className="h-6 w-6" aria-hidden="true" /> : <Volume2 className="h-6 w-6" aria-hidden="true" />}
+            </button>
+          </div>
+          <a
+            href="/staff/panic-alerts"
+            className="inline-block mt-6 text-white/80 underline hover:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600 rounded"
           >
-            {acknowledging ? 'Acknowledging...' : 'Acknowledge & Respond'}
-          </button>
-          <button
-            onClick={handleDismiss}
-            className="px-8 py-4 bg-red-800 text-white font-bold text-lg rounded-lg hover:bg-red-900 transition-colors"
-          >
-            Dismiss
-          </button>
-          <button
-            onClick={toggleMute}
-            className="px-4 py-4 bg-red-800/50 text-white rounded-lg hover:bg-red-900 transition-colors"
-            title={muted ? 'Unmute alarm' : 'Mute alarm'}
-          >
-            {muted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-          </button>
+            Go to panic alerts dashboard
+          </a>
         </div>
-        <a
-          href="/staff/panic-alerts"
-          className="inline-block mt-6 text-white/80 underline hover:text-white"
-        >
-          Go to panic alerts dashboard
-        </a>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

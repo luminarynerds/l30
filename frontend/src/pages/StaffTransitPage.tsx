@@ -3,6 +3,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { Truck, Plus, Loader2, X, Package, ArrowRight, CheckCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Branch { id: number; name: string }
 interface TransitRequest {
@@ -181,7 +182,7 @@ export default function StaffTransitPage(): React.ReactElement {
 
         {/* New Request Modal */}
         {showNewRequest && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowNewRequest(false)} title="New Transit Request">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
@@ -203,12 +204,12 @@ export default function StaffTransitPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* New Shipment Modal */}
         {showNewShipment && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowNewShipment(false)} title="New Shipment">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
@@ -226,7 +227,7 @@ export default function StaffTransitPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

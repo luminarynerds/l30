@@ -6,6 +6,7 @@ import {
   getCampaignStatusColor,
   getCampaignTypeLabel,
 } from '@/api/marketing-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CampaignViewModalProps {
   campaign: MarketingCampaign
@@ -14,7 +15,7 @@ interface CampaignViewModalProps {
 
 export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps): React.ReactElement {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title={campaign.name}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -109,6 +110,6 @@ export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps)
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

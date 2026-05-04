@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface UndoConfirmationDialogProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export function UndoConfirmationDialog({
   const percentRemaining = (timeRemaining / totalTimeWindow) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onCancel} title="Confirm Action">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
@@ -146,6 +147,6 @@ export function UndoConfirmationDialog({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

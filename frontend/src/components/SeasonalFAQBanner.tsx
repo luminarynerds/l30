@@ -86,8 +86,8 @@ export default function SeasonalFAQBanner() {
             </div>
             <button
               onClick={() => handleDismiss(faq.id)}
-              className="flex-shrink-0 p-1.5 rounded-lg text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
-              aria-label="Dismiss"
+              className="flex-shrink-0 p-2.5 rounded-lg text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
+              aria-label={`Dismiss ${SEASON_LABELS[faq.season] ?? faq.season} update`}
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>

@@ -76,7 +76,7 @@ export const SecurityActivity: React.FC = () => {
     <div>
       {loading ? (
         <div className="flex justify-center py-8" role="status" aria-label={t('aria.account.loadingSecurityActivity')}>
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
         </div>
       ) : error ? (
         <div className="text-center py-6" role="alert">

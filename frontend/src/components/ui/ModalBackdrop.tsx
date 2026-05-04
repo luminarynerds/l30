@@ -1,0 +1,83 @@
+import { useEffect, useRef, useCallback, useId, type ReactNode } from 'react'
+import FocusTrap from 'focus-trap-react'
+
+interface ModalBackdropProps {
+  children: ReactNode
+  onClose?: () => void
+  /** Title text for aria-labelledby. Pass the same string shown in your <h2>. */
+  title?: string
+  /** Set to false to prevent Escape from closing. */
+  dismissible?: boolean
+  className?: string
+  /** Use "alertdialog" for urgent/destructive confirmations. */
+  role?: 'dialog' | 'alertdialog'
+}
+
+/**
+ * Lightweight accessible backdrop for inline modals.
+ * Provides: FocusTrap, role="dialog", aria-modal, Escape key, focus restoration, body scroll lock.
+ * Drop-in replacement for bare `<div className="fixed inset-0 ...">`.
+ */
+export function ModalBackdrop({
+  children,
+  onClose,
+  title,
+  dismissible = true,
+  className = '',
+  role: dialogRole = 'dialog',
+}: ModalBackdropProps) {
+  const titleId = useId()
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const previousFocus = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    previousFocus.current = document.activeElement as HTMLElement
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+      previousFocus.current?.focus()
+    }
+  }, [])
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape' && dismissible && onClose) {
+        e.preventDefault()
+        onClose()
+      }
+    },
+    [dismissible, onClose]
+  )
+
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    if (dismissible && onClose && e.target === backdropRef.current) {
+      onClose()
+    }
+  }
+
+  return (
+    <FocusTrap
+      focusTrapOptions={{
+        escapeDeactivates: false,
+        allowOutsideClick: true,
+        returnFocusOnDeactivate: true,
+        fallbackFocus: () => document.body,
+      }}
+    >
+      <div
+        ref={backdropRef}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 ${className}`}
+        role={dialogRole}
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        onClick={handleBackdropClick}
+        onKeyDown={handleKeyDown}
+      >
+        {title && <span id={titleId} className="sr-only">{title}</span>}
+        {children}
+      </div>
+    </FocusTrap>
+  )
+}
+
+export default ModalBackdrop

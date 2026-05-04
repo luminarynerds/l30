@@ -36,7 +36,7 @@ function PaymentRow({ payment }: { payment: FinePaymentDetail }) {
       <td className="py-1.5 pr-3 font-medium text-lsc-dark dark:text-lsc-cream">{formatCurrency(payment.amount)}</td>
       <td className="py-1.5 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{payment.payment_method}</td>
       <td className="py-1.5 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70">{payment.processed_by_name || '—'}</td>
-      <td className="py-1.5 text-lsc-dark/70 dark:text-lsc-cream/50 text-xs">{payment.receipt_number || '—'}</td>
+      <td className="py-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 text-xs">{payment.receipt_number || '—'}</td>
     </tr>
   )
 }
@@ -75,7 +75,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
         <div className="text-right flex-shrink-0">
           <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(fine.balance)}</p>
           {fine.amount_paid > 0 && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">of {formatCurrency(fine.amount)}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">of {formatCurrency(fine.amount)}</p>
           )}
         </div>
       </button>
@@ -92,7 +92,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
                   {fine.item_title}
                   {fine.item_author && <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/60"> by {fine.item_author}</span>}
                 </p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   {fine.item_type && <span className="capitalize">{fine.item_type}</span>}
                   {fine.item_barcode && <span> · {fine.item_barcode}</span>}
                 </p>
@@ -134,7 +134,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
               </div>
               <table className="w-full">
                 <thead>
-                  <tr className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                  <tr className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     <th className="text-left py-1 pr-3 font-medium">Date</th>
                     <th className="text-left py-1 pr-3 font-medium">Amount</th>
                     <th className="text-left py-1 pr-3 font-medium">Method</th>
@@ -154,7 +154,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           )}
 
           {fine.notes && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 border-t border-lsc-border/50 dark:border-earth-700/50 pt-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 border-t border-lsc-border/50 dark:border-earth-700/50 pt-2">
               {fine.notes}
             </p>
           )}
@@ -193,7 +193,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
 
   if (!data || data.fines.length === 0) {
     return (
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 py-4 italic">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 py-4 italic">
         No fines on record.
       </p>
     )

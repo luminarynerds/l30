@@ -14,6 +14,7 @@ import {
 } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
@@ -342,7 +343,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
       {/* Review Modal */}
       {selectedApplication && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <ModalBackdrop onClose={() => setSelectedApplication(null)} title="Review Application">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <div className="flex items-center justify-between">
@@ -504,7 +505,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               )}
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </main>
   </AdminShell>

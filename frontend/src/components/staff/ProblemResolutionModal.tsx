@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react"
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ResolutionAction {
   action_type: string
@@ -194,7 +195,7 @@ export default function ProblemResolutionModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Problem Resolution">
       <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-lg`}>
         {/* Header */}
         <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-lsc-white dark:bg-earth-800">
@@ -353,7 +354,7 @@ export default function ProblemResolutionModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

@@ -215,7 +215,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
 
   if (!data) {
     return (
-      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
         <Activity className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>Unable to load dashboard data.</p>
         <button
@@ -284,7 +284,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {card.value}
             </p>
-            <span className="text-xs text-lsc-orange opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1 mt-1">
+            <span className="text-xs text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity inline-flex items-center gap-1 mt-1">
               View details <ArrowRight className="w-3 h-3" />
             </span>
           </button>
@@ -314,7 +314,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                     <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       {formatMoney(fs.total_available)}
                     </p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mb-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">
                       of {formatMoney(fs.total_allocated)} allocated
                     </p>
                     <div className="flex items-center gap-2">
@@ -326,7 +326,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                           style={{ width: `${spentPct}%` }}
                         />
                       </div>
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                         {Math.round(spentPct)}%
                       </span>
                     </div>
@@ -428,7 +428,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                           {alert.count} affected
                         </span>
                       )}
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 capitalize">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
                         {alert.type}
                       </span>
                     </div>

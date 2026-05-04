@@ -123,7 +123,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
   return (
     <div className="space-y-4">
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
           <Inbox className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No pending requests</p>
           <p className="text-sm mt-1">{t('selectorDashboard.allPatronPurchaseRequestsHave')}</p>

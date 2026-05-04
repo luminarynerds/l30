@@ -1,6 +1,7 @@
 import { X, Loader2 } from 'lucide-react';
 import { UseMutationResult } from '@tanstack/react-query';
 import { VolunteerStatus } from '../../../api/homeDeliveryApi';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface StatusUpdateModalProps {
   newStatus: VolunteerStatus;
@@ -36,7 +37,7 @@ export function StatusUpdateModal({
   onTrainingDateChange,
 }: StatusUpdateModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Update Volunteer Status">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
@@ -137,6 +138,6 @@ export function StatusUpdateModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

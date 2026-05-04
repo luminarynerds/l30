@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from 'react'
 import { shiftSwapApi } from '../../api/shift-swap-api'
 import { useTranslation} from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface Props {
   onClose: () => void
@@ -79,9 +80,11 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
     return (
       <div className="preferences-panel-overlay" onClick={onClose} onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} role="presentation">
         {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+        <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div className="preferences-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('aria.shift-swap.shiftSwapPreferences')}>
           <div className="loading" role="status">Loading preferences...</div>
         </div>
+        </FocusTrap>
       </div>
     )
   }
@@ -89,6 +92,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
   return (
     <div className="preferences-panel-overlay" onClick={onClose} onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} role="presentation">
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div className="preferences-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="preferences-title">
         <header className="panel-header">
           <h2 id="preferences-title">Shift Swap Preferences</h2>
@@ -278,6 +282,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
           </div>
         </form>
       </div>
+      </FocusTrap>
     </div>
   )
 }

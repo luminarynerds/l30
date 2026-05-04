@@ -1,4 +1,5 @@
 import type { HomeDeliveryEnrollment } from '../../api/homeDeliveryApi';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CreateDeliveryModalProps {
   enrollments: HomeDeliveryEnrollment[];
@@ -20,7 +21,7 @@ export function CreateDeliveryModal({
   onClose,
 }: CreateDeliveryModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Schedule Delivery">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <h2 className="font-serif text-xl font-bold mb-4">Schedule Delivery</h2>
@@ -70,6 +71,6 @@ export function CreateDeliveryModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

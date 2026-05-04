@@ -5,6 +5,7 @@ import { useTranslation } from '@/i18n'
 import type { PendingReviewItem } from '@/api/review-response-api'
 import { REVIEW_TYPE_ICONS, StarRating } from './ReviewResponsesShared'
 import { formatDate } from '@/utils/helpers'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export function ComposeResponseModal({
   review,
@@ -28,7 +29,7 @@ export function ComposeResponseModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Compose Response">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -133,6 +134,6 @@ export function ComposeResponseModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, Pencil, Trash2, Check } from 'lucide-react'
 import { t } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface TagManagerProps {
   tags: string[]
@@ -42,6 +43,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
       <div className="fixed inset-0 bg-black/40 z-50" onClick={onClose} aria-hidden="true" />
 
       {/* Panel */}
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div
         role="dialog"
         aria-label={t('aria.shelf.manageTags')}
@@ -144,6 +146,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
           )}
         </div>
       </div>
+      </FocusTrap>
     </>
   )
 }

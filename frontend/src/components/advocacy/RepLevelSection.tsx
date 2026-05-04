@@ -24,7 +24,7 @@ export default function RepLevelSection({
         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           {getLevelLabel(level)}
         </h3>
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">({reps.length})</span>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">({reps.length})</span>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         {reps.map((rep) => (

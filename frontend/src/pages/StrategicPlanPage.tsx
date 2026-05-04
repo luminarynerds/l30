@@ -10,6 +10,7 @@ import api from "../api/api";
 import toast from "react-hot-toast";
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Metric {
   name: string;
@@ -492,7 +493,7 @@ export default function StrategicPlanPage() {
 
       {/* Progress Update Modal */}
       {showProgressModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowProgressModal(false)} title="Update Progress">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-md">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Update Progress</h3>
             <div className="space-y-4">
@@ -536,12 +537,12 @@ export default function StrategicPlanPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* New Goal Modal */}
       {showNewGoal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowNewGoal(false)} title="Add Strategic Goal">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-lg">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Add Strategic Goal</h3>
             <div className="space-y-4">
@@ -628,7 +629,7 @@ export default function StrategicPlanPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       <ConfirmDialog
         isOpen={confirmOpen}

@@ -191,7 +191,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" />}
+                    {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />}
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{INSIGHT_LABELS[key] ?? key}</span>
                     <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
                       {items.length}

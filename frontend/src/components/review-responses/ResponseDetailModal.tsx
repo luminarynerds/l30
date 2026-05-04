@@ -2,6 +2,7 @@ import { X, Edit, Trash2, XCircle, CheckCircle, Loader2 } from 'lucide-react'
 import { clsx, formatDate } from '@/utils/helpers'
 import type { PendingResponseItem } from '@/api/review-response-api'
 import { REVIEW_TYPE_ICONS, REVIEW_TYPE_LABELS, STATUS_COLORS, StarRating } from './ReviewResponsesShared'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export function ResponseDetailModal({
   response,
@@ -21,7 +22,7 @@ export function ResponseDetailModal({
   isProcessing: boolean
 }): React.ReactElement {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Response Details">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -147,6 +148,6 @@ export function ResponseDetailModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

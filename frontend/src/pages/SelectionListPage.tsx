@@ -34,6 +34,7 @@ import {
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const PRIORITIES = [
   { value: 'low', label: 'Low' },
@@ -482,7 +483,7 @@ export default function SelectionListPage(): React.ReactElement {
 
         {/* Add Item Modal */}
         {showAddModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => { setShowAddModal(false); resetForm() }} title="Add to Selection List">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('selectionList.addToSelectionList')}</h3>
@@ -685,12 +686,12 @@ export default function SelectionListPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Convert to PO Modal */}
         {showConvertModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowConvertModal(false)} title="Convert to Purchase Order">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('selectionList.convertToPurchaseOrder')}</h3>
@@ -745,7 +746,7 @@ export default function SelectionListPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Delete Confirmation */}

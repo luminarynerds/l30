@@ -1,5 +1,6 @@
 import { X, Check } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   resolveNotes: string
@@ -12,7 +13,7 @@ export function ResolveAlertModal({ resolveNotes, setResolveNotes, onResolve, on
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Resolve Security Alert">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
@@ -36,6 +37,6 @@ export function ResolveAlertModal({ resolveNotes, setResolveNotes, onResolve, on
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

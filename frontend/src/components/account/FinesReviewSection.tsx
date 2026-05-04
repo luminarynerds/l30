@@ -176,7 +176,7 @@ export function FinesReviewSection() {
                   {fine.description && (
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{fine.description}</p>
                   )}
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                     {formatDate(fine.created_at)}
                   </p>
                 </div>
@@ -214,11 +214,11 @@ export function FinesReviewSection() {
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {formatCurrency(p.amount)}
                             </span>
-                            <span className="text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
+                            <span className="text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                               via {p.payment_method}
                             </span>
                           </div>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">
                             {formatDate(p.created_at)}
                           </span>
                         </div>

@@ -52,7 +52,7 @@ export function AuthorsTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 border border-lsc-border dark:border-earth-700">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
             <input
               type="text"
               placeholder={t('placeholder.releasesManagement.searchAuthors')}

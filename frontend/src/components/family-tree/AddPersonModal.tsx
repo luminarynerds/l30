@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { personsApi, type Person } from '@/api/genealogy-research-api';
 import { useTranslation } from '@/i18n';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop';
 
 interface AddPersonModalProps {
   projectId: number;
@@ -58,7 +59,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
   );
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add Person">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Add Person</h2>
         <div className="space-y-4">
@@ -130,6 +131,6 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

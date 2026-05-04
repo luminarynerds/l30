@@ -5,6 +5,7 @@ import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import FocusTrap from 'focus-trap-react'
 
 type State = 'idle' | 'menu' | 'sending' | 'sent' | 'cancelling'
 
@@ -152,6 +153,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
 
       {/* Dropdown panel */}
       {state === 'menu' && (
+        <FocusTrap active={state==="menu"} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div
           ref={panelRef}
           className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
@@ -201,6 +203,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
             {t('components.headerSOSButton.managersWillBeNotified')}
           </p>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

@@ -2,6 +2,7 @@ import { Users, X, Plus, Loader2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { CascadeData, ContactFormState } from "./types"
 import { CONTACT_METHODS } from "./types"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   cascade: CascadeData
@@ -16,7 +17,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onCancel} title="Add Contact to Cascade">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -122,6 +123,6 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

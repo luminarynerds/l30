@@ -211,7 +211,7 @@ export function StateMap({
           </span>
           <button
             onClick={() => onStateClick('')}
-            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
             aria-label={t('aria.publicBanTracker.clearStateFilter')}
           >
             <X className="w-3 h-3" aria-hidden="true" />

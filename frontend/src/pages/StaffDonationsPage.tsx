@@ -12,6 +12,7 @@ import {
 } from '@/api/donations-api'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ============ Constants ============
 
@@ -733,7 +734,7 @@ export default function StaffDonationsPage(): React.ReactElement {
 
       {/* ========== Decline Modal ========== */}
       {declineModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => setDeclineModal(null)} title="Decline Donation" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Decline Donation</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -763,12 +764,12 @@ export default function StaffDonationsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* ========== Process Modal ========== */}
       {processModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => setProcessModal(null)} title="Process Donation into Catalog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Process Donation into Catalog</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -840,7 +841,7 @@ export default function StaffDonationsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   </AdminShell>

@@ -6,6 +6,7 @@ import {
   AGENT_DEPARTMENTS,
 } from '../../api/library-agents-api'
 import type { KnowledgeBaseCreateData } from '../../api/library-agents-api'
+import FocusTrap from 'focus-trap-react'
 
 interface KBFormProps {
   onSave: (data: KnowledgeBaseCreateData) => Promise<void>
@@ -47,6 +48,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div
         className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
         role="dialog"
@@ -109,7 +111,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
               {form.tags?.map(t => (
                 <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -128,6 +130,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           </div>
         </form>
       </div>
+      </FocusTrap>
     </div>
   )
 }

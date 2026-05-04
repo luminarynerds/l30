@@ -1,6 +1,7 @@
 import { X, Check, Loader2 } from 'lucide-react'
 import type { AuthorCreate } from '../../api/releases-api'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CreateAuthorModalProps {
   authorForm: AuthorCreate
@@ -20,7 +21,7 @@ export function CreateAuthorModal({
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add New Author">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -123,6 +124,6 @@ export function CreateAuthorModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

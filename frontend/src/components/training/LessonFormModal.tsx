@@ -5,6 +5,7 @@ import AccessibleFormField, {
 } from '../admin/AccessibleFormField';
 import { useTranslation } from '@/i18n';
 import { Lesson } from './training-types';
+import FocusTrap from 'focus-trap-react'
 
 interface Props {
   editingLesson: { moduleIndex: number; lessonIndex: number | null };
@@ -18,6 +19,7 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
   const { t } = useTranslation();
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
@@ -176,5 +178,6 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
         </div>
       </div>
     </div>
+    </FocusTrap>
   );
 }

@@ -18,6 +18,7 @@ import * as finesApi from "../api/fines-api"
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ============ Constants ============
 
@@ -329,7 +330,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <ModalBackdrop onClose={onClose} title="Record Payment">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -381,7 +382,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
@@ -412,7 +413,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <ModalBackdrop onClose={onClose} title="Waive Fine" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -444,7 +445,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

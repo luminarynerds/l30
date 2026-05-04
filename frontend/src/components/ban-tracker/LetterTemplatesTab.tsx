@@ -218,7 +218,7 @@ export function LetterTemplatesTab({
                 onClick={() => onToggleExpand(template.id)}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0" />
+                  <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 flex-shrink-0" />
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                     {template.title}
                   </span>
@@ -278,7 +278,7 @@ export function LetterTemplatesTab({
                   <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono bg-lsc-white dark:bg-earth-800 p-3 rounded-lg border border-lsc-border dark:border-earth-700 max-h-64 overflow-y-auto">
                     {template.body_template}
                   </pre>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-2">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
                     Updated {formatDate(template.updated_at)}
                   </p>
                 </div>

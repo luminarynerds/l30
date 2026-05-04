@@ -50,12 +50,12 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
       </div>
 
       {report.district && (
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-2">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
           District: {report.district}
         </p>
       )}
       {report.date_reported && (
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
           Reported: {new Date(report.date_reported).toLocaleDateString()}
         </p>
       )}

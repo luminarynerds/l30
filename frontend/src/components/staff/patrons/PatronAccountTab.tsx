@@ -296,7 +296,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                       {tx.transaction_type}
                     </span>
                     {tx.payment_method && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 capitalize">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
                         {tx.payment_method.replace("_", " ")}
                       </span>
                     )}
@@ -305,7 +305,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     {tx.description}
                   </p>
                   {tx.reference_type === "print_job" && (
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Print Job</span>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Print Job</span>
                   )}
                 </div>
                 <div className="text-right shrink-0">
@@ -317,7 +317,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     {tx.transaction_type === "deposit" || tx.transaction_type === "refund" ? "+" : "-"}
                     ${parseFloat(tx.amount).toFixed(2)}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     Bal: ${parseFloat(tx.balance_after).toFixed(2)}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
@@ -385,7 +385,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   Amount *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/50">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/60">$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -490,7 +490,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   Amount *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/50">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/60">$</span>
                   <input
                     type="number"
                     step="0.01"

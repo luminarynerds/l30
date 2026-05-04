@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function StaffAuditLogPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -458,7 +459,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
       {/* Log Detail Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={handleCloseModal} title="Staff Activity Details">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -539,7 +540,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       </div>
     </AdminShell>

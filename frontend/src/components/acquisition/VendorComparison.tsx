@@ -161,7 +161,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
       )}
 
       {activeVendors.length === 0 && (
-        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+        <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
           <Users className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>No active vendors found.</p>
         </div>
@@ -190,7 +190,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
             })}
           </div>
           {selectedVendors.length < 2 && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
               Select at least 2 vendors to compare (max 4).
             </p>
           )}
@@ -343,25 +343,25 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                     <div className="space-y-2">
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Orders</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Orders</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {perf.total_orders}
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Spent</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Spent</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {formatMoney(perf.total_spent)}
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Avg Delivery</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Avg Delivery</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {(perf.avg_delivery_days ?? 0).toFixed(1)} days
                           </p>
                         </div>
                         <div>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/50">Fill Rate</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Fill Rate</span>
                           <p className={`font-semibold ${getRatingColor(perf.fill_rate)}`}>
                             {(perf.fill_rate ?? 0).toFixed(1)}%
                           </p>

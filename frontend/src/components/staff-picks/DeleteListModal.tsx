@@ -1,5 +1,6 @@
 import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
 import type { StaffPicksList } from '../../api/domains/content/staff-picks-api';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DeleteListModalProps {
   list: StaffPicksList;
@@ -10,7 +11,7 @@ interface DeleteListModalProps {
 
 export function DeleteListModal({ list, onConfirm, onCancel, isDeleting }: DeleteListModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onCancel} title="Delete List">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -48,6 +49,6 @@ export function DeleteListModal({ list, onConfirm, onCancel, isDeleting }: Delet
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }
