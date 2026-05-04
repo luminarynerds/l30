@@ -1,5 +1,6 @@
 import { X, Loader2, Mail, Phone, MapPin, Badge } from 'lucide-react'
 import type { StaffMember } from '@/api/staff-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface StaffDetailModalProps {
   staff: StaffMember | null

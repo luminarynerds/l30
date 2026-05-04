@@ -34,6 +34,7 @@ import { clean } from '@/lib/utils'
 import CampaignForm from './CampaignForm'
 import CampaignViewModal from './CampaignViewModal'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function CampaignsTab({ token }: { token: string }): React.ReactElement {
   const queryClient = useQueryClient()
@@ -305,7 +306,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setDeleteConfirm(null)} title="Delete Campaign?" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Campaign?</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -335,7 +336,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

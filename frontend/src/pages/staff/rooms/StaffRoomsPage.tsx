@@ -32,6 +32,7 @@ import { useRooms, useReservations, useRoomStats } from './hooks'
 import type { TabId } from './types'
 import { useTranslation} from '@/i18n'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // Equipment modal component (kept in page since it's equipment-specific)
 function EquipmentFormModal({
@@ -61,7 +62,7 @@ function EquipmentFormModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Requires Checkout">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -170,7 +171,7 @@ function EquipmentFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

@@ -18,6 +18,7 @@ import {
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function EmergencyOperationsOfflineModePage(): React.ReactElement {
   const { t } = useTranslation()
@@ -388,7 +389,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
       {/* Activate Offline Mode Modal */}
       {showActivateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowActivateModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -483,12 +484,12 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Deactivate Offline Mode Modal */}
       {showDeactivateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowDeactivateModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -529,7 +530,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       </div>
     </AdminShell>

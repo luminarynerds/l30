@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ============================================================================
 // Type Definitions
@@ -318,7 +319,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
       </div>
 
       {showConfirmation && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <ModalBackdrop onClose={() => setShowConfirmation(false)} title="Cancel Booking?">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
             <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Cancel Booking?</h3>
 
@@ -346,7 +347,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </>
   )
@@ -400,7 +401,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
   if (!isOpen || !slot) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <ModalBackdrop onClose={handleClose} title="Confirm Booking">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">Confirm Booking</h2>
 
@@ -458,7 +459,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

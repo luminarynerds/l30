@@ -15,6 +15,7 @@ import { SearchFilters } from '@/features/federated-search/components/SearchFilt
 import { SearchLoadingState } from '@/features/federated-search/components/SearchLoadingState'
 import { useFederatedSearch } from '@/features/federated-search/hooks/useFederatedSearch'
 import type { FederatedSearchResult } from '@/features/federated-search/types/federated-search.types'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function FederatedSearchPage() {
   const { t } = useTranslation()
@@ -215,10 +216,8 @@ export default function FederatedSearchPage() {
       {selectedResult && !selectedResult.attribution?.some((a) => a.source === 'local-catalog') && (
          
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={() => setSelectedResult(null)}
-        >
+        <ModalBackdrop onClose={() => setSelectedResult(null)} title="Interlibrary Loan Request">
+
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-lg"
@@ -251,7 +250,7 @@ export default function FederatedSearchPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

@@ -28,6 +28,7 @@ import {
 } from "../../../api/domains/staff/patron-account-api"
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PatronAccountTabProps {
   selectedPatron: Patron | null
@@ -367,7 +368,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
 
       {/* Deposit Modal */}
       {showDepositModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowDepositModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -467,12 +468,12 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Refund Modal */}
       {showRefundModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowRefundModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -551,7 +552,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

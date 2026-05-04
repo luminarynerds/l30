@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import type { StaffEquipment, StaffEquipmentCreate } from "../../../../api/staff-rooms-api"
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface EquipmentModalProps {
   equipment: StaffEquipment | null | undefined
@@ -32,7 +33,7 @@ export function EquipmentModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Requires Checkout">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -135,6 +136,6 @@ export function EquipmentModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

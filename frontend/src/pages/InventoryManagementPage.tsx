@@ -33,6 +33,7 @@ import {
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type TabType = 'copies' | 'audits' | 'lookup'
 
@@ -616,7 +617,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
         {/* Condition History Modal */}
         {showHistoryModal && selectedCopy && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowHistoryModal(false)} title="Condition History">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[80vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Condition History</h3>
@@ -649,12 +650,12 @@ export default function InventoryManagementPage(): React.ReactElement {
                 )}
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Update Condition Modal */}
         {showConditionModal && selectedCopy && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowConditionModal(false)} title="Update Condition">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Update Condition</h3>
@@ -698,12 +699,12 @@ export default function InventoryManagementPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* New Audit Modal */}
         {showNewAuditModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowNewAuditModal(false)} title="Start New Audit">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Start New Audit</h3>
@@ -746,7 +747,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Withdraw Confirmation */}

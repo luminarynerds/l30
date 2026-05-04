@@ -43,6 +43,7 @@ import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // Cash Drawer Status Card for EOD integration
 function DrawerStatusCard() {
@@ -134,7 +135,7 @@ const ConfirmationDialog = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onCancel} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
         <div className="flex items-start gap-3 mb-4">
           {isDangerous ? (
@@ -164,7 +165,7 @@ const ConfirmationDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

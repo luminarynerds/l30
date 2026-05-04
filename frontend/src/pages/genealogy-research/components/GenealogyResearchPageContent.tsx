@@ -18,6 +18,7 @@ import DNATab from './ProfilesTab'
 import GuidanceTab from './SuggestionsTab'
 import ProjectSearchTab from './SearchTab'
 import ProjectSettingsTab from './CollaboratorsTab'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function GenealogyResearchPage() {
   const {
@@ -188,7 +189,7 @@ function CreateProjectModal({ onClose, onCreate }: {
   const [isPublic, setIsPublic] = useState(false)
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="New Research Project">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6">
         <h2 className="font-serif text-xl font-bold mb-4 text-lsc-dark dark:text-lsc-cream">
           New Research Project
@@ -243,6 +244,6 @@ function CreateProjectModal({ onClose, onCreate }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

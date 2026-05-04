@@ -20,6 +20,7 @@ import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { listBranches, type Branch } from "../api/branch-api"
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface HubData {
   id: number
@@ -427,7 +428,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
       {/* Create Hub Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowCreateModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -564,12 +565,12 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Activate Hub Modal */}
       {showActivateModal && selectedHub && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <ModalBackdrop onClose={() => setShowActivateModal(false)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -627,7 +628,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       </div>
     </AdminShell>

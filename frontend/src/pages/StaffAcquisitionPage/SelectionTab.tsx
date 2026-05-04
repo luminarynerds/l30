@@ -5,6 +5,7 @@ import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionEr
 import SelectionEnrichment from "../../components/acquisition/SelectionEnrichment"
 import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type SelectionItem, type ExternalSearchResult, apiFetch, formatMoney } from "./types"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface SelectionTabProps {
   token: string
@@ -98,7 +99,7 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
       </div>
 
       {showConvertModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowConvertModal(false)} title="Create Purchase Order">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Purchase Order</h2>
@@ -136,7 +137,7 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </>
   )

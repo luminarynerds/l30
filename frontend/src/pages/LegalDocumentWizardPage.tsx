@@ -25,6 +25,7 @@ import {
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type WizardStatus = 'idle' | 'loading' | 'active' | 'complete' | 'referred' | 'error'
 
@@ -725,7 +726,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
 
       {/* Help Dialog */}
       {showHelpDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowHelpDialog(false)} title="Request Human Help">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-md">
             <div className="p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">Request Human Help</h2>
@@ -757,7 +758,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

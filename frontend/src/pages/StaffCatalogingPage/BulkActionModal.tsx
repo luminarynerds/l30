@@ -2,6 +2,7 @@ import React from "react"
 import { Loader2, Check } from "lucide-react"
 import { ITEM_STATUSES } from "./constants"
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface BulkActionModalProps {
   modal: {
@@ -24,7 +25,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
   isUpdating,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <ModalBackdrop onClose={onCancel} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           {modal.type === 'status' ? 'Change Status' : 'Change Location'}
@@ -86,7 +87,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

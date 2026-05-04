@@ -423,7 +423,7 @@ export default function StaffPrintManagementPage() {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

@@ -26,7 +26,6 @@ import {
 } from '../api/api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
-import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 

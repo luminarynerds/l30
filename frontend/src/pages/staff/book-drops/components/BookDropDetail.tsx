@@ -4,6 +4,7 @@ import { BookDropStatus, BOOK_DROP_STATUSES, BACKDATE_MODES, BackdateMode } from
 import { BookDropFormState } from "../hooks/useBookDrops"
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface BookDropDetailProps {
   form: BookDropFormState
@@ -23,7 +24,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
   onCancel,
 }) => {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onCancel} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -257,6 +258,6 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

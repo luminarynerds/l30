@@ -4,6 +4,7 @@ import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface LibraryVisit {
   id: string
@@ -393,7 +394,7 @@ export default function LibraryVisitSchedulingPage() {
 
         {/* Request Modal */}
         {showRequestModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <ModalBackdrop onClose={() => setShowRequestModal(false)} title="Request Library Visit">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8 my-8">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                 Request Library Visit
@@ -479,7 +480,7 @@ export default function LibraryVisitSchedulingPage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

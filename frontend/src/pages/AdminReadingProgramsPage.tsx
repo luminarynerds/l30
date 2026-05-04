@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -206,7 +207,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
         {/* Delete confirmation */}
         {deleteConfirm && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setDeleteConfirm(null)} title="Delete Program?" role="alertdialog">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Program?</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -236,7 +237,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </AdminShell>
     )
