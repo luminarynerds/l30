@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PlaceHoldModalProps {
   item: CatalogItem
@@ -27,7 +28,6 @@ export function PlaceHoldModal({
 }: PlaceHoldModalProps): React.ReactElement {
   const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
   const { trackStage } = useJourneyTracker({ journeyType: 'search_to_hold' })
-  const modalRef = useRef<HTMLDivElement>(null)
   const { formats } = useRelatedFormats(item)
   const [selectedItemId, setSelectedItemId] = useState(item.id)
   const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>(undefined)
@@ -50,38 +50,10 @@ export function PlaceHoldModal({
     staleTime: 300_000,
   })
 
-  // Focus trap
+  // Track hold initiation
   useEffect(() => {
-    const modal = modalRef.current
-    if (!modal) return
-
-    const focusableElements = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    )
-    const firstElement = focusableElements[0]
-    const lastElement = focusableElements[focusableElements.length - 1]
-
-    firstElement?.focus()
     trackStage('hold_initiated', { item_id: item.id, title: item.title })
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
-      if (e.key === 'Tab') {
-        if (e.shiftKey && document.activeElement === firstElement) {
-          e.preventDefault()
-          lastElement?.focus()
-        } else if (!e.shiftKey && document.activeElement === lastElement) {
-          e.preventDefault()
-          firstElement?.focus()
-        }
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [item.id, item.title, trackStage])
 
   const { token } = useAuth()
 
@@ -104,14 +76,8 @@ export function PlaceHoldModal({
   })
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="hold-modal-title"
-    >
+    <ModalBackdrop onClose={onClose} title="Place Hold">
       <div
-        ref={modalRef}
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
       >
         <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
@@ -209,6 +175,6 @@ export function PlaceHoldModal({
           </Button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

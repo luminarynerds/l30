@@ -23,6 +23,7 @@ import {
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 // Form state allows '' for primary_reason so the user must explicitly pick one.
 type ReconsiderationFormState = Omit<ReconsiderationRequest, 'primary_reason'> & {
@@ -50,6 +51,7 @@ type StoryOutcomeFilter = 'all' | 'retained' | 'removed' | 'restricted' | 'withd
 export default function BannedBooksPage() {
   const branding = useBranding()
   const { t } = useTranslation()
+  const { settings } = useAccessibility()
   const STORY_FILTER_OPTIONS: { key: StoryOutcomeFilter; label: string }[] = [
     { key: 'all', label: t('bannedBooks.filterAll') },
     { key: 'retained', label: t('bannedBooks.filterRetained') },
@@ -160,7 +162,7 @@ export default function BannedBooksPage() {
     setShowForm(true)
     // Defer so the form node exists before we scroll.
     requestAnimationFrame(() => {
-      formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      formSectionRef.current?.scrollIntoView({ behavior: settings.reduceMotion ? 'auto' : 'smooth', block: 'start' })
     })
   }
 

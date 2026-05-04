@@ -24,6 +24,7 @@ import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 import { getVendors, type Vendor } from "@/api/acquisition-api"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -555,8 +556,8 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
       {/* Profile Modal */}
       {showProfileModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === 'Escape') setShowProfileModal(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="edi-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+        <ModalBackdrop onClose={() => setShowProfileModal(false)} title={editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 id="edi-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
@@ -667,7 +668,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       <ConfirmDialog

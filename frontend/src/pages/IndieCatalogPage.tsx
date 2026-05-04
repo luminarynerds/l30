@@ -365,7 +365,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   }, [])
 
   const scrollToBrowse = useCallback(() => {
-    browseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    browseRef.current?.scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block: "start" })
   }, [])
 
   const { data: discoveryData, isLoading: discoveryLoading } = useQuery({

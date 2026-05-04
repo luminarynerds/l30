@@ -3,6 +3,7 @@ import { Laptop, Package, CalendarClock, AlertCircle, X, Loader2 } from 'lucide-
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import {
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
   listEquipment,
   getMyEquipmentCheckouts,
   getMyReservations,
@@ -385,7 +386,7 @@ export default function MyEquipmentPage() {
 
       {/* Reserve Modal */}
       {reserveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => setReserveTarget(null)} title={`Reserve ${reserveTarget.name}`}>
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -442,7 +443,7 @@ export default function MyEquipmentPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

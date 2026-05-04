@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingChallenge {
   id: string
@@ -404,12 +405,7 @@ export default function FamilyReadingChallengesPage() {
 
         {/* Registration Modal */}
         {showRegistrationModal && selectedChallenge && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
-            role="dialog"
-            aria-modal="true"
-            onKeyDown={(e) => { if (e.key === 'Escape') { setShowRegistrationModal(false); setSelectedChallenge(null) } }}
-          >
+          <ModalBackdrop onClose={() => { setShowRegistrationModal(false); setSelectedChallenge(null) }} title="Join Challenge">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Join Challenge
@@ -470,7 +466,7 @@ export default function FamilyReadingChallengesPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

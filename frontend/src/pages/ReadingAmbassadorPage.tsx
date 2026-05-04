@@ -4,6 +4,7 @@ import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Certification {
   id: number
@@ -404,13 +405,7 @@ export default function ReadingAmbassadorPage() {
 
         {/* Certificate Detail Modal */}
         {showCertModal && selectedCert && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cert-modal-title"
-            onKeyDown={(e) => { if (e.key === 'Escape') setShowCertModal(false) }}
-          >
+          <ModalBackdrop onClose={() => setShowCertModal(false)} title="Reading Ambassador Certificate">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 id="cert-modal-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-8 text-center">
                 Reading Ambassador Certificate
@@ -473,18 +468,12 @@ export default function ReadingAmbassadorPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Create Certification Modal */}
         {showCreateModal && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-cert-title"
-            onKeyDown={(e) => { if (e.key === 'Escape') setShowCreateModal(false) }}
-          >
+          <ModalBackdrop onClose={() => setShowCreateModal(false)} title="New Ambassador Certification">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-8 my-8">
               <h2 id="create-cert-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                 New Ambassador Certification
@@ -577,7 +566,7 @@ export default function ReadingAmbassadorPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingBundle {
   id: string
@@ -429,7 +430,7 @@ export default function ReadingBundleDistributionPage() {
 
         {/* Distribution Modal */}
         {showDistributionModal && selectedBundle && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="distribute-modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setShowDistributionModal(false) }}>
+          <ModalBackdrop onClose={() => setShowDistributionModal(false)} title="Distribute Bundle">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 id="distribute-modal-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Distribute Bundle
@@ -489,7 +490,7 @@ export default function ReadingBundleDistributionPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

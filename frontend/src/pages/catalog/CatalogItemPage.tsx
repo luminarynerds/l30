@@ -706,7 +706,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>
               <button
-                onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })}
                 className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
                 aria-label={t('aria.catalogItem.scrollToItemDetails')}
               >

@@ -222,6 +222,7 @@ export function useCatalogSearch() {
     quietMode,
     updateA11ySetting,
     announceToScreenReader,
+    reduceMotion,
   })
 
   // -----------------------------------------------------------------------
