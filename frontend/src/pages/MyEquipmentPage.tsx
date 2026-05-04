@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { Laptop, Package, CalendarClock, AlertCircle, X, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
-import {
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import {
   listEquipment,
   getMyEquipmentCheckouts,
   getMyReservations,
