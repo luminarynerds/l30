@@ -734,7 +734,7 @@ export default function BulkItemOperations({
                 >
                   New Priority (1 = Highest, 5 = Lowest)
                 </label>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                   {[1, 2, 3, 4, 5].map((p) => (
                     <button
                       key={p}

@@ -22,7 +22,7 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
           <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
             <img
               src={post.featured_image}
-              alt=""
+              alt={`Cover of ${post.title}`}
               loading="lazy"
               className="w-full h-full object-cover"
             />

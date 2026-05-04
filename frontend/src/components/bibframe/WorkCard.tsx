@@ -17,7 +17,7 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
     >
       <button
         type="button"
-        className="w-full text-left focus:outline-none"
+        className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
         onClick={() => onClick(work.id)}
         aria-label={`View BIBFRAME details for ${work.title}`}
       >

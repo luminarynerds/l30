@@ -110,7 +110,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                       {item.cover_url ? (
                         <img
                           src={item.cover_url}
-                          alt=""
+                          alt={`Cover of ${item.title}`}
                           className="w-12 h-16 object-cover rounded-lg"
                         />
                       ) : (

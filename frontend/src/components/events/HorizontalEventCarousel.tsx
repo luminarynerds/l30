@@ -181,7 +181,7 @@ export default function HorizontalEventCarousel({
   if (events.length === 0) return null
 
   return (
-    <div className="relative" role="region" aria-label={t('aria.events.recommendedEventsCarousel')}>
+    <div className="relative" role="region" aria-roledescription="carousel" aria-label={t('aria.events.recommendedEventsCarousel')}>
       {/* Left arrow */}
       {canScrollLeft && (
         <button

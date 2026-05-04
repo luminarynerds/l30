@@ -202,7 +202,7 @@ export const VolunteerDashboard: React.FC = () => {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="shifts">Shifts</TabsTrigger>
           <TabsTrigger value="hours">Hours</TabsTrigger>
@@ -463,7 +463,7 @@ const HoursTab: React.FC = () => {
           <CardTitle>Hour Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Verified Hours</p>
               <p className="text-3xl font-bold">{hourLogs?.total_verified_hours || 0}</p>

@@ -229,7 +229,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   return (
     <div className={clsx(
       "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
-      isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
+      isAdminRoute ? "h-screen overflow-y-auto" : "min-h-screen"
     )}>
       {/* Skip links for accessibility — must be first focusable elements in the DOM */}
       <div className="contents">

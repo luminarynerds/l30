@@ -63,7 +63,7 @@ export function AutocompleteDropdown({
         >
           <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center overflow-hidden">
             {s.cover_url ? (
-              <img src={s.cover_url} alt="" className="w-full h-full object-cover" />
+              <img src={s.cover_url} alt={`Cover of ${s.title}`} className="w-full h-full object-cover" />
             ) : (
               <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}
