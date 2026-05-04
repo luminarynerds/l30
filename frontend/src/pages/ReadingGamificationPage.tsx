@@ -25,6 +25,7 @@ import {
 } from '@/api/reading-gamification-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type TabType = 'overview' | 'leaderboard' | 'achievements' | 'community'
 type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all'
@@ -420,12 +421,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
         {/* Log Reading Modal */}
         {showLogModal && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            role="dialog"
-            aria-modal="true"
-            onKeyDown={(e) => { if (e.key === 'Escape') setShowLogModal(false) }}
-          >
+          <ModalBackdrop onClose={() => setShowLogModal(false)} title="Log Reading Time">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Log Reading Time</h3>
@@ -480,7 +476,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

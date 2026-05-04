@@ -25,6 +25,7 @@ import {
 import { useTranslation} from '@/i18n'
 import DecisionTreeBrowser from '@/components/knowledge-base/DecisionTreeBrowser'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const ENTRY_TYPE_KEYS = [
   { value: 'faq', labelKey: 'knowledgeBase.entryType.faq', icon: HelpCircle },
@@ -409,7 +410,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
         {/* Entry Detail Modal */}
         {selectedEntry && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setSelectedEntry(null) }}>
+          <ModalBackdrop onClose={() => setSelectedEntry(null)} title={selectedEntry.title}>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -454,7 +455,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

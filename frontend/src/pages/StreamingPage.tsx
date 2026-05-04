@@ -37,6 +37,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import toast from 'react-hot-toast'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type TabType = 'browse' | 'checkouts' | 'limits'
 
@@ -374,12 +375,9 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
 
       {/* Item Detail Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <ModalBackdrop onClose={() => setSelectedItem(null)} title={selectedItem.title}>
           <div
             className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="streaming-item-title"
           >
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
@@ -474,7 +472,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

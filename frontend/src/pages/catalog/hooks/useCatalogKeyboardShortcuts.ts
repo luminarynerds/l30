@@ -10,6 +10,7 @@ interface Params {
   setSpeakingItemId: (id: number | null) => void
   quietMode: boolean
   updateA11ySetting: (key: 'quietMode', value: boolean) => void
+  reduceMotion: boolean
   announceToScreenReader: (message: string) => void
 }
 
@@ -28,6 +29,7 @@ export function useCatalogKeyboardShortcuts({
   quietMode,
   updateA11ySetting,
   announceToScreenReader,
+  reduceMotion,
 }: Params): void {
   const simplifiedViewRef = useRef(simplifiedView)
   const announceRef = useRef(announceToScreenReader)
@@ -61,7 +63,7 @@ export function useCatalogKeyboardShortcuts({
             if (window.innerWidth <= 1024) {
               setIsDrawerOpen(prev => !prev)
             } else {
-              document.querySelector('[aria-label="Filters"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              document.querySelector('[aria-label="Filters"]')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
             }
             announceRef.current('Filters focused')
           }

@@ -31,6 +31,7 @@ import DOMPurify from "dompurify"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import {
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
   createBlogPost,
   updateBlogPost,
   scheduleBlogPost,
@@ -877,7 +878,7 @@ export default function BlogFormPage(): React.ReactElement {
 
       {/* Pre-publish checklist */}
       {showPublishChecklist && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+        <ModalBackdrop onClose={() => setShowPublishChecklist(false)} title="Pre-publish checklist">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-md mx-4 space-y-4">
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Pre-publish checklist</h2>
             <ul className="space-y-2 text-sm">
@@ -928,7 +929,7 @@ export default function BlogFormPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   )

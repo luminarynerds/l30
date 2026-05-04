@@ -6,6 +6,7 @@ import toast from "react-hot-toast"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import {
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
   getAdminPosts,
   getBlogAnalytics,
   deleteBlogPost,
@@ -518,7 +519,7 @@ export default function StaffBlogPage(): React.ReactElement {
 
       {/* Schedule dialog */}
       {scheduleConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+        <ModalBackdrop onClose={() => { setScheduleConfirm(null); setScheduleDate("") }} title="Schedule post">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Schedule post</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -547,12 +548,12 @@ export default function StaffBlogPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Delete confirmation dialog */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+        <ModalBackdrop onClose={() => setDeleteConfirm(null)} title="Delete post?">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete post?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -573,11 +574,11 @@ export default function StaffBlogPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       {/* Bulk delete confirmation */}
       {bulkDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+        <ModalBackdrop onClose={() => setBulkDeleteConfirm(false)} title="Delete posts?">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete {selectedIds.size} post(s)?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -598,7 +599,7 @@ export default function StaffBlogPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   )

@@ -21,6 +21,7 @@ import z3950AdminApi, {
   type Z3950SourceUpdate,
 } from '../api/z3950-admin-api';
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const EMPTY_FORM: Z3950SourceCreate = {
   name: '',
@@ -346,8 +347,8 @@ export default function AdminZ3950SettingsPage() {
 
       {/* Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') setModalOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="z3950-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+        <ModalBackdrop onClose={() => setModalOpen(false)} title={editingId ? "Edit Source" : "Add Z39.50 Source"}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 id="z3950-modal-title" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Source' : 'Add Z39.50 Source'}
@@ -520,7 +521,7 @@ export default function AdminZ3950SettingsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   );
