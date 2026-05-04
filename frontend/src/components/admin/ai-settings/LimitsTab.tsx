@@ -108,7 +108,7 @@ export function LimitsTab({
 
       {usageLimits.length === 0 && !editingLimit && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/60 py-8">
             No usage limits configured. All roles have unlimited AI access.
             Add limits to control costs and prevent abuse.
           </p>

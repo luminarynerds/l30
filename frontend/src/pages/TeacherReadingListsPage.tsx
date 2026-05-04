@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingList {
   id: string
@@ -431,7 +432,7 @@ export default function TeacherReadingListsPage() {
 
         {/* List Details Modal */}
         {showListModal && selectedList && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <ModalBackdrop onClose={() => setShowListModal(false)} title="Reading List Details">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 {selectedList.title}
@@ -506,12 +507,12 @@ export default function TeacherReadingListsPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Request Modal */}
         {showRequestModal && selectedList && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <ModalBackdrop onClose={() => setShowRequestModal(false)} title="Request Reading List">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                 Request Reading List
@@ -553,7 +554,7 @@ export default function TeacherReadingListsPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </div>

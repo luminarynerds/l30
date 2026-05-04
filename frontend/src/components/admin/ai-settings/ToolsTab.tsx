@@ -96,7 +96,7 @@ export function ToolsTab({
               <Bot className="h-5 w-5 text-lsc-orange" />
               <div>
                 <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 font-mono">{tool.tool_id}</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">{tool.tool_id}</p>
               </div>
               <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"}`}>
                 {tool.enabled ? "Active" : "Disabled"}
@@ -133,7 +133,7 @@ export function ToolsTab({
 
       {aiTools.length === 0 && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/60 py-8">
             No AI tools configured yet. Create tools using the AI Tools API.
           </p>
         </SectionCard>

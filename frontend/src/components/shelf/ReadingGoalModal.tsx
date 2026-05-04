@@ -97,7 +97,7 @@ export default function ReadingGoalModal({
               placeholder={t('placeholder.shelf.eg24')}
               className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
             />
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
               No pressure — you can change or remove this anytime.
             </p>
 

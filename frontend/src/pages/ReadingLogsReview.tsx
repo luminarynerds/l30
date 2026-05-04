@@ -6,6 +6,7 @@ import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Tro
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingLog {
   id: number
@@ -428,7 +429,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => { setShowRejectModal(null); setRejectionReason("") }} title="Reject Reading Log" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-lg">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Reject Reading Log
@@ -462,7 +463,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   )

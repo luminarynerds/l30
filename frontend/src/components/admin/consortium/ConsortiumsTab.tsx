@@ -18,6 +18,7 @@ import {
   type ConsortiumDetail,
 } from '../../../api/consortium-api'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 function ConsortiumsTab({
   token,
@@ -206,7 +207,7 @@ function ConsortiumsTab({
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowForm(false)} title={editingId ? "Edit Consortium" : "New Consortium"}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -366,7 +367,7 @@ function ConsortiumsTab({
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   )

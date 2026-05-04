@@ -229,7 +229,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           </div>
 
           {summary && (
-            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/50">
+            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/60">
               Last checked: {new Date(summary.timestamp).toLocaleString()}
             </p>
           )}

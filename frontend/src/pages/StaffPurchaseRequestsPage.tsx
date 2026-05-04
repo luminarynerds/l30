@@ -15,6 +15,7 @@ import {
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { AdminShell } from '../components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
   { value: '', label: 'All Statuses' },
@@ -616,7 +617,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
       {/* ========== Decline Modal ========== */}
       {declineModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => setDeclineModal(null)} title="Decline Request" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Decline Request</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">"{declineModal.title}"</p>
@@ -660,12 +661,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* ========== Bulk Decline Modal ========== */}
       {showBulkDecline && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} title="Bulk Decline" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Bulk Decline ({actionableSelected.length} requests)
@@ -709,12 +710,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* ========== Link Order Modal ========== */}
       {orderLinkModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <ModalBackdrop onClose={() => setOrderLinkModal(null)} title="Link to Purchase Order">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffPurchaseRequests.linkToPurchaseOrder')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">"{orderLinkModal.title}"</p>
@@ -740,7 +741,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
     <ConfirmDialog

@@ -7,6 +7,7 @@ import {
   type LifecycleTimeline,
 } from "../../api/lifecycle-api"
 import { useTranslation } from "@/i18n"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   timeline: LifecycleTimeline
@@ -20,7 +21,7 @@ interface Props {
 export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, onClose, onSubmit }: Props): React.ReactElement {
   const { t } = useTranslation()
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add Lifecycle Event">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -101,6 +102,6 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

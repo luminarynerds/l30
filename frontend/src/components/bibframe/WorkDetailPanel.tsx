@@ -11,6 +11,7 @@ import { formatGenre } from '@/utils/format-utils'
 import { t } from '@/i18n'
 import { BibframeTooltip } from './BibframeTooltip'
 import { InstancePanel } from './InstancePanel'
+import FocusTrap from 'focus-trap-react'
 
 interface WorkDetailPanelProps {
   workId: number
@@ -25,6 +26,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
   })
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div
       role="dialog"
       aria-modal="true"
@@ -195,5 +197,6 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
         )}
       </div>
     </div>
+    </FocusTrap>
   )
 }

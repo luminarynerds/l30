@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const TABS = [{ id: 'logs', label: 'Activity Log', icon: ClipboardCheck }] as const
 
@@ -419,7 +420,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
 
           {/* Log Detail Modal */}
           {selectedLog && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <ModalBackdrop onClose={handleCloseModal} title="Staff Activity Details">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -495,7 +496,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
                   </button>
                 </div>
               </div>
-            </div>
+            </ModalBackdrop>
           )}
         </div>
       )}

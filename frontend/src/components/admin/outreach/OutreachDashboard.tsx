@@ -215,7 +215,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
 
   return (
     <nav aria-label="Outreach settings">
-      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wide mb-3">
+      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide mb-3">
         Direct Messaging
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
@@ -233,7 +233,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           />
         ))}
       </div>
-      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wide mb-3">
+      <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide mb-3">
         Campaigns & Promotion
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

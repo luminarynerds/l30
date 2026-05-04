@@ -71,7 +71,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
           <Zap className="w-4 h-4" /> Fine-Tuning Readiness
         </h3>
         {Object.keys(readiness).length === 0 ? (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">No persona data yet. Process a batch to see readiness.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">No persona data yet. Process a batch to see readiness.</p>
         ) : (
           <div className="space-y-4">
             {Object.entries(readiness).map(([domain, r]) => (

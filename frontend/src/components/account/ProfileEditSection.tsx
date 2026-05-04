@@ -97,9 +97,9 @@ export function ProfileEditSection() {
               value={`${user?.first_name || ''} ${user?.last_name || ''}`}
               disabled
               aria-disabled="true"
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/60"
             />
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
               To change your name, please visit the circulation desk.
             </p>
           </div>
@@ -115,7 +115,7 @@ export function ProfileEditSection() {
                 value={user?.email || ''}
                 disabled
                 aria-disabled="true"
-                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/50"
+                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/60"
               />
               <button
                 onClick={() => setShowEmailChange(!showEmailChange)}

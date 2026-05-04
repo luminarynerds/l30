@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { X, Package, AlertCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface POItem {
   id: number
@@ -110,7 +111,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
   const remainingItems = po.items.filter((item) => item.received_quantity < item.quantity)
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title="Receive Items">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -244,6 +245,6 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

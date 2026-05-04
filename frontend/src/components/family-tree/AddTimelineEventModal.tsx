@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { timelineApi, type TimelineEvent } from '@/api/genealogy-research-api';
 import { useTranslation } from '@/i18n';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop';
 
 interface AddTimelineEventModalProps {
   projectId: number;
@@ -45,7 +46,7 @@ export function AddTimelineEventModal({ projectId, personId, onClose, onCreated 
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add Timeline Event">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Add Timeline Event</h2>
         <div className="space-y-3">
@@ -91,6 +92,6 @@ export function AddTimelineEventModal({ projectId, personId, onClose, onCreated 
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

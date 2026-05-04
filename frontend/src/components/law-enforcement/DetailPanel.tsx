@@ -18,6 +18,7 @@ import type {
   AuditLogEntry,
   WorkflowActionType,
 } from './types'
+import FocusTrap from 'focus-trap-react'
 
 interface DetailPanelProps {
   request: LawEnforcementRequestDetail
@@ -87,7 +88,8 @@ export function DetailPanel({
       onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
     >
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
-      <div
+            <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
+<div
         className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto flex flex-col"
         role="dialog"
         aria-modal="true"
@@ -336,6 +338,7 @@ export function DetailPanel({
           )}
         </div>
       </div>
+      </FocusTrap>
     </div>
   )
 }

@@ -592,7 +592,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                           <button
                             type="button"
                             onClick={(e) => handleRemoveRecentSearch(search, e)}
-                            className="p-1 text-[#555] hover:text-[#999] opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="p-1 text-[#555] hover:text-[#999] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             aria-label={`Remove ${search} from recent searches`}
                           >
                             <X aria-hidden="true" className="w-4 h-4" />

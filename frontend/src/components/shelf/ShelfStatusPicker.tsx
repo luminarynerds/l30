@@ -96,7 +96,7 @@ export default function ShelfStatusPicker({
             >
               <Icon className={clsx('w-4 h-4 flex-shrink-0', color)} aria-hidden="true" />
               {label}
-              {isActive && <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Current</span>}
+              {isActive && <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Current</span>}
             </button>
           )
         })}

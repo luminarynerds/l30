@@ -1,6 +1,7 @@
 import RichTextEditor from "../RichTextEditor";
 import { useTranslation } from '@/i18n';
 import { Milestone, milestoneTypes } from "./strategic-types";
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   editingMilestone: Milestone;
@@ -13,7 +14,7 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
   const { t } = useTranslation();
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title={editingMilestone.id ? "Edit Milestone" : "Add Milestone"}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
@@ -119,6 +120,6 @@ export default function MilestoneModal({ editingMilestone, setEditingMilestone, 
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

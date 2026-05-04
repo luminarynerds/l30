@@ -8,6 +8,7 @@ import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateStorytimeSeriesModal } from '../components/staff/CreateStorytimeSeriesModal'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // Types
 interface DashboardSummary {
@@ -377,7 +378,7 @@ export default function StaffStorytimePage(): React.ReactElement {
             )}
 
             {showAddContent && (
-              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <ModalBackdrop onClose={() => setShowAddContent(false)} title="Add Content">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
                   <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream capitalize">Add {contentTab.slice(0, -1)}</h3>
@@ -418,7 +419,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                     </div>
                   </form>
                 </div>
-              </div>
+              </ModalBackdrop>
             )}
           </div>
         )}

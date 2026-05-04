@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { relationshipsApi, type PersonSummary } from '@/api/genealogy-research-api';
 import { useTranslation } from '@/i18n';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop';
 
 type RelationshipType = 'parent' | 'child' | 'spouse' | 'sibling';
 
@@ -52,7 +53,7 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
   const otherPersons = persons.filter(p => p.id !== anchorPersonId);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add Relationship">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream">Add Relationship</h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -116,6 +117,6 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

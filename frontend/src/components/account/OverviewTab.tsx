@@ -165,7 +165,7 @@ export function OverviewTab({
           </div>
           {(checkoutsLoading && indieBorrowsLoading) ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" />
               <span className="sr-only">{t('account.loadingCheckouts')}</span>
             </div>
           ) : dueSoonItems.length === 0 ? (
@@ -240,7 +240,7 @@ export function OverviewTab({
           </div>
           {holdsLoading ? (
             <div role="status" className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/50" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" />
               <span className="sr-only">{t('account.loadingHolds')}</span>
             </div>
           ) : readyHolds.length > 0 ? (
@@ -276,7 +276,7 @@ export function OverviewTab({
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 No holds ready for pickup
               </p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                 {pendingHolds.length} {pendingHolds.length === 1 ? 'hold' : 'holds'} waiting in queue
               </p>
               <button
@@ -309,7 +309,7 @@ export function OverviewTab({
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                 {finesSummary.outstanding_count} outstanding {finesSummary.outstanding_count === 1 ? 'fine' : 'fines'}
               </p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
                 Pay at any branch or by phone
               </p>
             </div>

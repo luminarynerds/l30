@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { X, Loader2, Save } from 'lucide-react'
 import { clsx } from '../../utils/helpers'
+import FocusTrap from 'focus-trap-react'
 
 export interface FormModalProps {
   open: boolean
@@ -45,6 +46,7 @@ export function FormModal({
   if (!open) return null
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+    <FocusTrap active={open} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
       role="dialog"
@@ -107,5 +109,6 @@ export function FormModal({
         )}
       </div>
     </div>
+    </FocusTrap>
   )
 }

@@ -1,4 +1,5 @@
 import { X, Tag } from "lucide-react"
+import { ModalBackdrop } from "@/components/ui/ModalBackdrop"
 import { useTranslation } from "@/i18n"
 import type { StaffRFIDReader } from "./staff-rfid-types"
 
@@ -19,7 +20,7 @@ export function ProgramTagModal({ form, onChange, readers, onSubmit, onClose }: 
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Program RFID Tag">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
@@ -46,6 +47,6 @@ export function ProgramTagModal({ form, onChange, readers, onSubmit, onClose }: 
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

@@ -111,7 +111,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
 
   if (!data) {
     return (
-      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+      <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
         <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>Unable to load budget intelligence data.</p>
       </div>
@@ -244,7 +244,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                           style={{ width: `${burnPct}%` }}
                         />
                       </div>
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 w-8 text-right">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 w-8 text-right">
                         {Math.round(burnPct)}%
                       </span>
                     </div>
@@ -297,7 +297,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                       ? "text-green-600 dark:text-green-400"
                       : allocChange < 0
                         ? "text-red-600 dark:text-red-400"
-                        : "text-lsc-dark/70 dark:text-lsc-cream/50"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/60"
 
                   return (
                     <tr

@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PrinterData {
   id: number
@@ -380,7 +381,7 @@ export default function StaffPrintManagementPage() {
           )}
         {/* Add Printer Modal */}
         {showAddPrinter && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowAddPrinter(false)} title="Add Printer">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Printer</h3>

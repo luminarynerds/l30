@@ -2,6 +2,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { FileText, Loader2, Send, Copy } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import type { LetterTemplate } from '@/components/ban-tracker/types'
 import { useLetterTemplates } from './hooks'
 import { getTargetLevelBadge } from './helpers'
@@ -15,6 +16,7 @@ export default function LetterComposerSection({
   selectedRep,
 }: LetterComposerSectionProps): React.ReactElement {
   const { t } = useTranslation()
+  const { settings: a11y } = useAccessibility()
   const { templates, loading: templatesLoading } = useLetterTemplates()
   const [selectedTemplate, setSelectedTemplate] = useState<LetterTemplate | null>(null)
   const [letterBody, setLetterBody] = useState('')
@@ -26,7 +28,7 @@ export default function LetterComposerSection({
       () =>
         document
           .getElementById('letter-body')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+          ?.scrollIntoView({ behavior: a11y.reduceMotion ? 'auto' : 'smooth', block: 'center' }),
       100,
     )
   }
@@ -113,7 +115,7 @@ export default function LetterComposerSection({
 
           {selectedTemplate && (
             <div className="mb-4">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/50 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">
                 Subject
               </label>
               <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
@@ -122,7 +124,7 @@ export default function LetterComposerSection({
             </div>
           )}
 
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
             Placeholder fields like{' '}
             <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_name}'}</code>,{' '}
             <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_address}'}</code>,{' '}
@@ -134,7 +136,7 @@ export default function LetterComposerSection({
           <div className="mb-4">
             <label
               htmlFor="letter-body"
-              className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/50 mb-1"
+              className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60 mb-1"
             >
               Letter Body
             </label>
@@ -152,7 +154,7 @@ export default function LetterComposerSection({
             />
           </div>
 
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mb-4 italic">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-4 italic">
             Customize the letter below to add your personal perspective — personalized letters are more impactful.
           </p>
 

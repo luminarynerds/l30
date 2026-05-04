@@ -79,7 +79,7 @@ export default function EditorialFeatureCard({
           </div>
         )}
         {feature.published_at && (
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
             {new Date(feature.published_at).toLocaleDateString('en-US', {
               month: 'short',
               day: 'numeric',

@@ -1,6 +1,7 @@
 import { Check, CheckCircle, X } from "lucide-react"
 import { getSeverityColor, type LinkHealthAlert } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   alert: LinkHealthAlert
@@ -15,7 +16,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Manage Alert">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
@@ -76,6 +77,6 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

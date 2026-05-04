@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface QuickToggleProps {
   label: string;
@@ -178,6 +179,7 @@ export function QuickAccessibilityWidget({
 
       {/* Expanded widget */}
       {isOpen && (
+        <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div
           className={`
             bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700
@@ -327,6 +329,7 @@ export function QuickAccessibilityWidget({
             </div>
           )}
         </div>
+        </FocusTrap>
       )}
     </div>
   );

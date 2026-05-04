@@ -5,6 +5,7 @@ import type { ComicSeriesCreate } from '@/api/comic-cataloging-api'
 import { AdminShell } from '../components/shells/AdminShell'
 import { BookOpen, Plus, Loader2, X, Library, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const FORMATS = ['single_issue', 'trade_paperback', 'hardcover', 'omnibus', 'graphic_novel', 'annual', 'limited_series', 'one_shot']
 
@@ -170,7 +171,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
 
         {/* Add Series Modal */}
         {showAddSeries && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowAddSeries(false)} title="Add Comic Series">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Comic Series</h3>
@@ -195,12 +196,12 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
 
         {/* Quick Add Issue Modal */}
         {showAddIssue && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowAddIssue(false)} title="Quick Add Issue">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Quick Add Issue</h3>
@@ -219,7 +220,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

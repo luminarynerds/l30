@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   reportStartDate: string
@@ -12,7 +13,7 @@ interface Props {
 
 export function ReportModal({ reportStartDate, setReportStartDate, reportEndDate, setReportEndDate, isPending, onGenerate, onClose }: Props) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Regenerate Statistics">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
@@ -57,6 +58,6 @@ export function ReportModal({ reportStartDate, setReportStartDate, reportEndDate
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

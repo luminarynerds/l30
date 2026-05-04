@@ -20,6 +20,7 @@ import {
 } from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type TabId = "queue" | "resources" | "certifications" | "inventory" | "incidents" | "reports"
 
@@ -675,7 +676,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
               {/* Suspend Modal */}
               {suspendModalCert && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <ModalBackdrop onClose={() => setSuspendModalCert(null)} title="Suspend Certification" role="alertdialog">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-lg">
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Suspend Certification
@@ -723,7 +724,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                       </button>
                     </div>
                   </div>
-                </div>
+                </ModalBackdrop>
               )}
             </div>
           )}
@@ -846,7 +847,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           )}
         {/* Add Resource Modal */}
         {showResourceModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowResourceModal(false)} title="Add Resource">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Resource</h3>
@@ -912,7 +913,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

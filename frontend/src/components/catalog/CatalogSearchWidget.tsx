@@ -400,7 +400,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
               <input
                 type="text"
                 placeholder={t('placeholder.catalog.searchByTitleAuthor')}
@@ -729,7 +729,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <li>- Search by author's last name only</li>
               <li>- Clear the filters and try a broader search</li>
             </ul>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 text-center max-w-sm mb-4">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 text-center max-w-sm mb-4">
               Can't find it? Ask a librarian - we love helping track down books! Visit any service desk or call us.
             </p>
             {hasActiveFilters && (

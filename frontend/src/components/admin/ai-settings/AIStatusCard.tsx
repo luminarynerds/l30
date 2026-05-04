@@ -51,7 +51,7 @@ export function AIStatusCard({
         <div className="flex flex-wrap gap-3">
           {statusItems.map((item) => (
             <div key={item.label} className="text-xs">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/50">{item.label}: </span>
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/60">{item.label}: </span>
               <span className={`font-medium ${
                 item.ok === true ? 'text-green-600 dark:text-green-400' :
                 item.ok === false ? 'text-red-600 dark:text-red-400' :

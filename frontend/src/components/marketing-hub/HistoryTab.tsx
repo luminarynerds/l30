@@ -264,7 +264,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search title, prompt, or text…"
           aria-label="Search saved drafts by title, prompt, or generated text"
-          className="w-full pl-9 pr-10 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full pl-9 pr-10 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         />
         {searchInput && (
           <button

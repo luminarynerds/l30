@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
 import { useTranslation} from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface VotingFormProps {
   vote?: VoteItem | null
@@ -87,6 +88,7 @@ export default function VotingForm({
   }, [onCancel]);
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-form-title">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
@@ -238,5 +240,6 @@ export default function VotingForm({
         </form>
       </div>
     </div>
+    </FocusTrap>
   )
 }

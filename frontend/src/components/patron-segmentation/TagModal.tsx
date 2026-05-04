@@ -1,6 +1,7 @@
 import { X, Save, Loader2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { TAG_COLORS } from "../../api/patron-segmentation-api"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface TagForm {
   id: number
@@ -23,7 +24,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title={isEditing ? "Edit Tag" : "Create Tag"}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -111,6 +112,6 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

@@ -28,6 +28,7 @@ import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'received', 'under_review', 'committee_review', 'board_review',
@@ -380,7 +381,7 @@ function CreateChallengeModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Record New Challenge">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -504,7 +505,7 @@ function CreateChallengeModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
@@ -545,8 +546,7 @@ function ChallengeDetailModal({
   }
 
   return (
-    <AdminShell title="Book Challenges">
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Challenge Details">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div>
@@ -761,7 +761,7 @@ function ChallengeDetailModal({
           )}
         </div>
       </div>
-    </div>
-    </AdminShell>
+    </ModalBackdrop>
+
   )
 }

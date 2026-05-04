@@ -1,5 +1,6 @@
 import { useTranslation } from '@/i18n';
 import type { HomeDeliveryApplication, HomeDeliveryApplicationStatus } from '../../api/homeDeliveryApi';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReviewApplicationModalProps {
   application: HomeDeliveryApplication;
@@ -22,7 +23,7 @@ export function ReviewApplicationModal({
 }: ReviewApplicationModalProps) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Review Application">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h2 className="font-serif text-xl font-bold mb-4">Review Application</h2>
@@ -84,6 +85,6 @@ export function ReviewApplicationModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

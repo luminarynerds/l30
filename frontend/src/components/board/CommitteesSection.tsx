@@ -399,7 +399,7 @@ export default function CommitteesSection({
                     {isAdmin && committee.status === 'active' && (
                       <button
                         onClick={() => toast(t('components.board.committeesSection.memberManagementComingSoon'))}
-                        className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/50 cursor-default opacity-75"
+                        className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 cursor-default opacity-75"
                       >
                         <UserPlus className="w-4 h-4" />
                         Add Member (Coming Soon)

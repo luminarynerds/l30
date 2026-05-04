@@ -360,7 +360,7 @@ export function AllReportsTab({
                         formatSource(report.source)
                       )}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/50 whitespace-nowrap">
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">
                       {formatDate(report.date_reported)}
                     </td>
                   </tr>

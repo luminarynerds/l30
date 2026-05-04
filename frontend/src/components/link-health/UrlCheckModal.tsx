@@ -1,6 +1,7 @@
 import { Loader2, Search, X } from "lucide-react"
 import { getStatusColor, formatResponseTime, type LinkHealthCheck } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   urlToCheck: string
@@ -16,7 +17,7 @@ export function UrlCheckModal({ urlToCheck, checkResult, isRunningCheck, onUrlCh
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Check Single URL">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Check Single URL</h3>
@@ -88,6 +89,6 @@ export function UrlCheckModal({ urlToCheck, checkResult, isRunningCheck, onUrlCh
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

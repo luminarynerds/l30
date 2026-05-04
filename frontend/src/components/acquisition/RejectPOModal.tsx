@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, AlertCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface RejectPOModalProps {
   isOpen: boolean
@@ -34,7 +35,7 @@ export default function RejectPOModal({
   if (!isOpen) return null
   
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={handleClose} title="Reject Purchase Order">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         {/* Header */}
         <div className="bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 p-6 flex items-center justify-between rounded-t-2xl">
@@ -94,6 +95,6 @@ export default function RejectPOModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

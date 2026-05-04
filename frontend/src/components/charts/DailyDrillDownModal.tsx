@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
 import { API_BASE } from '@/api/types'
 import { t } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CheckoutDetail {
   checkout_id: number
@@ -83,12 +84,7 @@ export default function DailyDrillDownModal({
 
   return (
      
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-    >
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+    <ModalBackdrop onClose={onClose} title="Daily Activity Details">
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -249,6 +245,6 @@ export default function DailyDrillDownModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

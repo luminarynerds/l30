@@ -93,7 +93,7 @@ export function MatchesTab({
                     {formatReason(match.reason_category)}
                   </span>
                 )}
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   {formatDate(match.date_reported)}
                 </span>
               </div>

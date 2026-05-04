@@ -478,7 +478,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
           Top Shared Resources
         </h2>
         {data.top_shared_resources.length === 0 ? (
-          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
             No shared resources found for the selected period{selectedResourceTypes.length > 0 ? ' and filters' : ''}.
           </p>
         ) : (
@@ -545,7 +545,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
           Top Active Sharers
         </h2>
         {data.top_sharers.length === 0 ? (
-          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">
+          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60">
             No active sharers found for the selected period.
           </p>
         ) : (

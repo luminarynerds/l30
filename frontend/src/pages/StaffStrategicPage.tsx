@@ -9,6 +9,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Goal {
   id: number;
@@ -405,7 +406,7 @@ export default function StaffStrategicPage() {
 
       {/* Progress Update Modal */}
       {showUpdateModal && selectedGoal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <ModalBackdrop onClose={() => setShowUpdateModal(false)} title="Update Progress">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-6">
@@ -483,7 +484,7 @@ export default function StaffStrategicPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </AdminShell>
   );

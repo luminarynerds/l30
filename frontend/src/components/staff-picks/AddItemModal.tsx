@@ -1,6 +1,7 @@
 import { X, Loader2, Search, Plus } from 'lucide-react';
 import type { CatalogItem } from '../../api/catalog-api';
 import { useTranslation } from '@/i18n';
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface AddItemModalProps {
   searchQuery: string;
@@ -36,7 +37,7 @@ export function AddItemModal({
   const { t } = useTranslation();
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Add Item to List">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] flex flex-col">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -160,6 +161,6 @@ export function AddItemModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 }

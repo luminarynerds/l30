@@ -1,5 +1,6 @@
 import { X, Loader2 } from 'lucide-react'
 import { type Equipment, type MaintenanceType } from '../../api/equipment-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const MAINTENANCE_TYPES: MaintenanceType[] = [
   'routine_check', 'cleaning', 'software_update', 'hardware_repair', 'battery_replacement',
@@ -34,7 +35,7 @@ export function MaintenanceFormModal({
     onChange({ ...formData, [field]: value })
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Schedule Maintenance">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -112,6 +113,6 @@ export function MaintenanceFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

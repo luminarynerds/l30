@@ -10,6 +10,7 @@ import {
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingBalance {
   minutes_owed: number
@@ -145,7 +146,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Export Reading Report">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {!exportData ? (
           <div className="p-6">
@@ -197,7 +198,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
           </div>
         )}
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

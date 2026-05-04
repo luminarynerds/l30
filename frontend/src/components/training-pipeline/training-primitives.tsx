@@ -31,7 +31,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
       <div className="w-full h-2.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{pct.toFixed(1)}% ready</p>
+      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{pct.toFixed(1)}% ready</p>
     </div>
   )
 }

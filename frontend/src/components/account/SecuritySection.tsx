@@ -23,6 +23,7 @@ import {
 import { Session } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
 import { useTranslation} from '@/i18n'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { getSecurityOverview, type SecurityOverview } from '@/api/account-security-api'
 import { SecurityChecklist } from './SecurityChecklist'
 import { FinancialSecurityBanner } from './FinancialSecurityBanner'
@@ -115,7 +116,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         {statusBadge[status]}
       </div>
-      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />}
+      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
     </button>
     <div
       id={`section-${id}`}
@@ -142,6 +143,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   isChangingPassword,
 // eslint-disable-next-line complexity
 }) => {
+  const { settings: a11y } = useAccessibility()
   const { t } = useTranslation()
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
@@ -212,7 +214,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   const handleScrollTo = (section: string) => {
     setCollapsedSections(prev => ({ ...prev, [section]: false }))
     setTimeout(() => {
-      sectionRefs.current[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      sectionRefs.current[section]?.scrollIntoView({ behavior: a11y.reduceMotion ? 'auto' : 'smooth', block: 'start' })
     }, 50)
   }
 

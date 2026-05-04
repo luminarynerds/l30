@@ -7,6 +7,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Focus as FocusIcon, X, Minus, Play, Pause, ChevronUp, ChevronDown } from 'lucide-react';
 import { useTranslation} from '@/i18n'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 interface FocusModeProps {
   enabled: boolean;
@@ -105,9 +106,11 @@ interface AutoScrollProps {
 }
 
 function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
+  const { settings } = useAccessibility()
   const [speed, setSpeed] = useState(30); // pixels per second
   const [isPlaying, setIsPlaying] = useState(false);
   const animationRef = useRef<number>();
+  const intervalRef = useRef<ReturnType<typeof setInterval>>();
   const lastTimeRef = useRef<number>();
   const scrollRef = useRef<(timestamp: number) => void>();
 
@@ -138,18 +141,30 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
 
   useEffect(() => {
     if (isPlaying && enabled) {
-      lastTimeRef.current = undefined;
-      animationRef.current = requestAnimationFrame(scroll);
-    } else if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
+      if (settings.reduceMotion) {
+        // Instant scroll jumps instead of smooth rAF animation
+        intervalRef.current = setInterval(() => {
+          if (!containerRef.current) return;
+          containerRef.current.scrollTop += speed;
+          const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
+          if (scrollTop + clientHeight >= scrollHeight) {
+            setIsPlaying(false);
+          }
+        }, 1000);
+      } else {
+        lastTimeRef.current = undefined;
+        animationRef.current = requestAnimationFrame(scroll);
+      }
+    } else {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
     }
 
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [isPlaying, enabled, scroll]);
+  }, [isPlaying, enabled, scroll, settings.reduceMotion, speed, containerRef]);
 
   if (!enabled) return null;
 

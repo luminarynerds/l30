@@ -1,5 +1,6 @@
 import { X, Save } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface NewRequestState {
   requesting_agency: string
@@ -28,7 +29,7 @@ export function CreateRequestModal({
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Log New Law Enforcement Request">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -160,6 +161,6 @@ export function CreateRequestModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

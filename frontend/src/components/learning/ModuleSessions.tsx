@@ -84,7 +84,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
                     )}
                   </div>
                   {session.materials && session.materials.length > 0 && (
-                    <div className="flex items-center gap-1 mt-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                    <div className="flex items-center gap-1 mt-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                       <Package aria-hidden="true" className="w-3 h-3" />
                       Materials: {session.materials.join(', ')}
                     </div>

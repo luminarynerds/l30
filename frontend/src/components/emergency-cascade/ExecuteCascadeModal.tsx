@@ -1,6 +1,7 @@
 import { AlertTriangle, X, Loader2, Send } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { CascadeData } from "./types"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   cascade: CascadeData
@@ -22,7 +23,7 @@ export function ExecuteCascadeModal({
   const { t } = useTranslation()
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onCancel} title="Execute Cascade">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -75,6 +76,6 @@ export function ExecuteCascadeModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

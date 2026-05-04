@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { XCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { LegalTopic } from '@/api/legal-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface GuideFormModalProps {
   onClose: () => void
@@ -24,7 +25,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
   })
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Create Legal Guide">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Create Legal Guide</h2>
@@ -144,6 +145,6 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

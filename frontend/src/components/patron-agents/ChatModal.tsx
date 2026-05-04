@@ -4,6 +4,7 @@ import { clsx, safeInitial } from '@/utils/helpers'
 import { chatWithAgent, submitAgentFeedback } from '../../api/library-agents-api'
 import type { LibraryAgent } from '../../api/library-agents-api'
 import { useTranslation } from '@/i18n'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { t } from '@/i18n'
 import type { ChatMessage } from './types'
 import AgentAvatar from './AgentAvatar'
@@ -16,6 +17,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const { settings: a11y } = useAccessibility()
   const isInitialMount = useRef(true)
 
   useEffect(() => {
@@ -31,7 +33,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
       isInitialMount.current = false
       return
     }
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    messagesEndRef.current?.scrollIntoView({ behavior: a11y.reduceMotion ? 'auto' : 'smooth', block: 'nearest' })
   }, [messages, isLoading])
 
   const sendMessage = async (text: string) => {

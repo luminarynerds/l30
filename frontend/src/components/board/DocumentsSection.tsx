@@ -18,6 +18,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import DocumentVersionHistory from './DocumentVersionHistory'
 import api from '../../api/api'
 import { useTranslation} from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 export interface BoardDocument {
   id: number
@@ -595,6 +596,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div role="dialog" aria-modal="true" aria-labelledby="doc-form-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <h2 id="doc-form-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
@@ -770,6 +772,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
         </form>
       </div>
+      </FocusTrap>
     </div>
   )
 }

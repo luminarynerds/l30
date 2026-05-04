@@ -187,7 +187,7 @@ export function SelectionListPanel() {
 
       {/* ─── Table ───────────────────────────────────────────── */}
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
           <ListChecks className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">{t('selectorDashboard.selectionListIsEmpty')}</p>
           <p className="text-sm mt-1">{t('selectorDashboard.addItemsFromPatronRequests')}</p>

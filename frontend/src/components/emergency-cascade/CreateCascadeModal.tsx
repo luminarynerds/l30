@@ -2,6 +2,7 @@ import { Phone, X, Plus, Loader2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { CascadeFormState } from "./types"
 import { TRIGGER_EVENTS } from "./types"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface Props {
   form: CascadeFormState
@@ -24,7 +25,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onCancel} title="Create Cascade">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -118,6 +119,6 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

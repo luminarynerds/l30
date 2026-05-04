@@ -8,6 +8,7 @@ import {
 import toast from 'react-hot-toast'
 import api from '../lib/api-client'
 import { API_BASE } from '../api/types'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
 
@@ -594,7 +595,7 @@ export default function StaffComputersPage() {
 
         {/* Guest Pass Modal */}
         {showGuestModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => setShowGuestModal(false)} title="Issue Guest Pass">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Issue Guest Pass</h3>
@@ -649,7 +650,7 @@ export default function StaffComputersPage() {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
       </div>
     </AdminShell>

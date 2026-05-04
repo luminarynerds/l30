@@ -101,7 +101,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <BucketBadge bucket={ex.bucket} />
                   <ScoreBar score={ex.quality_score} />
-                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
+                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
                   {ex.persona_domain && <span className="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded capitalize">{ex.persona_domain}</span>}
                 </div>
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={ex.instruction}>{ex.instruction}</p>
@@ -169,7 +169,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   </div>
                 ) : (
                   <button onClick={() => setOverrideId(ex.id)}
-                    className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange">
+                    className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
                     Override bucket assignment...
                   </button>
                 )}

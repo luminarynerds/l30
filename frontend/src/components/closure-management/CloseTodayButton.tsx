@@ -3,6 +3,7 @@ import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { createBranchClosure, type BranchClosure } from '../../api/branch-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface CloseTodayButtonProps {
   branchId: number
@@ -66,7 +67,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <ModalBackdrop onClose={() => setIsOpen(false)} title="Close Branch Today" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
             {/* Header */}
             <div className="bg-red-600 text-white p-6">
@@ -170,7 +171,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </>
   )

@@ -80,7 +80,7 @@ export function OrdersPanel() {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
           <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No purchase orders</p>
           <p className="text-sm mt-1">{t('selectorDashboard.convertSelectionListItemsTo')}</p>

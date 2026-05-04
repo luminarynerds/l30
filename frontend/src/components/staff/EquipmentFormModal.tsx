@@ -6,6 +6,7 @@ import {
   type EquipmentType,
   type EquipmentCondition,
 } from '../../api/equipment-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const EQUIPMENT_TYPES: EquipmentType[] = [
   'laptop', 'hotspot', 'projector', 'tablet', 'e_reader', 'camera',
@@ -57,7 +58,7 @@ export function EquipmentFormModal({
     onChange({ ...formData, [field]: value })
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <ModalBackdrop onClose={onClose} title="Add New Equipment">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl my-8">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -242,6 +243,6 @@ export function EquipmentFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

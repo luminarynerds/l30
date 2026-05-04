@@ -10,6 +10,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { Clock, Coffee, X, Pause, Play } from 'lucide-react';
 import { t } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface SessionTimeAwarenessProps {
   /** Override break reminder setting */
@@ -291,6 +292,7 @@ export function SessionTimeAwareness({
 
       {/* Break mode overlay */}
       {session.isOnBreak && (
+        <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div
           className="fixed inset-0 z-[9995] bg-gradient-to-b from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-950/50 flex items-center justify-center"
           role="dialog"
@@ -315,6 +317,7 @@ export function SessionTimeAwareness({
             </button>
           </div>
         </div>
+        </FocusTrap>
       )}
     </>
   );

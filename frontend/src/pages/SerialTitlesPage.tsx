@@ -12,6 +12,8 @@ import {
   type SerialTitleUpdateData,
 } from '../api/domains/admin/serials-api'
 
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+
 const FREQUENCIES = [
   'daily',
   'weekly',
@@ -297,7 +299,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+<ModalBackdrop onClose={onClose} title={mode === 'create' ? 'New Serial Title' : 'Edit Serial Title'}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -421,7 +423,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

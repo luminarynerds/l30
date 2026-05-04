@@ -17,6 +17,7 @@ import {
 } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // Type helper to safely access metric properties
 function getMetric(report: AnnualReport, key: string): number | undefined {
@@ -124,7 +125,7 @@ export default function ReportDetailsModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <ModalBackdrop onClose={onClose} title={`FY${report.fiscal_year} ${report.state_code} Report`}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-lsc-white dark:bg-earth-800">
@@ -426,7 +427,7 @@ export default function ReportDetailsModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 

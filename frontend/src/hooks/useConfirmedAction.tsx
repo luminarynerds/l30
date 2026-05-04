@@ -32,6 +32,7 @@ import {
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
 import { t } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 export function useConfirmedAction(): UseConfirmedActionReturn & {
   showConfirm: boolean
@@ -176,6 +177,7 @@ export function ConfirmationDialog({
   const styles = getTypeStyles()
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: document.body }}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
@@ -250,5 +252,6 @@ export function ConfirmationDialog({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }

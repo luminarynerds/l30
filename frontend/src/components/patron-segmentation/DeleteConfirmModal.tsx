@@ -1,4 +1,5 @@
 import { AlertTriangle, Trash2, Loader2 } from "lucide-react"
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DeletingItem {
   type: "tag" | "group"
@@ -15,7 +16,7 @@ interface Props {
 
 export function DeleteConfirmModal({ deletingItem, isDeleting, onConfirm, onClose }: Props) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title={`Delete ${deletingItem.type === "tag" ? "Tag" : "Group"}`} role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -53,6 +54,6 @@ export function DeleteConfirmModal({ deletingItem, isDeleting, onConfirm, onClos
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }

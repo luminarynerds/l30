@@ -89,7 +89,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
       {event && countdown && (
         <>
           <span className="text-earth-300 dark:text-earth-600" aria-hidden="true">|</span>
-          <Link to={`/events/detail/${event.id}`} className="hover:text-lsc-orange transition-colors">
+          <Link to={`/events/detail/${event.id}`} className="underline decoration-lsc-orange/40 underline-offset-2 hover:text-lsc-orange transition-colors">
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</span>
             {' '}{countdown}
           </Link>
@@ -98,7 +98,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
 
       {/* Hours link */}
       <span className="text-earth-300 dark:text-earth-600 hidden sm:inline" aria-hidden="true">|</span>
-      <Link to="/branches" className="hidden sm:inline hover:text-lsc-orange transition-colors font-medium">
+      <Link to="/branches" className="hidden sm:inline underline decoration-lsc-orange/40 underline-offset-2 hover:text-lsc-orange transition-colors font-medium">
         {t('home.heartbeat.hoursAndLocation')}
       </Link>
     </div>

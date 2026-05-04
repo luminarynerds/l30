@@ -58,7 +58,7 @@ export function LifecycleStagesView({ timeline, alerts, onJumpToTimelineForStage
                     {stageAlerts.length > 0 && (
                       <span className="relative group cursor-help">
                         <AlertTriangle className="w-4 h-4 text-amber-500" />
-                        <span className="absolute left-0 top-full mt-1 hidden group-hover:block z-10 w-48 text-xs bg-white dark:bg-earth-800 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 p-2 text-lsc-dark dark:text-lsc-cream">
+                        <span className="absolute left-0 top-full mt-1 hidden group-hover:block group-focus-within:block z-10 w-48 text-xs bg-white dark:bg-earth-800 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 p-2 text-lsc-dark dark:text-lsc-cream">
                           {stageAlerts.map(a => a.message).join("; ")}
                         </span>
                       </span>

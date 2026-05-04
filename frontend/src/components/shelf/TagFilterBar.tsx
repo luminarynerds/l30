@@ -26,7 +26,7 @@ export default function TagFilterBar({
           <button
             onClick={onOpenManager}
             aria-label={t('aria.shelf.manageTags')}
-            className="shrink-0 w-7 h-7 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
+            className="shrink-0 w-7 h-7 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
           >
             <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

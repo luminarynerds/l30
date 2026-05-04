@@ -45,7 +45,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
 
       {variant === 'full' && (
         <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">
-          <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wide mb-2">Crisis Lines</p>
+          <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">Crisis Lines</p>
           <div className="flex flex-wrap gap-2">
             {CRISIS_NUMBERS.map(({ label, description, tel }) => (
               <a

@@ -1,4 +1,5 @@
 import { Keyboard } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 
 interface Props {
   open: boolean
@@ -26,6 +27,7 @@ export function KeyboardShortcutsModal({ open, onClose }: Props) {
       role="presentation"
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
         onClick={e => e.stopPropagation()}
@@ -71,6 +73,7 @@ export function KeyboardShortcutsModal({ open, onClose }: Props) {
           Close
         </button>
       </div>
+      </FocusTrap>
     </div>
   )
 }

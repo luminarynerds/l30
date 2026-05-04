@@ -6,6 +6,7 @@ import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PurchaseOrderItem {
   id: number
@@ -322,7 +323,7 @@ export default function EditPurchaseOrderModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} title="Edit Purchase Order">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-5xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
@@ -690,6 +691,6 @@ export default function EditPurchaseOrderModal({
         onCancel={() => setDeleteLineItemConfirm(null)}
         loading={loading}
       />
-    </div>
+    </ModalBackdrop>
   )
 }

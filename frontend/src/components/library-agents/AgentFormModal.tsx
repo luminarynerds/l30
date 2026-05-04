@@ -6,6 +6,7 @@ import {
   AGENT_PERSONALITIES,
 } from '../../api/library-agents-api'
 import type { LibraryAgent, AgentCreateData } from '../../api/library-agents-api'
+import FocusTrap from 'focus-trap-react'
 
 interface AgentFormProps {
   agent?: LibraryAgent | null
@@ -77,6 +78,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div
         className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         role="dialog"
@@ -208,7 +210,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
               {form.specialties?.map(s => (
                 <span key={s} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {s}
-                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
+                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -235,7 +237,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
               {form.can_help_with?.map(h => (
                 <span key={h} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {h}
-                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
+                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -262,6 +264,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
           </div>
         </form>
       </div>
+      </FocusTrap>
     </div>
   )
 }

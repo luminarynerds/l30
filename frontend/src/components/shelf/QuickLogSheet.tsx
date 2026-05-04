@@ -4,6 +4,7 @@ import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReadingProgress } from '@/hooks/useReadingProgress'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
 import { t } from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface QuickLogSheetProps {
   open: boolean
@@ -69,6 +70,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
       />
 
       {/* Sheet */}
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
       <div
         role="dialog"
         aria-label={t('aria.shelf.quickLogReadingProgress')}
@@ -200,6 +202,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
           )}
         </div>
       </div>
+      </FocusTrap>
     </>
   )
 }

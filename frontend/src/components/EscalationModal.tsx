@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/api/support-api'
 import { isApiError } from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
+import FocusTrap from 'focus-trap-react'
 
 interface EscalationModalProps {
   guideTitle: string
@@ -116,6 +117,7 @@ export default function EscalationModal({
   }
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="escalation-modal-heading">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
@@ -258,5 +260,6 @@ export default function EscalationModal({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }

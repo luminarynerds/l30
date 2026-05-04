@@ -49,7 +49,7 @@ export function CatalogMatchesSection({
         >
           In Our Collection
         </h2>
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           ({groupedBooks.length} book{groupedBooks.length !== 1 ? 's' : ''})
         </span>
       </div>
