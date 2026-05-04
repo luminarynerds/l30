@@ -103,9 +103,9 @@ export function AvailabilityCalendar({
       </CardHeader>
 
       <CardContent>
-        <div className="space-y-4">
+        <div className="space-y-4 overflow-x-auto">
           {/* Day Columns */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-2 min-w-[28rem]">
             {weekDays.map((date) => (
               <div key={date.toISOString()} className="space-y-2">
                 {/* Day Header */}
