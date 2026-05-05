@@ -138,6 +138,7 @@ const ParentMentorVolunteerPage = lazy(() => import('../pages/ParentMentorVolunt
 const LifeSituationsPage = lazy(() => import('../pages/LifeSituationsPage'))
 const FaqChatbotPage = lazy(() => import("../pages/FaqChatbotPage"))
 const GetHelpPage = lazy(() => import('../pages/GetHelpPage'))
+const SustainabilityPage = lazy(() => import("../pages/SustainabilityPage"))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -231,6 +232,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="help/chat" element={<FaqChatbotPage />} />
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
+      <Route path="sustainability" element={<SustainabilityPage />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
       <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
       <Route path="card" element={<Navigate to="/card-application" replace />} />
