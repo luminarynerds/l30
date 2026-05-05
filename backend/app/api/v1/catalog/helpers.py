@@ -1,8 +1,9 @@
 import logging
+import re
 from typing import List
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -110,17 +111,24 @@ async def _execute_catalog_search(
 
     # Full-text search across multiple fields
     if q and q != "*":
-        search = f"%{_escape_ilike(q)}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.description.ilike(search),
-            # CatalogItem.artist.ilike(search),  # Column not in v0.1 schema
-            # CatalogItem.director.ilike(search),  # Column not in v0.1 schema
-            CatalogItem.isbn.ilike(search),
-            CatalogItem.subjects.ilike(search),
-            # CatalogItem.brand.ilike(search),  # Column not in v0.1 schema
-        )
+        # Use FTS for stemmed matching ("learning" -> "learns", "learned")
+        # with ILIKE fallback for ISBN/barcode exact-substring searches
+        cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", q)
+        words = cleaned.split()
+        if words:
+            if len(words) == 1:
+                tsquery_str = f"{words[0]}:*"
+            else:
+                parts = words[:-1] + [f"{words[-1]}:*"]
+                tsquery_str = " & ".join(parts)
+            fts_match = literal_column("search_tsv").op("@@")(
+                func.to_tsquery("english", tsquery_str)
+            )
+            search = f"%{_escape_ilike(q)}%"
+            search_filter = or_(fts_match, CatalogItem.isbn.ilike(search))
+        else:
+            search = f"%{_escape_ilike(q)}%"
+            search_filter = CatalogItem.title.ilike(search)
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
 

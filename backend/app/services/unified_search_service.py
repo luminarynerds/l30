@@ -15,12 +15,13 @@ Features:
 import asyncio
 import hashlib
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -269,16 +270,26 @@ class UnifiedSearchService:
             stmt = select(CatalogItem).where(CatalogItem.status != ItemStatus.withdrawn)
 
             if not is_browse:
-                search_term = f"%{query}%"
-                stmt = stmt.where(
-                    or_(
-                        CatalogItem.title.ilike(search_term),
-                        CatalogItem.author.ilike(search_term),
-                        CatalogItem.isbn.ilike(search_term),
-                        CatalogItem.subjects.ilike(search_term),
-                        CatalogItem.description.ilike(search_term),
+                # Use FTS for stemmed matching ("learning" -> "learns", "learned")
+                # with ILIKE fallback for ISBN/barcode exact-substring searches
+                cleaned = re.sub(r"[!&|():*<>\\\'\"]", " ", query)
+                words = cleaned.split()
+                if words:
+                    if len(words) == 1:
+                        tsquery_str = f"{words[0]}:*"
+                    else:
+                        parts = words[:-1] + [f"{words[-1]}:*"]
+                        tsquery_str = " & ".join(parts)
+                    fts_match = literal_column("search_tsv").op("@@")(
+                        func.to_tsquery("english", tsquery_str)
                     )
-                )
+                    search_term = f"%{query}%"
+                    stmt = stmt.where(
+                        or_(fts_match, CatalogItem.isbn.ilike(search_term))
+                    )
+                else:
+                    search_term = f"%{query}%"
+                    stmt = stmt.where(CatalogItem.title.ilike(search_term))
 
             stmt = stmt.order_by(CatalogItem.title).limit(limit)
 
