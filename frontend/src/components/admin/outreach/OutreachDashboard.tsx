@@ -49,42 +49,53 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     const load = async () => {
       const d = { ...EMPTY }
       const results = await Promise.allSettled([
-        fetchJson(`${API_BASE}/configuration/notification_settings`, token),
-        fetchJson(`${API_BASE}/sms/config`, token),
-        fetchJson(`${API_BASE}/configuration/email_marketing`, token),
-        fetchJson(`${API_BASE}/marketing-hub/content?limit=1`, token),
+        fetchJson(`${API_BASE}/organization-features`, token),
+        fetchJson(`${API_BASE}/sms/staff/stats`, token),
+        fetchJson(`${API_BASE}/marketing-hub/history?limit=1`, token),
         fetchJson(`${API_BASE}/event-marketing/campaigns`, token),
       ])
 
+      // Organization features contains notification_settings and email_marketing config
       if (results[0].status === 'fulfilled') {
         const r = results[0].value
-        const cfg = r.value ?? r
-        d.notificationsEnabled = cfg.notifications_enabled ?? false
-        let count = 0
-        if (cfg.courtesy_notice_enabled) count++
-        if (cfg.overdue_notice_enabled) count++
-        if (cfg.hold_notification_enabled) count++
-        if (cfg.event_reminder_enabled) count++
-        if (cfg.predue_notice_enabled) count++
-        if (cfg.auto_renewal_notice_enabled) count++
-        d.enabledNotifTypes = count
+        const config = r.configuration ?? {}
+
+        // Notification settings
+        const notifCfg = config.notification_settings
+        if (notifCfg) {
+          d.notificationsEnabled = notifCfg.notifications_enabled ?? false
+          let count = 0
+          if (notifCfg.courtesy_notice_enabled) count++
+          if (notifCfg.overdue_notice_enabled) count++
+          if (notifCfg.hold_notification_enabled) count++
+          if (notifCfg.event_reminder_enabled) count++
+          if (notifCfg.predue_notice_enabled) count++
+          if (notifCfg.auto_renewal_notice_enabled) count++
+          d.enabledNotifTypes = count
+        }
+
+        // Email marketing settings
+        const emailCfg = config.email_marketing
+        if (emailCfg) {
+          d.mailchimpConnected = !!(emailCfg.mailchimp_api_key)
+          d.sendgridConnected = !!(emailCfg.sendgrid_api_key)
+        }
       }
+
+      // SMS staff stats -- if reachable, provider is enabled
       if (results[1].status === 'fulfilled') {
-        const r = results[1].value
-        d.smsProviderEnabled = r.provider_enabled ?? false
+        d.smsProviderEnabled = true
       }
+
+      // Marketing hub history
       if (results[2].status === 'fulfilled') {
         const r = results[2].value
-        const cfg = r.value ?? r
-        d.mailchimpConnected = !!(cfg.mailchimp_api_key)
-        d.sendgridConnected = !!(cfg.sendgrid_api_key)
+        d.savedContentCount = r.total ?? (Array.isArray(r.items) ? r.items.length : 0)
       }
+
+      // Event marketing campaigns
       if (results[3].status === 'fulfilled') {
         const r = results[3].value
-        d.savedContentCount = r.total ?? (Array.isArray(r) ? r.length : 0)
-      }
-      if (results[4].status === 'fulfilled') {
-        const r = results[4].value
         const campaigns = Array.isArray(r) ? r : (r.campaigns ?? r.data ?? [])
         d.activeEventCampaigns = campaigns.filter(
           (c: { status?: string; archive_status?: string }) =>

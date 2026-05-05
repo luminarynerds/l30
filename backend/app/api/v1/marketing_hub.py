@@ -245,7 +245,7 @@ async def save_content(
 async def list_saved_content(
     content_type: Optional[str] = Query(None),
     favorites_only: bool = Query(False),
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(20, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),

@@ -74,7 +74,8 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
 
   const handleAddResource = () => {
     if (!newResourceName.trim()) return
-    createMutation.mutate({ name: newResourceName.trim(), url: newResourceUrl.trim() || null, category: newResourceCategory.trim() || 'General', page_contexts: [], is_active: true } as unknown as Parameters<typeof createCommunityResource>[0])
+    const cat = newResourceCategory.trim() || 'general'
+    createMutation.mutate({ name: newResourceName.trim(), url: newResourceUrl.trim() || null, category: cat, category_label: cat.charAt(0).toUpperCase() + cat.slice(1), page_contexts: [], is_active: true })
     setNewResourceName('')
     setNewResourceUrl('')
     setNewResourceCategory('')
