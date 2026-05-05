@@ -6,15 +6,19 @@ Provides endpoints for:
 - Course CRUD (staff/admin)
 - User enrollment
 """
-from typing import List, Optional
+import logging
+from io import BytesIO
+from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.file_validation import validate_file_size, validate_file_type
 from ...core.shortcuts import get_or_404
+from ...services.storage_service import get_storage
 from ...models.learning import (
     Course,
     CourseSkill,
@@ -36,7 +40,7 @@ from ...schemas.learning import (
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
     ModuleCreate, ModuleUpdate, ModuleResponse,
-    LessonCreate, LessonUpdate, LessonResponse,
+    LessonCreate, LessonUpdate, LessonResponse, LessonMediaUploadResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
     SkillBrief,
     UserPreferencesResponse, UserPreferencesUpdate,
@@ -45,6 +49,8 @@ from ...schemas.learning import (
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
 from datetime import datetime, timedelta, timezone
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
@@ -707,6 +713,68 @@ async def delete_lesson(
     await db.delete(lesson)
     await db.commit()
     return {"message": "Lesson deleted"}
+
+
+@router.post(
+    "/lessons/{lesson_id}/media",
+    response_model=LessonMediaUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_lesson_media(
+    lesson_id: int,
+    media_type: Literal["visual_aid", "audio"] = Query(...),
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Upload a visual aid (image) or audio narration for a lesson.
+
+    Returns the public URL. The caller is responsible for persisting it on
+    the lesson via PUT /lessons/{lesson_id} (visual_aid_url / audio_narration_url).
+    """
+    lesson = await get_or_404(db, Lesson, lesson_id, "Lesson not found")
+
+    content = await file.read()
+    detected_mime = validate_file_type(content[:16], file.filename or "upload")
+
+    if media_type == "visual_aid":
+        if detected_mime is None or not detected_mime.startswith("image/"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Visual aid must be an image (PNG, JPEG, GIF, WebP)",
+            )
+        size_category = "image"
+    else:  # audio
+        if detected_mime is None or not detected_mime.startswith("audio/"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Audio must be MP3, WAV, or Ogg",
+            )
+        size_category = "audio"
+
+    if not validate_file_size(len(content), size_category):
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File too large",
+        )
+
+    storage = get_storage()
+    storage_key = storage.generate_unique_key(
+        prefix=f"lesson-media/{lesson_id}/{media_type}",
+        filename=file.filename or "upload",
+    )
+    storage_path, _hash, _size = await storage.upload_file(
+        file_data=BytesIO(content),
+        key=storage_key,
+        content_type=detected_mime,
+    )
+
+    logger.info(
+        "Lesson media upload: user_id=%s lesson_id=%s media_type=%s mime=%s size=%s",
+        current_user.id, lesson_id, media_type, detected_mime, len(content),
+    )
+
+    return LessonMediaUploadResponse(media_type=media_type, url=storage_path)
 
 
 # ============ ENROLLMENTS ============

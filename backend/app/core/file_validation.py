@@ -19,8 +19,12 @@ ALLOWED_SIGNATURES = {
     b'\xff\xd8\xff': 'image/jpeg',
     b'GIF87a': 'image/gif',
     b'GIF89a': 'image/gif',
-    # Note: WebP validation is special-cased in validate_file_type()
-    # since it requires checking both RIFF header AND WEBP signature at offset 8
+    b'ID3': 'audio/mpeg',                   # MP3 with ID3 tag
+    b'\xff\xfb': 'audio/mpeg',              # MP3 frame sync (no ID3)
+    b'\xff\xf3': 'audio/mpeg',              # MP3 frame sync (MPEG-2)
+    b'OggS': 'audio/ogg',                   # Ogg container (Vorbis/Opus)
+    # Note: WebP and WAV are special-cased in validate_file_type()
+    # since they require checking both RIFF header AND format signature at offset 8
 }
 
 # Maximum file sizes by category (in bytes)
@@ -29,12 +33,14 @@ MAX_FILE_SIZES = {
     'image': 10 * 1024 * 1024,          # 10MB for images
     'document': 25 * 1024 * 1024,        # 25MB for general documents
     'print': 25 * 1024 * 1024,           # 25MB for print job uploads
+    'audio': 50 * 1024 * 1024,           # 50MB for audio narration
     'default': 10 * 1024 * 1024,         # 10MB default
 }
 
 ALLOWED_EXTENSIONS = {
     '.pdf', '.epub', '.mobi',
     '.png', '.jpg', '.jpeg', '.gif', '.webp',
+    '.mp3', '.wav', '.ogg', '.oga',
 }
 
 
@@ -63,6 +69,17 @@ def validate_file_type(content_start: bytes, filename: str) -> Optional[str]:
             return 'image/webp'
         logger.warning(
             f"Rejected file {filename}: RIFF file without WEBP signature at offset 8"
+        )
+        return None
+
+    # WAV: RIFF header + WAVE signature at offset 8
+    if ext == '.wav':
+        if (len(content_start) >= 12 and
+            content_start[:4] == b'RIFF' and
+            content_start[8:12] == b'WAVE'):
+            return 'audio/wav'
+        logger.warning(
+            f"Rejected file {filename}: RIFF file without WAVE signature at offset 8"
         )
         return None
 
