@@ -6,7 +6,7 @@ import {
   Heart, BookOpen, Home, ListChecks, ClipboardCheck,
   GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
   Settings, Activity, Server, Upload, Clock,
-  ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, X, Calendar,
+  ChevronDown, ChevronUp, ChevronRight, ChevronsLeft, ChevronsRight, X, Calendar,
   Wallet, MessageSquare, Plug,
   Scale, Leaf, BookMarked, Handshake, Award, Building2,
   UserCog, Megaphone,
@@ -416,6 +416,18 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     })
   }, [setFavoritePaths])
 
+  const moveFavorite = useCallback((path: string, direction: 'up' | 'down') => {
+    setFavoritePaths((prev) => {
+      const index = prev.indexOf(path)
+      if (index < 0) return prev
+      const target = direction === 'up' ? index - 1 : index + 1
+      if (target < 0 || target >= prev.length) return prev
+      const next = [...prev]
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return next
+    })
+  }, [setFavoritePaths])
+
   const favoriteItems = useMemo(() => {
     if (favoritePaths.length === 0) return []
     const allItems = filteredCategories.flatMap((cat) => {
@@ -662,7 +674,33 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
               </span>
             </div>
             <div className="space-y-0.5">
-              {favoriteItems.map((item) => renderItem(item))}
+              {favoriteItems.map((item, index) => (
+                <div key={item.path} className="flex items-center group/fav">
+                  <div className="flex-1 min-w-0">
+                    {renderItem(item)}
+                  </div>
+                  <div className="flex-shrink-0 flex flex-col opacity-0 group-hover/fav:opacity-100 focus-within:opacity-100 transition-opacity">
+                    <button
+                      type="button"
+                      onClick={() => moveFavorite(item.path, 'up')}
+                      disabled={index === 0}
+                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                      aria-label={`Move ${item.label} up`}
+                    >
+                      <ChevronUp className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveFavorite(item.path, 'down')}
+                      disabled={index === favoriteItems.length - 1}
+                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                      aria-label={`Move ${item.label} down`}
+                    >
+                      <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -701,7 +739,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           </div>
         ) : (
         <>
-        {favoriteItems.length > 0 && (
+        {!collapsed && favoriteItems.length > 0 && (
           <button
             onClick={() => setShowFullNav((prev) => !prev)}
             className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
