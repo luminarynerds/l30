@@ -277,6 +277,12 @@ export default function AccountPage(): React.ReactElement {
   }, [isAuthenticated, token, activeTab, fetchLists])
 
   useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'history') {
+      fetchHistory()
+    }
+  }, [isAuthenticated, token, activeTab, fetchHistory])
+
+  useEffect(() => {
     if (activeTab === 'notifications' && isAuthenticated && !notifPrefs) {
       loadNotificationPrefs()
     }

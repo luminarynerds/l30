@@ -28,6 +28,7 @@ from ...services.metislib_errors import (
     MetisLibAuthError, MetisLibValidationError
 )
 from ...utils.patron_hash import generate_patron_hash
+from ...models.ebook_checkout_log import EbookCheckoutLog
 from ...utils.ebook_checkout_log import log_ebook_event
 from ..v1.auth import get_current_user, get_current_user_optional
 
@@ -364,7 +365,8 @@ async def borrow_ebook(
     try:
         result = await client.checkout(ebook_id, patron_hash)
         title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "metislib", "borrow", title)
+        author = result.get("author", "") if isinstance(result, dict) else ""
+        await log_ebook_event(db, current_user.id, "metislib", "borrow", title, ebook_author=author)
         await db.commit()
         return result
     except MetisLibNotFound:
@@ -453,7 +455,23 @@ async def return_ebook(
     try:
         result = await client.return_ebook(access_id, patron_hash, rating=rating)
         title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "metislib", "return", title)
+        author = result.get("author", "") if isinstance(result, dict) else ""
+        # If MetisLib didn't return title, look it up from the borrow log
+        if not title:
+            borrow_result = await db.execute(
+                select(EbookCheckoutLog)
+                .where(
+                    EbookCheckoutLog.user_id == current_user.id,
+                    EbookCheckoutLog.action == "borrow",
+                )
+                .order_by(EbookCheckoutLog.recorded_at.desc())
+                .limit(1)
+            )
+            borrow_entry = borrow_result.scalar_one_or_none()
+            if borrow_entry:
+                title = borrow_entry.ebook_title
+                author = author or borrow_entry.ebook_author
+        await log_ebook_event(db, current_user.id, "metislib", "return", title, ebook_author=author)
         await db.commit()
         return result
     except MetisLibNotFound:
