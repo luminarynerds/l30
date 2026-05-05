@@ -97,7 +97,6 @@ vi.mock("../../api/api", () => ({
   registerForProgram: vi.fn().mockResolvedValue({ id: 1 }),
   // Community API
   getStaffBios: vi.fn().mockResolvedValue([]),
-  getLatestErnieSighting: vi.fn().mockResolvedValue({ id: 1, location: "Library", sighted_at: new Date().toISOString() }),
   getCurrentCookie: vi.fn().mockResolvedValue({ id: 1, message: "Test Cookie", created_at: new Date().toISOString() }),
   // Catalog API
   searchCatalog: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 }),

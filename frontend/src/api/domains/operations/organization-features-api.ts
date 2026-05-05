@@ -29,8 +29,6 @@ export interface OrganizationFeatures {
   training_modules_enabled: boolean
   community_features_enabled: boolean
   email_notifications_enabled: boolean
-  ernie_sightings_enabled: boolean
-  cookie_of_week_enabled: boolean
   banned_books_tracking_enabled: boolean
   patron_portal_enabled: boolean
   self_checkout_enabled: boolean
@@ -65,8 +63,6 @@ export interface OrganizationFeaturesUpdate {
   training_modules_enabled?: boolean
   community_features_enabled?: boolean
   email_notifications_enabled?: boolean
-  ernie_sightings_enabled?: boolean
-  cookie_of_week_enabled?: boolean
   banned_books_tracking_enabled?: boolean
   patron_portal_enabled?: boolean
   self_checkout_enabled?: boolean

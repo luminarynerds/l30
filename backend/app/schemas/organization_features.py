@@ -39,12 +39,9 @@ class OrganizationFeaturesBase(BaseModel):
     training_modules_enabled: bool = True
     community_features_enabled: bool = True
     email_notifications_enabled: bool = True
-    ernie_sightings_enabled: bool = True
-    cookie_of_week_enabled: bool = True
     banned_books_tracking_enabled: bool = True
     patron_portal_enabled: bool = True
     self_checkout_enabled: bool = True
-    seed_library_enabled: bool = False
 
     # New feature toggles for previously ungated modules
     acquisition_enabled: bool = True
@@ -126,12 +123,9 @@ class OrganizationFeaturesUpdate(BaseModel):
     training_modules_enabled: Optional[bool] = None
     community_features_enabled: Optional[bool] = None
     email_notifications_enabled: Optional[bool] = None
-    ernie_sightings_enabled: Optional[bool] = None
-    cookie_of_week_enabled: Optional[bool] = None
     banned_books_tracking_enabled: Optional[bool] = None
     patron_portal_enabled: Optional[bool] = None
     self_checkout_enabled: Optional[bool] = None
-    seed_library_enabled: Optional[bool] = None
 
     # New feature toggles for previously ungated modules
     acquisition_enabled: Optional[bool] = None

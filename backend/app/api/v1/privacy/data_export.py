@@ -175,7 +175,6 @@ async def export_my_data(
     # Privacy change history (audit logs related to privacy changes)
     privacy_change_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
-        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
         AuditAction.PRIVACY_CHANGE_FAVORITES,
         AuditAction.PRIVACY_CHANGE_GENERIC,
     ]
@@ -388,7 +387,6 @@ async def export_complete_data(
     # Privacy change history
     privacy_change_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
-        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
         AuditAction.PRIVACY_CHANGE_FAVORITES,
         AuditAction.PRIVACY_CHANGE_GENERIC,
         AuditAction.PRIVACY_SETTING_CHANGED,

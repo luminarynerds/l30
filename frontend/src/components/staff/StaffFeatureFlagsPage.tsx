@@ -61,16 +61,6 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           description: t('components.staff.staffFeatureFlags.automatedPatronNotificationsForHolds'),
         },
         {
-          key: 'ernie_sightings_enabled' as const,
-          label: 'Ernie Sightings',
-          description: t('components.staff.staffFeatureFlags.trackingOfErnieTheFriendly'),
-        },
-        {
-          key: 'cookie_of_week_enabled' as const,
-          label: t('components.staff.staffFeatureFlags.cookieOfTheWeek2'),
-          description: t('components.staff.staffFeatureFlags.weeklyFeaturedCookieProgramFor'),
-        },
-        {
           key: 'banned_books_tracking_enabled' as const,
           label: 'Banned Books Tracking',
           description: t('components.staff.staffFeatureFlags.trackingOfFrequentlyChallengedAnd'),
@@ -89,11 +79,6 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           key: 'self_checkout_enabled' as const,
           label: 'Self-Checkout',
           description: t('components.staff.staffFeatureFlags.patronSelfCheckoutFunctionalityAt'),
-        },
-        {
-          key: 'seed_library_enabled' as const,
-          label: 'Seed Library',
-          description: 'Seed library and botanical seed lending',
         },
       ],
     },

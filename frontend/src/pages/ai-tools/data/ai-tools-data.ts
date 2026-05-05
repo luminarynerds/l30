@@ -1,5 +1,5 @@
 import {
-  PenTool, BookOpen, Cat, Sprout, MapPin, Palette, Headphones,
+  PenTool, BookOpen, Cat, MapPin, Palette, Headphones,
 } from 'lucide-react'
 
 export interface AITool {
@@ -37,15 +37,6 @@ export const aiTools: AITool[] = [
     icon: Cat,
     status: 'available',
     iconColor: 'text-lsc-orange',
-  },
-  {
-    name: 'Seed Library Helper',
-    tagline: 'From our Master Gardeners to your garden.',
-    description: 'Planting guides, growing tips, and seed lending. Explore our seed library collection and educational resources.',
-    icon: Sprout,
-    status: 'available',
-    iconColor: 'text-green-500 dark:text-green-400',
-    link: '/seed-library',
   },
   {
     name: 'AR Local History Tours',

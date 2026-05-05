@@ -29,7 +29,7 @@ PRESETS: dict[str, dict[str, bool]] = {
         for field in _BOOLEAN_FIELDS
     },
     "full": {
-        field: field != "seed_library_enabled"
+        field: True
         for field in _BOOLEAN_FIELDS
     },
     "small_library": {

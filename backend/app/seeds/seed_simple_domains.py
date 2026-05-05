@@ -17,14 +17,6 @@ def _past_date(days_ago: int) -> date:
     return (datetime.now(utc) - timedelta(days=days_ago)).date()
 
 
-def _friday_of_week(weeks_ago: int) -> date:
-    """Return the Friday of N weeks ago."""
-    today = datetime.now(utc).date()
-    days_since_friday = (today.weekday() - 4) % 7
-    last_friday = today - timedelta(days=days_since_friday)
-    return last_friday - timedelta(weeks=weeks_ago)
-
-
 async def seed_simple_domains(session: AsyncSession) -> bool:
     """Seed all simple standalone domains. Idempotent — checks each table."""
 
@@ -44,97 +36,8 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
     now = datetime.now(utc)
 
     # ════════════════════════════════════════════════════════════════
-    # 1. COOKIE OF THE WEEK
-    # ════════════════════════════════════════════════════════════════
-    r = await session.execute(text("SELECT COUNT(*) FROM cookie_of_week"))
-    if r.scalar() == 0:
-        print("  Seeding cookie_of_week...")
-        cookies = [
-            ("Snickerdoodle", "Classic cinnamon-sugar cookie with a soft, chewy center. A staff favorite since day one.", True),
-            ("Double Chocolate Chunk", "Rich cocoa dough loaded with dark and milk chocolate chunks.", True),
-            ("Lemon Lavender Shortbread", "Delicate shortbread with fresh lemon zest and culinary lavender.", False),
-            ("Oatmeal Raisin", "Old-fashioned oatmeal cookie with plump raisins and a hint of cinnamon.", True),
-            ("Peanut Butter Blossom", "Peanut butter cookie topped with a chocolate kiss. Perfect with milk.", True),
-            ("Maple Pecan Sandies", "Buttery pecan cookie with real maple syrup glaze.", False),
-            ("Ginger Molasses", "Spiced molasses cookie with crystallized ginger pieces. Pairs great with tea.", True),
-            ("Cranberry White Chocolate", "Tart cranberries and sweet white chocolate in a soft sugar cookie base.", False),
-            ("Brown Butter Walnut", "Nutty brown butter cookie studded with toasted walnuts.", False),
-            ("Classic Sugar Cookie", "Simple vanilla sugar cookie with royal icing. A crowd pleaser.", True),
-            ("Chai Spice", "Warm chai spices in a soft cookie with cream cheese frosting drizzle.", False),
-            ("S'mores Cookie", "Graham cracker base, chocolate chips, and toasted marshmallow on top.", True),
-            ("Espresso Chocolate Chip", "Coffee-infused dough with bittersweet chocolate. For the caffeine lovers.", False),
-            ("Coconut Macaroon", "Chewy coconut macaroon dipped in dark chocolate.", True),
-            ("Strawberry Cheesecake", "Strawberry swirl cookie with cream cheese chunks and graham crumble.", False),
-            ("Turtle Cookie", "Caramel, chocolate, and pecan cookie with sea salt finish.", False),
-            ("Red Velvet Crinkle", "Red velvet cookie rolled in powdered sugar. Festive any time of year.", True),
-            ("Apple Cider Donut Cookie", "Tastes just like a fresh cider donut. Fall in cookie form.", False),
-            ("Matcha White Chocolate", "Japanese matcha green tea cookie with white chocolate chips.", False),
-            ("Birthday Cake", "Funfetti-loaded cookie with vanilla frosting and rainbow sprinkles.", True),
-            ("Salted Caramel Pretzel", "Sweet-salty cookie with caramel bits and pretzel pieces.", False),
-            ("Pumpkin Chocolate Chip", "Soft pumpkin spice cookie packed with chocolate chips.", True),
-            ("Key Lime Cooler", "Tangy key lime cookie coated in powdered sugar.", False),
-            ("Honey Butter Biscuit Cookie", "Southern-inspired with real honey and butter. Melt-in-your-mouth good.", False),
-        ]
-        staff_names = ["Margaret", "David", "Susan", "Janice", "Tom", "Angela", "Robert"]
-        for i, (flavor, desc, is_classic) in enumerate(cookies):
-            friday = _friday_of_week(len(cookies) - i - 1)
-            week_start = friday - timedelta(days=4)  # Monday
-            await session.execute(text("""
-                INSERT INTO cookie_of_week (flavor, description, week_of, next_friday, set_by, set_by_id, is_classic_recipe, created_at)
-                VALUES (:flavor, :desc, :week_of, :friday, :set_by, :set_by_id, :is_classic, :created)
-            """), {
-                "flavor": flavor, "desc": desc, "week_of": week_start,
-                "friday": friday, "set_by": random.choice(staff_names),
-                "set_by_id": random.choice(staff_ids), "is_classic": is_classic,
-                "created": _past(7 * (len(cookies) - i)),
-            })
-        print(f"    Created {len(cookies)} cookie entries")
-        await session.commit()
 
     # ════════════════════════════════════════════════════════════════
-    # 2. ERNIE SIGHTINGS (library cat)
-    # ════════════════════════════════════════════════════════════════
-    r = await session.execute(text("SELECT COUNT(*) FROM ernie_sightings"))
-    if r.scalar() == 0:
-        print("  Seeding ernie_sightings...")
-        sightings = [
-            ("Children's Reading Nook", "Curled up on a bean bag during storytime", "Maria S."),
-            ("Front Circulation Desk", "Sitting on the returns cart judging book choices", "Tom R."),
-            ("Reference Section", "Sleeping on a stack of encyclopedias", "Angela B."),
-            ("Staff Break Room", "Helping himself to someone's tuna sandwich", "David O."),
-            ("Community Room A", "Attended the entire board meeting uninvited", "Susan P."),
-            ("Young Adult Section", "Batting at the manga display spinner", "Janice K."),
-            ("Main Entrance", "Greeting patrons like a tiny doorman", "Robert F."),
-            ("Computer Lab", "Walking across keyboards during a resume workshop", "Margaret C."),
-            ("Local History Room", "Napping on the genealogy microfilm reader", "Patricia H."),
-            ("DVD Shelves", "Knocked three seasons of Downton Abbey onto the floor", "Tom R."),
-            ("Garden Patio", "Stalking a butterfly near the seed library beds", "Maria S."),
-            ("Director's Office", "Found sleeping in the inbox tray", "David O."),
-            ("Picture Book Corner", "Being read to by a 4-year-old patron", "Angela B."),
-            ("Meeting Room B", "Sat in the presenter's chair during a book club", "Susan P."),
-            ("New Arrivals Display", "Claimed the top shelf as a personal bed", "Janice K."),
-            ("Restroom Hallway", "Escorting a patron to the facilities", "Robert F."),
-            ("Parking Lot", "Spotted sunbathing on a warm car hood", "Margaret C."),
-            ("Teen Makerspace", "Investigating the 3D printer mid-job", "Patricia H."),
-            ("Periodicals Lounge", "Reading the newspaper (sitting on it)", "Tom R."),
-            ("Staff Mailboxes", "Delivering himself as mail", "Maria S."),
-            ("Audiobook Listening Station", "Fell asleep with headphones on", "David O."),
-            ("Book Drop Return Slot", "Watching books come in like it's a show", "Angela B."),
-            ("Quiet Study Room 3", "Enforcing the silence policy with a stern look", "Susan P."),
-            ("Rooftop (somehow)", "Spotted on the roof; facilities was called", "Robert F."),
-        ]
-        for i, (location, activity, reporter) in enumerate(sightings):
-            await session.execute(text("""
-                INSERT INTO ernie_sightings (location, activity, spotted_at, reported_by, reported_by_id, created_at)
-                VALUES (:loc, :act, :spotted, :reporter, :reporter_id, :created)
-            """), {
-                "loc": location, "act": activity,
-                "spotted": _past(random.randint(1, 180)),
-                "reporter": reporter, "reporter_id": random.choice(staff_ids),
-                "created": _past(random.randint(1, 180)),
-            })
-        print(f"    Created {len(sightings)} Ernie sightings")
-        await session.commit()
 
     # ════════════════════════════════════════════════════════════════
     # 3. REVIEWS (patron book reviews)
@@ -607,7 +510,7 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
     # FIX SEQUENCES
     # ════════════════════════════════════════════════════════════════
     seq_tables = [
-        "cookie_of_week", "ernie_sightings", "reviews", "achievements",
+        "reviews", "achievements",
         "user_achievements", "staff_board_posts", "staff_board_replies",
         "reading_goals", "reading_stats", "training_types", "policies",
         "patron_tags_definitions", "room_equipment", "comic_publisher_imprints",

@@ -37,7 +37,6 @@ class KnowledgeEntry(Base):
     - read_alike: Book recommendations (if you liked X, try Y)
     - faq: Frequently asked questions
     - community: Local information and resources
-    - gardening: Seed library and gardening tips
     - local_history: Community history and stories
     """
 

@@ -19,7 +19,7 @@ sys.path.insert(0, str(backend_path))
 from app.models.event import Event
 from app.models.announcements import Announcement
 from app.models.ai_tools import AITool
-from app.models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+from app.models.community import StaffBio
 
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
 engine = create_async_engine(DATABASE_URL)
