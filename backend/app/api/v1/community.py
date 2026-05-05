@@ -11,7 +11,7 @@ from ...core.database import get_db
 from ...models.community import StaffBio
 from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
-from .auth import get_current_user, get_optional_user
+from .auth import get_current_user
 from .dependencies import check_staff_access, check_admin_access
 
 
