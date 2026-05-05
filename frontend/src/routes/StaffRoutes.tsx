@@ -309,7 +309,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/about" element={<Auth><AdminAboutUsPage /></Auth>} />
       <Route path="admin/features" element={<Navigate to="/staff/admin/library-config#features" replace />} />
       <Route path="admin/personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />
-      <Route path="admin/email-notifications" element={<Navigate to="/staff/admin/outreach#email" replace />} />
+      <Route path="admin/email-notifications" element={<Navigate to="/staff/admin/outreach#email-notifications" replace />} />
       <Route path="admin/financial-config" element={<Navigate to="/staff/admin/circulation-policy#financial" replace />} />
       <Route path="admin/site-settings" element={<Navigate to="/staff/admin/library-config#site-settings" replace />} />
       <Route path="admin/learning-paths" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathsPage /></Auth></RequireFeature>} />

@@ -709,7 +709,7 @@ class EDIProcessor:
                 func.count(EDITransaction.id)
             ).group_by(EDITransaction.message_type)
         )
-        by_type = {str(row[0].value): row[1] for row in type_result.all()}
+        by_type = {str(row[0].value if hasattr(row[0], "value") else row[0] or "unknown"): row[1] for row in type_result.all()}
 
         return {
             "total_transactions": total,

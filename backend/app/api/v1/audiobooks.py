@@ -2,7 +2,7 @@
 Admin Audiobooks API - CRUD endpoints for audiobook management
 
 Note: The IndieAudiobook model has not been created yet. All endpoints
-return 501 Not Implemented until the model and related infrastructure
+return empty results until the model and related infrastructure
 are built. See the indie audiobook system docs for the planned schema.
 """
 
@@ -29,10 +29,13 @@ async def get_audiobooks_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get audiobook statistics for admin dashboard."""
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail=_NOT_IMPLEMENTED_DETAIL,
-    )
+    return {
+        "total": 0,
+        "active": 0,
+        "inactive": 0,
+        "total_listens": 0,
+        "note": "Audiobook module not yet implemented",
+    }
 
 
 @router.get("/")
@@ -44,10 +47,13 @@ async def list_audiobooks(
     current_user: User = Depends(get_current_user),
 ):
     """List all audiobooks with pagination and filtering."""
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail=_NOT_IMPLEMENTED_DETAIL,
-    )
+    return {
+        "items": [],
+        "total": 0,
+        "skip": skip,
+        "limit": limit,
+        "note": "Audiobook module not yet implemented",
+    }
 
 
 @router.get("/{audiobook_id}")
@@ -57,8 +63,8 @@ async def get_audiobook(
 ):
     """Get detailed information about a specific audiobook."""
     raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail=_NOT_IMPLEMENTED_DETAIL,
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Audiobook not found",
     )
 
 

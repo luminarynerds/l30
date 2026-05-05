@@ -385,3 +385,86 @@ async def admin_audit_logs(
     except Exception:
         # Table may not exist or have different schema
         return {"total": 0, "items": [], "note": "Audit log table not available"}
+
+
+# ---------------------------------------------------------------------------
+# Configuration section endpoints for system dashboard overview cards
+# ---------------------------------------------------------------------------
+
+_CONFIGURATION_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    "storage": {
+        "storage_backend": "local",
+        "storage_local_path": "/app/uploads",
+        "s3_bucket": "",
+        "s3_region": "us-east-1",
+        "s3_endpoint_url": ""
+    },
+    "security": {
+        "access_token_expire_minutes": 15,
+        "refresh_token_expire_days": 3,
+        "max_login_attempts": 5,
+        "lockout_duration_minutes": 15,
+        "password_min_length": 10,
+        "token_blacklist_fail_closed": False
+    },
+    "scheduler": {
+        "scheduler_enabled": True,
+        "scheduler_timezone": "UTC",
+        "scheduler_job_store": "sqlalchemy",
+        "scheduler_retry_enabled": True,
+        "scheduler_retry_max_attempts": 3,
+        "scheduler_retry_initial_delay": 2.0,
+        "scheduler_retry_max_delay": 300.0,
+        "overdue_notice_interval_days": 7,
+        "hold_expiry_days": 7,
+        "job_alert_enabled": True,
+        "job_alert_email": "",
+        "job_alert_warning_threshold": 5.0,
+        "job_alert_critical_threshold": 15.0,
+        "job_log_retention_days": 90
+    },
+    "virus_scan": {
+        "virus_scan_enabled": True,
+        "virus_scan_fail_on_error": True,
+        "clamav_socket": "/var/run/clamav/clamd.sock",
+        "clamav_host": "",
+        "clamav_port": 3310
+    }
+}
+
+
+async def _get_configuration_section(
+    section: str,
+    db: AsyncSession,
+) -> Dict[str, Any]:
+    """Read a named section from OrganizationFeatures.configuration JSONB."""
+    from ...services.organization_features_service import OrganizationFeaturesService
+
+    features = await OrganizationFeaturesService.get_or_create_features(db)
+    config = features.configuration or {}
+    stored = config.get(section) or {}
+    defaults = _CONFIGURATION_DEFAULTS.get(section, {})
+    return {**defaults, **stored}
+
+
+@router.get(
+    "/configuration/{section}",
+    summary="Get a configuration section for system dashboard",
+)
+async def get_configuration_section(
+    section: str = Path(..., description="Configuration section name"),
+    current_user: User = Depends(_verify_admin_access),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Return configuration values for a named section.
+
+    Used by the system monitoring dashboard to display current settings
+    on overview cards. Reads from OrganizationFeatures.configuration JSONB.
+    """
+    if section not in _CONFIGURATION_DEFAULTS:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Unknown configuration section: {section}",
+        )
+    values = await _get_configuration_section(section, db)
+    return {"section": section, "values": values}

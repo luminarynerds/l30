@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import api from '@/lib/api-client'
 import { SystemStatusCard } from './SystemStatusCard'
 import type { SystemStatus } from './SystemStatusBadge'
+import { CarbonMetricsCard } from '../CarbonMetricsCard'
 
 export type SectionId =
   | 'system-health'
@@ -313,22 +314,27 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
   ]
 
   return (
-    <nav aria-label="System monitoring settings">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {cards.map((card) => (
-          <SystemStatusCard
-            key={card.id}
-            id={card.id}
-            icon={card.icon}
-            title={card.title}
-            description={card.description}
-            status={card.status}
-            statusLabel={card.statusLabel}
-            metrics={card.metrics}
-            onClick={onSelectSection as (id: string) => void}
-          />
-        ))}
+    <>
+      <nav aria-label="System monitoring settings">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {cards.map((card) => (
+            <SystemStatusCard
+              key={card.id}
+              id={card.id}
+              icon={card.icon}
+              title={card.title}
+              description={card.description}
+              status={card.status}
+              statusLabel={card.statusLabel}
+              metrics={card.metrics}
+              onClick={onSelectSection as (id: string) => void}
+            />
+          ))}
+        </div>
+      </nav>
+      <div className="mt-6">
+        <CarbonMetricsCard />
       </div>
-    </nav>
+    </>
   )
 }

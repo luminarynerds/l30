@@ -11,12 +11,12 @@ interface BoardMemberFormProps {
   loading?: boolean
 }
 
-const ROLES: Array<{ value: BoardMember['role']; label: string }> = [
-  { value: 'CHAIR', label: 'Chair' },
-  { value: 'VICE_CHAIR', label: 'Vice Chair' },
-  { value: 'SECRETARY', label: 'Secretary' },
-  { value: 'TREASURER', label: 'Treasurer' },
-  { value: 'MEMBER', label: 'Member' },
+const ROLES: Array<{ value: string; label: string }> = [
+  { value: 'Chair', label: 'Chair' },
+  { value: 'Vice Chair', label: 'Vice Chair' },
+  { value: 'Secretary', label: 'Secretary' },
+  { value: 'Treasurer', label: 'Treasurer' },
+  { value: 'Member', label: 'Member' },
 ]
 
 export default function BoardMemberForm({
@@ -26,13 +26,11 @@ export default function BoardMemberForm({
   loading = false,
 }: BoardMemberFormProps): React.ReactElement {
   const [formData, setFormData] = useState({
-    first_name: member?.first_name || '',
-    last_name: member?.last_name || '',
+    full_name: member?.full_name || '',
     email: member?.email || '',
     phone: member?.phone || '',
-    role: member?.role || 'MEMBER' as BoardMember['role'],
-    position: member?.position || '',
-    department: member?.department || '',
+    position: member?.position || 'Member',
+    
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -55,11 +53,8 @@ export default function BoardMemberForm({
   const validate = () => {
     const newErrors: Record<string, string> = {}
 
-    if (!formData.first_name.trim()) {
-      newErrors.first_name = 'First name is required'
-    }
-    if (!formData.last_name.trim()) {
-      newErrors.last_name = 'Last name is required'
+    if (!formData.full_name.trim()) {
+      newErrors.full_name = 'Full name is required'
     }
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required'
@@ -146,60 +141,36 @@ export default function BoardMemberForm({
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Name Fields */}
+            
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="member-first-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  First Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                <label htmlFor="member-full-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Full Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <input
                   ref={firstInputRef}
                   type="text"
-                  id="member-first-name"
-                  name="first_name"
-                  value={formData.first_name}
+                  id="member-full-name"
+                  name="full_name"
+                  value={formData.full_name}
                   onChange={handleChange}
                   disabled={isLoading}
                   aria-required="true"
-                  aria-invalid={!!errors.first_name}
-                  aria-describedby={errors.first_name ? 'first-name-error' : undefined}
+                  aria-invalid={!!errors.full_name}
+                  aria-describedby={errors.full_name ? 'full-name-error' : undefined}
                   className={`w-full px-4 py-2 rounded-lg border ${
-                    errors.first_name
+                    errors.full_name
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder={t('placeholder.addUserModal.john')}
                 />
-                {errors.first_name && (
-                  <p id="first-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.first_name}</p>
+                {errors.full_name && (
+                  <p id="full-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.full_name}</p>
                 )}
               </div>
 
-              <div>
-                <label htmlFor="member-last-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Last Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
-                </label>
-                <input
-                  type="text"
-                  id="member-last-name"
-                  name="last_name"
-                  value={formData.last_name}
-                  onChange={handleChange}
-                  disabled={isLoading}
-                  aria-required="true"
-                  aria-invalid={!!errors.last_name}
-                  aria-describedby={errors.last_name ? 'last-name-error' : undefined}
-                  className={`w-full px-4 py-2 rounded-lg border ${
-                    errors.last_name
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-border dark:border-earth-700'
-                  } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                  placeholder={t('placeholder.addUserModal.doe')}
-                />
-                {errors.last_name && (
-                  <p id="last-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.last_name}</p>
-                )}
-              </div>
+
             </div>
 
             {/* Email and Phone */}
@@ -263,8 +234,8 @@ export default function BoardMemberForm({
                 </label>
                 <select
                   id="board-member-role"
-                  name="role"
-                  value={formData.role}
+                  name="position"
+                  value={formData.position}
                   onChange={handleChange}
                   disabled={isLoading}
                   aria-required="true"
@@ -278,38 +249,7 @@ export default function BoardMemberForm({
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="member-position" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Position
-                </label>
-                <input
-                  type="text"
-                  id="member-position"
-                  name="position"
-                  value={formData.position}
-                  onChange={handleChange}
-                  disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                  placeholder={t('placeholder.board.directorManagerEtc')}
-                />
-              </div>
-            </div>
 
-            {/* Department */}
-            <div>
-              <label htmlFor="member-department" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Department
-              </label>
-              <input
-                type="text"
-                id="member-department"
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-                disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder={t('placeholder.board.egFinanceOperations')}
-              />
             </div>
 
             {/* Buttons */}

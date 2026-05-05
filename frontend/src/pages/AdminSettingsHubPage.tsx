@@ -63,6 +63,8 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     items: [
       { label: "Learning Paths", path: "/staff/admin/learning-paths", description: "Guided learning sequences" },
       { label: "Courses", path: "/staff/admin/courses", description: "Course catalog management" },
+      { label: "Sessions", path: "/staff/admin/sessions", description: "Schedule and manage learning sessions" },
+      { label: "Events", path: "/staff/admin/events", description: "Create and manage library events" },
       { label: "Databases", path: "/staff/admin/databases", description: 'Database subscriptions and access' },
       { label: "Reading Programs", path: "/staff/admin/reading-programs", description: 'Reading challenges and tracking' },
       { label: "EDI Settings", path: "/staff/admin/edi", description: "Electronic data interchange" },

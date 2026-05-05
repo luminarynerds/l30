@@ -12,7 +12,7 @@ import {
   UserCog, Megaphone,
   ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
   FolderInput, RefreshCw, Newspaper, TrendingUp,
-  Search, Star,
+  Search, Star, Info, Palette,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -151,6 +151,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Partnership Tiers', path: '/staff/admin/partnership-tiers', icon: Handshake },
           { label: 'Reading Ambassadors', path: '/staff/admin/reading-ambassadors', icon: Award },
           { label: 'Reading Bundles', path: '/staff/admin/reading-bundles', icon: BookOpen },
+          { label: 'Event Management', path: '/staff/admin/events', icon: Calendar, featureFlag: 'events_enabled' },
         ],
       },
       {
@@ -170,6 +171,14 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'My Goals', path: '/staff/strategic', icon: Target, featureFlag: 'board_features_enabled' },
           { label: 'Message Board', path: '/staff/message-board', icon: ScrollText },
           { label: 'Shift Swap', path: '/staff/shift-swap', icon: Clock, featureFlag: 'staff_scheduling_enabled' },
+        ],
+      },
+      {
+        label: 'Learning',
+        items: [
+          { label: 'Learning Paths', path: '/staff/admin/learning-paths', icon: GraduationCap, featureFlag: 'learning_platform_enabled' },
+          { label: 'Courses', path: '/staff/admin/courses', icon: BookOpen, featureFlag: 'learning_platform_enabled' },
+          { label: 'Sessions', path: '/staff/admin/sessions', icon: Clock, featureFlag: 'learning_platform_enabled' },
         ],
       },
     ],
@@ -255,6 +264,8 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Outreach', path: '/staff/admin/outreach', icon: Megaphone },
           { label: 'Circulation & Policy', path: '/staff/admin/circulation-policy', icon: BookOpen },
           { label: 'Library Config', path: '/staff/admin/library-config', icon: Building2 },
+          { label: 'About Page', path: '/staff/admin/about', icon: Info },
+          { label: 'Personalization', path: '/staff/admin/personalization', icon: Palette },
         ],
       },
       {

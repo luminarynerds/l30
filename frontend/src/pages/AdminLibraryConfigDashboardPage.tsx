@@ -37,7 +37,7 @@ export default function AdminLibraryConfigDashboardPage() {
   )
 
   useEffect(() => {
-    if (!user || !['admin', 'super_admin'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin', 'director'].includes(user.role)) {
       navigate('/')
     }
   }, [user, navigate])
