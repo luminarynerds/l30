@@ -16,7 +16,10 @@ import {
   ExternalLink,
   Lock,
   Globe,
+  Link2,
+  Check,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { ReadingList, ReadingListWithItems } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
 import { t } from '@/i18n'
@@ -66,6 +69,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   const [loadingList, setLoadingList] = useState(false)
   const [removingItemId, setRemovingItemId] = useState<number | null>(null)
   const [togglingPrivacy, setTogglingPrivacy] = useState<number | null>(null)
+  const [copiedListId, setCopiedListId] = useState<number | null>(null)
 
   // Confirmation dialog state
   const [confirmDeleteListId, setConfirmDeleteListId] = useState<number | null>(null)
@@ -126,6 +130,18 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       await onUpdatePrivacy(listId, !currentIsPublic)
     } finally {
       setTogglingPrivacy(null)
+    }
+  }
+
+  const handleCopyLink = async (listId: number) => {
+    const url = `${window.location.origin}/public-reading-lists/${listId}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedListId(listId)
+      toast.success('Link copied to clipboard')
+      setTimeout(() => setCopiedListId(null), 2000)
+    } catch {
+      toast.error('Failed to copy link')
     }
   }
 
@@ -434,6 +450,28 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                         <>
                           <Lock className="w-4 h-4" />
                           <span className="text-sm">Private</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  {list.is_public && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleCopyLink(list.id)
+                      }}
+                      title="Copy share link"
+                      className="px-3 py-2 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 rounded-xl transition-colors flex items-center gap-1"
+                    >
+                      {copiedListId === list.id ? (
+                        <>
+                          <Check className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-4 h-4" />
+                          <span className="text-sm">Share</span>
                         </>
                       )}
                     </button>
