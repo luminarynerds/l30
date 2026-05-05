@@ -232,8 +232,8 @@ export const ShiftSwapBoard: React.FC = () => {
     }
   }
 
-  const myListings = listings.filter(l => l.is_owner && l.status !== 'completed')
-  const availableListings = listings.filter(l => !l.is_owner && l.status === 'open')
+  const myListings = listings.filter(l => l.user_id === user?.id && l.status !== 'completed')
+  const availableListings = listings.filter(l => l.user_id !== user?.id && l.status === 'open')
   const activeMatches = matches.filter(m => m.status === 'notified' || m.status === 'pending_notification')
 
   return (
