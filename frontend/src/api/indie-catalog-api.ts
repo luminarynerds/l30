@@ -302,7 +302,7 @@ export async function borrowEbookByCatalogItem(catalogItemId: number): Promise<B
 
 export async function getActiveBorrows(): Promise<EbookBorrow[]> {
   const token = getAccessToken()
-  const result = await fetchApi<EbookBorrow[] | { items: EbookBorrow[] }>('/ebooks/me/checkouts', {
+  const result = await fetchApi<EbookBorrow[] | { items: EbookBorrow[] }>('/indie/lending/borrows/active', {
     ...(token ? { token } : {}),
   })
   return Array.isArray(result) ? result : result.items || []
