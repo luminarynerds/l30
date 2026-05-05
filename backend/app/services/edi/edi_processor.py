@@ -678,7 +678,7 @@ class EDIProcessor:
         last_24h = datetime.now() - timedelta(hours=24)
         recent_result = await self.db.execute(
             select(func.count(EDITransaction.id))
-            .where(EDITransaction.created_at >= last_24h)
+            .where(EDITransaction.sent_at >= last_24h)
         )
         recent = recent_result.scalar() or 0
 

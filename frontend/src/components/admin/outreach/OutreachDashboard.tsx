@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   Mail, MessageSquare, Send, Sparkles, Megaphone, CalendarDays,
 } from 'lucide-react'
-import { API_BASE } from '@/api/types'
-import { useAuth } from '@/contexts/AuthContext'
+import api from '@/lib/api-client'
 import { OutreachStatusCard } from './OutreachStatusCard'
 import type { ChannelType } from './ChannelBadge'
 
@@ -33,26 +32,18 @@ const EMPTY: StatusData = {
   activeEventCampaigns: null,
 }
 
-async function fetchJson(url: string, token: string) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error(`${res.status}`)
-  return res.json()
-}
-
 export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
-  const { token } = useAuth()
   const [data, setData] = useState<StatusData>(EMPTY)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!token) return
     const load = async () => {
       const d = { ...EMPTY }
       const results = await Promise.allSettled([
-        fetchJson(`${API_BASE}/organization-features`, token),
-        fetchJson(`${API_BASE}/sms/staff/stats`, token),
-        fetchJson(`${API_BASE}/marketing-hub/history?limit=1`, token),
-        fetchJson(`${API_BASE}/event-marketing/campaigns`, token),
+        api.get('/organization-features'),
+        api.get('/sms/staff/stats'),
+        api.get('/marketing-hub/history', { params: { limit: 1 } }),
+        api.get('/event-marketing/campaigns'),
       ])
 
       // Organization features contains notification_settings and email_marketing config
@@ -67,10 +58,10 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           let count = 0
           if (notifCfg.courtesy_notice_enabled) count++
           if (notifCfg.overdue_notice_enabled) count++
-          if (notifCfg.hold_notification_enabled) count++
+          if (notifCfg.hold_placed_notification_enabled) count++
+          if (notifCfg.hold_ready_notification_enabled) count++
+          if (notifCfg.hold_expiring_soon_notification_enabled) count++
           if (notifCfg.event_reminder_enabled) count++
-          if (notifCfg.predue_notice_enabled) count++
-          if (notifCfg.auto_renewal_notice_enabled) count++
           d.enabledNotifTypes = count
         }
 
@@ -106,7 +97,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
       setLoading(false)
     }
     void load()
-  }, [token])
+  }, [])
 
   if (loading) {
     return (
@@ -240,7 +231,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
             channel={card.channel}
             statusLine={card.statusLine}
             statusError={card.statusError}
-            onClick={onSelectSection as (id: string) => void}
+            onClick={(id) => onSelectSection(id as SectionId)}
           />
         ))}
       </div>
@@ -258,7 +249,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
             channel={card.channel}
             statusLine={card.statusLine}
             statusError={card.statusError}
-            onClick={onSelectSection as (id: string) => void}
+            onClick={(id) => onSelectSection(id as SectionId)}
           />
         ))}
       </div>

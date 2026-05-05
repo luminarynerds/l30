@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import {
   Mail,
   Users,
@@ -33,6 +33,7 @@ export default function MarketingCampaignsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('campaigns')
+  const tablistId = useId()
 
   if (!user || !token || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
@@ -59,27 +60,47 @@ export default function MarketingCampaignsPage(): React.ReactElement {
             </p>
           </div>
 
-          <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label="Marketing campaign sections"
+            id={tablistId}
+            className="flex gap-2 mb-6 overflow-x-auto pb-2"
+          >
+            {tabs.map((tab) => {
+              const selected = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  id={`${tablistId}-${tab.id}`}
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`${tablistId}-${tab.id}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
+                    selected
+                      ? 'bg-lsc-orange text-white'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              )
+            })}
           </div>
 
-          {activeTab === 'campaigns' && <CampaignsTab token={token!} />}
-          {activeTab === 'subscribers' && <SubscribersTab token={token!} />}
-          {activeTab === 'analytics' && <AnalyticsTab token={token!} />}
-          {activeTab === 'interests' && <InterestsTab token={token!} />}
+          <div
+            role="tabpanel"
+            id={`${tablistId}-${activeTab}-panel`}
+            aria-labelledby={`${tablistId}-${activeTab}`}
+            tabIndex={0}
+          >
+            {activeTab === 'campaigns' && <CampaignsTab token={token!} />}
+            {activeTab === 'subscribers' && <SubscribersTab token={token!} />}
+            {activeTab === 'analytics' && <AnalyticsTab token={token!} />}
+            {activeTab === 'interests' && <InterestsTab token={token!} />}
+          </div>
         </div>
       </div>
     </AdminShell>
