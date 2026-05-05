@@ -32,7 +32,7 @@ interface BundleDistribution {
 
 export default function ReadingBundleDistributionPage() {
   const { t } = useTranslation()
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [bundles, setBundles] = useState<ReadingBundle[]>([])
   const [distributions, setDistributions] = useState<BundleDistribution[]>([])
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
@@ -63,9 +63,10 @@ export default function ReadingBundleDistributionPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
-        if (data.schools && data.schools.length > 0) {
-          setSelectedSchoolId(data.schools[0].id)
+        const schoolList = Array.isArray(data) ? data : (data.schools || [])
+        setSchools(schoolList)
+        if (schoolList.length > 0) {
+          setSelectedSchoolId(schoolList[0].id)
         }
       } else {
         toast.error(t('readingBundleDistribution.failedToLoadSchools'))

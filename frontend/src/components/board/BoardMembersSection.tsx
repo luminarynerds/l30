@@ -9,15 +9,13 @@ import { useTranslation} from '@/i18n'
 
 export interface BoardMember {
   id: number
-  first_name: string
-  last_name: string
+  full_name: string
   email: string
   phone?: string
-  role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'TREASURER' | 'MEMBER'
-  position?: string
-  department?: string
-  joined_date: string
-  is_active: boolean
+  position: string
+
+  term_start_date: string
+  is_current: boolean
 }
 
 interface BoardMembersSectionProps {
@@ -25,12 +23,12 @@ interface BoardMembersSectionProps {
   userRole: string
 }
 
-const ROLE_COLORS: Record<BoardMember['role'], string> = {
-  CHAIR: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  VICE_CHAIR: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
-  SECRETARY: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  TREASURER: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  MEMBER: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
+const POSITION_COLORS: Record<string, string> = {
+  Chair: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  'Vice Chair': 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  Secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  Treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  Member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
 }
 
 export default function BoardMembersSection({
@@ -128,8 +126,7 @@ export default function BoardMembersSection({
   const filteredMembers = members.filter((member) => {
     const query = searchQuery.toLowerCase()
     return (
-      (member.first_name || '').toLowerCase().includes(query) ||
-      (member.last_name || '').toLowerCase().includes(query) ||
+      (member.full_name || '').toLowerCase().includes(query) ||
       (member.email || '').toLowerCase().includes(query)
     )
   })
@@ -211,13 +208,10 @@ export default function BoardMembersSection({
                     Role
                   </th>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                    Position
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     Contact
                   </th>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                    Joined
+                    Term Start
                   </th>
                   {isAdmin && (
                     <th scope="col" className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -235,26 +229,20 @@ export default function BoardMembersSection({
                     <td className="px-6 py-4">
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                          {member.first_name} {member.last_name}
-                        </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {member.department}
+                          {member.full_name}
                         </p>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      {member.role && (
+                      {member.position && (
                         <span
                           className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                            ROLE_COLORS[member.role]
+                            POSITION_COLORS[member.position] || POSITION_COLORS['Member']
                           }`}
                         >
-                          {member.role.replace('_', ' ')}
+                          {member.position}
                         </span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {member.position || '-'}
                     </td>
                     <td className="px-6 py-4">
                       <div className="space-y-1">
@@ -271,8 +259,8 @@ export default function BoardMembersSection({
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {member.joined_date && !isNaN(new Date(member.joined_date).getTime())
-                        ? new Date(member.joined_date).toLocaleDateString()
+                      {member.term_start_date && !isNaN(new Date(member.term_start_date).getTime())
+                        ? new Date(member.term_start_date).toLocaleDateString()
                         : '—'}
                     </td>
                     {isAdmin && (
@@ -281,7 +269,7 @@ export default function BoardMembersSection({
                           <button
                             onClick={() => setEditingMember(member)}
                             className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
-                            aria-label={`Edit member ${member.first_name} ${member.last_name}`}
+                            aria-label={`Edit member ${member.full_name}`}
                           >
                             <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                           </button>
@@ -289,11 +277,11 @@ export default function BoardMembersSection({
                             onClick={() =>
                               setDeleteConfirm({
                                 id: member.id,
-                                name: `${member.first_name} ${member.last_name}`,
+                                name: `${member.full_name}`,
                               })
                             }
                             className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                            aria-label={`Remove member ${member.first_name} ${member.last_name}`}
+                            aria-label={`Remove member ${member.full_name}`}
                           >
                             <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                           </button>

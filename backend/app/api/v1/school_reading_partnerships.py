@@ -1158,6 +1158,89 @@ async def create_take_home_bundle(
     return bundle
 
 
+@router.get("/take-home-bundles/{school_id}", response_model=dict)
+@limiter.limit("120/minute")
+async def list_take_home_bundles(
+    request: Request,
+    school_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List take-home reading bundles for a school. Staff only."""
+
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(TakeHomeReadingBundle)
+        .where(
+            and_(
+                TakeHomeReadingBundle.partner_id == school_id,
+                TakeHomeReadingBundle.is_active == True,
+            )
+        )
+        .order_by(TakeHomeReadingBundle.created_at.desc())
+    )
+
+    result = await db.execute(query)
+    bundles = result.scalars().all()
+
+    return {
+        "bundles": [
+            {
+                "id": str(b.id),
+                "title": b.name,
+                "description": b.description or "",
+                "themeOrGradeLevel": b.bundle_theme or "",
+                "numberOfBooks": b.book_count,
+                "readingLevels": b.reading_levels or [],
+                "totalCopiesAvailable": max(0, b.copies_available - b.copies_distributed),
+                "copiesTomorrow": max(0, b.copies_available - b.copies_distributed),
+                "bundles": [],
+            }
+            for b in bundles
+        ]
+    }
+
+
+@router.get("/take-home-bundles/{school_id}/distributions", response_model=dict)
+@limiter.limit("120/minute")
+async def list_bundle_distributions(
+    request: Request,
+    school_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List bundle distributions for a school. Staff only."""
+
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(BundleDistribution)
+        .join(TakeHomeReadingBundle)
+        .where(TakeHomeReadingBundle.partner_id == school_id)
+        .options(selectinload(BundleDistribution.bundle))
+        .order_by(BundleDistribution.distributed_at.desc())
+    )
+
+    result = await db.execute(query)
+    distributions = result.scalars().all()
+
+    return {
+        "distributions": [
+            {
+                "id": str(d.id),
+                "bundleId": str(d.bundle_id),
+                "bundleTitle": d.bundle.name if d.bundle else "",
+                "studentName": "",
+                "className": "",
+                "distributedDate": d.distributed_at.isoformat() if d.distributed_at else "",
+                "returnedDate": d.returned_at.isoformat() if d.returned_at else None,
+                "status": d.status or "distributed",
+                "feedback": d.family_feedback,
+            }
+            for d in distributions
+        ]
+    }
+
+
 @router.post("/take-home-bundles/{bundle_id}/distribute", status_code=status.HTTP_201_CREATED)
 @limiter.limit("60/minute")
 async def distribute_take_home_bundle(

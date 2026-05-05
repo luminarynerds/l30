@@ -1,142 +1,190 @@
 """
-API endpoints for dynamic Open Graph and Twitter Card meta tags.
-
-Provides endpoints to generate optimized meta tags for social sharing
-of library resources: books, events, authors, and reading lists.
+API endpoints for meta tags: admin CRUD and social sharing generation.
 """
 
 import logging
+from datetime import datetime, timezone
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
+from ...models.page_meta_tag import PageMetaTag
+from ...models.user import User
 from ...schemas.meta_tags import MetaTagsResponse, MetaTagsNotFoundResponse
 from ...services.meta_tags_service import MetaTagsService
+from .auth import get_current_user
+from .dependencies import check_staff_access
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/meta-tags", tags=["meta-tags"])
 
 
-@router.get(
-    "",
-    response_model=MetaTagsResponse | MetaTagsNotFoundResponse,
-    summary="Generate dynamic meta tags for social sharing",
-    description="Generate Open Graph and Twitter Card meta tags for books, events, authors, or reading lists",
-)
+# ---------------------------------------------------------------------------
+# Pydantic schemas for admin CRUD
+# ---------------------------------------------------------------------------
+
+class PageMetaTagCreate(BaseModel):
+    page_path: str
+    page_name: str
+    title: Optional[str] = None
+    description: Optional[str] = None
+    keywords: Optional[str] = None
+    og_title: Optional[str] = None
+    og_description: Optional[str] = None
+    og_image: Optional[str] = None
+    twitter_card: Optional[str] = "summary_large_image"
+    canonical_url: Optional[str] = None
+    robots: Optional[str] = "index, follow"
+
+
+class PageMetaTagOut(BaseModel):
+    id: int
+    page_path: str
+    page_name: str
+    title: Optional[str] = None
+    description: Optional[str] = None
+    keywords: Optional[str] = None
+    og_title: Optional[str] = None
+    og_description: Optional[str] = None
+    og_image: Optional[str] = None
+    twitter_card: Optional[str] = None
+    canonical_url: Optional[str] = None
+    robots: Optional[str] = None
+    is_active: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    model_config = {"from_attributes": True}
+
+
+# ---------------------------------------------------------------------------
+# Admin CRUD endpoints
+# ---------------------------------------------------------------------------
+
+@router.get("", response_model=dict)
 @limiter.limit("120/minute")
-async def get_meta_tags(
+async def list_or_generate_meta_tags(
     request: Request,
-    resource_type: str = Query(
-        ...,
-        description="Type of resource: 'book', 'event', 'author', or 'reading-list'",
+    resource_type: Optional[str] = Query(
+        None,
+        description="Type of resource for social sharing generation",
         pattern="^(book|event|author|reading-list)$",
     ),
-    resource_id: int = Query(..., description="ID of the resource", ge=1),
+    resource_id: Optional[int] = Query(None, description="ID of the resource", ge=1),
     db: AsyncSession = Depends(get_db),
-) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-    """
-    Get optimized meta tags for social sharing.
+):
+    """List admin meta tags, or generate social sharing tags if resource_type/resource_id provided."""
+    # Social sharing generation mode
+    if resource_type and resource_id:
+        try:
+            meta_tags = await MetaTagsService.generate_meta_tags(
+                resource_type=resource_type.lower(),
+                resource_id=resource_id,
+                db=db,
+                base_url=str(request.base_url).rstrip("/"),
+            )
+            return meta_tags.model_dump()
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+        except Exception:
+            logger.error(f"Error generating meta tags for {resource_type}:{resource_id}", exc_info=True)
+            return MetaTagsService._get_default_meta_tags(
+                resource_type.lower(), resource_id, str(request.base_url).rstrip("/")
+            ).model_dump()
 
-    This endpoint generates dynamic Open Graph (OG) and Twitter Card meta tags
-    based on the resource type and ID. These tags are designed to be embedded
-    in HTML meta elements to improve social media sharing previews and SEO.
+    # Admin list mode
+    query = select(PageMetaTag).order_by(PageMetaTag.page_path)
+    result = await db.execute(query)
+    tags = result.scalars().all()
+    return {
+        "tags": [PageMetaTagOut.model_validate(t).model_dump() for t in tags]
+    }
 
-    **Supported Resource Types:**
-    - `book`: Catalog items (books, audiobooks, ebooks, etc.)
-    - `event`: Library events and programs
-    - `author`: Author/user profiles
-    - `reading-list`: Public reading lists created by users
 
-    **Example Usage:**
-    ```
-    GET /api/v1/meta-tags?resource_type=book&resource_id=123
-    GET /api/v1/meta-tags?resource_type=event&resource_id=456
-    GET /api/v1/meta-tags?resource_type=author&resource_id=789
-    GET /api/v1/meta-tags?resource_type=reading-list&resource_id=111
-    ```
+@router.post("", response_model=PageMetaTagOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_meta_tag(
+    request: Request,
+    data: PageMetaTagCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a page meta tag. Admin only."""
+    check_staff_access(current_user)
 
-    **Response Format:**
-    The response includes both Open Graph and Twitter Card meta tags that can be
-    directly injected into HTML meta elements:
+    existing = await db.execute(
+        select(PageMetaTag).where(PageMetaTag.page_path == data.page_path)
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="Meta tag for this path already exists")
 
-    ```html
-    <meta property="og:title" content="{og_title}">
-    <meta property="og:description" content="{og_description}">
-    <meta property="og:image" content="{og_image}">
-    <meta property="og:url" content="{og_url}">
-    <meta property="og:type" content="{og_type}">
-    <meta name="twitter:card" content="{twitter_card}">
-    <meta name="twitter:title" content="{twitter_title}">
-    ```
+    tag = PageMetaTag(**data.model_dump())
+    db.add(tag)
+    await db.commit()
+    await db.refresh(tag)
+    return tag
 
-    **Fallback Behavior:**
-    If the resource is not found, the endpoint returns default meta tags with
-    `resource_found: false`. This ensures graceful degradation with library
-    branding while preventing 404 errors that could break sharing workflows.
 
-    Args:
-        request: FastAPI request object
-        resource_type: Type of resource (book, event, author, reading-list)
-        resource_id: Numeric ID of the resource
-        db: Database session
+@router.put("/{tag_id}", response_model=PageMetaTagOut)
+@limiter.limit("60/minute")
+async def update_meta_tag(
+    request: Request,
+    tag_id: int,
+    data: PageMetaTagCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a page meta tag. Admin only."""
+    check_staff_access(current_user)
 
-    Returns:
-        MetaTagsResponse: Complete meta tags for found resources
-        MetaTagsNotFoundResponse: Default meta tags if resource not found
+    result = await db.execute(select(PageMetaTag).where(PageMetaTag.id == tag_id))
+    tag = result.scalar_one_or_none()
+    if not tag:
+        raise HTTPException(status_code=404, detail="Meta tag not found")
 
-    Raises:
-        HTTPException: If validation fails (invalid resource_type format)
+    for field, value in data.model_dump().items():
+        setattr(tag, field, value)
+    tag.updated_at = datetime.now(timezone.utc)
 
-    Status Codes:
-        200: Successfully generated meta tags
-        422: Invalid query parameters
-        429: Rate limit exceeded
-    """
-    try:
-        meta_tags = await MetaTagsService.generate_meta_tags(
-            resource_type=resource_type.lower(),
-            resource_id=resource_id,
-            db=db,
-            base_url=request.base_url.rstrip("/"),
-        )
+    await db.commit()
+    await db.refresh(tag)
+    return tag
 
-        logger.info(
-            "Generated meta tags",
-            extra={
-                "resource_type": resource_type,
-                "resource_id": resource_id,
-                "found": getattr(meta_tags, "resource_found", True),
-            },
-        )
 
-        return meta_tags
+@router.delete("/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("60/minute")
+async def delete_meta_tag(
+    request: Request,
+    tag_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a page meta tag. Admin only."""
+    check_staff_access(current_user)
 
-    except ValueError as e:
-        logger.warning(f"Validation error: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(e),
-        )
-    except Exception:
-        logger.error(
-            f"Error generating meta tags for {resource_type}:{resource_id}",
-            exc_info=True,
-        )
-        # Return default meta tags instead of failing
-        return MetaTagsService._get_default_meta_tags(
-            resource_type.lower(),
-            resource_id,
-            request.base_url.rstrip("/"),
-        )
+    result = await db.execute(select(PageMetaTag).where(PageMetaTag.id == tag_id))
+    tag = result.scalar_one_or_none()
+    if not tag:
+        raise HTTPException(status_code=404, detail="Meta tag not found")
 
+    await db.delete(tag)
+    await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Social sharing preview (kept from original)
+# ---------------------------------------------------------------------------
 
 @router.get(
     "/preview",
     response_model=dict,
     summary="Get HTML meta tags preview",
-    description="Get a preview of how the meta tags will appear in HTML",
 )
 @limiter.limit("120/minute")
 async def get_meta_tags_preview(
@@ -145,48 +193,18 @@ async def get_meta_tags_preview(
     resource_id: int = Query(..., description="ID of the resource", ge=1),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """
-    Get a preview of meta tags as HTML elements.
-
-    This endpoint returns the meta tags formatted as actual HTML meta elements,
-    useful for debugging and previewing how the tags will appear.
-
-    Args:
-        request: FastAPI request object
-        resource_type: Type of resource
-        resource_id: Numeric ID of the resource
-        db: Database session
-
-    Returns:
-        Dictionary containing HTML meta elements and raw tag data
-
-    Example Response:
-        ```json
-        {
-            "html_meta_tags": [
-                "<meta property=\"og:title\" content=\"...\">",
-                "<meta property=\"og:description\" content=\"...\">",
-                ...
-            ],
-            "meta_tags": {...}
-        }
-        ```
-    """
+    """Get a preview of meta tags as HTML elements."""
     try:
         meta_tags = await MetaTagsService.generate_meta_tags(
             resource_type=resource_type.lower(),
             resource_id=resource_id,
             db=db,
-            base_url=request.base_url.rstrip("/"),
+            base_url=str(request.base_url).rstrip("/"),
         )
 
-        # Convert to dict for serialization
         tags_dict = meta_tags.model_dump()
-
-        # Build HTML meta elements
         html_elements = []
 
-        # Open Graph tags
         og_fields = [
             ("og:title", tags_dict.get("og_title")),
             ("og:description", tags_dict.get("og_description")),
@@ -203,7 +221,6 @@ async def get_meta_tags_preview(
                     f'<meta property="{property_name}" content="{escaped_content}">'
                 )
 
-        # Twitter Card tags
         twitter_fields = [
             ("twitter:card", tags_dict.get("twitter_card")),
             ("twitter:title", tags_dict.get("twitter_title")),
@@ -235,10 +252,7 @@ async def get_meta_tags_preview(
         }
 
     except Exception:
-        logger.error(
-            "Error generating meta tags preview",
-            exc_info=True,
-        )
+        logger.error("Error generating meta tags preview", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate meta tags preview",

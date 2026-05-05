@@ -84,7 +84,7 @@ class EventMarketingService:
         campaign = EventMarketingCampaign(
             event_id=event_id,
             campaign_name=campaign_name,
-            channels=channels,
+            channels={ch: True for ch in channels},
             created_by_id=created_by_id,
             **kwargs,
         )
@@ -152,6 +152,8 @@ class EventMarketingService:
 
         for field, value in kwargs.items():
             if hasattr(campaign, field) and value is not None:
+                if field == 'channels' and isinstance(value, list):
+                    value = {ch: True for ch in value}
                 setattr(campaign, field, value)
 
         await db.flush()

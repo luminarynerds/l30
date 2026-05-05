@@ -43,10 +43,13 @@ export default function ReportsList({
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    if (!dateString) return "N/A"
+    const date = new Date(dateString)
+    if (isNaN(date.getTime())) return "N/A"
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     })
   }
 
@@ -96,12 +99,12 @@ export default function ReportsList({
                       <span
                         className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}
                       >
-                        {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                        {report.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                       </span>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {formatDate(String(report.created_at ?? ''))}
+                    {formatDate(String(report.generated_at ?? ''))}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">

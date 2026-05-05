@@ -59,7 +59,7 @@ class EDIInvoiceStatus(str, enum.Enum):
     PAID = "paid"  # Payment processed
 
 
-class VendorEDIProfile(Base):
+class VendorEDIProfile(Base, TimestampMixin):
     """EDI configuration for a specific vendor"""
 
     __tablename__ = "vendor_edi_profiles"
@@ -134,7 +134,7 @@ class VendorEDIProfile(Base):
     transactions = relationship("EDITransaction", back_populates="vendor_edi_profile", cascade="all, delete-orphan")
 
 
-class EDITransaction(Base):
+class EDITransaction(Base, TimestampMixin):
     """Record of individual EDI transactions"""
 
     __tablename__ = "edi_transactions"
@@ -279,7 +279,7 @@ class EDIInvoice(Base, TimestampMixin):
     approved_by = relationship("User")
 
 
-class EDIShipmentNotice(Base):
+class EDIShipmentNotice(Base, TimestampMixin):
     """Shipping notices (DESADV) received from vendors"""
 
     __tablename__ = "edi_shipment_notices"
@@ -337,7 +337,7 @@ class EDIShipmentNotice(Base):
     vendor = relationship("Vendor", back_populates="edi_shipment_notices")
 
 
-class EDIOrderResponse(Base):
+class EDIOrderResponse(Base, TimestampMixin):
     """Order responses (ORDRSP) received from vendors"""
 
     __tablename__ = "edi_order_responses"

@@ -373,8 +373,8 @@ class SocialMediaConfigResponse(BaseModel):
     is_active: bool
     auto_post_enabled: bool
     default_hashtags: list[str] | None
-    has_api_key: bool
-    has_access_token: bool
+    has_api_key: bool = False
+    has_access_token: bool = False
     last_post_at: datetime | None
     last_error: str | None
 

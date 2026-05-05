@@ -63,6 +63,9 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           if (notifCfg.hold_expiring_soon_notification_enabled) count++
           if (notifCfg.event_reminder_enabled) count++
           d.enabledNotifTypes = count
+        } else {
+          d.notificationsEnabled = false
+          d.enabledNotifTypes = 0
         }
 
         // Email marketing settings
@@ -70,18 +73,25 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
         if (emailCfg) {
           d.mailchimpConnected = !!(emailCfg.mailchimp_api_key)
           d.sendgridConnected = !!(emailCfg.sendgrid_api_key)
+        } else {
+          d.mailchimpConnected = false
+          d.sendgridConnected = false
         }
       }
 
       // SMS staff stats -- if reachable, provider is enabled
       if (results[1].status === 'fulfilled') {
         d.smsProviderEnabled = true
+      } else {
+        d.smsProviderEnabled = false
       }
 
       // Marketing hub history
       if (results[2].status === 'fulfilled') {
         const r = results[2].value
         d.savedContentCount = r.total ?? (Array.isArray(r.items) ? r.items.length : 0)
+      } else {
+        d.savedContentCount = 0
       }
 
       // Event marketing campaigns
@@ -92,6 +102,8 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           (c: { status?: string; archive_status?: string }) =>
             c.status === 'active' || c.status === 'scheduled' || c.archive_status === 'active'
         ).length
+      } else {
+        d.activeEventCampaigns = 0
       }
       setData(d)
       setLoading(false)
@@ -117,18 +129,18 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
   }
 
   function emailStatus(): string | null {
-    if (data.notificationsEnabled === null) return 'Could not load status'
+    if (data.notificationsEnabled === null) return 'Not configured'
     if (!data.notificationsEnabled) return 'Notifications OFF'
     return `Notifications ON -- ${data.enabledNotifTypes ?? 0} of 6 types enabled`
   }
 
   function smsStatus(): string | null {
-    if (data.smsProviderEnabled === null) return 'Could not load status'
+    if (data.smsProviderEnabled === null) return 'Not configured'
     return data.smsProviderEnabled ? 'Provider enabled' : 'Provider not configured'
   }
 
   function emailMarketingStatus(): string | null {
-    if (data.mailchimpConnected === null) return 'Could not load status'
+    if (data.mailchimpConnected === null) return 'Not configured'
     const parts: string[] = []
     parts.push(data.mailchimpConnected ? 'Mailchimp connected' : 'Mailchimp not connected')
     parts.push(data.sendgridConnected ? 'SendGrid configured' : 'SendGrid not configured')
@@ -136,12 +148,12 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
   }
 
   function hubStatus(): string | null {
-    if (data.savedContentCount === null) return 'Could not load status'
+    if (data.savedContentCount === null) return 'Not configured'
     return `${data.savedContentCount} saved item${data.savedContentCount !== 1 ? 's' : ''}`
   }
 
   function eventStatus(): string | null {
-    if (data.activeEventCampaigns === null) return 'Could not load status'
+    if (data.activeEventCampaigns === null) return 'Not configured'
     return `${data.activeEventCampaigns} active campaign${data.activeEventCampaigns !== 1 ? 's' : ''}`
   }
 
