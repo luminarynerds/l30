@@ -56,12 +56,9 @@ async def seeded_features(test_db):
         training_modules_enabled=True,
         community_features_enabled=True,
         email_notifications_enabled=True,
-        ernie_sightings_enabled=True,
-        cookie_of_week_enabled=True,
         banned_books_tracking_enabled=True,
         patron_portal_enabled=True,
         self_checkout_enabled=True,
-        seed_library_enabled=False,
         enabled_focus_modes=["pomodoro", "zen", "timed"],
         enabled_themes=["light", "dark", "high-contrast"],
         enabled_fonts=["default", "dyslexia-friendly", "large"],
@@ -96,12 +93,9 @@ class TestGetOrganizationFeatures:
         assert data["training_modules_enabled"] is True
         assert data["community_features_enabled"] is True
         assert data["email_notifications_enabled"] is True
-        assert data["ernie_sightings_enabled"] is True
-        assert data["cookie_of_week_enabled"] is True
         assert data["banned_books_tracking_enabled"] is True
         assert data["patron_portal_enabled"] is True
         assert data["self_checkout_enabled"] is True
-        assert data["seed_library_enabled"] is False  # default is False
 
     @pytest.mark.asyncio
     async def test_get_features_returns_numeric_defaults(self, client):
@@ -121,7 +115,6 @@ class TestGetOrganizationFeatures:
 
         data = response.json()
         assert data["id"] == seeded_features.id
-        assert data["seed_library_enabled"] is False
         assert data["enabled_themes"] == ["light", "dark", "high-contrast"]
 
     @pytest.mark.asyncio
@@ -174,7 +167,6 @@ class TestPutOrganizationFeatures:
             "/api/v1/organization-features",
             json={
                 "gamification_enabled": False,
-                "seed_library_enabled": True,
                 "email_notifications_enabled": False,
             },
             headers={"Authorization": "Bearer fake"},
@@ -183,7 +175,6 @@ class TestPutOrganizationFeatures:
 
         data = response.json()
         assert data["gamification_enabled"] is False
-        assert data["seed_library_enabled"] is True
         assert data["email_notifications_enabled"] is False
 
     @pytest.mark.asyncio
@@ -286,13 +277,13 @@ class TestPatchOrganizationFeatures:
     ):
         response = await admin_client.patch(
             "/api/v1/organization-features",
-            json={"ernie_sightings_enabled": False},
+            json={"banned_books_tracking_enabled": False},
             headers={"Authorization": "Bearer fake"},
         )
         assert response.status_code == 200
 
         data = response.json()
-        assert data["ernie_sightings_enabled"] is False
+        assert data["banned_books_tracking_enabled"] is False
         # Unmodified fields stay the same
         assert data["gamification_enabled"] is True
 
@@ -315,44 +306,9 @@ class TestPatchOrganizationFeatures:
         )
         assert response.status_code == 401
 
-    @pytest.mark.asyncio
-    async def test_patch_toggle_on_then_off(
-        self, admin_client, test_admin, seeded_features
-    ):
-        """Toggle seed_library on, verify, then toggle off."""
-        # Turn on
-        resp1 = await admin_client.patch(
-            "/api/v1/organization-features",
-            json={"seed_library_enabled": True},
-            headers={"Authorization": "Bearer fake"},
-        )
-        assert resp1.status_code == 200
-        assert resp1.json()["seed_library_enabled"] is True
 
-        # Turn off
-        resp2 = await admin_client.patch(
-            "/api/v1/organization-features",
-            json={"seed_library_enabled": False},
-            headers={"Authorization": "Bearer fake"},
-        )
-        assert resp2.status_code == 200
-        assert resp2.json()["seed_library_enabled"] is False
 
-    @pytest.mark.asyncio
-    async def test_patch_persists_across_reads(
-        self, admin_client, test_admin, seeded_features
-    ):
-        """After a PATCH, a subsequent GET should reflect the change."""
-        await admin_client.patch(
-            "/api/v1/organization-features",
-            json={"cookie_of_week_enabled": False},
-            headers={"Authorization": "Bearer fake"},
-        )
 
-        # Read back with public GET
-        response = await admin_client.get("/api/v1/organization-features")
-        assert response.status_code == 200
-        assert response.json()["cookie_of_week_enabled"] is False
 
 
 # ==================== GET /organization-features/check/{feature_name} ====================
@@ -372,16 +328,7 @@ class TestCheckFeatureEnabled:
         assert data["feature_name"] == "gamification_enabled"
         assert data["enabled"] is True
 
-    @pytest.mark.asyncio
-    async def test_check_disabled_feature(self, client, seeded_features):
-        response = await client.get(
-            "/api/v1/organization-features/check/seed_library_enabled"
-        )
-        assert response.status_code == 200
 
-        data = response.json()
-        assert data["feature_name"] == "seed_library_enabled"
-        assert data["enabled"] is False
 
     @pytest.mark.asyncio
     async def test_check_unknown_feature_returns_false(self, client, seeded_features):
@@ -467,12 +414,9 @@ class TestFeatureToggleEdgeCases:
             "training_modules_enabled": False,
             "community_features_enabled": False,
             "email_notifications_enabled": False,
-            "ernie_sightings_enabled": False,
-            "cookie_of_week_enabled": False,
             "banned_books_tracking_enabled": False,
             "patron_portal_enabled": False,
             "self_checkout_enabled": False,
-            "seed_library_enabled": False,
         }
 
         response = await admin_client.put(
@@ -498,12 +442,9 @@ class TestFeatureToggleEdgeCases:
             "training_modules_enabled": False,
             "community_features_enabled": False,
             "email_notifications_enabled": False,
-            "ernie_sightings_enabled": False,
-            "cookie_of_week_enabled": False,
             "banned_books_tracking_enabled": False,
             "patron_portal_enabled": False,
             "self_checkout_enabled": False,
-            "seed_library_enabled": False,
         }
         await admin_client.put(
             "/api/v1/organization-features",

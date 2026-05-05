@@ -38,41 +38,6 @@ export interface StaffBioUpdate {
   sort_order?: number
 }
 
-export interface ErnieSighting {
-  id: number
-  location: string
-  activity: string
-  spotted_at: string
-  reported_by: string
-  photo_url: string | null
-  created_at: string
-}
-
-export interface ErnieSightingCreate {
-  location: string
-  activity: string
-  photo_url?: string | null
-}
-
-export interface CookieOfTheWeek {
-  id: number
-  flavor: string
-  description: string | null
-  week_of: string
-  next_friday: string
-  set_by: string
-  recipe_url: string | null
-  is_classic_recipe: boolean
-  created_at: string
-}
-
-export interface CookieOfTheWeekCreate {
-  flavor: string
-  description?: string | null
-  recipe_url?: string | null
-  is_classic_recipe?: boolean
-}
-
 export interface CommunityResource {
   id: number
   title: string
@@ -252,82 +217,6 @@ export async function deleteStaffBio(token: string, staffId: number): Promise<vo
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete staff bio')
-    }
-    throw error
-  }
-}
-
-// Ernie Sightings
-export async function getLatestErnieSighting(): Promise<ErnieSighting> {
-  try {
-    return await fetchApi<ErnieSighting>('/community/ernie')
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch Ernie sighting')
-    }
-    throw error
-  }
-}
-
-export async function getErnieSightingHistory(): Promise<ErnieSighting[]> {
-  try {
-    return await fetchApi<ErnieSighting[]>('/community/ernie/history')
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch Ernie history')
-    }
-    throw error
-  }
-}
-
-export async function reportErnieSighting(token: string, data: ErnieSightingCreate): Promise<ErnieSighting> {
-  try {
-    return await fetchApi<ErnieSighting>('/community/admin/ernie', {
-      method: 'POST',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to report Ernie sighting')
-    }
-    throw error
-  }
-}
-
-// Cookie of the Week
-export async function getCurrentCookie(): Promise<CookieOfTheWeek> {
-  try {
-    return await fetchApi<CookieOfTheWeek>('/community/cookie')
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch cookie')
-    }
-    throw error
-  }
-}
-
-export async function getCookieHistory(): Promise<CookieOfTheWeek[]> {
-  try {
-    return await fetchApi<CookieOfTheWeek[]>('/community/cookie/history')
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch cookie history')
-    }
-    throw error
-  }
-}
-
-export async function setCookieOfTheWeek(token: string, data: CookieOfTheWeekCreate): Promise<CookieOfTheWeek> {
-  try {
-    return await fetchApi<CookieOfTheWeek>('/community/admin/cookie', {
-      method: 'POST',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to set cookie')
     }
     throw error
   }

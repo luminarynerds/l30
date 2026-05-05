@@ -29,7 +29,7 @@ const EMPTY: DashboardData = {
 const FEATURE_TOGGLE_KEYS = [
   'gamification_enabled', 'reading_programs_enabled', 'board_features_enabled',
   'training_modules_enabled', 'community_features_enabled', 'email_notifications_enabled',
-  'ernie_sightings_enabled', 'cookie_of_week_enabled', 'banned_books_tracking_enabled',
+  'banned_books_tracking_enabled',
   'patron_portal_enabled', 'self_checkout_enabled',
 ] as const
 

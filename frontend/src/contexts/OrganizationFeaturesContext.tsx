@@ -13,12 +13,9 @@ export interface OrganizationFeatures {
   training_modules_enabled: boolean;
   community_features_enabled: boolean;
   email_notifications_enabled: boolean;
-  ernie_sightings_enabled: boolean;
-  cookie_of_week_enabled: boolean;
   banned_books_tracking_enabled: boolean;
   patron_portal_enabled: boolean;
   self_checkout_enabled: boolean;
-  seed_library_enabled: boolean;
   acquisition_enabled: boolean;
   indie_platform_enabled: boolean;
   learning_platform_enabled: boolean;
@@ -92,12 +89,9 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   training_modules_enabled: true,
   community_features_enabled: true,
   email_notifications_enabled: true,
-  ernie_sightings_enabled: true,
-  cookie_of_week_enabled: true,
   banned_books_tracking_enabled: true,
   patron_portal_enabled: true,
   self_checkout_enabled: true,
-  seed_library_enabled: false,
   acquisition_enabled: true,
   indie_platform_enabled: true,
   learning_platform_enabled: true,

@@ -14,7 +14,6 @@ export {
 } from './DatabaseItemSkeleton'
 export {
   InfoCardSkeleton,
-  ErnieSightingSkeleton,
   StaffBioSkeleton,
   StaffBioSkeletonGrid,
 } from './AboutPageSkeleton'

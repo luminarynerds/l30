@@ -213,7 +213,6 @@ async def get_privacy_audit_logs(
     # Filter for privacy-related actions
     privacy_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
-        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
         AuditAction.PRIVACY_CHANGE_FAVORITES,
         AuditAction.PRIVACY_CHANGE_GENERIC,
     ]
@@ -332,7 +331,6 @@ async def get_user_privacy_changes(
     # Filter for privacy-related actions
     privacy_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
-        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
         AuditAction.PRIVACY_CHANGE_FAVORITES,
         AuditAction.PRIVACY_CHANGE_GENERIC,
     ]
@@ -422,7 +420,6 @@ async def get_privacy_changes_by_type(
     # Filter for privacy-related actions
     privacy_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
-        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
         AuditAction.PRIVACY_CHANGE_FAVORITES,
         AuditAction.PRIVACY_CHANGE_GENERIC,
     ]

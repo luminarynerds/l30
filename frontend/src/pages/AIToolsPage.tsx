@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb, Cpu,
-  PenTool, BookOpen, Sprout, Headphones,
+  PenTool, BookOpen, Headphones,
   MapPin, Lock, Eye, Users, ArrowRight, Scale
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -30,16 +30,6 @@ const aiTools: AITool[] = [
     icon: BookOpen,
     status: 'available',
     iconColor: 'text-lsc-orange',
-  },
-  {
-    name: 'Seed Library Helper',
-    tagline: 'From our Master Gardeners to your garden.',
-    summary: 'Planting guides, growing tips, and seed lending from local experts.',
-    description: 'Planting guides, growing tips, and seed lending. Explore our seed library collection and educational resources.',
-    icon: Sprout,
-    status: 'available',
-    iconColor: 'text-green-500 dark:text-green-400',
-    link: '/seed-library',
   },
   {
     name: 'AR Local History Tours',
@@ -159,7 +149,7 @@ export default function AIToolsPage(): React.ReactElement {
           Click any tool to learn more about what it does and how it works.
         </p>
         <div className="space-y-3">
-          {aiTools.filter(tool => tool.link !== '/seed-library' || isFeatureEnabled('seed_library_enabled')).map(tool => (
+          {aiTools.map(tool => (
             <AIToolCard
               key={tool.name}
               tool={tool}
@@ -547,7 +537,7 @@ export default function AIToolsPage(): React.ReactElement {
               <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-3">
                   <span className="text-lsc-orange font-bold mt-0.5">+</span>
-                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">40 new programs</span> — Coding club, seed library, "tech help, no judgment" sessions</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">40 new programs</span> — Coding club, "tech help, no judgment" sessions</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange font-bold mt-0.5">+</span>

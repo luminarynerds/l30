@@ -66,7 +66,6 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Databases", path: "/staff/admin/databases", description: 'Database subscriptions and access' },
       { label: "Reading Programs", path: "/staff/admin/reading-programs", description: 'Reading challenges and tracking' },
       { label: "EDI Settings", path: "/staff/admin/edi", description: "Electronic data interchange" },
-      { label: "Seed Library", path: "/staff/admin/seed-library", description: "Seed lending collection" },
       { label: "Legal Resources", path: "/staff/admin/legal", description: "Legal aid clinics, providers, forms, and guides for patrons" },
     ],
   },

@@ -103,7 +103,6 @@ const PUBLIC_PAGES: PageDef[] = [
   { path: "/interlibrary-loan", name: "Interlibrary Loan", category: "community" },
   { path: "/card-application", name: "Card Application", category: "community" },
   { path: "/share-experience", name: "Share Experience", category: "community" },
-  { path: "/seed-library", name: "Seed Library", category: "community" },
 
   // Genealogy
   { path: "/genealogy", name: "Genealogy", category: "genealogy" },

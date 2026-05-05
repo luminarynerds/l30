@@ -97,7 +97,6 @@ class AuditAction(str, Enum):
     PRIVACY_SETTING_CHANGED = "privacy_setting_changed"
     PRIVACY_CHANGE_FAVORITES = "privacy_change_favorites"
     PRIVACY_CHANGE_READING_LIST = "privacy_change_reading_list"
-    PRIVACY_CHANGE_STRAIN_LIST = "privacy_change_strain_list"  # legacy: cannabis module removed, kept for historical audit records
     PRIVACY_CHANGE_GENERIC = "privacy_change_generic"
 
     # Content management

@@ -17,8 +17,6 @@ interface FeaturesFormData extends Record<string, unknown> {
   training_modules_enabled: boolean
   community_features_enabled: boolean
   email_notifications_enabled: boolean
-  ernie_sightings_enabled: boolean
-  cookie_of_week_enabled: boolean
   banned_books_tracking_enabled: boolean
   patron_portal_enabled: boolean
   self_checkout_enabled: boolean
@@ -42,8 +40,6 @@ const DEFAULTS: FeaturesFormData = {
   training_modules_enabled: false,
   community_features_enabled: false,
   email_notifications_enabled: false,
-  ernie_sightings_enabled: false,
-  cookie_of_week_enabled: false,
   banned_books_tracking_enabled: false,
   patron_portal_enabled: false,
   self_checkout_enabled: false,
@@ -148,8 +144,6 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
                   <ToggleRow label="Training Modules" description="Staff training and certification tracking" checked={formData.training_modules_enabled} onChange={(v) => setField('training_modules_enabled', v)} />
                   <ToggleRow label="Community Features" description="Community resources and events" checked={formData.community_features_enabled} onChange={(v) => setField('community_features_enabled', v)} />
                   <ToggleRow label="Email Notifications" description="Automated email notices to patrons" checked={formData.email_notifications_enabled} onChange={(v) => setField('email_notifications_enabled', v)} />
-                  <ToggleRow label="Ernie Sightings" description="Mascot sighting feature" checked={formData.ernie_sightings_enabled} onChange={(v) => setField('ernie_sightings_enabled', v)} />
-                  <ToggleRow label="Cookie of the Week" description="Weekly featured cookie feature" checked={formData.cookie_of_week_enabled} onChange={(v) => setField('cookie_of_week_enabled', v)} />
                   <ToggleRow label="Banned Books Tracking" description="Track book challenges and bans" checked={formData.banned_books_tracking_enabled} onChange={(v) => setField('banned_books_tracking_enabled', v)} />
                   <ToggleRow label="Patron Portal" description="Self-service patron account portal" checked={formData.patron_portal_enabled} onChange={(v) => setField('patron_portal_enabled', v)} />
                   <ToggleRow label="Self-Checkout" description="Patron self-checkout kiosk support" checked={formData.self_checkout_enabled} onChange={(v) => setField('self_checkout_enabled', v)} />

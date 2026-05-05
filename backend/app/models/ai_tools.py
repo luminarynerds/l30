@@ -16,7 +16,6 @@ class AITool(Base, TimestampMixin):
     - Ernie (library cat chatbot)
     - Reader's Advisory (book recommendations)
     - Writing Assistant (help with essays, letters)
-    - Seed Library Helper (gardening advice)
     """
 
     __tablename__ = "ai_tools"

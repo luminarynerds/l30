@@ -33,7 +33,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.models.ai_tools import AITool
 from app.models.knowledge_base import KnowledgeEntry
-from app.models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+from app.models.community import StaffBio
 
 
 # =============================================================================
@@ -305,21 +305,7 @@ DEFAULT_STAFF_BIOS = [
     },
 ]
 
-DEFAULT_ERNIE_SIGHTING = {
-    "location": "Circulation desk",
-    "activity": "Judging patrons who return books late",
-    "spotted_at": datetime.now(timezone.utc),
-    "reported_by": "Thel",
-}
 
-DEFAULT_COOKIE = {
-    "flavor": "Snickerdoodle",
-    "description": "Classic cinnamon-sugar cookies, Donna Fay's grandmother's recipe. Crispy edges, soft centers, pure perfection.",
-    "week_of": date.today(),
-    "next_friday": date.today(),  # Adjust as needed
-    "set_by": "Donna Fay",
-    "is_classic_recipe": True,
-}
 
 
 # =============================================================================
@@ -394,40 +380,8 @@ async def seed_staff_bios(db):
     await db.commit()
 
 
-async def seed_ernie_sighting(db):
-    """Seed initial Ernie sighting."""
-    print("\n🐱 Seeding Ernie Sighting...")
-
-    # Check if any sightings exist
-    result = await db.execute(select(ErnieSighting))
-    existing = result.scalar_one_or_none()
-
-    if existing:
-        print("  ℹ️  Ernie sighting already exists, skipping...")
-        return
-
-    sighting = ErnieSighting(**DEFAULT_ERNIE_SIGHTING)
-    db.add(sighting)
-    await db.commit()
-    print(f"  ✅ Created Ernie sighting: {DEFAULT_ERNIE_SIGHTING['location']}")
 
 
-async def seed_cookie_of_week(db):
-    """Seed initial cookie of the week."""
-    print("\n🍪 Seeding Cookie of the Week...")
-
-    # Check if any cookies exist
-    result = await db.execute(select(CookieOfTheWeek))
-    existing = result.scalar_one_or_none()
-
-    if existing:
-        print("  ℹ️  Cookie of the week already exists, skipping...")
-        return
-
-    cookie = CookieOfTheWeek(**DEFAULT_COOKIE)
-    db.add(cookie)
-    await db.commit()
-    print(f"  ✅ Created cookie of the week: {DEFAULT_COOKIE['flavor']}")
 
 
 # =============================================================================
@@ -445,8 +399,6 @@ async def main():
             await seed_ai_tools(db)
             await seed_knowledge_base(db)
             await seed_staff_bios(db)
-            await seed_ernie_sighting(db)
-            await seed_cookie_of_week(db)
 
             print("\n" + "=" * 70)
             print("✅ LSC Library features seeded successfully!")

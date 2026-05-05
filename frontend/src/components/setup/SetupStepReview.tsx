@@ -30,7 +30,7 @@ const ALL_FEATURE_KEYS = [
   'events_enabled', 'meeting_rooms_enabled', 'printing_enabled', 'sip2_rfid_enabled',
   'reading_programs_enabled', 'book_clubs_enabled', 'storytime_enabled', 'learning_platform_enabled',
   'digital_access_enabled', 'free_ebooks_enabled', 'ai_tools_enabled', 'streaming_enabled',
-  'makerspace_enabled', 'seed_library_enabled', 'genealogy_enabled', 'legal_services_enabled',
+  'makerspace_enabled', 'genealogy_enabled', 'legal_services_enabled',
   'volunteers_enabled', 'home_delivery_enabled',
   'staff_scheduling_enabled', 'training_modules_enabled', 'collection_management_enabled', 'board_features_enabled',
 ]
@@ -50,7 +50,7 @@ const PRESETS: Record<string, string[]> = {
     'outreach_enabled', 'literacy_programs_enabled', 'compliance_enabled', ...ALWAYS_ON,
   ],
   full: [
-    ...ALL_FEATURE_KEYS.filter((k) => k !== 'seed_library_enabled'),
+    ...ALL_FEATURE_KEYS,
     'outreach_enabled', 'literacy_programs_enabled', 'compliance_enabled', ...ALWAYS_ON,
   ],
 }

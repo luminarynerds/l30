@@ -70,7 +70,7 @@ router.include_router(browse.router)
 router.include_router(crud.router)
 ```
 
-**Current packages:** auth, catalog, circulation, privacy, outreach, cannabis_strains, staff_fines, acquisition, board, indie, legal, staff, staff_lost_damaged, strategic
+**Current packages:** auth, catalog, circulation, privacy, outreach, staff_fines, acquisition, board, indie, legal, staff, staff_lost_damaged, strategic
 
 ### 2. Flat Modules (legacy)
 Smaller route files remain as single `.py` files in `api/v1/`. These are registered directly in `main.py`.

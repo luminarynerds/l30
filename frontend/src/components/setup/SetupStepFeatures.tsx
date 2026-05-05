@@ -69,7 +69,6 @@ const FEATURE_GROUPS: FeatureGroup[] = [
     label: 'Community',
     features: [
       { key: 'makerspace_enabled', label: 'Makerspace' },
-      { key: 'seed_library_enabled', label: 'Seed Library' },
       { key: 'genealogy_enabled', label: 'Genealogy' },
       { key: 'legal_services_enabled', label: 'Legal Services' },
       { key: 'volunteers_enabled', label: 'Volunteers' },
@@ -124,9 +123,7 @@ const PRESETS: Record<string, string[]> = {
     ...ALWAYS_ON,
   ],
   full: [
-    ...FEATURE_GROUPS.flatMap((g) => g.features.map((f) => f.key)).filter(
-      (k) => k !== 'seed_library_enabled',
-    ),
+    ...FEATURE_GROUPS.flatMap((g) => g.features.map((f) => f.key)),
     'outreach_enabled',
     'literacy_programs_enabled',
     'compliance_enabled',

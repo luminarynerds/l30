@@ -246,13 +246,6 @@ PUBLIC_COMMENTS = [
         "comment_text": "The lighting in the south parking lot is inadequate, especially during winter months when it gets dark early. I'd like the board to consider upgrading the lighting for patron safety.",
         "is_resident": True,
     },
-    {
-        "commenter_name": "Linda Kowalski",
-        "subject": "Support for Seed Library",
-        "comment_text": "I'm thrilled to hear the library is considering a seed library program. Our garden club would be happy to donate heirloom seeds and volunteer to help run the program. This is exactly the kind of innovative service our community needs.",
-        "is_resident": True,
-        "organization": "Green Thumb Garden Club",
-    },
 ]
 
 

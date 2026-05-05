@@ -42,7 +42,6 @@ DEFAULT_FEATURES = {
             "book_clubs": False,
             "reading_programs": False,
             "youth_services": False,
-            "seed_library": False,
         },
     },
     "digital": {

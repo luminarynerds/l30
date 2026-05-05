@@ -7,7 +7,6 @@ Populates:
 - Announcements (~10)
 - Event marketing campaigns (~8) with flyers and distributions
 - Volunteer hours (~100)
-- Community features (staff bios, Ernie sightings, cookies)
 """
 
 import asyncio
@@ -30,7 +29,7 @@ from app.models.event_marketing import (
     EventMarketingCampaign, EventFlyer, EventDistribution,
     FlyerSize, DistributionStatus, DistributionChannel
 )
-from app.models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+from app.models.community import StaffBio
 from app.models.volunteer import (
     Volunteer, GeneralVolunteerHourLog, HourLogStatus,
     VolunteerStatus, VolunteerRoleCategory
@@ -669,7 +668,6 @@ async def seed_volunteer_hours(session):
 
 
 async def seed_community_features(session):
-    """Create staff bios, Ernie sightings, and cookie of the week."""
     print("Seeding community features...")
 
     # Staff bios
@@ -734,7 +732,6 @@ async def seed_community_features(session):
 
     await session.flush()
 
-    # Ernie sightings
     sighting_data = [
         {
             "location": "Children's Room - Window Perch",
@@ -765,7 +762,6 @@ async def seed_community_features(session):
 
     sightings = []
     for sighting in sighting_data:
-        ernie = ErnieSighting(
             **sighting,
             spotted_at=datetime.now(timezone.utc) - timedelta(days=random.randint(0, 7))
         )
@@ -793,7 +789,6 @@ async def seed_community_features(session):
         friday = today + timedelta(days=days_until_friday + (i * 7))
         monday = friday - timedelta(days=4)
 
-        cookie = CookieOfTheWeek(
             flavor=flavor,
             description=f"Fresh homemade {flavor} cookies, available while supplies last!",
             week_of=monday,
@@ -805,7 +800,6 @@ async def seed_community_features(session):
         cookies.append(cookie)
 
     await session.flush()
-    print(f"  Created {len(staff_bios)} staff bios, {len(sightings)} Ernie sightings, {len(cookies)} cookies of the week")
 
 
 async def main():

@@ -27,12 +27,9 @@ class OrganizationFeatures(Base, TimestampMixin):
     training_modules_enabled = Column(Boolean, nullable=False, default=True)
     community_features_enabled = Column(Boolean, nullable=False, default=True)
     email_notifications_enabled = Column(Boolean, nullable=False, default=True)
-    ernie_sightings_enabled = Column(Boolean, nullable=False, default=True)
-    cookie_of_week_enabled = Column(Boolean, nullable=False, default=True)
     banned_books_tracking_enabled = Column(Boolean, nullable=False, default=True)
     patron_portal_enabled = Column(Boolean, nullable=False, default=True)
     self_checkout_enabled = Column(Boolean, nullable=False, default=True)
-    seed_library_enabled = Column(Boolean, nullable=False, default=False)
 
     # New feature toggles for previously ungated modules
     acquisition_enabled = Column(Boolean, nullable=False, default=True)

@@ -32,7 +32,6 @@ const infoPages = [
   { path: '/locations', name: 'Locations' },
   { path: '/wifi', name: 'WiFi Info' },
   { path: '/rooms', name: 'Room Booking' },
-  { path: '/seed-library', name: 'Seed Library' },
   { path: '/transparency/material-costs', name: 'Material Costs' },
   { path: '/certificates', name: 'Certificates' },
   { path: '/certificates/verify', name: 'Verify Certificate' },

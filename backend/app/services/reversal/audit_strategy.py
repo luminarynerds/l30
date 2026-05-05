@@ -89,7 +89,6 @@ class AuditReversalStrategy:
             return await self._check_can_revert_unlock_user(audit_log)
         elif action in [
             AuditAction.PRIVACY_CHANGE_READING_LIST,
-            AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
             AuditAction.PRIVACY_CHANGE_FAVORITES,
             AuditAction.PRIVACY_CHANGE_GENERIC,
         ]:
@@ -156,7 +155,6 @@ class AuditReversalStrategy:
             return await self._revert_unlock_user(audit_log, admin_id, ip_address, user_agent)
         elif action in [
             AuditAction.PRIVACY_CHANGE_READING_LIST,
-            AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
             AuditAction.PRIVACY_CHANGE_FAVORITES,
             AuditAction.PRIVACY_CHANGE_GENERIC,
         ]:
