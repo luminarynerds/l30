@@ -286,6 +286,32 @@ export default function AdminCourseFormPage() {
     });
   };
 
+  const moveLesson = (moduleIndex: number, lessonIndex: number, direction: 'up' | 'down') => {
+    setModules((prev) => {
+      const updated = [...prev];
+      const module = updated[moduleIndex];
+      if (!module) return updated;
+
+      const lessons = [...module.lessons];
+      const step = direction === 'up' ? -1 : 1;
+      let target = lessonIndex + step;
+      while (target >= 0 && target < lessons.length && lessons[target]?.isDeleted) {
+        target += step;
+      }
+      if (target < 0 || target >= lessons.length) return updated;
+
+      const a = lessons[lessonIndex];
+      const b = lessons[target];
+      if (!a || !b) return updated;
+      [lessons[lessonIndex], lessons[target]] = [b, a];
+      lessons.forEach((l, i) => {
+        l.sort_order = i;
+      });
+      updated[moduleIndex] = { ...module, lessons };
+      return updated;
+    });
+  };
+
   const openLessonForm = (moduleIndex: number, lessonIndex: number | null = null) => {
     const module = modules[moduleIndex];
     if (!module) return;
@@ -420,6 +446,7 @@ export default function AdminCourseFormPage() {
           onDeleteLesson={(moduleIndex, lessonIndex, title) =>
             setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
           }
+          onMoveLesson={moveLesson}
         />
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -476,6 +503,7 @@ export default function AdminCourseFormPage() {
           setLessonForm={setLessonForm}
           onSave={saveLesson}
           onClose={closeLessonForm}
+          courseId={id}
         />
       )}
 

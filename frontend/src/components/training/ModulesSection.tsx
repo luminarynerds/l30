@@ -19,6 +19,7 @@ interface Props {
   onMoveModule: (index: number, direction: 'up' | 'down') => void;
   onOpenLessonForm: (moduleIndex: number, lessonIndex?: number | null) => void;
   onDeleteLesson: (moduleIndex: number, lessonIndex: number, title: string) => void;
+  onMoveLesson: (moduleIndex: number, lessonIndex: number, direction: 'up' | 'down') => void;
 }
 
 export default function ModulesSection({
@@ -30,6 +31,7 @@ export default function ModulesSection({
   onMoveModule,
   onOpenLessonForm,
   onDeleteLesson,
+  onMoveLesson,
 }: Props) {
   const { t } = useTranslation();
 
@@ -242,6 +244,36 @@ export default function ModulesSection({
                                 )}
                               </div>
                               <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => onMoveLesson(actualIndex, actualLessonIndex, 'up')}
+                                  disabled={lIndex === 0}
+                                  className="
+                                    p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
+                                    hover:bg-lsc-cream dark:hover:bg-earth-600
+                                    disabled:opacity-50 disabled:cursor-not-allowed
+                                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                    min-w-[44px] min-h-[44px] flex items-center justify-center
+                                  "
+                                  aria-label={`Move ${lesson.title || 'lesson'} up`}
+                                >
+                                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onMoveLesson(actualIndex, actualLessonIndex, 'down')}
+                                  disabled={lIndex === visibleLessons.length - 1}
+                                  className="
+                                    p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
+                                    hover:bg-lsc-cream dark:hover:bg-earth-600
+                                    disabled:opacity-50 disabled:cursor-not-allowed
+                                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                    min-w-[44px] min-h-[44px] flex items-center justify-center
+                                  "
+                                  aria-label={`Move ${lesson.title || 'lesson'} down`}
+                                >
+                                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => onOpenLessonForm(actualIndex, actualLessonIndex)}

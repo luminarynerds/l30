@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ListChecks, ExternalLink } from 'lucide-react';
 import AccessibleFormField, {
   inputClasses,
   selectClasses,
@@ -13,10 +15,13 @@ interface Props {
   setLessonForm: (lesson: Lesson) => void;
   onSave: () => void;
   onClose: () => void;
+  courseId?: string | undefined;
 }
 
-export default function LessonFormModal({ editingLesson, lessonForm, setLessonForm, onSave, onClose }: Props) {
+export default function LessonFormModal({ editingLesson, lessonForm, setLessonForm, onSave, onClose, courseId }: Props) {
   const { t } = useTranslation();
+  const isQuiz = lessonForm.lesson_type === 'quiz';
+  const canEditQuestions = isQuiz && lessonForm.id && courseId;
 
   return (
     <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
@@ -121,6 +126,39 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
                 placeholder={t('placeholder.adminCourseForm.egContainsAudioThat')}
               />
             </AccessibleFormField>
+
+            {isQuiz && (
+              <div
+                className="
+                  rounded-lg border border-lsc-orange/40
+                  bg-lsc-orange/10 dark:bg-lsc-orange/20
+                  p-4 flex items-start gap-3
+                "
+                role="note"
+              >
+                <ListChecks className="w-5 h-5 text-lsc-orange shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">
+                  <p className="font-medium mb-1">Quiz questions are managed in the lesson editor.</p>
+                  {canEditQuestions ? (
+                    <Link
+                      to={`/staff/admin/courses/${courseId}/lessons/${lessonForm.id}`}
+                      className="
+                        inline-flex items-center gap-1
+                        text-lsc-orange hover:underline
+                        focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded
+                      "
+                    >
+                      Edit quiz questions
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                      Save the course first, then reopen this lesson to add or edit questions.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
 
             <AccessibleFormField
               id="lesson-content"
