@@ -11,6 +11,7 @@ from ....core.pagination import PaginationParams, calculate_total_pages
 from ....core.service_error_handler import handle_service_errors
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus
+from ....models.ebook_checkout_log import EbookCheckoutLog
 from ....models.fine import Fine, FineStatus
 from ....models.user import User, UserRole
 from ....schemas.circulation import CheckoutCreate, CheckoutResponse
@@ -369,24 +370,36 @@ async def get_checkout_history(
             ),
         )
 
-    # Count query
-    count_result = await db.execute(
+    # Count physical checkouts
+    phys_count_result = await db.execute(
         select(func.count(Checkout.id)).where(Checkout.user_id == current_user.id)
     )
-    total = count_result.scalar() or 0
+    phys_total = phys_count_result.scalar() or 0
 
-    # Data query
-    result = await db.execute(
-        select(Checkout, CatalogItem)
-        .join(CatalogItem, Checkout.item_id == CatalogItem.id)
-        .where(Checkout.user_id == current_user.id)
-        .order_by(Checkout.checked_out_at.desc())
-        .offset(pagination.offset)
-        .limit(pagination.limit)
+    # Fetch all ebook log events for this user (borrows + returns)
+    ebook_log_result = await db.execute(
+        select(EbookCheckoutLog).where(
+            EbookCheckoutLog.user_id == current_user.id,
+            EbookCheckoutLog.action.in_(["borrow", "return"]),
+        ).order_by(EbookCheckoutLog.recorded_at)
     )
-    rows = result.all()
+    ebook_events = list(ebook_log_result.scalars().all())
 
-    items = [
+    # Pair borrows with returns; also handle orphaned returns (borrow not logged)
+    borrows = [e for e in ebook_events if e.action == "borrow"]
+    returns = [e for e in ebook_events if e.action == "return"]
+    ebook_total = 0
+
+    # Fetch ALL physical checkouts and ebook borrows, merge, sort, then paginate.
+    # Both tables are small per-user so this is fine.
+    phys_result = await db.execute(
+        select(Checkout, CatalogItem)
+        .outerjoin(CatalogItem, Checkout.item_id == CatalogItem.id)
+        .where(Checkout.user_id == current_user.id)
+    )
+    phys_rows = phys_result.all()
+
+    items: list[CheckoutResponse] = [
         CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -396,15 +409,67 @@ async def get_checkout_history(
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
             renewal_count=checkout.renewal_count,
-            item_title=item.title,
-            item_author=item.author,
+            item_title=item.title if item else None,
+            item_author=item.author if item else None,
         )
-        for checkout, item in rows
+        for checkout, item in phys_rows
     ]
+
+    # Match borrows to returns
+    unmatched_returns = list(returns)
+    for borrow in borrows:
+        matched_return = None
+        for ret in unmatched_returns:
+            if ret.recorded_at > borrow.recorded_at:
+                matched_return = ret
+                unmatched_returns.remove(ret)
+                break
+
+        title = borrow.ebook_title or (matched_return.ebook_title if matched_return else None)
+        items.append(
+            CheckoutResponse(
+                id=-borrow.id,
+                user_id=current_user.id,
+                item_id=0,
+                status=CheckoutStatus.returned if matched_return else CheckoutStatus.active,
+                checked_out_at=borrow.recorded_at,
+                due_date=borrow.recorded_at,
+                returned_at=matched_return.recorded_at if matched_return else None,
+                renewal_count=0,
+                item_title=f"[eBook] {title}" if title else "[eBook]",
+                item_author=borrow.ebook_author or None,
+            )
+        )
+        ebook_total += 1
+
+    # Handle orphaned returns (borrow event was never logged)
+    for ret in unmatched_returns:
+        title = ret.ebook_title
+        items.append(
+            CheckoutResponse(
+                id=-ret.id,
+                user_id=current_user.id,
+                item_id=0,
+                status=CheckoutStatus.returned,
+                checked_out_at=ret.recorded_at,
+                due_date=ret.recorded_at,
+                returned_at=ret.recorded_at,
+                renewal_count=0,
+                item_title=f"[eBook] {title}" if title else "[eBook]",
+                item_author=ret.ebook_author or None,
+            )
+        )
+        ebook_total += 1
+
+    total = phys_total + ebook_total
+
+    # Sort all items by checkout date descending, then paginate
+    items.sort(key=lambda x: x.checked_out_at, reverse=True)
+    paginated_items = items[pagination.offset : pagination.offset + pagination.limit]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
-        data=items,
+        data=paginated_items,
         pagination=PaginationInfo(
             page=pagination.page,
             per_page=pagination.page_size,
