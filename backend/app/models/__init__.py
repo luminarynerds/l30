@@ -982,6 +982,7 @@ from .dmca import DmcaNotice, DmcaCounterNotice, DmcaStrike, DmcaAuditLog, DmcaN
 from .identity_evidence import AuthorIdentityEvidence, EvidenceType, EvidenceStatus
 from .download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
 from .homepage_content import HomepageQuickLink, LibraryHours, LibraryHoursOverride
+from .page_meta_tag import PageMetaTag
 
 from .book_drop import (
     BookDrop, SIP2Device, CheckInSession, CheckInResult,
@@ -1438,3 +1439,5 @@ from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist
 from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  # noqa: F401
 
 from .support_agent import DocChunk, AgentSupportTicket, AgentSupportTicketReply  # noqa: F401
+
+from .carbon_metrics import CarbonMetric  # noqa: F401
