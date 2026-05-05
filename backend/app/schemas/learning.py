@@ -101,6 +101,8 @@ class LessonBase(BaseModel):
     sensory_notes: Optional[str] = None
     sort_order: int = 0
     facilitator_notes: Optional[str] = None
+    visual_aid_url: Optional[str] = Field(None, max_length=500)
+    audio_narration_url: Optional[str] = Field(None, max_length=500)
 
 
 class LessonCreate(LessonBase):
@@ -115,6 +117,8 @@ class LessonUpdate(BaseModel):
     sensory_notes: Optional[str] = None
     sort_order: Optional[int] = None
     facilitator_notes: Optional[str] = None
+    visual_aid_url: Optional[str] = Field(None, max_length=500)
+    audio_narration_url: Optional[str] = Field(None, max_length=500)
 
 
 class LessonResponse(LessonBase):
@@ -128,6 +132,11 @@ class LessonResponse(LessonBase):
 
 class LessonWithQuiz(LessonResponse):
     quiz_questions: List[QuizQuestionResponse] = []
+
+
+class LessonMediaUploadResponse(BaseModel):
+    media_type: str
+    url: str
 
 
 # Module schemas

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells';
+import MediaUploadField from '../components/training/MediaUploadField';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -675,30 +676,24 @@ export default function AdminLessonEditorPage() {
               />
             </div>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Visual Aid URL
-                </label>
-                <input
-                  type="url"
-                  value={lesson.visual_aid_url}
-                  onChange={(e) => setLesson({ ...lesson, visual_aid_url: e.target.value })}
-                  placeholder={t('placeholder.admin.https1')}
-                  className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Audio Narration URL
-                </label>
-                <input
-                  type="url"
-                  value={lesson.audio_narration_url}
-                  onChange={(e) => setLesson({ ...lesson, audio_narration_url: e.target.value })}
-                  placeholder={t('placeholder.admin.https1')}
-                  className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                />
-              </div>
+              <MediaUploadField
+                label="Visual Aid"
+                value={lesson.visual_aid_url}
+                onChange={(url) => setLesson({ ...lesson, visual_aid_url: url })}
+                lessonId={lessonId}
+                mediaType="visual_aid"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                helpText="PNG, JPEG, GIF, WebP up to 10MB"
+              />
+              <MediaUploadField
+                label="Audio Narration"
+                value={lesson.audio_narration_url}
+                onChange={(url) => setLesson({ ...lesson, audio_narration_url: url })}
+                lessonId={lessonId}
+                mediaType="audio"
+                accept="audio/mpeg,audio/wav,audio/ogg"
+                helpText="MP3, WAV, Ogg up to 50MB"
+              />
             </div>
           </div>
         </div>
