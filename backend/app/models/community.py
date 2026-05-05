@@ -1,6 +1,6 @@
 """Community features - staff bios."""
 
-from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer,
                         String, Text)
 from sqlalchemy.sql import func
 from app.models.mixins import TimestampMixin
