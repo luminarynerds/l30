@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
@@ -45,7 +45,11 @@ export default function ReadingAmbassadorPage() {
     certification_name: 'Reading Ambassador - Bronze',
   })
 
+  const fetchedRef = useRef(false)
+
   useEffect(() => {
+    if (fetchedRef.current) return
+    fetchedRef.current = true
     fetchSchools()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -62,14 +66,24 @@ export default function ReadingAmbassadorPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
-        if (data.schools && data.schools.length > 0) {
-          setSelectedSchoolId(data.schools[0].id)
+        const list = Array.isArray(data) ? data : data.schools || []
+        const mapped = list.map((s: { id: number; name: string }) => ({
+          id: String(s.id),
+          name: s.name,
+        }))
+        setSchools(mapped)
+        if (mapped.length > 0) {
+          setSelectedSchoolId(mapped[0].id)
+        } else {
+          setLoading(false)
         }
+      } else {
+        setLoading(false)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingAmbassador.failedToLoadSchools'))
+      setLoading(false)
     }
   }
 
@@ -178,27 +192,18 @@ export default function ReadingAmbassadorPage() {
   const statuses = [...new Set(certifications.map((c) => c.status))]
 
   return (
-
-    <AdminShell title="Reading Ambassadors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex justify-between items-start">
-          <div>
-            <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              Reading Ambassadors
-            </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              Certified teachers leading reading initiatives in schools
-            </p>
-          </div>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium whitespace-nowrap"
-          >
-            + New Certification
-          </button>
-        </div>
-
+    <AdminShell
+      title="Reading Ambassadors"
+      subtitle="Certified teachers leading reading initiatives in schools"
+      actions={
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium whitespace-nowrap"
+        >
+          + New Certification
+        </button>
+      }
+    >
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
@@ -568,8 +573,6 @@ export default function ReadingAmbassadorPage() {
             </div>
           </ModalBackdrop>
         )}
-      </div>
-    </div>
-  </AdminShell>
+    </AdminShell>
   )
 }

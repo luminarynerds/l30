@@ -169,7 +169,6 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
           { label: 'My Goals', path: '/staff/strategic', icon: Target, featureFlag: 'board_features_enabled' },
           { label: 'Message Board', path: '/staff/message-board', icon: ScrollText },
-          { label: 'Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles, featureFlag: 'ai_tools_enabled' },
           { label: 'Shift Swap', path: '/staff/shift-swap', icon: Clock, featureFlag: 'staff_scheduling_enabled' },
         ],
       },
@@ -216,19 +215,27 @@ const MENU_CATEGORIES: MenuCategory[] = [
     ],
   },
   {
-    id: 'reports',
-    label: 'Reports',
-    icon: BarChart3,
+    id: 'marketing',
+    label: 'Marketing',
+    icon: Megaphone,
     access: ['reports'],
-    items: [
-      { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
-      { label: 'Unified Reports', path: '/staff/reports/unified', icon: FileText },
-      { label: 'Financial', path: '/staff/admin/financial', icon: Wallet, featureFlag: 'financial_reports_enabled' },
-      { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
-      { label: 'Usage Stats', path: '/staff/usage-statistics', icon: Activity },
-      { label: 'Attendance', path: '/staff/attendance', icon: ClipboardCheck, featureFlag: 'events_enabled' },
-      { label: 'School Impact', path: '/staff/admin/school-impact', icon: GraduationCap },
-      { label: 'Community Outcomes', path: '/staff/admin/community-outcomes', icon: TrendingUp, featureFlag: 'community_outcomes_enabled' },
+    subGroups: [
+      {
+        label: 'Campaigns',
+        items: [
+          { label: 'Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles, featureFlag: 'ai_tools_enabled' },
+          { label: 'Campaigns', path: '/staff/marketing', icon: Megaphone, featureFlag: 'outreach_enabled' },
+          { label: 'Outreach', path: '/staff/outreach', icon: Heart, featureFlag: 'outreach_enabled' },
+          { label: 'Social Sharing', path: '/staff/admin/social-sharing', icon: Users },
+        ],
+      },
+      {
+        label: 'Analytics',
+        items: [
+          { label: 'Sharing Analytics', path: '/staff/admin/analytics/sharing', icon: BarChart3 },
+          { label: 'Journey Analytics', path: '/staff/admin/analytics/journeys', icon: TrendingUp, featureFlag: 'outreach_enabled' },
+        ],
+      },
     ],
   },
   {
@@ -280,6 +287,20 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Insurance', path: '/emergency-operations/insurance', icon: FileCheck, featureFlag: 'emergency_services_enabled' },
           { label: 'Assessment', path: '/emergency-operations/assessment', icon: ClipboardCheck, featureFlag: 'emergency_services_enabled' },
           { label: 'Community Hubs', path: '/emergency-operations/community-hubs', icon: LifeBuoy, featureFlag: 'emergency_services_enabled' },
+        ],
+      },
+      {
+        label: 'Reports',
+        defaultCollapsed: true,
+        items: [
+          { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
+          { label: 'Unified Reports', path: '/staff/reports/unified', icon: FileText },
+          { label: 'Financial', path: '/staff/admin/financial', icon: Wallet, featureFlag: 'financial_reports_enabled' },
+          { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
+          { label: 'Usage Stats', path: '/staff/usage-statistics', icon: Activity },
+          { label: 'Attendance', path: '/staff/attendance', icon: ClipboardCheck, featureFlag: 'events_enabled' },
+          { label: 'School Impact', path: '/staff/admin/school-impact', icon: GraduationCap },
+          { label: 'Community Outcomes', path: '/staff/admin/community-outcomes', icon: TrendingUp, featureFlag: 'community_outcomes_enabled' },
         ],
       },
     ],
