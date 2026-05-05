@@ -1009,7 +1009,7 @@ async def get_marketing_analytics(
             InterestCategory.name,
             func.count(SubscriberInterest.id),
         )
-        .join(SubscriberInterest, SubscriberInterest.interest_id == InterestCategory.id)
+        .join(SubscriberInterest, SubscriberInterest.category_id == InterestCategory.id)
         .group_by(InterestCategory.name)
         .order_by(func.count(SubscriberInterest.id).desc())
     )

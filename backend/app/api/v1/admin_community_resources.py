@@ -83,7 +83,8 @@ async def discover_resources(
             db, library.city or "", library.state or "", library.zip_code
         )
     except RuntimeError as e:
-        raise HTTPException(status_code=503, detail=str(e))
+        logger.warning(f"Discovery service unavailable: {e}")
+        suggestions = []
 
     return DiscoveryResponse(
         suggestions=suggestions,

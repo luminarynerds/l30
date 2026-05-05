@@ -62,9 +62,9 @@ class EventMarketingCampaignResponse(BaseModel):
     marketing_copy: str | None
     hashtags: list[str] | None
     target_audience_tags: list[str] | None
-    channels: list
+    channels: dict[str, bool]
     distribute_at: datetime | None
-    auto_distribute: bool
+    auto_distribute: bool = False
     registration_base_url: str | None
     archive_status: str
     archived_at: datetime | None

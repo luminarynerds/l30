@@ -26,21 +26,31 @@ import {
   ToggleRow,
   NumberField,
 } from '@/components/admin'
+import { useConfigurationSection } from '@/hooks/useConfigurationSection'
 import { SectionShell } from '../ai-settings/SectionShell'
 
-interface SMSConfig {
+interface SMSConfig extends Record<string, unknown> {
   provider: string
   provider_enabled: boolean
-  from_number?: string
-  account_sid?: string
-  auth_token_set: boolean
+  from_number: string
   rate_limit_per_hour: number
   rate_limit_per_day: number
   opt_in_required: boolean
   allow_marketing: boolean
-  quiet_hours_start?: string
-  quiet_hours_end?: string
-  templates_enabled: boolean
+  quiet_hours_start: string
+  quiet_hours_end: string
+}
+
+const DEFAULT_SMS_CONFIG: SMSConfig = {
+  provider: '',
+  provider_enabled: false,
+  from_number: '',
+  rate_limit_per_hour: 60,
+  rate_limit_per_day: 500,
+  opt_in_required: true,
+  allow_marketing: false,
+  quiet_hours_start: '21:00',
+  quiet_hours_end: '08:00',
 }
 
 interface SMSStats {
@@ -67,29 +77,25 @@ export function SMSSection({ onBack }: SMSSectionProps) {
   const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
 
-  const [isLoading, setIsLoading] = useState(true)
-  const [isSaving, setIsSaving] = useState(false)
-  const [config, setConfig] = useState<SMSConfig | null>(null)
+  const {
+    value: config,
+    setField,
+    loading: isLoading,
+    saving: isSaving,
+    save,
+  } = useConfigurationSection<SMSConfig>('sms_settings', DEFAULT_SMS_CONFIG, {
+    successMessage: t('toast.adminSMSSettings.configurationSaved'),
+    errorMessage: t('admin.adminSMSSettings.failedToSaveConfiguration'),
+    defaultReason: 'Admin update via SMS settings UI',
+  })
+
   const [stats, setStats] = useState<SMSStats | null>(null)
   const [templates, setTemplates] = useState<SMSTemplate[]>([])
   const [testNumber, setTestNumber] = useState('')
 
-  const fetchConfig = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const data = await api.get<SMSConfig>(`${API_BASE}/sms/config`)
-      setConfig(data)
-    } catch (_error: unknown) {
-      toast.error(t('admin.adminSMSSettings.failedToLoadSmsConfiguration'))
-    } finally {
-      setIsLoading(false)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const fetchStats = useCallback(async () => {
     try {
-      const data = await api.get<SMSStats>(`${API_BASE}/sms/stats`)
+      const data = await api.get<SMSStats>(`${API_BASE}/sms/staff/stats`)
       setStats(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -98,40 +104,23 @@ export function SMSSection({ onBack }: SMSSectionProps) {
 
   const fetchTemplates = useCallback(async () => {
     try {
-      const data = await api.get<{ templates?: SMSTemplate[] }>(`${API_BASE}/sms/templates`)
-      setTemplates(data.templates || [])
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      const data = await api.get<{ templates?: SMSTemplate[] }>(`${API_BASE}/notifications/templates`)
+      setTemplates(data.templates || (Array.isArray(data) ? data as unknown as SMSTemplate[] : []))
+    } catch {
+      // Templates endpoint may not exist yet -- show empty state
+      setTemplates([])
     }
   }, [])
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchConfig()
       fetchStats()
       fetchTemplates()
     }
-  }, [isAuthenticated, fetchConfig, fetchStats, fetchTemplates])
+  }, [isAuthenticated, fetchStats, fetchTemplates])
 
   const handleSaveConfig = async () => {
-    if (!config) return
-    setIsSaving(true)
-    try {
-      await api.put(`${API_BASE}/sms/config`, {
-        provider_enabled: config.provider_enabled,
-        rate_limit_per_hour: config.rate_limit_per_hour,
-        rate_limit_per_day: config.rate_limit_per_day,
-        opt_in_required: config.opt_in_required,
-        allow_marketing: config.allow_marketing,
-        quiet_hours_start: config.quiet_hours_start,
-        quiet_hours_end: config.quiet_hours_end,
-      })
-      toast.success(t('toast.adminSMSSettings.configurationSaved'))
-    } catch (_error: unknown) {
-      toast.error(t('admin.adminSMSSettings.failedToSaveConfiguration'))
-    } finally {
-      setIsSaving(false)
-    }
+    await save()
   }
 
   const handleTestSMS = async () => {
@@ -140,7 +129,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
       return
     }
     try {
-      await api.post(`${API_BASE}/sms/test`, { phone_number: testNumber })
+      await api.post(`${API_BASE}/sms/staff/send`, { phone_number: testNumber, message: 'Test SMS from L30 library system.' })
       toast.success(t('toast.adminSMSSettings.testSmsSent'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminSMSSettings.failedToSendTestSms'))
@@ -148,7 +137,6 @@ export function SMSSection({ onBack }: SMSSectionProps) {
   }
 
   const refreshAll = () => {
-    fetchConfig()
     fetchStats()
     fetchTemplates()
   }
@@ -185,7 +173,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
                 </div>
-              ) : config ? (
+              ) : (
                 <div className="space-y-6">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
@@ -250,30 +238,30 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                       label="SMS Enabled"
                       description="Enable or disable SMS notifications"
                       checked={config.provider_enabled}
-                      onChange={(v) => setConfig({ ...config, provider_enabled: v })}
+                      onChange={(v) => setField('provider_enabled', v)}
                     />
                     <ToggleRow
                       label="Opt-In Required"
                       description="Require patrons to opt-in before receiving SMS"
                       checked={config.opt_in_required}
-                      onChange={(v) => setConfig({ ...config, opt_in_required: v })}
+                      onChange={(v) => setField('opt_in_required', v)}
                     />
                     <ToggleRow
                       label="Marketing Messages"
                       description="Allow marketing and promotional messages"
                       checked={config.allow_marketing}
-                      onChange={(v) => setConfig({ ...config, allow_marketing: v })}
+                      onChange={(v) => setField('allow_marketing', v)}
                     />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <NumberField
                         label="Rate Limit (per hour)"
                         value={config.rate_limit_per_hour}
-                        onChange={(v) => setConfig({ ...config, rate_limit_per_hour: v })}
+                        onChange={(v) => setField('rate_limit_per_hour', v)}
                       />
                       <NumberField
                         label="Rate Limit (per day)"
                         value={config.rate_limit_per_day}
-                        onChange={(v) => setConfig({ ...config, rate_limit_per_day: v })}
+                        onChange={(v) => setField('rate_limit_per_day', v)}
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -284,7 +272,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                         <input
                           type="time"
                           value={config.quiet_hours_start || ''}
-                          onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
+                          onChange={(e) => setField('quiet_hours_start', e.target.value)}
                           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
@@ -295,7 +283,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                         <input
                           type="time"
                           value={config.quiet_hours_end || ''}
-                          onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
+                          onChange={(e) => setField('quiet_hours_end', e.target.value)}
                           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                         />
                       </div>
@@ -316,17 +304,6 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                       </button>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-                  <p className="text-red-700 dark:text-red-300 mb-4">Failed to load SMS configuration</p>
-                  <button
-                    type="button"
-                    onClick={fetchConfig}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
-                  >
-                    Retry
-                  </button>
                 </div>
               )}
             </>
@@ -395,8 +372,9 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                 <StatCard title="Opted Out" value={stats.opt_out_count} icon={AlertTriangle} color="amber" />
               </StatGrid>
             ) : (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
+                <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" aria-hidden="true" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No SMS statistics available yet</p>
               </div>
             ))}
         </div>

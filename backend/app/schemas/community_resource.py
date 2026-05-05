@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class CommunityResourceLinkBase(BaseModel):
     category: str = Field(..., max_length=50)
     category_label: str = Field(..., max_length=100)
-    page_contexts: list[str] = Field(..., min_length=1)
+    page_contexts: list[str] = Field(default_factory=list)
     name: str = Field(..., min_length=1, max_length=255)
     url: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
