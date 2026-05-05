@@ -22,7 +22,7 @@ class EventMarketingCampaignCreate(BaseModel):
     target_audience_tags: list[str] | None = None
     channels: list[str] = Field(..., min_length=1)
     distribute_at: datetime | None = None
-    auto_distribute: bool = False
+    auto_distribute: bool | None = False
     registration_base_url: str | None = Field(None, max_length=500)
 
     @field_validator("channels", mode="before")
@@ -64,7 +64,7 @@ class EventMarketingCampaignResponse(BaseModel):
     target_audience_tags: list[str] | None
     channels: dict[str, bool]
     distribute_at: datetime | None
-    auto_distribute: bool = False
+    auto_distribute: bool | None = False
     registration_base_url: str | None
     archive_status: str
     archived_at: datetime | None

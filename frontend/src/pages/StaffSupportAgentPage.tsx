@@ -278,7 +278,7 @@ export default function StaffSupportAgentPage() {
             ))}
 
             {isLoading && (
-              <div className="flex gap-3 justify-start">
+              <div className="flex gap-3 justify-start" role="status" aria-label="Agent is thinking">
                 <div className="w-8 h-8 rounded-full bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
                   <Bot className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                 </div>

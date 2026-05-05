@@ -511,7 +511,7 @@ export async function listStaff(token: string, page = 1, perPage = 20, filters?:
     if (filters?.department) params.set('department', filters.department)
     if (filters?.role) params.set('role', filters.role)
     if (filters?.search) params.set('search', filters.search)
-    return await fetchApi<StaffListResult>(`/staff?${params}`, { token })
+    return await fetchApi<StaffListResult>(`/users?${params}`, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff')
@@ -522,7 +522,7 @@ export async function listStaff(token: string, page = 1, perPage = 20, filters?:
 
 export async function getStaffMember(token: string, staffId: number): Promise<StaffMember> {
   try {
-    return await fetchApi<StaffMember>(`/staff/${staffId}`, { token })
+    return await fetchApi<StaffMember>(`/users/${staffId}`, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff member')
@@ -533,7 +533,7 @@ export async function getStaffMember(token: string, staffId: number): Promise<St
 
 export async function createStaffMember(token: string, data: Partial<StaffMember>): Promise<StaffMember> {
   try {
-    return await fetchApi<StaffMember>('/staff', {
+    return await fetchApi<StaffMember>('/users', {
       method: 'POST',
       token,
       body: data,
@@ -548,7 +548,7 @@ export async function createStaffMember(token: string, data: Partial<StaffMember
 
 export async function updateStaffMember(token: string, staffId: number, data: Partial<StaffMember>): Promise<StaffMember> {
   try {
-    return await fetchApi<StaffMember>(`/staff/${staffId}`, {
+    return await fetchApi<StaffMember>(`/users/${staffId}`, {
       method: 'PUT',
       token,
       body: data,
@@ -563,7 +563,7 @@ export async function updateStaffMember(token: string, staffId: number, data: Pa
 
 export async function deleteStaffMember(token: string, staffId: number): Promise<void> {
   try {
-    await fetchApi<void>(`/staff/${staffId}`, {
+    await fetchApi<void>(`/users/${staffId}`, {
       method: 'DELETE',
       token,
       skipJsonParse: true,
