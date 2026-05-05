@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # Minimum query length before falling back to trigram instead of FTS
 FTS_MIN_QUERY_LENGTH = 3
 # Default trigram similarity threshold (0.5 reduces false positives like "Harry" -> "Larry")
-TRIGRAM_THRESHOLD = 0.5
+TRIGRAM_THRESHOLD = 0.15
 # RRF constant (standard value to prevent top ranks from dominating)
 RRF_K = 60
 
@@ -269,15 +269,16 @@ class PostgresSearchService:
                 similarity_expr.label("sim"),
             )
             .where(
-                # Use % operator for index-accelerated trigram matching
-                # This scans the GIN index, not the whole table
-                text("title % :query")
+                # Use similarity() > threshold for reliable trigram matching
+                # The % operator uses PG's session-level threshold (default 0.3)
+                # which is too high for short queries against long titles
+                similarity_expr > TRIGRAM_THRESHOLD
             )
             .order_by(similarity_expr.desc())
             .limit(limit)
         )
 
-        result = await self.db.execute(title_stmt, {"query": query})
+        result = await self.db.execute(title_stmt)
         rows = result.all()
 
         suggestions = []
@@ -313,8 +314,7 @@ class PostgresSearchService:
                 .where(
                     and_(
                         CatalogItem.author.isnot(None),
-                        # Use % operator for index-accelerated author matching
-                        text("author % :query")
+                        func.similarity(CatalogItem.author, query) > TRIGRAM_THRESHOLD
                     )
                 )
                 .group_by(CatalogItem.author)
@@ -322,7 +322,7 @@ class PostgresSearchService:
                 .limit(remaining)
             )
 
-            author_result = await self.db.execute(author_stmt, {"query": query})
+            author_result = await self.db.execute(author_stmt)
             author_rows = author_result.all()
 
             for row in author_rows:
