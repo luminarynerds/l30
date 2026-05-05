@@ -1,3 +1,4 @@
+import { FooterCarbonBadge } from "./FooterCarbonBadge"
 import { useState, useEffect, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -211,10 +212,11 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="border-t border-[#2A2A28] pt-6">
+          <div className="border-t border-[#2A2A28] pt-6 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-[#908F89] font-mono">
               {t('footer.copyright')}
             </p>
+            <FooterCarbonBadge />
           </div>
         </div>
       </footer>

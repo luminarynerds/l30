@@ -59,5 +59,8 @@ if [ $attempt -eq $max_attempts ]; then
   echo "⚠ Check service logs if requests fail"
 fi
 
+# Remove stdout symlinks so logs write to real files (shared volume)
+rm -f /var/log/nginx/access.log /var/log/nginx/error.log
+touch /var/log/nginx/access.log /var/log/nginx/error.log
 echo "Starting nginx..."
 exec nginx -g "daemon off;" -c "$CONFIG_FILE"

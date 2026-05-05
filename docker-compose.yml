@@ -179,6 +179,7 @@ services:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
       - l30_audit_logs:/var/log/l30
+      - l30_nginx_logs:/var/log/l30-nginx:ro
     depends_on:
       database:
         condition: service_healthy
@@ -260,6 +261,7 @@ services:
       - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
+      - l30_nginx_logs:/var/log/nginx
       - /opt/l30/media:/usr/share/nginx/media:ro
     environment:
       - DOMAIN=${DOMAIN:-l30.org}
@@ -299,6 +301,7 @@ volumes:
   l30_redis_data:
     driver: local
   l30_nginx_cache:
+  l30_nginx_logs:
     driver: local
   l30_uploads:
     driver: local
