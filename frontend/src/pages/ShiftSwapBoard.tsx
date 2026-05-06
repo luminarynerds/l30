@@ -185,6 +185,21 @@ export const ShiftSwapBoard: React.FC = () => {
     }
   }
 
+  const handleWithdrawListing = async (listingId: number) => {
+    if (!window.confirm('Withdraw this shift listing? Anyone who has claimed it will be notified.')) {
+      return
+    }
+    try {
+      await shiftSwapApi.withdrawListing(listingId)
+      setShowListingDetails(false)
+      setSelectedListing(null)
+      loadListings()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to withdraw listing')
+    }
+  }
+
   const handleListingClick = (listing: Listing) => {
     setSelectedListing(listing)
     setShowListingDetails(true)
@@ -388,6 +403,7 @@ export const ShiftSwapBoard: React.FC = () => {
               listings={availableListings}
               onListingClick={handleListingClick}
               onQuickClaim={handleQuickClaim}
+              currentUserId={user?.id}
               isLoading={loading}
             />
           )}
@@ -410,6 +426,8 @@ export const ShiftSwapBoard: React.FC = () => {
             <ShiftSwapBoardView
               listings={myListings}
               onListingClick={handleListingClick}
+              onWithdraw={handleWithdrawListing}
+              currentUserId={user?.id}
               isLoading={loading}
             />
           )}
@@ -437,11 +455,13 @@ export const ShiftSwapBoard: React.FC = () => {
       {showListingDetails && selectedListing && (
         <ListingDetailsModal
           listing={selectedListing}
+          currentUserId={user?.id}
           onClose={() => {
             setShowListingDetails(false)
             setSelectedListing(null)
           }}
           onClaim={handleClaimShift}
+          onWithdraw={handleWithdrawListing}
           onRefresh={loadListings}
         />
       )}

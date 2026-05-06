@@ -11,6 +11,8 @@ interface Props {
   listings: Listing[]
   onListingClick: (listing: Listing) => void
   onQuickClaim?: (listing: Listing) => Promise<void>
+  onWithdraw?: (listingId: number) => Promise<void>
+  currentUserId?: number
   isLoading?: boolean
 }
 
@@ -18,9 +20,12 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
   listings,
   onListingClick,
   onQuickClaim,
+  onWithdraw,
+  currentUserId,
   isLoading: _isLoading = false,
 }) => {
   const [claimingId, setClaimingId] = useState<number | null>(null)
+  const [withdrawingId, setWithdrawingId] = useState<number | null>(null)
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr)
@@ -80,6 +85,18 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
     }
   }
 
+  const handleWithdraw = async (e: React.MouseEvent, listing: Listing) => {
+    e.stopPropagation()
+    if (!onWithdraw || withdrawingId) return
+
+    setWithdrawingId(listing.id)
+    try {
+      await onWithdraw(listing.id)
+    } finally {
+      setWithdrawingId(null)
+    }
+  }
+
   return (
     <div className="shift-swap-board-view">
       <div className="listings-grid">
@@ -136,34 +153,41 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
               <div className="status">
                 {getStatusBadge(listing.status)}
               </div>
-              {listing.listing_type === 'giving_away' && listing.status === 'open' && onQuickClaim && (
-                <button
-                  className="btn btn-sm btn-take-it"
-                  onClick={(e) => handleQuickClaim(e, listing)}
-                  disabled={claimingId === listing.id}
-                >
-                  {claimingId === listing.id ? 'Claiming...' : "I'll Take It"}
-                </button>
-              )}
-              {listing.listing_type === 'looking_for' && listing.status === 'open' && onQuickClaim && (
-                <button
-                  className="btn btn-sm btn-help"
-                  onClick={(e) => handleQuickClaim(e, listing)}
-                  disabled={claimingId === listing.id}
-                >
-                  {claimingId === listing.id ? 'Claiming...' : 'I Can Help'}
-                </button>
-              )}
-              {!onQuickClaim && listing.listing_type === 'giving_away' && listing.status === 'open' && (
-                <button className="btn btn-sm btn-primary">
-                  I'll Take It
-                </button>
-              )}
-              {!onQuickClaim && listing.listing_type === 'looking_for' && listing.status === 'open' && (
-                <button className="btn btn-sm btn-secondary">
-                  I Can Help
-                </button>
-              )}
+              {(() => {
+                const isOwner = currentUserId !== undefined && listing.user_id === currentUserId
+                if (isOwner) {
+                  return onWithdraw && listing.status === 'open' ? (
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={(e) => handleWithdraw(e, listing)}
+                      disabled={withdrawingId === listing.id}
+                    >
+                      {withdrawingId === listing.id ? 'Withdrawing...' : 'Withdraw'}
+                    </button>
+                  ) : null
+                }
+                if (listing.status !== 'open' || !onQuickClaim) return null
+                if (listing.listing_type === 'giving_away') {
+                  return (
+                    <button
+                      className="btn btn-sm btn-take-it"
+                      onClick={(e) => handleQuickClaim(e, listing)}
+                      disabled={claimingId === listing.id}
+                    >
+                      {claimingId === listing.id ? 'Claiming...' : "I'll Take It"}
+                    </button>
+                  )
+                }
+                return (
+                  <button
+                    className="btn btn-sm btn-help"
+                    onClick={(e) => handleQuickClaim(e, listing)}
+                    disabled={claimingId === listing.id}
+                  >
+                    {claimingId === listing.id ? 'Claiming...' : 'I Can Help'}
+                  </button>
+                )
+              })()}
               {listing.claims_count && listing.claims_count > 0 && (
                 <span className="claims-badge">{listing.claims_count} claim{listing.claims_count > 1 ? 's' : ''}</span>
               )}
