@@ -149,7 +149,13 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
     settings.mutedColors ||
     settings.letterSpacing !== 'normal' ||
     settings.letterSpacingBody !== 'normal' ||
-    settings.letterSpacingHeaders !== 'normal';
+    settings.letterSpacingHeaders !== 'normal' ||
+    settings.contentDensity !== 'comfortable' ||
+    settings.hideDecorativeImages ||
+    !settings.showImages ||
+    settings.lineFocusGuide ||
+    settings.simplifiedView ||
+    settings.removeTimePressure;
 
   if (needsNeuroInclusiveCSS) {
     loadTheme('neuro-inclusive').catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))));
