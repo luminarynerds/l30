@@ -9,6 +9,7 @@ import { LessonNavigation } from '../components/learning/lesson-viewer/LessonNav
 import {
   ErrorState,
   LoadingState,
+  NotFoundState,
   UnauthenticatedState,
 } from '../components/learning/lesson-viewer/LessonStates'
 import { PlacementRecommendation } from '../components/learning/lesson-viewer/PlacementRecommendation'
@@ -36,7 +37,9 @@ export default function LessonViewerPage() {
 
   if (!v.isAuthenticated) return <UnauthenticatedState />
   if (v.loading) return <LoadingState />
-  if (v.error || !v.lesson) return <ErrorState message={v.error || 'Lesson not found'} />
+  if (v.notFound) return <NotFoundState courseId={v.courseId} />
+  if (v.error) return <ErrorState message={v.error} />
+  if (!v.lesson) return <NotFoundState courseId={v.courseId} />
 
   const lesson = v.lesson
   const content = v.getActiveContent()

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../../api/api'
+import { isApiError } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePreferences } from '../../../contexts/PreferencesContext'
@@ -38,6 +39,7 @@ export function useLessonViewer() {
   const [courseStructure, setCourseStructure] = useState<CourseStructure | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [activeVariant, setActiveVariant] = useState<string>('default')
   const [isBookmarked, setIsBookmarked] = useState(false)
@@ -81,7 +83,11 @@ export function useLessonViewer() {
         }
       } catch (err: unknown) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unable to load lesson')
+        if (isApiError(err) && err.status === 404) {
+          setNotFound(true)
+        } else {
+          setError(err instanceof Error ? err.message : 'Unable to load lesson')
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -103,6 +109,10 @@ export function useLessonViewer() {
         addToRecentlyViewed({ id: data.id, title: data.title })
       })
       .catch(err => {
+        if (isApiError(err) && err.status === 404) {
+          setNotFound(true)
+          return
+        }
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         setError('Unable to load course structure')
       })
@@ -216,6 +226,7 @@ export function useLessonViewer() {
     lesson,
     loading,
     error,
+    notFound,
     completed,
     activeVariant,
     setActiveVariant,
