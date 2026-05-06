@@ -9,21 +9,33 @@ import { Modal } from '../ui/Modal'
 import { Listing } from '../../pages/ShiftSwapBoard'
 import { useTranslation } from '@/i18n'
 
+interface ClaimSubmitPayload {
+  swap_shift_date?: string | null
+  swap_shift_start_time?: string | null
+  swap_shift_end_time?: string | null
+  message?: string | null
+}
+
 interface Props {
   listing: Listing
+  currentUserId?: number
   onClose: () => void
-  onClaim: (listingId: number, claimData: { swap_shift_date: string; swap_shift_start_time: string; swap_shift_end_time: string; message: string }) => Promise<void>
+  onClaim: (listingId: number, claimData: ClaimSubmitPayload) => Promise<void>
+  onWithdraw?: (listingId: number) => Promise<void>
   onRefresh: () => Promise<void>
 }
 
 export const ListingDetailsModal: React.FC<Props> = ({
   listing,
+  currentUserId,
   onClose,
   onClaim,
+  onWithdraw,
   onRefresh: _onRefresh,
 }) => {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
+  const [withdrawing, setWithdrawing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showClaimForm, setShowClaimForm] = useState(false)
   const [claimData, setClaimData] = useState({
@@ -32,6 +44,10 @@ export const ListingDetailsModal: React.FC<Props> = ({
     swap_shift_end_time: '',
     message: '',
   })
+
+  const isOwner =
+    listing.is_owner === true ||
+    (currentUserId !== undefined && listing.user_id === currentUserId)
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr)
@@ -62,13 +78,32 @@ export const ListingDetailsModal: React.FC<Props> = ({
     setLoading(true)
 
     try {
-      await onClaim(listing.id, claimData)
+      const payload: ClaimSubmitPayload = {
+        swap_shift_date: claimData.swap_shift_date || null,
+        swap_shift_start_time: claimData.swap_shift_start_time || null,
+        swap_shift_end_time: claimData.swap_shift_end_time || null,
+        message: claimData.message || null,
+      }
+      await onClaim(listing.id, payload)
       setShowClaimForm(false)
       onClose()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to claim shift')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleWithdraw = async () => {
+    if (!onWithdraw) return
+    setError(null)
+    setWithdrawing(true)
+    try {
+      await onWithdraw(listing.id)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to withdraw listing')
+    } finally {
+      setWithdrawing(false)
     }
   }
 
@@ -143,13 +178,25 @@ export const ListingDetailsModal: React.FC<Props> = ({
         )}
       </div>
 
-      {!showClaimForm && listing.status === 'open' && !listing.is_owner && (
+      {!showClaimForm && listing.status === 'open' && !isOwner && (
         <div className="action-section">
           <button
             className="btn btn-primary btn-lg"
             onClick={() => setShowClaimForm(true)}
           >
             {listing.listing_type === 'giving_away' ? "I'll Take It!" : 'I Can Help!'}
+          </button>
+        </div>
+      )}
+
+      {!showClaimForm && listing.status === 'open' && isOwner && onWithdraw && (
+        <div className="action-section">
+          <button
+            className="btn btn-danger btn-lg"
+            onClick={handleWithdraw}
+            disabled={withdrawing}
+          >
+            {withdrawing ? 'Withdrawing...' : 'Withdraw Listing'}
           </button>
         </div>
       )}
