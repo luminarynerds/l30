@@ -378,6 +378,7 @@ export default function EventsPage(): React.ReactElement {
                           isBookmarked={personalization.isBookmarked(event.id)}
                           onToggleBookmark={personalization.toggleBookmark}
                           isRegistered={personalization.isRegistered(event.id)}
+                          onTagClick={(tag) => setFilters(prev => ({ ...prev, tag }))}
                         />
                       ))}
                     </>
