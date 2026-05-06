@@ -60,15 +60,15 @@ async def _get_index_html() -> str:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="L30 Library" />
-<title>L/30 - Community Library</title>
+<title>l/30 - Community Library</title>
 <meta property="og:site_name" content="L30 Library">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://l30.org/">
-<meta property="og:title" content="L/30 - Community Library">
+<meta property="og:title" content="l/30 - Community Library">
 <meta property="og:description" content="Search the catalog, reserve a room, check your holds, find events.">
 <meta property="og:image" content="https://l30.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="L/30 - Community Library">
+<meta name="twitter:title" content="l/30 - Community Library">
 <meta name="twitter:description" content="Search the catalog, reserve a room, check your holds, find events.">
 <meta name="twitter:image" content="https://l30.org/og-image.png">
 </head>
@@ -81,11 +81,11 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
     """Replace generic meta tags in index.html with page-specific ones."""
     html = await _get_index_html()
     html = html.replace(
-        "<title>L/30 - Community Library</title>",
+        "<title>l/30 - Community Library</title>",
         f"<title>{_escape(title)}</title>",
     )
     html = html.replace(
-        'og:title" content="L/30 - Community Library"',
+        'og:title" content="l/30 - Community Library"',
         f'og:title" content="{_escape(title)}"',
     )
     html = html.replace(
@@ -93,7 +93,7 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
         f'og:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        'twitter:title" content="L/30 - Community Library"',
+        'twitter:title" content="l/30 - Community Library"',
         f'twitter:title" content="{_escape(title)}"',
     )
     html = html.replace(
