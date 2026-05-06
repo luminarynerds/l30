@@ -199,12 +199,12 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="notifications/preferences" element={withFeature('notifications_enabled', withAuth(<NotificationPreferencesPage />))} />
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={<Navigate to="/help-guide#community" replace />} />
-      <Route path="about" element={<Navigate to="/about/library" replace />} />
-      <Route path="about-us" element={<Navigate to="/about/library" replace />} />
-      <Route path="about/our-story" element={<OurStoryPage />} />
-      <Route path="about/library" element={<AboutPage />} />
-      <Route path="about/digital-transition" element={<DigitalTransitionPage />} />
-      <Route path="about/ai-policy" element={<AiPolicyPage />} />
+      <Route path="about" element={<AboutPage />} />
+      <Route path="about-us" element={<Navigate to="/about" replace />} />
+      <Route path="about/our-story" element={<Navigate to="/about?tab=story" replace />} />
+      <Route path="about/library" element={<Navigate to="/about" replace />} />
+      <Route path="about/digital-transition" element={<Navigate to="/about?tab=approach" replace />} />
+      <Route path="about/ai-policy" element={<Navigate to="/about?tab=approach" replace />} />
       <Route path="tech" element={<TechSupportPage />} />
       <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
       <Route path="equipment" element={withFeature('tech_services_enabled', withAuth(<MyEquipmentPage />))} />
@@ -294,8 +294,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
-      <Route path="about/stats" element={<PublicLibraryStatsPage />} />
-      <Route path="library-stats" element={<Navigate to="/about/stats" replace />} />
+      <Route path="about/stats" element={<Navigate to="/about?tab=stats" replace />} />
+      <Route path="library-stats" element={<Navigate to="/about?tab=stats" replace />} />
       <Route path="help-guide" element={<LifeSituationsPage />} />
       <Route path="life-situations" element={<Navigate to="/help-guide" replace />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
