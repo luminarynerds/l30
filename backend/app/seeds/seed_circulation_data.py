@@ -134,18 +134,26 @@ async def seed_circulation():
                 )
                 session.add(checkout)
 
+            # Build set of items with active/overdue checkouts (unique constraint)
+            active_items_result = await session.execute(
+                text("SELECT item_id FROM checkouts WHERE status IN ('active', 'overdue')")
+            )
+            used_item_ids = {row[0] for row in active_items_result.fetchall()}
+            available_for_checkout = [i for i in all_item_ids if i not in used_item_ids]
+            random.shuffle(available_for_checkout)
+
             # Active checkouts (not returned, due in next 2 weeks)
             now = datetime.now(utc)
-            for i in range(active_count):
+            for i in range(min(active_count, len(available_for_checkout))):
+                item_id = available_for_checkout.pop()
                 checked_out = past(random.randint(1, 14))
                 due = checked_out + timedelta(days=21)
-                # Ensure due date is in the future
                 if due <= now:
                     due = now + timedelta(days=random.randint(1, 14))
 
                 checkout = Checkout(
                     user_id=random.choice(patron_ids),
-                    item_id=random.choice(all_item_ids),
+                    item_id=item_id,
                     checked_out_at=checked_out,
                     due_date=due,
                     returned_at=None,
@@ -155,14 +163,14 @@ async def seed_circulation():
                 session.add(checkout)
 
             # Overdue checkouts (past due, not returned)
-            for i in range(overdue_count):
-                days_overdue = random.randint(1, 60)
-                checked_out = past(random.randint(22, 90))  # Checked out > 3 weeks ago
+            for i in range(min(overdue_count, len(available_for_checkout))):
+                item_id = available_for_checkout.pop()
+                checked_out = past(random.randint(22, 90))
                 due = checked_out + timedelta(days=21)
 
                 checkout = Checkout(
                     user_id=random.choice(patron_ids),
-                    item_id=random.choice(all_item_ids),
+                    item_id=item_id,
                     checked_out_at=checked_out,
                     due_date=due,
                     returned_at=None,
