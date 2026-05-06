@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../../api/api'
+import { isApiError } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePreferences } from '../../../contexts/PreferencesContext'
@@ -36,9 +37,12 @@ export function useLessonViewer() {
 
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [courseStructure, setCourseStructure] = useState<CourseStructure | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [lessonLoading, setLessonLoading] = useState(true)
+  const [courseLoading, setCourseLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const loading = lessonLoading || courseLoading
   const [activeVariant, setActiveVariant] = useState<string>('default')
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
@@ -65,6 +69,16 @@ export function useLessonViewer() {
   useEffect(() => {
     if (!lessonId || !isAuthenticated) return
     let cancelled = false
+    setLessonLoading(true)
+    setLesson(null)
+    setError(null)
+    setNotFound(false)
+    setCompleted(false)
+    setActiveVariant('default')
+    setQuizAnswers({})
+    setQuizSubmitted(false)
+    setQuizResult(null)
+    setFeedbackSubmitted(false)
     ;(async () => {
       try {
         const data = await api.get(`${API_BASE}/learning/lessons/${lessonId}`)
@@ -81,9 +95,17 @@ export function useLessonViewer() {
         }
       } catch (err: unknown) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unable to load lesson')
+        if (isApiError(err) && err.status === 404) {
+          setNotFound(true)
+          Sentry.captureMessage(
+            `Lesson not found: course=${courseId} lesson=${lessonId}`,
+            'warning',
+          )
+        } else {
+          setError(err instanceof Error ? err.message : 'Unable to load lesson')
+        }
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setLessonLoading(false)
       }
     })()
     getBookmarks().then(bm => {
@@ -92,20 +114,35 @@ export function useLessonViewer() {
     return () => {
       cancelled = true
     }
-  }, [lessonId, isAuthenticated, preferences?.preferred_content_variant])
+  }, [lessonId, courseId, isAuthenticated, preferences?.preferred_content_variant])
 
   useEffect(() => {
     if (!courseId || !isAuthenticated) return
+    let cancelled = false
+    setCourseLoading(true)
     api
       .get(`${API_BASE}/learning/courses/${courseId}`)
       .then(data => {
+        if (cancelled) return
         setCourseStructure(data)
         addToRecentlyViewed({ id: data.id, title: data.title })
       })
       .catch(err => {
+        if (cancelled) return
+        if (isApiError(err) && err.status === 404) {
+          setNotFound(true)
+          Sentry.captureMessage(`Course not found: course=${courseId}`, 'warning')
+          return
+        }
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         setError('Unable to load course structure')
       })
+      .finally(() => {
+        if (!cancelled) setCourseLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [courseId, isAuthenticated])
 
   useEffect(() => {
@@ -216,6 +253,7 @@ export function useLessonViewer() {
     lesson,
     loading,
     error,
+    notFound,
     completed,
     activeVariant,
     setActiveVariant,
