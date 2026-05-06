@@ -545,7 +545,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4">
         <div className="max-w-2xl mx-auto">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/staff')}
             className="mb-4 inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-800 rounded-lg shadow hover:shadow-md dark:hover:shadow-lg transition-shadow text-lsc-dark/70 dark:text-lsc-cream/70"
           >
             <LogOut size={20} />
@@ -896,7 +896,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 Next Patron
               </button>
               <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/staff')}
                 className="flex-1 px-6 py-3 bg-earth-400 hover:bg-earth-500 dark:bg-earth-700 dark:hover:bg-earth-600 text-white font-bold rounded-lg transition-colors"
               >
                 Exit

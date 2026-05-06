@@ -60,7 +60,7 @@ export default function EventCard({
       aria-label={`View details for ${event.title}`}
     >
       {/* Bookmark button */}
-      {showBookmark && onToggleBookmark && (
+      {showBookmark && onToggleBookmark && !(event.registration_required && !isRegistered) && (
         <button
           onClick={handleBookmarkClick}
           className={`absolute top-3 right-3 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${

@@ -43,7 +43,7 @@ export function FooterCarbonBadge() {
   return (
     <Link
       to="/sustainability"
-      className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+      className="inline-flex items-center gap-1.5 text-xs text-[#908F89] hover:text-green-400 transition-colors"
       title="This page's estimated carbon footprint. Click to learn more."
     >
       <Leaf className="w-3 h-3" aria-hidden="true" />

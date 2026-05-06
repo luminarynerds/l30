@@ -19,10 +19,11 @@ export interface EventCardProps {
   isBookmarked?: boolean
   onToggleBookmark?: (eventId: number) => void
   isRegistered?: boolean
+  onTagClick?: (tag: string) => void
 }
 
 // eslint-disable-next-line complexity
-export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false }: EventCardProps): React.ReactElement {
+export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false, onTagClick }: EventCardProps): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
   const [showQuickView, setShowQuickView] = useState(false)
@@ -78,42 +79,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
       role="article"
       aria-label={t('events.eventLabel', { title: event.title })}
     >
-      {/* Bookmark + Share buttons - positioned at top right */}
-      {!isPast && (
-        <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
-          {onToggleBookmark && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onToggleBookmark(event.id)
-              }}
-              className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
-                isBookmarked
-                  ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                  : 'bg-forest-800/80 text-white hover:bg-forest-900/90'
-              }`}
-              aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
-              aria-pressed={isBookmarked}
-            >
-              <Bookmark
-                aria-hidden="true"
-                className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`}
-              />
-            </button>
-          )}
-          <ShareButton
-            resourceType="event"
-            resourceId={event.id}
-            title={event.title}
-            {...(event.description ? { description: event.description } : {})}
-            date={event.start_time}
-            {...(event.image_url ? { imageUrl: event.image_url } : {})}
-            variant="compact"
-            platforms={['copy_link', 'email', 'whatsapp']}
-            className="ml-1"
-          />
-        </div>
-      )}
+
 
       <div className="flex flex-col sm:flex-row">
         {/* Event Image Thumbnail */}
@@ -223,20 +189,57 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   {!settings.quietMode && event.tags && event.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1" role="list" aria-label={t('aria.eventCard.eventTags')}>
                       {event.tags.slice(0, 3).map((tag) => (
-                        <span
+                        <button
                           key={tag}
-                          className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-300 border border-sage-200 dark:border-sage-700"
+                          onClick={(e) => { e.stopPropagation(); onTagClick?.(tag) }}
+                          className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-forest-800 dark:bg-forest-700 text-white border border-forest-700 dark:border-forest-600 hover:bg-forest-900 dark:hover:bg-forest-600 transition-colors cursor-pointer"
                           role="listitem"
                         >
                           <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                           {tag}
-                        </span>
+                        </button>
                       ))}
                       {event.tags.length > 3 && (
                         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           +{event.tags.length - 3} more
                         </span>
                       )}
+                    </div>
+                  )}
+
+                  {/* Save & Share - inline with tags (hide when register button would overlap) */}
+                  {!isPast && !(event.registration_required && !isRegistered) && (
+                    <div className="flex items-center gap-1">
+                      {onToggleBookmark && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onToggleBookmark(event.id)
+                          }}
+                          className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                            isBookmarked
+                              ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
+                              : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70'
+                          }`}
+                          aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
+                          aria-pressed={isBookmarked}
+                        >
+                          <Bookmark
+                            aria-hidden="true"
+                            className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`}
+                          />
+                        </button>
+                      )}
+                      <ShareButton
+                        resourceType="event"
+                        resourceId={event.id}
+                        title={event.title}
+                        {...(event.description ? { description: event.description } : {})}
+                        date={event.start_time}
+                        {...(event.image_url ? { imageUrl: event.image_url } : {})}
+                        variant="compact"
+                        platforms={['copy_link', 'email', 'whatsapp']}
+                      />
                     </div>
                   )}
 
@@ -288,7 +291,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-forest-800 dark:text-forest-500 border-2 border-forest-800'
-                      : 'bg-forest-800 hover:bg-forest-900 text-white'
+                      : 'bg-lsc-orange hover:bg-lsc-orange-dark text-white'
                   }`}
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
