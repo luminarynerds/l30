@@ -197,11 +197,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     [t, isFeatureEnabled]
   )
 
-  // Apply content density to document root
-  useEffect(() => {
-    const contentDensity = (preferences as unknown as Record<string, unknown>)?.content_density || 'comfortable'
-    document.documentElement.setAttribute('data-content-density', String(contentDensity))
-  }, [preferences])
 
   // Ctrl+K is handled by HeaderSearch — one unified search for all users.
 

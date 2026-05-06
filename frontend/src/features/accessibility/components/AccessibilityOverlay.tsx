@@ -7,6 +7,8 @@
  */
 
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
+import { BionicReadingGlobal } from './BionicReadingGlobal';
+import { BlindersOverlay } from './BlindersOverlay';
 import { ColorBlindFilters } from './ColorBlindFilters';
 import { ReadingMask } from './ReadingMask';
 import { LineFocusGuide } from './LineFocusGuide';
@@ -59,6 +61,12 @@ export function AccessibilityOverlay({ disabled = false }: AccessibilityOverlayP
 
       {/* Voice control indicator */}
       {settings.voiceControlEnabled && <VoiceControlIndicator />}
+
+      {/* Global bionic reading text processor */}
+      {settings.bionicReading && <BionicReadingGlobal />}
+
+      {/* Blinders overlay (narrow focus area) */}
+      {settings.blinders && <BlindersOverlay enabled />}
     </>
   );
 }
