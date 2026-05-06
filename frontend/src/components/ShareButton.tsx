@@ -255,12 +255,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       <div className={`relative flex items-center gap-1 ${className}`}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+          className="p-2 rounded-full bg-forest-800/80 hover:bg-forest-900/90 transition-colors"
           aria-label={t('aria.shareButton.shareThisItem')}
           aria-expanded={isOpen}
           disabled={isLoading}
         >
-          <Share2 aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Share2 aria-hidden="true" className="w-5 h-5 text-white" />
         </button>
         {shouldShowCounts && totalShares > 0 && (
           <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{totalShares}</span>

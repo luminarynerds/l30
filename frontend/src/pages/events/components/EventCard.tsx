@@ -90,7 +90,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
               className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                 isBookmarked
                   ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800'
+                  : 'bg-forest-800/80 text-white hover:bg-forest-900/90'
               }`}
               aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
               aria-pressed={isBookmarked}
