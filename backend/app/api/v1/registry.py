@@ -354,6 +354,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     emergency_operations = _lazy_import('app.api.v1.emergency_operations')
     app.include_router(emergency_operations.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
 
+    # --- Offline sync (bookmobile) ---
+    offline_sync = _lazy_import("app.api.v1.offline_sync")
+    app.include_router(offline_sync.router, prefix="/api/v1")
+
     # --- Tech services ---
     equipment = _lazy_import('app.api.v1.equipment')
     tech_booking = _lazy_import('app.api.v1.tech_booking')

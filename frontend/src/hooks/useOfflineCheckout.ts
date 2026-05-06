@@ -24,6 +24,13 @@ import {
   type QueueStats,
   type SyncResult,
 } from '../lib/offlineCheckoutQueue'
+import {
+  lookupPatron,
+  lookupItem,
+  incrementPatronCheckouts,
+  markItemCheckedOut,
+  markItemAvailable,
+} from '../lib/offlinePatronCache'
 
 // ==================== Types ====================
 
@@ -50,6 +57,10 @@ export interface UseOfflineCheckoutReturn {
   getReceipt: (patronName: string) => string
   /** Clean up old completed operations */
   cleanup: () => Promise<number>
+  /** Look up a patron from the local cache */
+  lookupPatron: (barcode: string) => Promise<import('../lib/offlinePatronCache').CachedPatron | null>
+  /** Look up an item from the local cache */
+  lookupItem: (barcode: string) => Promise<import('../lib/offlinePatronCache').CachedItem | null>
 }
 
 // ==================== Hook ====================
@@ -80,12 +91,15 @@ export function useOfflineCheckout(staffId: string): UseOfflineCheckoutReturn {
   // Enqueue and refresh
   const checkout = useCallback(async (patronBarcode: string, itemBarcode: string) => {
     const op = await enqueueCheckout(patronBarcode, itemBarcode, staffId)
+    await incrementPatronCheckouts(patronBarcode)
+    await markItemCheckedOut(itemBarcode)
     await refreshQueueState()
     return op
   }, [staffId, refreshQueueState])
 
   const checkin = useCallback(async (itemBarcode: string) => {
     const op = await enqueueCheckin(itemBarcode, staffId)
+    await markItemAvailable(itemBarcode)
     await refreshQueueState()
     return op
   }, [staffId, refreshQueueState])
@@ -172,6 +186,8 @@ export function useOfflineCheckout(staffId: string): UseOfflineCheckoutReturn {
     syncNow,
     getReceipt,
     cleanup,
+    lookupPatron,
+    lookupItem,
   }
 }
 

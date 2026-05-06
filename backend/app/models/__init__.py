@@ -1441,3 +1441,5 @@ from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  #
 from .support_agent import DocChunk, AgentSupportTicket, AgentSupportTicketReply  # noqa: F401
 
 from .carbon_metrics import CarbonMetric  # noqa: F401
+
+from .offline_sync import OfflineSyncSession, ProcessedOfflineOp  # noqa: F401
