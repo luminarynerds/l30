@@ -37,15 +37,15 @@ export interface ConditionHistory {
 export interface InventoryAudit {
   id: number
   name: string
-  location: string | null
+  description: string | null
+  location_filter: string | null
   started_at: string
   completed_at: string | null
-  status: 'in_progress' | 'completed' | 'cancelled'
-  total_expected: number
-  total_scanned: number
-  total_missing: number
-  total_found_unexpected: number
-  created_by: number
+  items_expected: number
+  items_found: number
+  items_missing: number
+  items_misplaced: number
+  created_by_id: number
   created_by_name?: string
 }
 
@@ -239,7 +239,7 @@ export async function getInventoryAudit(auditId: number): Promise<InventoryAudit
   }
 }
 
-export async function startInventoryAudit(data: { name: string; location?: string }): Promise<InventoryAudit> {
+export async function startInventoryAudit(data: { name: string; description?: string; location_filter?: string }): Promise<InventoryAudit> {
   const token = getAccessToken()
   try {
     return await fetchApi<InventoryAudit>('/inventory/audits', {
