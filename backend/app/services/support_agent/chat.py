@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .escalation import (
@@ -253,6 +254,44 @@ def _trim_messages(messages: list[dict], keep_recent: int = 4) -> list[dict]:
         trimmed.append(msg)
     return trimmed
 
+
+
+
+async def _get_library_config_snapshot(db: AsyncSession) -> str:
+    """Build a text summary of library settings for escalation tickets."""
+    from ...models.library_branding import LibraryBranding
+    from ...models.multi_branch import SystemSettings
+
+    parts = []
+
+    result = await db.execute(select(LibraryBranding).limit(1))
+    branding_row = result.scalar_one_or_none()
+    if branding_row:
+        parts.append(f"Library: {branding_row.library_name}")
+        if branding_row.phone:
+            parts.append(f"Phone: {branding_row.phone}")
+        if branding_row.contact_email:
+            parts.append(f"Email: {branding_row.contact_email}")
+        if branding_row.address_line1:
+            addr = branding_row.address_line1
+            if branding_row.address_line2:
+                addr += f", {branding_row.address_line2}"
+            parts.append(f"Address: {addr}")
+
+    result = await db.execute(select(SystemSettings).limit(1))
+    settings_row = result.scalar_one_or_none()
+    if settings_row:
+        parts.append(f"Loan period: {settings_row.default_loan_period_days} days")
+        parts.append(f"Renewal limit: {settings_row.default_renewal_limit}")
+        parts.append(f"Hold limit: {settings_row.default_hold_limit}")
+        parts.append(f"Overdue fine: ${settings_row.default_overdue_fine_per_day}/day (max ${settings_row.default_max_fine})")
+        parts.append(f"Hold pickup window: {settings_row.hold_pickup_days} days")
+        if settings_row.fine_free_juvenile:
+            parts.append("Fine-free for juveniles: Yes")
+        parts.append(f"Self-registration: {"Yes" if settings_row.allow_self_registration else "No"}")
+        parts.append(f"Card expiry: {settings_row.card_expiry_years} years")
+
+    return "\n".join(parts) if parts else "(No library settings configured)"
 
 async def _handle_escalation(
     session: ChatSession,

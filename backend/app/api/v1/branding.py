@@ -1,6 +1,8 @@
 """Public branding endpoint -- returns library identity for the frontend."""
 
 from fastapi import APIRouter, Depends, HTTPException
+from ...models.user import User
+from .dependencies import require_admin
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -69,15 +71,12 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
 
 
 @router.put("/branding", tags=["branding"])
-async def update_branding(data: dict, db: AsyncSession = Depends(get_db)):
-    """Save branding configuration. No auth during initial setup; admin-only after."""
-    from ...models.multi_branch import SystemSettings
-
-    result = await db.execute(select(SystemSettings.setup_complete).limit(1))
-    is_setup = result.scalar_one_or_none()
-    if is_setup:
-        # TODO: add auth check here
-        pass
+async def update_branding(
+    data: dict,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Save branding configuration. Admin-only (setup wizard creates first admin before branding)."""
 
     result = await db.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
     row = result.scalar_one_or_none()

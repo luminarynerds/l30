@@ -315,13 +315,12 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
-    # NOTE: Commented out - PasswordHistory model doesn't exist
-    # password_history = relationship(
-    #     "PasswordHistory",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan",
-    #     lazy="select"
-    # )
+    password_history = relationship(
+        "PasswordHistory",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
     # COPPA - Parent/guardian relationship (self-referential with lazy loading)
     parent_guardian = relationship(
         "User",
@@ -596,7 +595,7 @@ class PasswordHistory(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # user = relationship("User", back_populates="password_history")  # Commented: User.password_history is not defined
+    user = relationship("User", back_populates="password_history")
 
 
 class DeletedEmail(Base):

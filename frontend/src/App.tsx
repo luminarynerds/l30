@@ -8,6 +8,7 @@ import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
+import { ToastProvider } from './hooks/useToast'
 import PanicAlertOverlay from "./components/PanicAlertOverlay"
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
@@ -49,6 +50,7 @@ export default function App(): React.ReactElement {
               <OnboardingProvider>
                 <OrganizationFeaturesProvider>
                 <UnifiedAccessibilityProvider enableLegacyMigration={true}>
+                  <ToastProvider>
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
                       <DemoModeDetector />
@@ -57,6 +59,7 @@ export default function App(): React.ReactElement {
                       <AccessibilityOverlay />
                     </AdvancedSearchProvider>
                   </PreferencesProvider>
+                  </ToastProvider>
                 </UnifiedAccessibilityProvider>
               </OrganizationFeaturesProvider>
             </OnboardingProvider>
