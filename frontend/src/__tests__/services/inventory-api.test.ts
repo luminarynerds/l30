@@ -54,28 +54,28 @@ describe('Inventory API', () => {
       const mockAudit = {
         id: 1,
         name: 'Adult Fiction A-1 Q1 Audit',
-        location: 'Adult Fiction A-1',
+        description: null,
+        location_filter: 'Adult Fiction A-1',
         started_at: '2026-02-25T10:00:00Z',
         completed_at: null,
-        status: 'in_progress',
-        total_expected: 42,
-        total_scanned: 0,
-        total_missing: 0,
-        total_found_unexpected: 0,
-        created_by: 5,
+        items_expected: 42,
+        items_found: 0,
+        items_missing: 0,
+        items_misplaced: 0,
+        created_by_id: 5,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockAudit)
 
       const result = await startInventoryAudit({
         name: 'Adult Fiction A-1 Q1 Audit',
-        location: 'Adult Fiction A-1',
+        location_filter: 'Adult Fiction A-1',
       })
 
       expect(result).toEqual(mockAudit)
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/inventory/audits', {
         method: 'POST',
         token: 'test-staff-token',
-        body: { name: 'Adult Fiction A-1 Q1 Audit', location: 'Adult Fiction A-1' },
+        body: { name: 'Adult Fiction A-1 Q1 Audit', location_filter: 'Adult Fiction A-1' },
       })
     })
 
@@ -83,15 +83,15 @@ describe('Inventory API', () => {
       const mockAudit = {
         id: 2,
         name: 'Full Library Inventory',
-        location: null,
+        description: null,
+        location_filter: null,
         started_at: '2026-02-25T10:00:00Z',
         completed_at: null,
-        status: 'in_progress',
-        total_expected: 500,
-        total_scanned: 0,
-        total_missing: 0,
-        total_found_unexpected: 0,
-        created_by: 5,
+        items_expected: 500,
+        items_found: 0,
+        items_missing: 0,
+        items_misplaced: 0,
+        created_by_id: 5,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockAudit)
 
@@ -217,22 +217,22 @@ describe('Inventory API', () => {
       const mockCompleted = {
         id: 1,
         name: 'Adult Fiction Scan',
-        location: 'Adult Fiction A-1',
+        description: null,
+        location_filter: 'Adult Fiction A-1',
         started_at: '2026-02-25T10:00:00Z',
         completed_at: '2026-02-25T14:30:00Z',
-        status: 'completed',
-        total_expected: 42,
-        total_scanned: 39,
-        total_missing: 3,
-        total_found_unexpected: 1,
-        created_by: 5,
+        items_expected: 42,
+        items_found: 39,
+        items_missing: 3,
+        items_misplaced: 1,
+        created_by_id: 5,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockCompleted)
 
       const result = await completeInventoryAudit(1)
 
       expect(result.completed_at).not.toBeNull()
-      expect(result.total_missing).toBe(3)
+      expect(result.items_missing).toBe(3)
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/inventory/audits/1/complete', {
         method: 'POST',
         token: 'test-staff-token',
@@ -274,9 +274,9 @@ describe('Inventory API', () => {
       const mockDetail = {
         id: 1,
         name: 'Q1 Audit',
-        total_expected: 10,
-        total_scanned: 8,
-        total_missing: 2,
+        items_expected: 10,
+        items_found: 8,
+        items_missing: 2,
         scanned_items: [
           { id: 1, barcode: 'LSC-001' },
           { id: 2, barcode: 'LSC-002' },
@@ -448,15 +448,15 @@ describe('Inventory API', () => {
     it('should compute correct percentage from audit data', async () => {
       const mockAudit = {
         id: 1,
-        total_expected: 50,
-        total_scanned: 35,
-        total_missing: 15,
+        items_expected: 50,
+        items_found: 35,
+        items_missing: 15,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockAudit)
 
       const result = await getInventoryAudit(1)
-      const pct = result.total_expected > 0
-        ? Math.round((result.total_scanned / result.total_expected) * 100)
+      const pct = result.items_expected > 0
+        ? Math.round((result.items_found / result.items_expected) * 100)
         : 0
 
       expect(pct).toBe(70)
@@ -465,15 +465,15 @@ describe('Inventory API', () => {
     it('should handle zero expected gracefully', async () => {
       const mockAudit = {
         id: 2,
-        total_expected: 0,
-        total_scanned: 0,
-        total_missing: 0,
+        items_expected: 0,
+        items_found: 0,
+        items_missing: 0,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockAudit)
 
       const result = await getInventoryAudit(2)
-      const pct = result.total_expected > 0
-        ? Math.round((result.total_scanned / result.total_expected) * 100)
+      const pct = result.items_expected > 0
+        ? Math.round((result.items_found / result.items_expected) * 100)
         : 0
 
       expect(pct).toBe(0)
