@@ -1,0 +1,81 @@
+import React from 'react'
+import { WifiOff, CheckCircle2, RefreshCw, AlertTriangle } from 'lucide-react'
+import { useOfflineCheckout } from '@/hooks/useOfflineCheckout'
+import { useAuth } from '@/contexts/AuthContext'
+
+interface OfflineBannerProps {
+  isOffline: boolean
+  isDeparted?: boolean
+}
+
+export function OfflineBanner({ isOffline, isDeparted = false }: OfflineBannerProps) {
+  const { user } = useAuth()
+  const staffId = user?.id?.toString() || ''
+  const { queueStats, isSyncing, lastSyncResults, syncNow } = useOfflineCheckout(staffId)
+
+  const pendingCount = queueStats.pending
+  const conflictCount = queueStats.conflict
+  const showBanner = isOffline || isDeparted || pendingCount > 0
+
+  if (!showBanner) return null
+
+  const handleSyncNow = async () => {
+    const tokenData = localStorage.getItem('lsc_auth_token')
+    if (!tokenData) return
+    try {
+      const { token } = JSON.parse(tokenData)
+      if (token) await syncNow(token)
+    } catch {
+      // token not available
+    }
+  }
+
+  const syncDisabled = isOffline || isSyncing || pendingCount === 0
+
+  let label: string
+  if (isDeparted) {
+    label = 'BOOKMOBILE -- OFFLINE'
+  } else if (isOffline) {
+    label = 'Offline'
+  } else {
+    label = 'Pending sync'
+  }
+
+  return (
+    <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 text-sm">
+      <WifiOff className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+      <span className="font-semibold text-amber-800 dark:text-amber-300">{label}</span>
+
+      {pendingCount > 0 && (
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-amber-200 dark:bg-amber-700 text-amber-900 dark:text-amber-100">
+          {pendingCount} pending
+        </span>
+      )}
+
+      {conflictCount > 0 && (
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold bg-red-200 dark:bg-red-800 text-red-900 dark:text-red-100">
+          <AlertTriangle className="w-3 h-3" />
+          {conflictCount} conflicts
+        </span>
+      )}
+
+      {!isOffline && !isDeparted && pendingCount === 0 && lastSyncResults && (
+        <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400">
+          <CheckCircle2 className="w-4 h-4" />
+          All synced
+        </span>
+      )}
+
+      <button
+        onClick={handleSyncNow}
+        disabled={syncDisabled}
+        className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-amber-100 dark:bg-amber-800 text-amber-900 dark:text-amber-100 hover:bg-amber-200 dark:hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      >
+        <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+        Sync Now
+      </button>
+    </div>
+  )
+}
+
+export default OfflineBanner
