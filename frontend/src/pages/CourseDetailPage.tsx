@@ -2,9 +2,10 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare, Info } from 'lucide-react';
+import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare, Info, SearchX } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
+import { isApiError } from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { ModuleSessions } from '../components/learning/ModuleSessions';
 import { API_BASE } from '@/api/types'
@@ -47,6 +48,7 @@ export default function CourseDetailPage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set());
@@ -75,7 +77,15 @@ export default function CourseDetailPage() {
             .catch(err => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
             .finally(() => setLoadingPrereqs(false));
         }
-      }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
+      }).catch(err => {
+        if (isApiError(err) && err.status === 404) {
+          setNotFound(true);
+          Sentry.captureMessage(`Course not found: course=${id}`, 'warning');
+        } else {
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+          setError('Unable to load course');
+        }
+      }).finally(() => setLoading(false));
 
       // Only fetch enrollment status for authenticated users
       if (isAuthenticated) {
@@ -217,14 +227,32 @@ export default function CourseDetailPage() {
 
   if (loading) return <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4"><div className="max-w-4xl mx-auto motion-safe:animate-pulse"><div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div></div></div>;
 
-  if (error || !course) return (
+  if (notFound || (!loading && !course && !error)) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center"><Lock aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" /><h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{error || 'Course not found'}</h2></div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+          <SearchX aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 dark:text-lsc-cream/50 opacity-50 mb-4" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Course not found</h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">This course doesn't exist or may have been removed.</p>
+          <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 rounded-lg font-medium">
+            <BookOpen aria-hidden="true" className="w-4 h-4" />Browse courses
+          </Link>
+        </div>
       </div>
     </div>
   );
+
+  if (error) return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="max-w-4xl mx-auto">
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">{error}</div>
+      </div>
+    </div>
+  );
+
+  if (!course) return null;
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
