@@ -94,6 +94,16 @@ const LibraryStatsOverview: React.FC = () => {
     return `${displayHour}:00 ${ampm}`;
   };
 
+  const formatMinutesUntil = (minutes: number): string => {
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours < 24) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    const days = Math.floor(hours / 24);
+    const remainHours = hours % 24;
+    return remainHours > 0 ? `${days}d ${remainHours}h` : `${days}d`;
+  };
+
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -222,12 +232,12 @@ const LibraryStatsOverview: React.FC = () => {
             </div>
             {busiest?.is_peak_now && (
               <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-red-800 dark:text-red-200 text-xs font-medium">
-                🔴 PEAK ACTIVITY NOW
+                PEAK ACTIVITY NOW
               </div>
             )}
             {busiest?.upcoming_peak_in_minutes && (
               <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-amber-800 dark:text-amber-200 text-xs font-medium">
-                ⏰ Peak in {busiest.upcoming_peak_in_minutes} min
+                Peak in {formatMinutesUntil(busiest.upcoming_peak_in_minutes)} (at {getHourFormat(busiest.hour)})
               </div>
             )}
           </div>
