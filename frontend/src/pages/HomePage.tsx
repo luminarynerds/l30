@@ -56,7 +56,9 @@ function formatTo12Hour(time: string): string {
 }
 
 const LIBRARY_QUOTES = [
-  { text: "Nah, who gave yall a whole building full of free books? That is wild.", author: "Druski" },
+  { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
+
+
   { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
   { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
   { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
@@ -643,7 +645,7 @@ export default function HomePage(): React.ReactElement {
         <div className="relative rounded-xl bg-gradient-to-b from-lsc-cream/40 via-transparent to-transparent dark:from-lsc-brown/30 dark:via-transparent dark:to-transparent py-10 px-6">
           <div className="text-center max-w-2xl mx-auto">
             <blockquote>
-              <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm leading-snug">
+              <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm leading-snug whitespace-pre-line">
                 "{LIBRARY_QUOTES[quoteIndex]?.text}"
               </p>
               <footer className="mt-2">
@@ -656,7 +658,7 @@ export default function HomePage(): React.ReactElement {
               {t('home.closing.subtext')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-14">
             <Link
               to="/about"
               className="text-sm text-sage-800 dark:text-lsc-orange-light font-medium hover:underline"
