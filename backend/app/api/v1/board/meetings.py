@@ -321,7 +321,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
         "  <channel>\n"
         "    <title>L30 Board Meetings</title>\n"
         "    <link>/board/meetings</link>\n"
-        "    <description>Board meeting schedule for the L/30 Community Library</description>\n"
+        "    <description>Board meeting schedule for the l/30 Community Library</description>\n"
         f"    <lastBuildDate>{rfc822(now)}</lastBuildDate>\n"
         f"{items_xml}"
         "  </channel>\n"

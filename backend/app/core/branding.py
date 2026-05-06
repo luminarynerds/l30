@@ -46,8 +46,8 @@ class BrandingSettings(BaseSettings):
     """
 
     # --- Public-facing identity ---
-    library_name: str = "L/30 Community Library"
-    library_short_name: str = "L/30"
+    library_name: str = "l/30 Community Library"
+    library_short_name: str = "l/30"
     domain: str = "https://l30.org"
 
     # Contact info

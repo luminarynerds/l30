@@ -23,7 +23,7 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
     if (isAuthenticated && user) {
       setIsEssentialsMode(user.ui_mode === 'essentials')
     } else {
-      // L/30: Guests see the full editorial experience
+      // l/30: Guests see the full editorial experience
       setIsEssentialsMode(false)
     }
     setIsLoading(false)

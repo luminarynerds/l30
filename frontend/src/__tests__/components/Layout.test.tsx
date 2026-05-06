@@ -82,8 +82,8 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.askALibrarian": "Ask a Librarian",
         "navigation.techSupport": "Tech Support",
         "navigation.legalHelp": "Legal Help",
-        "header.libraryName": "L/30 Library",
-        "header.libraryFullName": "L/30 Library",
+        "header.libraryName": "l/30 Library",
+        "header.libraryFullName": "l/30 Library",
         "header.librarySubtitle": "Community Library",
         "header.switchToLightMode": "Switch to light mode",
         "header.switchToDarkMode": "Switch to dark mode",
@@ -152,7 +152,7 @@ vi.mock("../../components/Footer", () => ({
       <div>(555) 123-4567</div>
       <div>howdy@l30.org</div>
       <a href="/catalog">Catalog</a>
-      <div>2026 L/30 Library</div>
+      <div>2026 l/30 Library</div>
     </footer>
   ),
 }))
