@@ -140,6 +140,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     carbon_metrics = _lazy_import("app.api.v1.carbon_metrics")
     app.include_router(carbon_metrics.router, prefix="/api/v1")
 
+    # --- Nudges (no toggle) ---
+    nudges = _lazy_import("app.api.v1.nudges")
+    app.include_router(nudges.router, prefix="/api/v1")
+
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])

@@ -11,6 +11,8 @@ import { catalogRoutes } from '../routes/catalog'
 import { renderGenealogyRoutesFragment } from '../routes/genealogy'
 import { legalRoutes } from '../routes/legal'
 import RequireFeature from './RequireFeature'
+import { NudgeProvider } from '@/contexts/NudgeContext'
+import { NudgeRenderer } from '@/components/nudges'
 
 const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
 const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
@@ -55,6 +57,7 @@ export default function AppRoutes(): React.ReactElement {
   return (
     <ErrorBoundary>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <NudgeProvider>
         <ScrollToTop />
         <RouteAnnouncer />
         <Suspense fallback={<RouteLoadingFallback />}>
@@ -115,6 +118,8 @@ export default function AppRoutes(): React.ReactElement {
             },
           }}
         />
+        <NudgeRenderer />
+        </NudgeProvider>
       </BrowserRouter>
     </ErrorBoundary>
   )
