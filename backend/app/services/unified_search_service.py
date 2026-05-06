@@ -37,6 +37,7 @@ class ContentSource(str, Enum):
     """Source of search result."""
     LOCAL = "local"
     PALACE = "palace"
+    INDIE = "indie"
 
 
 class ContentFormat(str, Enum):
@@ -205,7 +206,7 @@ class UnifiedSearchService:
 
             # Default to all sources
             if sources is None:
-                sources = [ContentSource.LOCAL]
+                sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
@@ -214,6 +215,9 @@ class UnifiedSearchService:
 
             if ContentSource.LOCAL in sources:
                 search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
+
+            if ContentSource.INDIE in sources:
+                search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
 
             # Execute all searches concurrently
             # Each search method handles its own errors and returns [] on failure
@@ -229,6 +233,8 @@ class UnifiedSearchService:
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
+            if ContentSource.INDIE in sources:
+                searched_sources.append(ContentSource.INDIE)
 
             for source, results in zip(searched_sources, results_lists):
                 source_key = source.value
@@ -331,6 +337,68 @@ class UnifiedSearchService:
             return results
         except Exception:
             logger.exception("Local catalog search failed for query: %s", query)
+            return []
+
+
+    # =========================================================================
+    # Indie Ebook Search (MetisLib)
+    # =========================================================================
+
+    async def _search_indie_ebooks(
+        self,
+        query: str,
+        formats: list[ContentFormat] | None,
+        limit: int,
+    ) -> list[UnifiedSearchResult]:
+        """Search indie ebooks via MetisLib catalog API."""
+        if formats and ContentFormat.EBOOK not in formats:
+            return []
+        try:
+            from ..services.metislib_client import get_metislib_client
+            client = get_metislib_client()
+            is_browse = query in ("", "*")
+            data = await client.search_catalog(
+                query=None if is_browse else query,
+                per_page=min(limit, 50),
+            )
+            items = data.get("items", []) if isinstance(data, dict) else []
+
+            results = []
+            for item in items:
+                title = item.get("title", "")
+                author = item.get("author_name") or item.get("author")
+                ebook_id = item.get("id", "")
+                isbn = item.get("isbn")
+
+                dedup_key = isbn or hashlib.md5(
+                    f"{title}:{author or ''}".lower().encode()
+                ).hexdigest()
+
+                results.append(UnifiedSearchResult(
+                    id=f"indie:{ebook_id}",
+                    source=ContentSource.INDIE,
+                    source_id=str(ebook_id),
+                    title=title,
+                    author=author,
+                    authors=[author] if author else [],
+                    format=ContentFormat.EBOOK,
+                    format_details=["epub"],
+                    description=item.get("description"),
+                    cover_url=item.get("cover_url"),
+                    isbn=isbn,
+                    publisher=item.get("publisher"),
+                    publication_year=item.get("publication_year"),
+                    subjects=[],
+                    language=item.get("language", "en"),
+                    is_available=True,
+                    download_formats=["epub"],
+                    relevance_score=0.9,
+                    dedup_key=dedup_key,
+                ))
+
+            return results
+        except Exception:
+            logger.exception("Indie ebook search failed for query: %s", query)
             return []
 
 

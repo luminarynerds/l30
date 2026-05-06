@@ -210,10 +210,7 @@ export async function unifiedSearch(
     urlParams.set('year_max', String(params.year_max))
   }
 
-  // Skip unified search for browse-all queries — catalog handles these better
-  if (params.query === "*") {
-    // fall through to catalog fallback below
-  } else try {
+  try {
     const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
     // If unified search returns results, use them; otherwise fall back to catalog
     if (unified.total_results > 0) return unified
