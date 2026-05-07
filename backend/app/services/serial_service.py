@@ -454,3 +454,63 @@ class SerialService:
             "total_active_titles": active_titles,
             "total_active_subscriptions": active_subs,
         }
+
+    async def generate_renewal_po(self, subscription_id: int, created_by_id: int):
+        """Generate a draft PO for serial subscription renewal."""
+        import uuid
+        from datetime import date
+        from decimal import Decimal
+        from app.models.acquisition import PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus
+
+        # Load subscription with relationships
+        result = await self.db.execute(
+            select(SerialSubscription)
+            .where(SerialSubscription.id == subscription_id)
+            .options(
+                selectinload(SerialSubscription.serial_title),
+                selectinload(SerialSubscription.vendor),
+                selectinload(SerialSubscription.fund),
+            )
+        )
+        sub = result.scalar_one_or_none()
+        if not sub:
+            raise ValueError("Subscription not found")
+        if sub.renewal_status not in [SubscriptionRenewalStatus.active.value, SubscriptionRenewalStatus.pending_renewal.value, SubscriptionRenewalStatus.active, SubscriptionRenewalStatus.pending_renewal]:
+            raise ValueError(f"Subscription must be active or pending renewal, got: {sub.renewal_status}")
+        if not sub.vendor_id:
+            raise ValueError("Subscription has no vendor assigned")
+        if not sub.fund_id:
+            raise ValueError("Subscription has no fund assigned")
+
+        title = sub.serial_title
+        cost = Decimal(str(sub.cost or 0))
+        copies = sub.copies_ordered or 1
+        unit_price = cost / copies if copies > 1 else cost
+
+        po_number = f"PO-SERIAL-{date.today().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+
+        po = PurchaseOrder(
+            po_number=po_number,
+            vendor_id=sub.vendor_id,
+            fund_id=sub.fund_id,
+            order_date=date.today(),
+            status=PurchaseOrderStatus.DRAFT,
+            total_amount=cost,
+            notes=f"Serial renewal: {title.title} ({sub.subscription_number or 'no sub #'})",
+            created_by_id=created_by_id,
+        )
+        self.db.add(po)
+        await self.db.flush()
+
+        po_item = PurchaseOrderItem(
+            purchase_order_id=po.id,
+            title=f"{title.title} - Renewal {(sub.end_date.year if sub.end_date else date.today().year) + 1}",
+            author=title.publisher,
+            isbn=title.issn_print,
+            quantity=copies,
+            unit_price=unit_price,
+            notes=f"Subscription #{sub.subscription_number}, ISSN: {title.issn_print or 'N/A'}",
+        )
+        self.db.add(po_item)
+
+        return po

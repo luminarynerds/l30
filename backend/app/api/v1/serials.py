@@ -256,3 +256,24 @@ async def create_claim(
     )
     await db.commit()
     return SerialClaimResponse.model_validate(claim)
+
+
+@router.post("/subscriptions/{sub_id}/generate-renewal-po", status_code=201)
+async def generate_renewal_po(
+    sub_id: int,
+    current_user: User = Depends(require_staff),
+    service: SerialService = Depends(_get_service),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate a draft PO for subscription renewal."""
+    try:
+        po = await service.generate_renewal_po(sub_id, current_user.id)
+        await db.commit()
+        return {
+            "id": po.id,
+            "po_number": po.po_number,
+            "total_amount": float(po.total_amount or 0),
+            "message": f"Draft PO {po.po_number} created for renewal",
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

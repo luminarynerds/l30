@@ -113,3 +113,122 @@ async def update_vendor(
     await db.commit()
     await db.refresh(vendor)
     return vendor
+
+
+@router.get("/vendors/{vendor_id}/serial-subscriptions")
+async def list_vendor_serial_subscriptions(
+    vendor_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List serial subscriptions for a vendor."""
+    require_staff(current_user)
+    from ....models.serial import SerialSubscription, SerialTitle
+
+    await get_or_404(db, Vendor, vendor_id, "Vendor not found")
+
+    count_result = await db.execute(
+        select(func.count(SerialSubscription.id))
+        .where(SerialSubscription.vendor_id == vendor_id)
+    )
+    total = count_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    result = await db.execute(
+        select(
+            SerialSubscription,
+            SerialTitle.title.label("serial_title_name"),
+        )
+        .outerjoin(SerialTitle, SerialTitle.id == SerialSubscription.serial_title_id)
+        .where(SerialSubscription.vendor_id == vendor_id)
+        .order_by(SerialSubscription.end_date.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+    rows = result.all()
+
+    items = []
+    for row in rows:
+        sub = row[0]
+        items.append({
+            "id": sub.id,
+            "serial_title_id": sub.serial_title_id,
+            "serial_title_name": row.serial_title_name,
+            "subscription_number": sub.subscription_number,
+            "renewal_status": sub.renewal_status,
+            "start_date": str(sub.start_date) if sub.start_date else None,
+            "end_date": str(sub.end_date) if sub.end_date else None,
+            "cost": float(sub.cost) if sub.cost else None,
+            "copies_ordered": sub.copies_ordered,
+        })
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+    }
+
+
+@router.get("/vendors/{vendor_id}/summary")
+async def get_vendor_summary(
+    vendor_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Consolidated vendor view with PO and serial subscription stats."""
+    require_staff(current_user)
+    from ....models.serial import SerialSubscription, SubscriptionRenewalStatus
+    from ....models.acquisition import PurchaseOrder
+
+    vendor = await get_or_404(db, Vendor, vendor_id, "Vendor not found")
+
+    # PO stats
+    po_result = await db.execute(
+        select(
+            func.count(PurchaseOrder.id).label("po_count"),
+            func.coalesce(func.sum(PurchaseOrder.total_amount), 0).label("po_total"),
+        ).where(PurchaseOrder.vendor_id == vendor_id)
+    )
+    po_row = po_result.one()
+
+    # Serial subscription stats
+    sub_result = await db.execute(
+        select(
+            func.count(SerialSubscription.id).label("sub_count"),
+            func.count(SerialSubscription.id).filter(
+                SerialSubscription.renewal_status.in_([
+                    SubscriptionRenewalStatus.active.value,
+                    SubscriptionRenewalStatus.pending_renewal.value,
+                ])
+            ).label("active_count"),
+            func.coalesce(
+                func.sum(SerialSubscription.cost).filter(
+                    SerialSubscription.renewal_status.in_([
+                        SubscriptionRenewalStatus.active.value,
+                        SubscriptionRenewalStatus.pending_renewal.value,
+                    ])
+                ), 0
+            ).label("annual_cost"),
+        ).where(SerialSubscription.vendor_id == vendor_id)
+    )
+    sub_row = sub_result.one()
+
+    return {
+        "vendor": {
+            "id": vendor.id,
+            "name": vendor.name,
+            "is_active": vendor.is_active,
+        },
+        "purchase_orders": {
+            "count": po_row.po_count,
+            "total_amount": float(po_row.po_total),
+        },
+        "serial_subscriptions": {
+            "count": sub_row.sub_count,
+            "active_count": sub_row.active_count,
+            "annual_cost": float(sub_row.annual_cost),
+        },
+    }
