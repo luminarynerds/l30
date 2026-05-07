@@ -34,7 +34,9 @@ from app.models.equipment import (
 )
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User
+from app.core.audit_log import audit_log_event
 from app.core.datetime_utils import ensure_utc, utc_now
+from app.services import operations_audit_service as ops_audit
 
 logger = logging.getLogger(__name__)
 
@@ -556,14 +558,24 @@ async def return_equipment(
     checkout.returned_to_id = staff_id
 
     # Process deposit refund if deposit was collected
+    deposit_audit_event: Optional[str] = None
+    deposit_audit_amount: Decimal = Decimal("0")
+    deposit_audit_refund: Decimal = Decimal("0")
+    deposit_audit_reason: Optional[str] = None
     if checkout.deposit_collected and checkout.deposit_amount > Decimal("0"):
         if refund_deposit:
             # Calculate refund amount (full or partial)
             if deposit_deduction_amount and deposit_deduction_amount > Decimal("0"):
                 refund_amount = max(Decimal("0"), checkout.deposit_amount - deposit_deduction_amount)
                 checkout.deposit_deduction_reason = deposit_deduction_reason or "Deduction applied"
+                deposit_audit_event = "deducted"
+                deposit_audit_amount = min(deposit_deduction_amount, checkout.deposit_amount)
+                deposit_audit_refund = refund_amount
+                deposit_audit_reason = checkout.deposit_deduction_reason
             else:
                 refund_amount = checkout.deposit_amount
+                deposit_audit_event = "refunded"
+                deposit_audit_refund = refund_amount
 
             checkout.deposit_refunded = True
             checkout.deposit_refunded_at = now
@@ -573,6 +585,10 @@ async def return_equipment(
             checkout.deposit_refunded = False
             checkout.deposit_refund_amount = Decimal("0")
             checkout.deposit_deduction_reason = deposit_deduction_reason or "Deposit forfeited"
+            deposit_audit_event = "deducted"
+            deposit_audit_amount = checkout.deposit_amount
+            deposit_audit_refund = Decimal("0")
+            deposit_audit_reason = checkout.deposit_deduction_reason
 
     # Process next reservation
     next_reservation = await _get_next_reservation(db, equipment.id)
@@ -599,6 +615,55 @@ async def return_equipment(
 
     # Resolve any overdue alerts
     await _resolve_overdue_alerts(db, checkout_id)
+
+    # Audit deposit refund / deduction (financial event - must hit BOTH systems)
+    if deposit_audit_event == "deducted":
+        await ops_audit.log_equipment_deposit_deducted(
+            db,
+            patron_id=checkout.user_id,
+            equipment_id=equipment.id,
+            checkout_id=checkout.id,
+            deposit_amount_cents=int(checkout.deposit_amount * 100),
+            deduction_amount_cents=int(deposit_audit_amount * 100),
+            refund_amount_cents=int(deposit_audit_refund * 100),
+            reason=deposit_audit_reason,
+            staff=None,
+        )
+        audit_log_event(
+            event_type="EQUIPMENT_DEPOSIT_DEDUCTED",
+            user_id=checkout.user_id,
+            severity="WARNING",
+            details={
+                "checkout_id": checkout.id,
+                "equipment_id": equipment.id,
+                "deposit_amount": str(checkout.deposit_amount),
+                "deduction_amount": str(deposit_audit_amount),
+                "refund_amount": str(deposit_audit_refund),
+                "reason": deposit_audit_reason,
+                "staff_id": staff_id,
+            },
+        )
+    elif deposit_audit_event == "refunded":
+        await ops_audit.log_equipment_deposit_refunded(
+            db,
+            patron_id=checkout.user_id,
+            equipment_id=equipment.id,
+            checkout_id=checkout.id,
+            refund_amount_cents=int(deposit_audit_refund * 100),
+            deposit_amount_cents=int(checkout.deposit_amount * 100),
+            staff=None,
+        )
+        audit_log_event(
+            event_type="EQUIPMENT_DEPOSIT_REFUNDED",
+            user_id=checkout.user_id,
+            severity="INFO",
+            details={
+                "checkout_id": checkout.id,
+                "equipment_id": equipment.id,
+                "refund_amount": str(deposit_audit_refund),
+                "staff_id": staff_id,
+            },
+        )
 
     try:
         await db.commit()
@@ -647,6 +712,245 @@ async def return_equipment_by_barcode(
         db, checkout.id, condition_at_return, staff_id, notes,
         refund_deposit, deposit_deduction_amount, deposit_deduction_reason
     )
+
+
+async def report_equipment_lost(
+    db: AsyncSession,
+    checkout_id: int,
+    staff_id: int,
+    reason: str,
+    assess_replacement_fee: bool = True,
+    notes: Optional[str] = None,
+) -> EquipmentCheckout:
+    """Declare an active equipment checkout as lost.
+
+    Sets checkout.status = "lost" and equipment.status = LOST. If the
+    equipment has a replacement_cost and assess_replacement_fee is True,
+    creates a Fine of type FineType.lost_item against the patron.
+
+    Writes to BOTH audit systems (financial event):
+      * ops_audit.log_equipment_reported_lost
+      * audit_log_event("EQUIPMENT_REPORTED_LOST", ...)
+    """
+    # Lock checkout
+    result = await db.execute(
+        select(EquipmentCheckout)
+        .where(EquipmentCheckout.id == checkout_id)
+        .with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Checkout not found",
+        )
+
+    if checkout.status not in ["active", "overdue"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot report lost on checkout with status: {checkout.status}",
+        )
+
+    equipment = await get_equipment(db, checkout.equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found",
+        )
+
+    now = utc_now()
+
+    # Update checkout + equipment statuses
+    checkout.status = "lost"
+    checkout.return_notes = (
+        (checkout.return_notes or "") + f"\nReported LOST: {reason}"
+        + (f"\nNotes: {notes}" if notes else "")
+    ).strip()
+    equipment.status = EquipmentStatus.LOST
+
+    # Optionally create replacement-cost fine
+    fine: Optional[Fine] = None
+    if (
+        assess_replacement_fee
+        and equipment.replacement_cost
+        and equipment.replacement_cost > Decimal("0")
+        and checkout.user_id is not None
+    ):
+        fine = Fine(
+            user_id=checkout.user_id,
+            checkout_id=None,  # equipment_checkouts.id is not the books checkouts.id
+            fine_type=FineType.lost_item,
+            status=FineStatus.unpaid,
+            amount=equipment.replacement_cost,
+            description=f"Lost equipment: {equipment.name} (replacement cost)",
+            notes=reason,
+        )
+        db.add(fine)
+
+    # Resolve any existing overdue alerts since item is now lost
+    await _resolve_overdue_alerts(db, checkout_id)
+
+    # Flush so the fine row gets an id before audit logging
+    await db.flush()
+
+    fee_cents = (
+        int(fine.amount * 100) if fine is not None else None
+    )
+
+    # ops_audit (DB-queryable)
+    await ops_audit.log_equipment_reported_lost(
+        db,
+        patron_id=checkout.user_id,
+        equipment_id=equipment.id,
+        checkout_id=checkout.id,
+        reason=reason,
+        replacement_fee_cents=fee_cents,
+        staff=None,
+    )
+    # audit_log_event (HMAC-signed file)
+    audit_log_event(
+        event_type="EQUIPMENT_REPORTED_LOST",
+        user_id=checkout.user_id,
+        severity="WARNING",
+        details={
+            "checkout_id": checkout.id,
+            "equipment_id": equipment.id,
+            "equipment_barcode": equipment.barcode,
+            "reason": reason,
+            "replacement_fee_assessed": fine is not None,
+            "replacement_fee_amount": (
+                str(fine.amount) if fine is not None else None
+            ),
+            "fine_id": fine.id if fine is not None else None,
+            "staff_id": staff_id,
+            "notes": notes,
+            "reported_at": now.isoformat(),
+        },
+    )
+
+    await db.flush()
+    await db.refresh(checkout)
+    return checkout
+
+
+async def report_equipment_damaged(
+    db: AsyncSession,
+    checkout_id: int,
+    staff_id: int,
+    damage_description: str,
+    fee_amount: Optional[Decimal] = None,
+    notes: Optional[str] = None,
+) -> EquipmentCheckout:
+    """Declare an active equipment checkout as damaged.
+
+    Adds an EquipmentConditionLog entry, sets equipment.status = DAMAGED,
+    and (if fee_amount is provided) creates a Fine of type
+    FineType.damaged_item on the patron.
+
+    Writes to BOTH audit systems (financial event when fee assessed).
+    """
+    # Lock checkout
+    result = await db.execute(
+        select(EquipmentCheckout)
+        .where(EquipmentCheckout.id == checkout_id)
+        .with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Checkout not found",
+        )
+
+    if checkout.status not in ["active", "overdue", "returned"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot report damage on checkout with status: {checkout.status}",
+        )
+
+    equipment = await get_equipment(db, checkout.equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found",
+        )
+
+    # Record condition change to NEEDS_REPAIR (closest existing condition)
+    condition_log = EquipmentConditionLog(
+        equipment_id=equipment.id,
+        previous_condition=equipment.condition,
+        new_condition=EquipmentCondition.NEEDS_REPAIR,
+        change_reason="Damage report",
+        notes=(damage_description + (f"\n{notes}" if notes else "")),
+        checkout_id=checkout_id,
+        recorded_by_id=staff_id,
+    )
+    db.add(condition_log)
+
+    equipment.condition = EquipmentCondition.NEEDS_REPAIR
+    equipment.status = EquipmentStatus.DAMAGED
+
+    # Annotate the checkout
+    checkout.return_notes = (
+        (checkout.return_notes or "") + f"\nReported DAMAGED: {damage_description}"
+        + (f"\nNotes: {notes}" if notes else "")
+    ).strip()
+
+    # Optionally create damage fine
+    fine: Optional[Fine] = None
+    if (
+        fee_amount is not None
+        and fee_amount > Decimal("0")
+        and checkout.user_id is not None
+    ):
+        fine = Fine(
+            user_id=checkout.user_id,
+            checkout_id=None,
+            fine_type=FineType.damaged_item,
+            status=FineStatus.unpaid,
+            amount=fee_amount,
+            description=f"Damaged equipment: {equipment.name}",
+            notes=damage_description,
+        )
+        db.add(fine)
+
+    await db.flush()
+
+    fee_cents = (
+        int(fine.amount * 100) if fine is not None else None
+    )
+
+    await ops_audit.log_equipment_reported_damaged(
+        db,
+        patron_id=checkout.user_id,
+        equipment_id=equipment.id,
+        checkout_id=checkout.id,
+        damage_description=damage_description,
+        fee_amount_cents=fee_cents,
+        staff=None,
+    )
+    audit_log_event(
+        event_type="EQUIPMENT_REPORTED_DAMAGED",
+        user_id=checkout.user_id,
+        severity="WARNING",
+        details={
+            "checkout_id": checkout.id,
+            "equipment_id": equipment.id,
+            "equipment_barcode": equipment.barcode,
+            "damage_description": damage_description,
+            "fee_amount": str(fee_amount) if fee_amount is not None else None,
+            "fee_assessed": fine is not None,
+            "fine_id": fine.id if fine is not None else None,
+            "staff_id": staff_id,
+            "notes": notes,
+        },
+    )
+
+    await db.flush()
+    await db.refresh(checkout)
+    return checkout
 
 
 async def renew_equipment_checkout(
