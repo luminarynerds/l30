@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export const AGE_RANGES = [
   { value: '0-5', label: 'Child (0-5)' },
   { value: '6-12', label: 'Child (6-12)' },

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useRef, useEffect } from "react"
 import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
 import FocusTrap from "focus-trap-react"

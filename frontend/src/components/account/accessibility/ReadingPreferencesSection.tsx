@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Eye, Shield } from 'lucide-react'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { CollapsibleSection, SegmentedControl, SettingToggle } from './controls'

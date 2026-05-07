@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /** Hardcoded format facets matching actual catalog data (33 items). */
 export const FORMAT_FACETS = [
   { value: 'book', count: 20 },

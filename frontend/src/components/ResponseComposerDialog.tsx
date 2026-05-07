@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Response Composer Dialog Component
  * Dialog for authors/staff to compose responses to reviews
  */

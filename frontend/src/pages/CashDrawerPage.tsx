@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Cash Drawer Management Page
  *
  * Daily cash reconciliation and till balancing for library staff.

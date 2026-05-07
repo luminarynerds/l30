@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useEffect, useState, useCallback } from 'react'
 import { BookOpen, Plus, Search, Edit3, X } from 'lucide-react'
 import * as Sentry from '@sentry/browser'

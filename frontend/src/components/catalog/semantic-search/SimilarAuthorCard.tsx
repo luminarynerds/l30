@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Users, Search } from 'lucide-react'
 import { type SimilarAuthor } from '@/api/domains/catalog/semantic-search-api'
 import { SimilarityBadge, SourceBadge } from './SearchResultCard'

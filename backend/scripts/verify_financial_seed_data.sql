@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Verification queries for financial seed data
 -- Run after seed_financial_data.py to confirm all data was seeded correctly
 

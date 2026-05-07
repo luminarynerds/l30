@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * AI Labs Hub - Fun, interactive AI literacy games
  * "Learn by playing, not by reading"
  */

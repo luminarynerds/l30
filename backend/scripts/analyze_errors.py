@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Library 2030 Library - Error Analysis Script
 Analyzes Docker container logs to find 404s and 500-level HTTP errors

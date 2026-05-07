@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 34: Makerspace consumables/jobs/maintenance, equipment reservations/maintenance,
 --           room amenities/equipment/usage stats
 -- Depends on: 06_rooms_computers.sql (rooms 1-5), 18_equipment_makerspace.sql (equipment 1-8, resources 1-5)

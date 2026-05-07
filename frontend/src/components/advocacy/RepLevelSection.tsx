@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Users } from 'lucide-react'
 import RepCard from './RepCard'
 import { getLevelLabel } from './helpers'

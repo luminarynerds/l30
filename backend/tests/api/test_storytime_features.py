@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from app.api.v1.storytime import _build_caregiver_identifier, _recognition_from_total_sessions
 from app.schemas import StorytimeAttendanceCreate
 

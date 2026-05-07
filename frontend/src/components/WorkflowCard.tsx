@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * WorkflowCard Component
  * Container for multi-step processes with priority levels, time estimates, and completion tracking
  * Wraps StepByStepGuide with collapsible interface and visual priority indicators

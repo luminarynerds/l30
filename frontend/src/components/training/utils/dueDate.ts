@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Training due-date helpers.
  *
  * Wave 1: swapped the simulated `enrolled_at + 30 days` shim for the real

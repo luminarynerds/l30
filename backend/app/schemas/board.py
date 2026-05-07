@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Pydantic schemas for board governance module.
 """
@@ -1181,3 +1183,162 @@ class RecusalResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============ Board Minutes Amendment Schemas ============
+
+
+class MinutesAmendmentCreate(BaseModel):
+    amendment_text: str = Field(..., min_length=10)
+    section_title: Optional[str] = Field(None, max_length=200)
+    original_text: Optional[str] = None
+    amendment_reason: str = Field(..., min_length=10)
+    amendment_vote_result: str = Field(..., max_length=200)
+
+
+class MinutesAmendmentResponse(BaseModel):
+    id: int
+    minutes_id: int
+    amendment_text: str
+    section_title: Optional[str] = None
+    original_text: Optional[str] = None
+    amendment_reason: str
+    amendment_vote_result: Optional[str] = None
+    approved_at: Optional[datetime] = None
+    approved_by_id: Optional[int] = None
+    created_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Records Retention Schemas ============
+
+
+class RetentionScheduleResponse(BaseModel):
+    id: int
+    record_type: str
+    retention_years: Optional[int] = None
+    is_permanent: bool
+    description: Optional[str] = None
+    legal_authority: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class RetentionScheduleUpdate(BaseModel):
+    retention_years: Optional[int] = None
+    is_permanent: bool = True
+    description: Optional[str] = None
+    legal_authority: Optional[str] = None
+
+
+class LegalHoldCreate(BaseModel):
+    title: str = Field(..., max_length=500)
+    reason: str = Field(..., min_length=10)
+    entity_type: Optional[str] = None
+    entity_id: Optional[int] = None
+
+
+class LegalHoldReleaseRequest(BaseModel):
+    reason: str = Field(..., min_length=10)
+
+
+class LegalHoldResponse(BaseModel):
+    id: int
+    title: str
+    reason: str
+    entity_type: Optional[str] = None
+    entity_id: Optional[int] = None
+    placed_by_id: int
+    placed_at: datetime
+    is_active: bool
+    released_at: Optional[datetime] = None
+    release_reason: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ State Compliance Profile Schemas ============
+
+
+class ComplianceProfileResponse(BaseModel):
+    id: int
+    state_code: str
+    state_name: str
+    is_active: bool
+    notice_lead_hours: int
+    emergency_notice_rule: Optional[str] = None
+    open_meeting_law_citation: Optional[str] = None
+    permitted_exec_session_reasons: Optional[List] = []
+    public_records_law_name: Optional[str] = None
+    public_records_response_days: Optional[int] = None
+    public_records_law_citation: Optional[str] = None
+    minutes_retention: Optional[str] = "permanent"
+    resolution_retention: Optional[str] = "permanent"
+
+    class Config:
+        from_attributes = True
+
+
+class ComplianceProfileCreate(BaseModel):
+    state_code: str = Field(..., min_length=2, max_length=2)
+    state_name: str = Field(..., max_length=100)
+    notice_lead_hours: int = Field(..., ge=1)
+    emergency_notice_rule: Optional[str] = None
+    open_meeting_law_citation: Optional[str] = None
+    permitted_exec_session_reasons: Optional[List] = []
+    public_records_law_name: Optional[str] = None
+    public_records_response_days: Optional[int] = None
+    public_records_law_citation: Optional[str] = None
+    minutes_retention: str = "permanent"
+    resolution_retention: str = "permanent"
+
+
+class ComplianceProfileUpdate(BaseModel):
+    notice_lead_hours: Optional[int] = Field(None, ge=1)
+    emergency_notice_rule: Optional[str] = None
+    open_meeting_law_citation: Optional[str] = None
+    permitted_exec_session_reasons: Optional[List] = None
+    public_records_law_name: Optional[str] = None
+    public_records_response_days: Optional[int] = None
+    public_records_law_citation: Optional[str] = None
+    minutes_retention: Optional[str] = None
+    resolution_retention: Optional[str] = None
+
+
+# ============ Board COI Disclosure Schemas ============
+
+
+class COIDisclosureCreate(BaseModel):
+    fiscal_year: str = Field(..., max_length=10)
+    disclosure_text: str = Field(..., min_length=20)
+    categories: List[str] = []
+    keywords: List[str] = []
+    attestation_statement: str = Field(..., min_length=20, max_length=1000)
+
+
+class COIDisclosureResponse(BaseModel):
+    id: int
+    board_member_id: int
+    fiscal_year: str
+    disclosure_text: str
+    categories: List[str] = []
+    keywords: List[str] = []
+    attested_at: datetime
+    attestation_statement: str
+    is_current: bool
+    superseded_at: Optional[datetime] = None
+    created_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class COIComplianceStatus(BaseModel):
+    fiscal_year: str
+    total_members: int
+    members_with_disclosure: int
+    members_missing_disclosure: List[dict] = []

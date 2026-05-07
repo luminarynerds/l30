@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+from ..mixins import TimestampMixin, AuditMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
@@ -15,7 +18,7 @@ class BoardMeetingType(str, Enum):
     PUBLIC_HEARING = "public_hearing"
 
 
-class BoardMeeting(Base):
+class BoardMeeting(Base, TimestampMixin, AuditMixin):
     __tablename__ = "board_meetings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -48,9 +51,6 @@ class BoardMeeting(Base):
     minutes_approved_date = Column(DateTime(timezone=True))
     minutes_approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Executive session
     has_executive_session = Column(Boolean, default=False)
@@ -71,10 +71,9 @@ class BoardMeeting(Base):
     documents = relationship("BoardDocument", foreign_keys="[BoardDocument.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
     notice_document = relationship("BoardDocument", foreign_keys=[notice_document_id], uselist=False)
     agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
-    minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+    minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False)
     action_items = relationship("MeetingActionItem", foreign_keys="[MeetingActionItem.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
     attendance_records = relationship("MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan")
-    created_by = relationship("User", foreign_keys=[created_by_id])
     minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])
     notice_posted_by = relationship("User", foreign_keys=[notice_posted_by_id])
     agenda_published_by = relationship("User", foreign_keys=[agenda_published_by_id])

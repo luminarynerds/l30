@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Users, Plus, Edit3, Trash2, Mail, Download, Eye, ChevronRight } from "lucide-react"
 import type { PatronGroup, GroupDetail, GroupStats } from "../../api/patron-segmentation-api"
 

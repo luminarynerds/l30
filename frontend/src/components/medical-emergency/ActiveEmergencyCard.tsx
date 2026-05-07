@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Phone, BookOpen, CheckCircle2, Loader2 } from 'lucide-react';

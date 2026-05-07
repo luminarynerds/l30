@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Filter, Search, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { US_STATES_MAP, SOURCE_LABELS, formatReason } from './ban-tracker-data'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react'
 import { MapPin, Loader2, Search, ExternalLink, Users } from 'lucide-react'
 import api from '@/lib/api-client'

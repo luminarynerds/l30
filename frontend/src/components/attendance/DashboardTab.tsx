@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useQuery } from '@tanstack/react-query'
 import { CalendarCheck, Users, TrendingUp, BarChart3, Hash, RefreshCw, Loader2 } from 'lucide-react'
 import { getAttendanceDashboard, type AttendanceDashboard } from '../../api/attendance-api'

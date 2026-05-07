@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { AccountBalance } from '../account/AccountBalance'
 import { PrintQueue } from '../printing/PrintQueue'
 import { ActiveSession } from '../computers/ActiveSession'

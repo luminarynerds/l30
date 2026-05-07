@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Board Audit Log Model for tracking all board governance activities.
 
@@ -126,6 +128,11 @@ class BoardAuditAction(str, Enum):
     LEGAL_HOLD_PLACED = "legal_hold_placed"
     LEGAL_HOLD_RELEASED = "legal_hold_released"
     RECORD_DISPOSITION = "record_disposition"
+
+    # COI disclosure actions
+    COI_DISCLOSURE_SUBMITTED = "coi_disclosure_submitted"
+    COI_DISCLOSURE_SUPERSEDED = "coi_disclosure_superseded"
+    COI_OVERLAP_DETECTED = "coi_overlap_detected"
 
 
 class BoardAuditLog(Base):

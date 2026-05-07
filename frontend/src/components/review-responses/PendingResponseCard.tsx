@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { MessageSquare, CheckCircle, XCircle, Eye } from 'lucide-react'
 import { clsx, formatDate } from '@/utils/helpers'
 import type { PendingResponseItem } from '@/api/review-response-api'

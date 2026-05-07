@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import { t } from '@/i18n'
 

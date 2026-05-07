@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 29: Staff board, expertise, projects, skills, welcome packets, volunteers
 -- Depends on: 02_users.sql (staff 1-15, patrons 16-210), 09_outreach.sql (volunteers)
 -- Tables: staff_board_posts, staff_board_replies, staff_expertise, staff_projects,

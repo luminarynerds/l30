@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Support Tickets API
 Handles creation and management of support tickets and escalations from guided walkthroughs

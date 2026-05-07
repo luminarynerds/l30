@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * TouchTarget - Ensures minimum touch target size of 44x44px (WCAG 2.2 Level AAA)
  * Wraps interactive elements that may be smaller than the minimum touch target
  */

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Bot, Edit2, ToggleLeft, ToggleRight, Loader } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'

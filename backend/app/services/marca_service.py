@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """MARCA (MARC Author Record) generation and updates.
 
 Spec Section 2.2: Generate structured author identity records stored as JSON.

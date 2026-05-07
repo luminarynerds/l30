@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export const ROOM_TYPES = [
   { value: "study_room", label: "Study Room" },
   { value: "meeting_room", label: "Meeting Room" },

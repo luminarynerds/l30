@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Quick catalog seeder - 2026 diverse items using ORM models"""
 import sys, os
 from pathlib import Path

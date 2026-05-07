@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -5,7 +9,7 @@ import {
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
   ClipboardCheck,
-  ArrowRight, Library,
+  ArrowRight, Library, BookOpen, Headphones,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -306,6 +310,24 @@ export default function DigitalResourcesPage(): React.ReactElement {
       question: t('digitalResources.faq.q6'),
       answer: t('digitalResources.faq.a6'),
     },
+    {
+      question: t('digitalResources.faq.q7'),
+      answer: t('digitalResources.faq.a7'),
+    },
+    {
+      question: t('digitalResources.faq.q8'),
+      answer: t('digitalResources.faq.a8'),
+    },
+    {
+      question: t('digitalResources.faq.q9'),
+      answer: t('digitalResources.faq.a9'),
+      linkText: t('digitalResources.faq.a9LinkText'),
+      linkHref: '/about/digital-transition',
+    },
+    {
+      question: t('digitalResources.faq.q10'),
+      answer: t('digitalResources.faq.a10'),
+    },
   ], [t])
 
   const startHereResources: Resource[] = useMemo(() => [
@@ -338,6 +360,64 @@ export default function DigitalResourcesPage(): React.ReactElement {
           t('digitalResources.metisLibrary.guideStep3'),
         ],
         dataRemoval: t('digitalResources.metisLibrary.dataRemoval'),
+      },
+    },
+    {
+      name: 'Palace Project',
+      description: t('digitalResources.palaceProject.description'),
+      icon: Headphones,
+      badge: 'App',
+      badgeColor: 'text-green-600 dark:text-green-400',
+      details: t('digitalResources.palaceProject.details'),
+      timeEstimate: t('digitalResources.palaceProject.timeEstimate'),
+      difficulty: 'easy',
+      accountRequirements: t('digitalResources.palaceProject.accountRequirements'),
+      deviceSupport: t('digitalResources.palaceProject.deviceSupport'),
+      features: [
+        t('digitalResources.palaceProject.feature1'),
+        t('digitalResources.palaceProject.feature2'),
+        t('digitalResources.palaceProject.feature3'),
+        t('digitalResources.palaceProject.feature4'),
+        t('digitalResources.palaceProject.feature5'),
+      ],
+      offlineAccess: true,
+      downloadLimits: t('digitalResources.palaceProject.downloadLimits'),
+      usageGuide: {
+        service: 'Palace Project',
+        getStarted: [
+          t('digitalResources.palaceProject.guideStep1'),
+          t('digitalResources.palaceProject.guideStep2'),
+          t('digitalResources.palaceProject.guideStep3'),
+        ],
+        dataRemoval: t('digitalResources.palaceProject.dataRemoval'),
+      },
+    },
+    {
+      name: 'Project Gutenberg',
+      description: t('digitalResources.projectGutenberg.description'),
+      icon: BookOpen,
+      details: t('digitalResources.projectGutenberg.details'),
+      timeEstimate: t('digitalResources.projectGutenberg.timeEstimate'),
+      difficulty: 'easy',
+      accountRequirements: t('digitalResources.projectGutenberg.accountRequirements'),
+      deviceSupport: t('digitalResources.projectGutenberg.deviceSupport'),
+      features: [
+        t('digitalResources.projectGutenberg.feature1'),
+        t('digitalResources.projectGutenberg.feature2'),
+        t('digitalResources.projectGutenberg.feature3'),
+        t('digitalResources.projectGutenberg.feature4'),
+      ],
+      offlineAccess: true,
+      noSignupRequired: true,
+      downloadLimits: t('digitalResources.projectGutenberg.downloadLimits'),
+      usageGuide: {
+        service: 'Project Gutenberg',
+        getStarted: [
+          t('digitalResources.projectGutenberg.guideStep1'),
+          t('digitalResources.projectGutenberg.guideStep2'),
+          t('digitalResources.projectGutenberg.guideStep3'),
+        ],
+        dataRemoval: t('digitalResources.projectGutenberg.dataRemoval'),
       },
     },
 
@@ -374,7 +454,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       deviceSupport: t('digitalResources.pressReader.deviceSupport'),
       features: [t('digitalResources.pressReader.feature1'), t('digitalResources.pressReader.feature2'), t('digitalResources.pressReader.feature3'), t('digitalResources.pressReader.feature4'), t('digitalResources.pressReader.feature5')],
       offlineAccess: true,
-      privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
+      privacyPolicyUrl: 'https://help.pressreader.com/hc/en-us/articles/205818089-Privacy-Policy',
       usageGuide: {
         service: 'PressReader',
         getStarted: [t('digitalResources.pressReader.guideStep1'), t('digitalResources.pressReader.guideStep2'), t('digitalResources.pressReader.guideStep3')],
@@ -392,7 +472,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       deviceSupport: t('digitalResources.consumerReports.deviceSupport'),
       features: [t('digitalResources.consumerReports.feature1'), t('digitalResources.consumerReports.feature2'), t('digitalResources.consumerReports.feature3'), t('digitalResources.consumerReports.feature4')],
       offlineAccess: false,
-      privacyPolicyUrl: 'https://www.consumerreports.org/cro/customerservice/privacy-policy/highlights/index.htm',
+      privacyPolicyUrl: 'https://www.consumerreports.org/customerservice/privacy-policy/',
       usageGuide: {
         service: 'Consumer Reports',
         getStarted: [t('digitalResources.consumerReports.guideStep1'), t('digitalResources.consumerReports.guideStep2'), t('digitalResources.consumerReports.guideStep3')],
@@ -656,6 +736,20 @@ export default function DigitalResourcesPage(): React.ReactElement {
           ))}
         </div>
       </section>
+
+      {/* Need help? */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
+        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          Need Help Getting Started?
+        </h2>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          These services are new and we're happy to walk you through any of them. Stop by the reference desk, call us, or{' '}
+          <a href="/contact" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+            send us a message
+          </a>.
+          We also offer free one-on-one tutorials for any digital service.
+        </p>
+      </div>
 
     </StandardPageLayout>
   )

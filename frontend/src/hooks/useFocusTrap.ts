@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Enhanced Focus Trap Hook - WCAG 2.1 Compliant
  *
  * Traps keyboard focus within a container element, ensuring users

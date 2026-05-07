@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Database Subscription Management API Endpoints.
 
@@ -9,6 +11,7 @@ Provides endpoints for:
 - Usage statistics
 - Access logging
 """
+import ipaddress
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from hashlib import sha256
@@ -76,6 +79,31 @@ def update_subscription_status(subscription: DatabaseSubscription) -> None:
     else:
         subscription.status = SubscriptionStatus.ACTIVE.value
 
+
+
+
+async def _increment_turnaway_stats(db: AsyncSession, subscription_id: int) -> None:
+    """Increment no_license counter in DatabaseUsageStats for current month."""
+    now = datetime.now(timezone.utc)
+    result = await db.execute(
+        select(DatabaseUsageStats).where(
+            DatabaseUsageStats.subscription_id == subscription_id,
+            DatabaseUsageStats.stat_year == now.year,
+            DatabaseUsageStats.stat_month == now.month,
+        )
+    )
+    stats = result.scalar_one_or_none()
+    if stats:
+        stats.no_license = (stats.no_license or 0) + 1
+    else:
+        stats = DatabaseUsageStats(
+            subscription_id=subscription_id,
+            stat_year=now.year,
+            stat_month=now.month,
+            no_license=1,
+            data_source="l30_enforcement",
+        )
+        db.add(stats)
 
 # ============ PROXY CONFIGURATION ============
 
@@ -465,6 +493,10 @@ async def get_public_database_list(
             if patron_type and patron_type not in sub.patron_types_allowed:
                 continue
 
+        _proxy_cfg = sub.proxy_config
+        _requires_auth = bool(
+            _proxy_cfg and _proxy_cfg.requires_library_card and not _proxy_cfg.allows_guest_access
+        )
         public_databases.append(DatabaseSubscriptionPublic(
             id=sub.id,
             name=sub.name,
@@ -479,6 +511,7 @@ async def get_public_database_list(
             logo_url=sub.logo_url,
             patron_types_allowed=sub.patron_types_allowed or [],
             simultaneous_users=sub.simultaneous_users,
+            requires_authentication=_requires_auth,
         ))
 
     # Get unique categories
@@ -518,6 +551,10 @@ async def get_public_database(
     if not subscription:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Database not found")
 
+    _proxy_cfg = subscription.proxy_config
+    _requires_auth = bool(
+        _proxy_cfg and _proxy_cfg.requires_library_card and not _proxy_cfg.allows_guest_access
+    )
     return DatabaseSubscriptionPublic(
         id=subscription.id,
         name=subscription.name,
@@ -532,6 +569,7 @@ async def get_public_database(
         logo_url=subscription.logo_url,
         patron_types_allowed=subscription.patron_types_allowed or [],
         simultaneous_users=subscription.simultaneous_users,
+        requires_authentication=_requires_auth,
     )
 
 
@@ -603,16 +641,80 @@ async def log_database_access(
             detail="This database subscription is not currently available"
         )
 
-    # Determine if on-site (check against proxy config IP ranges)
-    is_onsite = False
+    # Enforce library card authentication requirement
+    proxy_cfg = subscription.proxy_config
+    if proxy_cfg and proxy_cfg.requires_library_card and not proxy_cfg.allows_guest_access:
+        if current_user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Library card authentication required to access this database. Please log in."
+            )
+
+    # Determine client IP early (needed for concurrent check)
     client_ip = request.client.host if request.client else None
 
+    # --- Concurrent user enforcement ---
+    if subscription.simultaneous_users is not None:
+        from ...services.concurrent_session_service import check_and_acquire_session
+
+        admitted, active_count = await check_and_acquire_session(
+            subscription_id=subscription.id,
+            simultaneous_users=subscription.simultaneous_users,
+            session_ttl_minutes=getattr(subscription, "session_ttl_minutes", None),
+            user_id=current_user.id if current_user else None,
+            ip_hash=sha256(client_ip.encode()).hexdigest()[:16] if client_ip else None,
+        )
+
+        if not admitted:
+            # Log the turnaway
+            turnaway_log = DatabaseAccessLog(
+                subscription_id=database_id,
+                user_id=current_user.id if current_user else None,
+                patron_type=getattr(current_user, "patron_type", None) if current_user else None,
+                user_role=str(current_user.role) if current_user else None,
+                is_onsite=False,
+                ip_hash=sha256(client_ip.encode()).hexdigest()[:16] if client_ip else None,
+                access_method="web",
+                referrer_type="a-z_list",
+                success=False,
+                error_type="license_limit",
+            )
+            db.add(turnaway_log)
+
+            # Increment monthly turnaway stats
+            await _increment_turnaway_stats(db, database_id)
+
+            await db.commit()
+
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail={
+                    "error": "license_limit",
+                    "message": (
+                        f"All {subscription.simultaneous_users} access slots for "
+                        f"\"{subscription.name}\" are currently in use. "
+                        f"Please try again in a few minutes."
+                    ),
+                    "simultaneous_users": subscription.simultaneous_users,
+                    "retry_after_seconds": 60,
+                },
+            )
+
+    # Determine if on-site (check against proxy config IP ranges)
+    is_onsite = False
+
     if client_ip and subscription.proxy_config and subscription.proxy_config.onsite_ip_ranges:
-        # Simple check - in production, use proper CIDR matching
-        for ip_range in subscription.proxy_config.onsite_ip_ranges:
-            if client_ip.startswith(ip_range.split('/')[0].rsplit('.', 1)[0]):
-                is_onsite = True
-                break
+        try:
+            client_addr = ipaddress.ip_address(client_ip)
+            for cidr in subscription.proxy_config.onsite_ip_ranges:
+                try:
+                    if client_addr in ipaddress.ip_network(cidr, strict=False):
+                        is_onsite = True
+                        break
+                except ValueError:
+                    pass  # Skip malformed CIDR entries
+        except ValueError:
+            pass  # Skip malformed client IP (e.g., from proxy headers)
 
     # Hash IP for privacy
     ip_hash = sha256(client_ip.encode()).hexdigest()[:16] if client_ip else None
@@ -621,7 +723,7 @@ async def log_database_access(
     access_log = DatabaseAccessLog(
         subscription_id=database_id,
         user_id=current_user.id if current_user else None,
-        patron_type=getattr(current_user, 'patron_type', None) if current_user else None,
+        patron_type=getattr(current_user, 'patron_type', None) if current_user else "guest",
         user_role=str(current_user.role) if current_user else None,
         is_onsite=is_onsite,
         ip_hash=ip_hash,
@@ -828,5 +930,26 @@ async def generate_proxy_url(
         requires_authentication=subscription.requires_proxy and subscription.proxy_config.requires_library_card if subscription.proxy_config else False,
     )
 
+@router.get("/subscriptions/{subscription_id}/active-sessions")
+async def get_active_sessions(
+    subscription_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get current active session count for a subscription (staff only)."""
+    await require_staff(current_user)
 
+    subscription = await get_or_404(db, DatabaseSubscription, subscription_id, "Subscription not found")
 
+    from ...services.concurrent_session_service import get_active_session_count, DEFAULT_SESSION_TTL_MINUTES
+
+    count = await get_active_session_count(subscription_id)
+
+    return {
+        "subscription_id": subscription_id,
+        "database_name": subscription.name,
+        "active_sessions": count,
+        "simultaneous_users_limit": subscription.simultaneous_users,
+        "session_ttl_minutes": subscription.session_ttl_minutes or DEFAULT_SESSION_TTL_MINUTES,
+        "redis_available": count is not None,
+    }

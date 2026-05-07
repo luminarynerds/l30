@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Keyboard Navigation Guide
 
 Complete guide to keyboard navigation and shortcuts in the LSC Library application.

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'

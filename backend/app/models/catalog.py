@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
@@ -118,6 +120,13 @@ class CatalogItem(Base, TimestampMixin):
     )
 
     isbn = Column(String(20), nullable=True, index=True)
+    # MARC 010 $a -- Library of Congress Control Number; assigned by LC, stable
+    # identifier across record updates. Used for duplicate detection during
+    # MARC import alongside ISBN and OCLC#.
+    lccn = Column(String(25), nullable=True, index=True)
+    # MARC 035 $a -- OCLC number (the OCoLC-prefixed control number from the
+    # OCLC bibliographic record). Stripped of the "(OCoLC)" prefix on store.
+    oclc_number = Column(String(25), nullable=True, index=True)
     publisher = Column(String(255), nullable=True)
     publication_year = Column(Integer, nullable=True, index=True)
     edition = Column(String(255), nullable=True)  # MARC 250 - Edition statement

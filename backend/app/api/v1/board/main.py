@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board governance API - thin aggregator router.
 
 This module creates the main board router and includes all domain-specific
@@ -32,6 +34,7 @@ from ....services.organization_features_service import OrganizationFeaturesServi
 
 # Import all sub-routers
 from . import (
+    export,
     audit_logs,
     action_items,
     attendance,
@@ -116,3 +119,6 @@ router.include_router(pdf_exports.router)
 # Audit trail access
 router.include_router(recusals.router)
 router.include_router(audit_logs.router)
+
+# Data portability exports
+router.include_router(export.router)

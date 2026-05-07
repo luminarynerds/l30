@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Compare benchmark results against a baseline and fail if any of the top 20
 endpoints regressed by more than the allowed threshold.

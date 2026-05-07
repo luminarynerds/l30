@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from .member import BoardMember, BoardPosition
 from .meeting import BoardMeeting, BoardMeetingType
 from .agenda import AgendaItem
@@ -12,8 +14,13 @@ from .committee import (
     Committee, CommitteeMember, CommitteeType, CommitteeStatus, CommitteeMemberRole
 )
 from .motion import BoardMotion, MotionType, MotionStatus, BoardResolution, ResolutionStatus
+from .recusal import BoardRecusalDeclaration
 from .public_comment import PublicComment, PublicCommentPeriod, CommentType, CommentStatus
 from .report import BoardReport, BoardReportTemplate, BoardReportSchedule, ReportStatus, ReportFormat, ReportFrequency
+from .retention import BoardRecordRetentionSchedule, BoardLegalHold, BoardRecordDisposition
+from .compliance_profile import BoardStateComplianceProfile
+from .coi_disclosure import BoardCOIDisclosure, COI_CATEGORIES
+from .minutes_amendment import BoardMinutesAmendment
 
 __all__ = [
     "BoardMember",
@@ -50,6 +57,7 @@ __all__ = [
     "MotionStatus",
     "BoardResolution",
     "ResolutionStatus",
+    "BoardRecusalDeclaration",
     "PublicComment",
     "PublicCommentPeriod",
     "CommentType",
@@ -60,4 +68,11 @@ __all__ = [
     "ReportStatus",
     "ReportFormat",
     "ReportFrequency",
+    "BoardRecordRetentionSchedule",
+    "BoardLegalHold",
+    "BoardRecordDisposition",
+    "BoardStateComplianceProfile",
+    "BoardCOIDisclosure",
+    "COI_CATEGORIES",
+    "BoardMinutesAmendment",
 ]

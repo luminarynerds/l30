@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ChevronDown, FileText } from 'lucide-react'
 import { MarkdownContent } from '../MarkdownContent'
 

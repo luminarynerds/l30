@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Mail, MessageSquare, Megaphone, Sparkles } from 'lucide-react'
 
 type ChannelType = 'email' | 'sms' | 'campaign' | 'ai'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Calendar, Users, CheckCircle, Pause, Clock, TrendingUp, Flame } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { Button } from '@/components/ui/Button'

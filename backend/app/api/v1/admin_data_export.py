@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Admin endpoints for library-system data extraction (offboarding).
 
 Lets a library admin download a portable archive of their data — the
@@ -215,4 +217,74 @@ async def export_library_system(
         branches=[_row_to_dict(b) for b in branches],
         manifest=manifest,
         wipe_instructions=_WIPE_INSTRUCTIONS,
+    )
+
+
+# --- Manual data-retention trigger ---------------------------------------
+#
+# The retention sweep (event-registration / attendance PII anonymization +
+# the rest of the daily 3 AM jobs) runs automatically. This endpoint lets
+# an admin force a run on demand — useful after changing retention env
+# vars, or to test the policy on staging without waiting for the cron.
+# Note: retention runs use their own DB session via AsyncSessionLocal so
+# the caller's request session is untouched.
+
+retention_router = APIRouter(prefix="/admin/retention", tags=["admin-retention"])
+
+
+class RetentionRunResponse(BaseModel):
+    started_at: datetime
+    completed_at: datetime
+    results: dict
+
+
+@retention_router.post("/run-now", response_model=RetentionRunResponse)
+async def trigger_retention_run_now(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Run the daily data-retention sweep synchronously and return its summary.
+
+    Restricted to admins. The job is idempotent — re-running won't
+    re-anonymize rows that already carry the @anonymized.invalid marker.
+
+    The retention sweep runs in its own database session so it can manage
+    its own commit/rollback lifecycle (each sub-job commits independently).
+    """
+    from ...core.database import AsyncSessionLocal
+    from ...services.data_retention_service import run_all_retention_jobs
+
+    started = datetime.now(timezone.utc)
+    logger.info(
+        "Manual retention run triggered by user_id=%s", current_user.id
+    )
+
+    async with AsyncSessionLocal() as session:
+        results = await run_all_retention_jobs(session)
+
+    completed = datetime.now(timezone.utc)
+
+    # Best-effort audit on the request session.
+    try:
+        await ops_audit.log_system_operation(
+            db,
+            operation_type=OperationType.SYSTEM_BULK_OPERATION,
+            reason="manual_retention_run",
+            details={
+                "initiated_by_user_id": current_user.id,
+                "results": {
+                    k: (v if isinstance(v, (int, dict)) else str(v))
+                    for k, v in results.items()
+                },
+            },
+            staff=current_user,
+        )
+        await db.flush()
+    except Exception as exc:  # pragma: no cover - audit is best-effort here
+        logger.warning("Manual retention audit log failed: %s", exc)
+
+    return RetentionRunResponse(
+        started_at=started,
+        completed_at=completed,
+        results=results,
     )

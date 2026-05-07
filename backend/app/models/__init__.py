@@ -1,5 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Core library models - all models referenced via SQLAlchemy relationships
 from .known_device import KnownDevice
+from .api_key import APIKey
 # must be imported here so the mapper can resolve string-based references.
 
 from app.core.database import Base
@@ -250,7 +253,7 @@ from .reading import (
     SchoolBadge,
     SchoolBadgeEarned,
     FamilyReadingChallenge,
-    FamilyChallenggeRegistration,
+    FamilyChallengeRegistration,
     TakeHomeReadingBundle,
     BundleDistribution,
     TeacherTrainingModule,
@@ -1233,7 +1236,7 @@ __all__ = [
     'SchoolBadge',
     'SchoolBadgeEarned',
     'FamilyReadingChallenge',
-    'FamilyChallenggeRegistration',
+    'FamilyChallengeRegistration',
     'TakeHomeReadingBundle',
     'BundleDistribution',
     'TeacherTrainingModule',

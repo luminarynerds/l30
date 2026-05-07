@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 1: Foundation tables
 -- library_systems, regions, branches, library_hours, branch_hours, permissions, role_permissions
 

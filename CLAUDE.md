@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # L30 — L30 Library
 
 > **⚠️ BE CAREFUL — WE ARE LIVE ON PROD**
@@ -144,8 +148,15 @@ When editing staff portal components, follow these rules. When building new comp
 
 ## Deploy / Rebuild
 
-**Frontend changes require a container rebuild** — `npm run build` alone does not deploy.
-The frontend dist is baked into the Docker image, not volume-mounted.
+**IMPORTANT: Both backend and frontend code are BAKED INTO Docker images at build time.**
+Editing files on the host (`/opt/l30/backend/`, `/opt/l30/frontend/`) does NOT affect
+running containers. The containers have their own copy at `/app/`. You MUST rebuild
+to pick up changes:
+
+- Editing host files + restarting containers = **changes not applied** (this is the #1 mistake)
+- `docker compose exec backend sed -i ...` = applies to container but **lost on next rebuild**
+- `docker compose up -d --build backend` = the correct way to deploy backend changes
+- `docker compose up -d --build frontend` = the correct way to deploy frontend changes
 
 ```bash
 # Frontend: rebuild image, then recreate container

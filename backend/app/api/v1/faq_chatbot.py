@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """FAQ Chatbot API - Smart FAQ handling and patron support."""
 
 from datetime import datetime

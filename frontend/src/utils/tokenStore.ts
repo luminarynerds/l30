@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * In-memory token store for access tokens.
  *
  * This module provides a centralized way to store and retrieve access tokens

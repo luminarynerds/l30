@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useCallback, useEffect } from 'react'
 import { Bookmark } from 'lucide-react'

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Service for managing organization-wide feature toggles.
 
 Uses Redis caching with short TTL for real-time toggle responsiveness.

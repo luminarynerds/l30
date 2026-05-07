@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /* eslint-disable react-refresh/only-export-components */
 import { X, Info, AlertTriangle } from 'lucide-react'
 import { t } from '@/i18n'

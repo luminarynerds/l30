@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * TrainingTabNav - WAI-ARIA tablist for the staff training dashboard.
  *
  * Implements the APG tabs pattern:

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Discover all registered API routes from the FastAPI app."""
 import sys
 sys.path.insert(0, "/opt/l30/backend")

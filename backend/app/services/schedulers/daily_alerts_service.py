@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Daily operational alerts service for staff morning dashboard.
 
 Generates a comprehensive operational dashboard with alerts for:

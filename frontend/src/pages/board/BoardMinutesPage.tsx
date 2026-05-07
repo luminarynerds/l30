@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useAuth } from '../../contexts/AuthContext'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'

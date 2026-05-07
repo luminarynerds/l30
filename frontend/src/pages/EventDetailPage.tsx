@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -498,6 +502,11 @@ export default function EventDetailPage() {
             {/* Action buttons */}
             <div className="space-y-3">
               {/* Register / Waitlist */}
+              {/* TODO: backend POST /events/{id}/register now accepts an optional
+                  turnstile_token field for Cloudflare Turnstile bot verification.
+                  When CF_TURNSTILE_SECRET is set on the backend, this form must
+                  render the Turnstile widget and pass the token through. Until
+                  then, verification fails open in dev. */}
               {canRegister && !isPastEvent && (
                 <button
                   onClick={() => setShowRegistration(true)}

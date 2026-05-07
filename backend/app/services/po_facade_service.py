@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Purchase Order Facade Service - Orchestrates complex PO operations
 
@@ -12,6 +14,7 @@ Addresses: 38 database queries in acquisition_po.py
 """
 
 import asyncio
+import logging
 import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -62,6 +65,8 @@ from ..services.email_templates import (
     render_vendor_email,
 )
 from .repositories.po_repository import PORepository
+
+logger = logging.getLogger(__name__)
 
 
 class POFacadeService:
@@ -756,9 +761,49 @@ class POFacadeService:
         ) + po.total_amount
         po.status = PurchaseOrderStatus.SUBMITTED
 
+        # Flush so PO status is visible to EDI processor (FK references)
+        await self.db.flush()
+
+        # Attempt EDI submission if vendor supports it
+        edi_result = await self._try_edi_submit(po)
+        if edi_result and not edi_result["success"]:
+            logger.warning(
+                "EDI submit failed for PO %s (continuing with manual): %s",
+                po.po_number,
+                edi_result.get("error"),
+            )
+
         await self.db.commit()
         await self.db.refresh(po, attribute_names=["items"])
         return PurchaseOrderResponse.model_validate(po)
+
+    async def _try_edi_submit(self, po: PurchaseOrder) -> dict | None:
+        """
+        Attempt to submit a PO via EDI if the vendor supports it.
+
+        Returns None if vendor has no EDI profile (manual vendor).
+        Returns a result dict if EDI was attempted.
+        Never raises -- all exceptions are caught and returned as error dicts.
+        """
+        try:
+            from .edi.edi_processor import EDIProcessor
+
+            processor = EDIProcessor(self.db)
+            profile = await processor.get_vendor_profile(po.vendor_id)
+            if not profile or not profile.is_enabled or not profile.supports_orders:
+                return None
+
+            success, transaction, message = await processor.send_purchase_order(po.id)
+            return {
+                "success": success,
+                "transaction_id": transaction.id if transaction else None,
+                "error": message if not success else None,
+            }
+        except Exception as e:
+            logger.exception(
+                "EDI submit attempt failed for PO %s: %s", po.po_number, e
+            )
+            return {"success": False, "error": str(e)}
 
     # =========================================================================
     # Receiving
@@ -944,6 +989,103 @@ class POFacadeService:
                 code=ErrorCode.INTERNAL_ERROR,
                 message=f"Failed to receive order: {str(e)}"
             )
+
+    async def receive_order_from_edi(
+        self,
+        po: PurchaseOrder,
+        items_to_receive: list[dict],
+    ) -> None:
+        """
+        Auto-receive items from an EDI shipment notice (DESADV).
+
+        System-initiated -- no auth check. Caller is responsible for commit.
+
+        Args:
+            po: Loaded PurchaseOrder with items, fund, and vendor.
+            items_to_receive: List of {"item_id": int, "received_quantity": int}.
+        """
+        received_value = Decimal("0.00")
+        all_received = True
+
+        for recv in items_to_receive:
+            item_id = recv.get("item_id")
+            qty = recv.get("received_quantity", 0)
+            if not qty:
+                continue
+
+            po_item = next((i for i in po.items if i.id == item_id), None)
+            if not po_item:
+                continue
+
+            new_received = (po_item.received_quantity or 0) + qty
+            if new_received > (po_item.quantity or 0):
+                # Cap at ordered quantity -- don't over-receive
+                qty = (po_item.quantity or 0) - (po_item.received_quantity or 0)
+                if qty <= 0:
+                    continue
+                new_received = (po_item.received_quantity or 0) + qty
+
+            po_item.received_quantity = new_received
+            received_value += Decimal(str(qty)) * po_item.unit_price
+
+            # Find or create catalog item
+            catalog_item = None
+            if po_item.catalog_item_id:
+                catalog_item = await self.repo.get_catalog_item_by_id(
+                    self.db, po_item.catalog_item_id
+                )
+
+            if not catalog_item:
+                catalog_item = await self.repo.create_catalog_item(
+                    self.db,
+                    title=po_item.title,
+                    author=po_item.author,
+                    isbn=po_item.isbn,
+                )
+                po_item.catalog_item_id = catalog_item.id
+
+            # Create item copies
+            for _ in range(qty):
+                from .po_pdf import generate_barcode
+
+                barcode = generate_barcode()
+
+                copy_number = (
+                    await self.repo.get_item_copy_count_for_catalog(
+                        self.db, catalog_item.id
+                    )
+                ) + 1
+
+                item_copy = await self.repo.create_item_copy(
+                    self.db,
+                    catalog_item_id=catalog_item.id,
+                    barcode=barcode,
+                    copy_number=copy_number,
+                    condition="new",
+                    acquisition_source="purchase",
+                    purchase_order_item_id=po_item.id,
+                    replacement_cost=po_item.unit_price,
+                )
+
+                item_copy.processing_step = ProcessingStep.RECEIVED
+
+            if not po_item.is_fully_received:
+                all_received = False
+
+        if received_value > 0:
+            fund = po.fund
+            fund.encumbered_amount = (
+                fund.encumbered_amount or Decimal("0.00")
+            ) - received_value
+            fund.spent_amount = (fund.spent_amount or Decimal("0.00")) + received_value
+
+        po.status = (
+            PurchaseOrderStatus.RECEIVED
+            if all_received
+            else PurchaseOrderStatus.PARTIALLY_RECEIVED
+        )
+        if all_received:
+            po.actual_delivery = date.today()
 
     # =========================================================================
     # Batch Operations

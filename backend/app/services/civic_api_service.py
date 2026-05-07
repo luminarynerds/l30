@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Representative lookup using US Census geocoder + congress-legislators dataset.
 
 Replaces the deprecated Google Civic Information API representatives endpoint.

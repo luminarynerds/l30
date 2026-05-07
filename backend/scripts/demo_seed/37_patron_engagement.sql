@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- 37_patron_engagement.sql
 -- Demo seed: patron notes, messages, groups, tags, purchase requests,
 --            joy jar, impact stories/metrics, household links, book challenges

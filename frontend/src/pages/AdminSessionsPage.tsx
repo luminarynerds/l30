@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Admin Sessions Page - Manage scheduled sessions for course modules
  */
 import { useState, useEffect } from 'react'

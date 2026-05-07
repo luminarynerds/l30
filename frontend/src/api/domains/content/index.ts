@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // ==================== Content Domain APIs ====================
 // APIs for content management including reading programs, gamification, and social sharing
 

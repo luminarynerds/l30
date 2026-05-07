@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useEffect, useState } from "react"
 import { Loader2, Package, Image, CalendarPlus } from "lucide-react"
 import { StatCard } from "@/components/ui/StatCard"

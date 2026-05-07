@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Centralized seeding orchestrator for database initialization.
 
@@ -45,6 +47,7 @@ from app.seeds.seed_community_resource_links import seed_community_resource_link
 from app.seeds.seed_computers import seed_computers
 from app.seeds.seed_missing_data import seed_missing_data
 from app.seeds.seed_search_indexes import seed_search_indexes
+from app.seeds.seed_acquisitions_data import seed_acquisitions_data
 
 logger = logging.getLogger(__name__)
 
@@ -462,6 +465,14 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_search_indexes(session),
         description="FTS: search_tsv column, trigger, GIN indexes, enum case fixes",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_acquisitions_data",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_acquisitions_data(session),
+        description="Acquisitions: selection list items, order templates, additional purchase orders",
         required=False,
     )
     # Execute all tasks

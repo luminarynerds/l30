@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Unit tests for auto-capture of patron interactions into the knowledge pipeline."""
 
 import pytest

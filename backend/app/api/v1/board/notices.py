@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board public meeting notice compliance API endpoints."""
 
 from datetime import datetime, timezone
@@ -11,6 +13,7 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMeeting, BoardMember
+from ....models.board.compliance_profile import BoardStateComplianceProfile
 from ....models.user import User, UserRole
 from ....schemas.board import (
     NoticeComplianceStatus,
@@ -234,17 +237,33 @@ async def check_notice_compliance(
     compliance_issues = []
     is_compliant = True
 
+    # Load active state compliance profile for authoritative lead time
+    profile_result = await db.execute(
+        select(BoardStateComplianceProfile).where(
+            BoardStateComplianceProfile.is_active == True
+        )
+    )
+    active_profile = profile_result.scalar_one_or_none()
+
+    if active_profile:
+        required_lead_hours = active_profile.notice_lead_hours
+        citation = active_profile.open_meeting_law_citation or "state law"
+    else:
+        required_lead_hours = meeting.notice_lead_days_required * 24
+        citation = "local policy"
+
     # Calculate lead time
     actual_lead_days = None
     if meeting.notice_posted_at:
         time_diff = meeting.scheduled_date - meeting.notice_posted_at
-        actual_lead_days = time_diff.total_seconds() / (24 * 3600)
+        actual_lead_hours = time_diff.total_seconds() / 3600
+        actual_lead_days = actual_lead_hours / 24
 
-        if actual_lead_days < meeting.notice_lead_days_required:
+        if actual_lead_hours < required_lead_hours:
             is_compliant = False
             compliance_issues.append(
-                f"Notice posted {actual_lead_days:.1f} days before meeting, "
-                f"but {meeting.notice_lead_days_required} days required"
+                f"Notice posted {actual_lead_hours:.1f}h before meeting, "
+                f"but {required_lead_hours}h required ({citation})"
             )
     else:
         if meeting.notice_status == "not_posted":

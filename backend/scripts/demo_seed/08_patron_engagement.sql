@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- 08_patron_engagement.sql
 -- Demo seed: reviews, favorites, reading statuses, staff picks, reading lists
 -- Depends on: 02_users.sql (users), 03_catalog.sql (catalog_items)

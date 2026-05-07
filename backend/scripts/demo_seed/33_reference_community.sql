@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 33: Reference desk, community archive, conversation circles, ESL,
 --           cultural programs, multilingual resources, citizenship resources
 -- Depends on: 02_users.sql (staff 1-15, patrons 16-210)

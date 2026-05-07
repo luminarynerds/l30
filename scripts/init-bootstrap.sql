@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Bootstrap initialization on first DB startup
 -- This creates a marker to prevent re-running the bootstrap
 

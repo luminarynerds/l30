@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * MyEventsSection - Shows user's registered events dashboard
  * Displays upcoming events the user has registered for with quick access to details and cancellation
  */

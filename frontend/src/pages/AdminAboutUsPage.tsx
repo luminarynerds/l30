@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from "react"
 import toast from "react-hot-toast"
 import { Plus, Edit, Trash2, Loader2, Info, User, GripVertical } from "lucide-react"

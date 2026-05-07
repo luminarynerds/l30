@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Bulk import service with a staged pipeline architecture.
 
@@ -54,7 +56,8 @@ PATRON_ALL_FIELDS = PATRON_REQUIRED_FIELDS | PATRON_OPTIONAL_FIELDS
 
 CATALOG_REQUIRED_FIELDS = {"title"}
 CATALOG_OPTIONAL_FIELDS = {
-    "author", "isbn", "publisher", "publication_year", "item_type",
+    "author", "isbn", "lccn", "oclc_number",
+    "publisher", "publication_year", "item_type",
     "description", "call_number", "edition", "series_name", "series_number",
     "dewey_decimal", "lc_classification", "subjects",
 }
@@ -730,7 +733,11 @@ class ImportService:
 
             if fmt == ImportFileFormat.MARC21:
                 with open(path, "rb") as f:
-                    reader = pymarc.MARCReader(f)
+                    # to_unicode=True returns str fields; force_utf8 omitted so
+                    # pymarc honors MARC leader byte 9 for encoding selection
+                    # (UTF-8 vs MARC-8). Records from pre-2015 incumbents are
+                    # typically MARC-8.
+                    reader = pymarc.MARCReader(f, to_unicode=True)
                     for record in reader:
                         if record is None:
                             continue
@@ -772,6 +779,35 @@ class ImportService:
         isbn_field = record.get("020")
         if isbn_field and isbn_field.get("a"):
             data["isbn"] = isbn_field["a"].split()[0]
+
+        # 010 $a - Library of Congress Control Number. LCCN may have leading
+        # spaces and a trailing serial-number suffix; the canonical form keeps
+        # only the contiguous alphanumeric run after stripping whitespace.
+        lccn_field = record.get("010")
+        if lccn_field and lccn_field.get("a"):
+            lccn_value = lccn_field["a"].strip().split()[0].replace("-", "")
+            if lccn_value:
+                data["lccn"] = lccn_value
+
+        # 035 $a - System control number. OCLC numbers are prefixed with
+        # "(OCoLC)" by convention; we strip the prefix and any "ocm"/"ocn"/"on"
+        # variants so the stored value is the bare numeric ID. Only the first
+        # OCLC-shaped 035 is captured (records can carry vendor IDs in 035 too).
+        for field in record.get_fields("035"):
+            value = (field.get("a") or "").strip()
+            if not value:
+                continue
+            if "(OCoLC)" in value:
+                cleaned = value.split("(OCoLC)", 1)[1].strip()
+                # Strip OCLC's legacy alphabetic prefixes
+                for prefix in ("ocm", "ocn", "on"):
+                    if cleaned.startswith(prefix):
+                        cleaned = cleaned[len(prefix):]
+                        break
+                cleaned = cleaned.lstrip("0") or "0"
+                if cleaned:
+                    data["oclc_number"] = cleaned
+                    break
 
         # 260/264 - Publication
         pub_field = record.get("264") or record.get("260")
@@ -1016,8 +1052,29 @@ class ImportService:
 
         elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
             isbn = data.get("isbn", "").strip()
+            lccn = data.get("lccn", "").strip()
+            oclc_number = data.get("oclc_number", "").strip()
             title = data.get("title", "").strip()
             author = data.get("author", "").strip()
+
+            # OCLC# and LCCN are the strongest match signals -- they are
+            # assigned per cataloging record and survive ISBN reissues
+            # (paperback vs hardcover) and bound-with situations.
+            if oclc_number:
+                result = await db.execute(
+                    select(CatalogItem.id).where(CatalogItem.oclc_number == oclc_number).limit(1)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
+
+            if lccn:
+                result = await db.execute(
+                    select(CatalogItem.id).where(CatalogItem.lccn == lccn).limit(1)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
 
             if isbn:
                 result = await db.execute(
@@ -1226,6 +1283,8 @@ class ImportService:
             title=data.get("title", "").strip(),
             author=data.get("author", "").strip() or None,
             isbn=data.get("isbn", "").strip() or None,
+            lccn=data.get("lccn", "").strip() or None,
+            oclc_number=data.get("oclc_number", "").strip() or None,
             publisher=data.get("publisher", "").strip() or None,
             publication_year=pub_year,
             item_type=item_type,

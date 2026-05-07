@@ -1,15 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board voting API endpoints - vote management and tally."""
 
 from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
-from ....models.board import BoardMember, BoardVote, BoardVoteCast
+from ....models.board import BoardMember, BoardVote, BoardVoteCast, BoardRecusalDeclaration
+from ....models.board.coi_disclosure import BoardCOIDisclosure
+from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
+from ....core.audit_log import audit_log_event
 from ....models.user import User, UserRole
 from ....schemas.board import BoardVoteCreate, BoardVoteResponse, VoteCastCreate, VoteCastResponse
 from ..auth import get_current_user
@@ -31,6 +36,16 @@ async def create_vote(
         **vote.model_dump(), status="upcoming", created_by_id=current_user.id
     )
     db.add(db_vote)
+    await db.flush()
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.VOTE_CREATED,
+        entity_type="BoardVote",
+        entity_id=db_vote.id,
+        meeting_id=db_vote.meeting_id,
+        details={"title": db_vote.title, "vote_type": db_vote.vote_type},
+    ))
     await db.commit()
     await db.refresh(db_vote)
     return db_vote
@@ -77,6 +92,22 @@ async def cast_vote(
             status_code=403, detail="Only current board members can vote"
         )
 
+    # Check for active recusal declaration on this vote
+    recusal_result = await db.execute(
+        select(BoardRecusalDeclaration).where(
+            and_(
+                BoardRecusalDeclaration.board_member_id == board_member.id,
+                BoardRecusalDeclaration.vote_id == vote_id,
+                BoardRecusalDeclaration.is_active == True,
+            )
+        )
+    )
+    if recusal_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=403,
+            detail="You have declared a recusal for this vote and cannot cast a ballot",
+        )
+
     # Check vote exists and is open
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
     if db_vote.status != "open":
@@ -101,9 +132,58 @@ async def cast_vote(
         comment=vote_cast.comment,
     )
     db.add(db_cast)
+    await db.flush()
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.VOTE_CAST,
+        entity_type="BoardVoteCast",
+        entity_id=db_cast.id,
+        meeting_id=db_vote.meeting_id,
+        details={"vote_id": vote_id, "choice": vote_cast.choice},
+    ))
+    audit_log_event(
+        event_type="BOARD_VOTE_CAST",
+        user_id=current_user.id,
+        severity="INFO",
+        details={"vote_id": vote_id, "choice": vote_cast.choice, "meeting_id": db_vote.meeting_id},
+    )
     await db.commit()
     await db.refresh(db_cast)
-    return db_cast
+
+    # COI overlap advisory check
+    coi_warning = None
+    coi_result = await db.execute(
+        select(BoardCOIDisclosure).where(
+            and_(
+                BoardCOIDisclosure.board_member_id == board_member.id,
+                BoardCOIDisclosure.is_current == True,
+            )
+        )
+    )
+    active_coi = coi_result.scalars().all()
+    if active_coi:
+        vote_text = f"{db_vote.title} {db_vote.description}".lower()
+        for coi in active_coi:
+            for keyword in (coi.keywords or []):
+                if keyword.lower() in vote_text:
+                    coi_warning = f"Your COI disclosure mentions '{keyword}' which appears in this vote. Consider whether recusal is appropriate."
+                    db.add(BoardAuditLog(
+                        user_id=current_user.id,
+                        action=BoardAuditAction.COI_OVERLAP_DETECTED,
+                        entity_type="BoardVoteCast",
+                        entity_id=db_cast.id,
+                        meeting_id=db_vote.meeting_id,
+                        details={"keyword": keyword, "vote_id": vote_id, "member_name": board_member.full_name},
+                    ))
+                    await db.commit()
+                    break
+            if coi_warning:
+                break
+
+    response = VoteCastResponse.model_validate(db_cast)
+    response.coi_warning = coi_warning
+    return response
 
 
 @router.post("/{vote_id}/open")
@@ -135,8 +215,39 @@ async def open_vote(
                 detail=f"Cannot open vote before scheduled time: {db_vote.opens_at}",
             )
 
+    # Pre-check: enough eligible voters for quorum after recusals?
+    total_members_result = await db.execute(
+        select(func.count(BoardMember.id)).where(BoardMember.is_current == True)
+    )
+    total_current_members = total_members_result.scalar()
+
+    recused_count_result = await db.execute(
+        select(func.count(BoardRecusalDeclaration.id)).where(
+            and_(
+                BoardRecusalDeclaration.vote_id == vote_id,
+                BoardRecusalDeclaration.is_active == True,
+            )
+        )
+    )
+    recused_count = recused_count_result.scalar()
+
+    eligible_voters = total_current_members - recused_count
+    if eligible_voters < db_vote.quorum_required:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot open vote: {eligible_voters} eligible voters after {recused_count} recusals, but quorum requires {db_vote.quorum_required}",
+        )
+
     db_vote.status = "open"
-    db_vote.updated_at = datetime.now(timezone.utc)
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.VOTE_OPENED,
+        entity_type="BoardVote",
+        entity_id=vote_id,
+        meeting_id=db_vote.meeting_id,
+        details={"title": db_vote.title, "eligible_voters": eligible_voters, "recused": recused_count},
+    ))
     await db.commit()
     return {"message": "Vote opened"}
 
@@ -169,11 +280,13 @@ async def close_vote(
     yes_count = sum(1 for v in votes_cast if v.choice == "yes")
     no_count = sum(1 for v in votes_cast if v.choice == "no")
     abstain_count = sum(1 for v in votes_cast if v.choice == "abstain")
+    recusal_count = sum(1 for v in votes_cast if v.choice == "recusal")
 
     db_vote.status = "closed"
     db_vote.final_tally_yes = yes_count
     db_vote.final_tally_no = no_count
     db_vote.final_tally_abstain = abstain_count
+    db_vote.final_tally_recusal = recusal_count
     db_vote.closed_by_id = current_user.id
     db_vote.closed_at_actual = datetime.now(timezone.utc)
 
@@ -198,7 +311,30 @@ async def close_vote(
     else:
         db_vote.passed = False  # Failed quorum
 
-    db_vote.updated_at = datetime.now(timezone.utc)
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.VOTE_CLOSED,
+        entity_type="BoardVote",
+        entity_id=vote_id,
+        meeting_id=db_vote.meeting_id,
+        details={
+            "title": db_vote.title,
+            "passed": db_vote.passed,
+            "yes": yes_count, "no": no_count,
+            "abstain": abstain_count, "recusal": recusal_count,
+            "quorum_met": members_participating >= db_vote.quorum_required,
+        },
+    ))
+    audit_log_event(
+        event_type="BOARD_VOTE_CLOSED",
+        user_id=current_user.id,
+        severity="INFO",
+        details={
+            "vote_id": vote_id, "passed": db_vote.passed,
+            "yes": yes_count, "no": no_count,
+            "abstain": abstain_count, "recusal": recusal_count,
+        },
+    )
     await db.commit()
     return {
         "message": "Vote closed",
@@ -208,6 +344,7 @@ async def close_vote(
         "yes": yes_count,
         "no": no_count,
         "abstain": abstain_count,
+        "recusal": recusal_count,
     }
 
 
@@ -228,6 +365,14 @@ async def delete_vote(
             status_code=400, detail="Cannot delete a closed vote. Results must be preserved."
         )
 
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.VOTE_DELETED,
+        entity_type="BoardVote",
+        entity_id=vote_id,
+        meeting_id=db_vote.meeting_id,
+        details={"title": db_vote.title, "status": db_vote.status},
+    ))
     await db.delete(db_vote)
     await db.commit()
     return {"message": "Vote deleted"}

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useCallback } from "react"
 import { getPatronCheckouts, renewAllEligible } from "@/api/api"
 import toast from "react-hot-toast"

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from 'react';
 import { EndOfShiftChecklist } from '@/components/staff/EndOfShiftChecklist';
 import { AdminShell } from '../../components/shells/AdminShell'

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Calendar Export Utilities
  * Provides functions to generate iCal (.ics) files and Google Calendar links
  */

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Trophy, X } from 'lucide-react'
 import type { ReadingMilestone } from '@/api/domains/content/reading-milestones-api'
 

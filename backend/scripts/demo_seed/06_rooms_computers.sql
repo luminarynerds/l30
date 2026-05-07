@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 6: Rooms, computers, and reservations/sessions
 -- rooms, room_reservations, computers, computer_reservations, computer_sessions
 

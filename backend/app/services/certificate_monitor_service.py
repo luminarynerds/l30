@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """SSL/TLS certificate monitoring service.
 
 This module provides automated monitoring of SSL certificates to prevent

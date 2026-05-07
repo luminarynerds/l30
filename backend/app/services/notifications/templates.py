@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Notification template provider.
 
@@ -939,6 +941,23 @@ class DomainTemplateProvider:
                     '</div>'
                     '<p>We look forward to seeing you there!</p>'
                     '</div>'
+                ),
+            ),
+
+            NotificationType.EVENT_REGISTRATION_CANCELLED: NotificationTemplate(
+                subject="Registration Cancelled: {event_title}",
+                body=(
+                    "Your registration for {event_title} on {event_date} at {event_time} "
+                    "has been cancelled. If this was a mistake, you can re-register from "
+                    "the event page."
+                ),
+            ),
+
+            NotificationType.EVENT_WAITLIST_PROMOTED: NotificationTemplate(
+                subject="You're confirmed: {event_title}",
+                body=(
+                    "Good news, {patron_name}: a spot opened up and you're now confirmed for "
+                    "{event_title} on {event_date} at {event_time}. Location: {event_location}."
                 ),
             ),
 

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, Loader2, Save } from 'lucide-react';
 import type { StaffPicksItem } from '../../api/domains/content/staff-picks-api';
 import { useTranslation } from '@/i18n';

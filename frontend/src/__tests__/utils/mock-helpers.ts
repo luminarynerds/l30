@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Mock Helpers for Testing
  *
  * Provides utilities for creating mock data, API responses, and common test scenarios

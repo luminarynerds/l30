@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Hourly carbon metrics aggregation script.
 Run via cron: 0 * * * * docker exec l30-backend python scripts/aggregate_carbon_metrics.py

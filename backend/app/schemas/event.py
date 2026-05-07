@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # ──────────────────────────────────────────────────────────────────────────────
 # Validation-Sync Report
 # Frontend files that consume this schema's constraints:
@@ -33,6 +35,19 @@ class EventBase(BaseModel):
     is_featured: Optional[bool] = Field(default=False, description="Whether the event is featured")
     series_id: str | None = Field(None, max_length=100)
     series_name: str | None = Field(None, max_length=255)
+    branch_id: int | None = Field(None, description="Branch hosting this event")
+
+    # Accessibility flags surfaced on the public event detail page so patrons
+    # can see what accommodations are already provided without needing to ask.
+    wheelchair_accessible: bool = Field(default=False)
+    asl_provided: bool = Field(default=False)
+    captioning_provided: bool = Field(default=False)
+    assistive_listening: bool = Field(default=False)
+    sensory_friendly: bool = Field(default=False)
+    large_print_available: bool = Field(default=False)
+    accessibility_notes: str | None = Field(
+        None, max_length=2000, description="Free-text per-event accessibility statement"
+    )
 
     @field_validator("start_time", mode="after")
     @classmethod
@@ -84,6 +99,14 @@ class EventUpdate(BaseModel):
     series_id: str | None = Field(None, max_length=100)
     series_name: str | None = Field(None, max_length=255)
     is_published: bool | None = None
+    branch_id: int | None = None
+    wheelchair_accessible: bool | None = None
+    asl_provided: bool | None = None
+    captioning_provided: bool | None = None
+    assistive_listening: bool | None = None
+    sensory_friendly: bool | None = None
+    large_print_available: bool | None = None
+    accessibility_notes: str | None = Field(None, max_length=2000)
 
     @field_validator("start_time", mode="after")
     @classmethod

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Shift Swap Board Pydantic Schemas
 
@@ -126,8 +128,8 @@ class ShiftSwapListingResponse(BaseModel):
 
 class ShiftSwapListingDetailResponse(ShiftSwapListingResponse):
     """Detailed listing response with user and claim info"""
-    user_name: str
-    branch_name: str
+    user_name: Optional[str] = None
+    branch_name: Optional[str] = None
     claims_count: int
     is_owner: bool
     has_claimed: bool

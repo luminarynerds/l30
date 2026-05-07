@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { BookOpen, Search, CheckCircle, Plus } from 'lucide-react';

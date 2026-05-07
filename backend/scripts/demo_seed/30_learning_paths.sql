@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- =============================================================================
 -- 30_learning_paths.sql - Learning Paths, Enrollments, Milestones, Objectives,
 --   Streaks, User Interests, Labs, Study Sessions, Checkpoints

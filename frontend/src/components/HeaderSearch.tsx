@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * HeaderSearch Component
  *
  * Global search entrypoint that supports both patron catalog search and
@@ -17,6 +21,7 @@ import { searchCatalog } from '../api/catalog-api'
 import { getPurchaseOrders } from '../api/acquisition-po-api'
 import { getEvents } from '@/api/events-api'
 import { getSearchSuggestions, type SearchSuggestion } from '../api/pg-search-api'
+import { searchStaffNav, type StaffNavEntry } from './header-search/staff-nav-index'
 import {
   type StaffSearchEntityType,
   type StaffSearchResult,
@@ -78,16 +83,18 @@ const checkSpeechSupport = (): boolean => {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
 }
 
-const typeLabels: Record<StaffSearchEntityType, string> = {
+const typeLabels: Record<StaffSearchEntityType | 'page', string> = {
   patron: 'Patron',
   staff: 'Staff Member',
   item: 'Item',
   order: 'Order',
   event: 'Event',
+  page: 'Page',
 }
 
 const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }> = [
   { value: 'all', label: 'All' },
+  { value: 'page' as StaffSearchEntityType, label: 'Pages & Tools' },
   { value: 'patron', label: 'Patrons' },
   { value: 'staff', label: 'Staff' },
   { value: 'item', label: 'Items' },
@@ -106,6 +113,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [isListening, setIsListening] = useState(false)
   const [searchScope, setSearchScope] = useState<'catalog' | 'site' | 'staff'>('catalog')
   const [staffResults, setStaffResults] = useState<StaffSearchResult[]>([])
+  const [navResults, setNavResults] = useState<StaffNavEntry[]>([])
   const [isStaffSearching, setIsStaffSearching] = useState(false)
   const [staffFilter, setStaffFilter] = useState<'all' | StaffSearchEntityType>('all')
   const [catalogSuggestions, setCatalogSuggestions] = useState<SearchSuggestion[]>([])
@@ -191,10 +199,14 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     const token = getAccessToken()
     if (!token || !isStaffUser || searchQuery.trim().length < 2) {
       setStaffResults([])
+      setNavResults([])
       return
     }
 
     setIsStaffSearching(true)
+
+    // Search navigation index (instant, no API call)
+    setNavResults(searchStaffNav(searchQuery))
 
     try {
       const [patronsResult, staffResult, itemsResult, ordersResult, eventsResult] = await Promise.allSettled([
@@ -311,7 +323,13 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     }
   }, [query, searchScope])
 
+  const filteredNavResults = useMemo(() => {
+    if (staffFilter !== 'all' && staffFilter !== ('page' as StaffSearchEntityType)) return []
+    return navResults
+  }, [staffFilter, navResults])
+
   const filteredStaffResults = useMemo(() => {
+    if (staffFilter === ('page' as StaffSearchEntityType)) return []
     if (staffFilter === 'all') return staffResults
     return staffResults.filter((result) => result.type === staffFilter)
   }, [staffFilter, staffResults])
@@ -325,7 +343,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     saveRecentSearch(query.trim())
 
     if (searchScope === 'staff' && isStaffUser) {
-      if (filteredStaffResults[0]) {
+      if (filteredNavResults[0]) {
+        navigate(filteredNavResults[0].route)
+      } else if (filteredStaffResults[0]) {
         navigate(filteredStaffResults[0].route)
       }
     } else if (searchScope === 'site') {
@@ -369,6 +389,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const handleClear = () => {
     setQuery('')
     setStaffResults([])
+    setNavResults([])
     setCatalogSuggestions([])
     setCatalogFacetFilter(null)
     inputRef.current?.focus()
@@ -377,6 +398,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const handleClose = () => {
     setQuery('')
     setStaffResults([])
+    setNavResults([])
     setCatalogSuggestions([])
     setCatalogFacetFilter(null)
     setIsExpanded(false)
@@ -613,6 +635,32 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       </button>
                     )}
 
+                    {/* Navigation / Pages results */}
+                    {filteredNavResults.length > 0 && (
+                      <div className="mb-4">
+                        <h4 className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">Pages & Tools</h4>
+                        <ul className="space-y-1">
+                          {filteredNavResults.slice(0, 5).map((nav) => (
+                            <li key={nav.route}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  saveRecentSearch(query)
+                                  navigate(nav.route)
+                                  setIsExpanded(false)
+                                }}
+                                className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
+                              >
+                                <p className="text-[#F5F5F0] font-medium">{nav.title}</p>
+                                <p className="text-xs text-[#999]">Page &bull; {nav.description}</p>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Data results */}
                     {isStaffSearching ? (
                       <p className="text-sm text-[#999]">{t('components.headerSearch.searchingPatronsItemsOrdersAnd')}</p>
                     ) : filteredStaffResults.length > 0 ? (
@@ -634,9 +682,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                           </li>
                         ))}
                       </ul>
-                    ) : (
+                    ) : filteredNavResults.length === 0 ? (
                       <p className="text-sm text-[#999]">{t('components.headerSearch.noResultsYetTryBarcode')}</p>
-                    )}
+                    ) : null}
                   </div>
                 )}
 

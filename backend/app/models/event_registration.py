@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum, Boolean
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 import enum
@@ -9,6 +11,7 @@ class EventRegistrationStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"
+    NO_SHOW = "no_show"
 
 
 class EventRegistration(Base):
@@ -22,5 +25,18 @@ class EventRegistration(Base):
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String(20), default=EventRegistrationStatus.CONFIRMED.value)
     reminder_requested = Column(Boolean, default=False)
+
+    # Accommodation request workflow. accommodation_requested is the boolean
+    # flag for "patron is asking for an accommodation"; accommodation_details
+    # is the patron's free-text description; acknowledged_* fields track the
+    # staff-side workflow of confirming the request has been read & arranged.
+    accommodation_requested = Column(
+        Boolean, default=False, nullable=False, server_default="false"
+    )
+    accommodation_details = Column(Text, nullable=True)
+    accommodation_acknowledged_at = Column(DateTime(timezone=True), nullable=True)
+    accommodation_acknowledged_by = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
 
     event = relationship("Event", backref="registrations")

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Validate enum column definitions across all SQLAlchemy models.
 
 Catches enum drift before it reaches production by checking:

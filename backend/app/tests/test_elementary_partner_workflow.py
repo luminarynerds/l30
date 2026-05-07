@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Test suite for elementary partner management workflow.
 Tests the complete workflow: create partner, add contacts, update status, assign liaison, verify data.

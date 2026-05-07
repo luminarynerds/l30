@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Gem, Star } from 'lucide-react'
 import { type HiddenGemResult } from '@/api/domains/catalog/semantic-search-api'
 import { SourceBadge } from './SearchResultCard'

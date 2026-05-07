@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Script to create a new elementary school outreach partner and add contacts.
 This script demonstrates the complete partner management workflow:

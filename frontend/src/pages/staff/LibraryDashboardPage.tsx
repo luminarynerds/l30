@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Library Operations Dashboard - Staff View
  * Real-time circulation metrics, overdue management, and operational alerts.
  * All data fetched live from database, nothing hardcoded.

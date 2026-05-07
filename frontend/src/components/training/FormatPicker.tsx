@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Format Picker - Let learners choose how they want to consume content
  * "Pick whatever works for your brain today"
  */

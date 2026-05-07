@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { CalendarDays } from 'lucide-react'
 import { EventMarketingDashboard } from '@/components/EventMarketingDashboard'
 import { SectionShell } from '../ai-settings/SectionShell'

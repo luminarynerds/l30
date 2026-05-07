@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -330,10 +334,10 @@ export default function LifeSituationsPage(): React.ReactElement {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">Local Services Directory</h3>
           <div className="grid sm:grid-cols-2 gap-4">
             {[
-              { name: 'Community Food Bank', phone: '(555) 123-6789', hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM', tags: ['Food Hampers', 'Baby Supplies', 'Pet Food'] },
-              { name: 'Community Health Centre', phone: '(555) 123-7890', hours: 'Mon-Fri: 8 AM - 6 PM', tags: ['Medical', 'Dental', 'Mental Health'] },
-              { name: 'Senior Services Centre', phone: '(555) 123-8901', hours: 'Mon-Fri: 9 AM - 4 PM', tags: ['Meals', 'Transportation', 'Social Programs'] },
-              { name: 'Youth Drop-In Centre', phone: '(555) 123-9012', hours: 'Mon-Sat: 3 PM - 9 PM', tags: ['Homework Help', 'Recreation', 'Counseling'] },
+              { name: 'Community Food Bank', phone: '(555) 555-0130', hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM', tags: ['Food Hampers', 'Baby Supplies', 'Pet Food'] },
+              { name: 'Community Health Centre', phone: '(555) 555-0130', hours: 'Mon-Fri: 8 AM - 6 PM', tags: ['Medical', 'Dental', 'Mental Health'] },
+              { name: 'Senior Services Centre', phone: '(555) 555-0130', hours: 'Mon-Fri: 9 AM - 4 PM', tags: ['Meals', 'Transportation', 'Social Programs'] },
+              { name: 'Youth Drop-In Centre', phone: '(555) 555-0130', hours: 'Mon-Sat: 3 PM - 9 PM', tags: ['Homework Help', 'Recreation', 'Counseling'] },
             ].map((service) => (
               <div
                 key={service.name}

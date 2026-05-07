@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Seed non-traditional library items: cake pans, hotspots, telescope, health kits, etc."""
 import sys
 from pathlib import Path

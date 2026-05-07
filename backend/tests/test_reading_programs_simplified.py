@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Test suite for simplified reading programs endpoints (Upgrade 4).
 Tests for: join, my-programs, progress, and log-reading endpoints.

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 0: Reset all tables for clean demo data
 -- Truncates everything except scheduler/job tables
 
