@@ -22,6 +22,8 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.anonymization_service import AnonymizationService
+
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
@@ -229,10 +231,19 @@ async def submit_ticket(
     """
     public_id = _generate_public_id()
 
-    transcript_json = [
-        {"role": m.role, "content": m.content, "timestamp": m.timestamp}
-        for m in ctx.transcript
-    ]
+    # Scrub patron PII from transcript messages and AI-generated fields
+    anonymizer = AnonymizationService()
+    transcript_json = []
+    for m in ctx.transcript:
+        result = await anonymizer.anonymize(m.content)
+        transcript_json.append({
+            "role": m.role,
+            "content": result.cleaned_text,
+            "timestamp": m.timestamp,
+        })
+
+    summary_result = await anonymizer.anonymize(draft.summary)
+    desc_result = await anonymizer.anonymize(draft.description)
 
     await db.execute(
         text("""
@@ -261,8 +272,8 @@ async def submit_ticket(
             "destination": draft.destination,
             "category": draft.category,
             "severity": draft.severity,
-            "summary": draft.summary,
-            "description": draft.description,
+            "summary": summary_result.cleaned_text,
+            "description": desc_result.cleaned_text,
             "attempted_steps": draft.attempted_steps or None,
             "referenced_docs": draft.referenced_docs,
             "config_excerpts": json.dumps(draft.config_excerpts),
