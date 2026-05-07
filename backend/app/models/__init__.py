@@ -95,6 +95,7 @@ from .serial import (
     ClaimType, ClaimResolution,
 )
 from .marc_batch import MarcBatchJob, MarcBatchJobType, MarcBatchJobStatus
+from .marc_macro import MarcMacro, MarcMacroVisibility
 from .repair import (
     RepairRecord, RepairType, RepairStatus, VALID_REPAIR_TRANSITIONS,
 )
