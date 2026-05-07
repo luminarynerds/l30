@@ -138,6 +138,21 @@ class CatalogItem(Base, TimestampMixin):
     series_name = Column(String(255), nullable=True, index=True)
     series_number = Column(String(50), nullable=True)  # e.g., "Book 1", "Vol. 3"
 
+    # Multi-volume / multi-part set membership.
+    # Use when this item is one volume of a structured set (multi-volume work,
+    # monographic series, numbered set). For loose series identifiers without a
+    # MultiPartSet, keep using series_name / series_number above.
+    multipart_set_id = Column(
+        Integer,
+        ForeignKey("multipart_sets.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    # String to allow "1A", "2.5", "Suppl.", "Index" — RDA 3.5 / MARC 245 $n
+    volume_number = Column(String(50), nullable=True)
+    volume_label = Column(String(255), nullable=True)  # e.g. "Vol. 1: Origins"
+    sequence_in_set = Column(Integer, nullable=True, index=True)
+
     cover_url = Column(String(500), nullable=True)
     page_count = Column(Integer, nullable=True)
 
@@ -240,10 +255,16 @@ class CatalogItem(Base, TimestampMixin):
             "share_count >= 0",
             name="ck_catalog_item_share_count_non_negative",
         ),
+        CheckConstraint(
+            "sequence_in_set IS NULL OR sequence_in_set > 0",
+            name="ck_catalog_item_sequence_in_set_positive",
+        ),
         Index("ix_catalog_items_title_author_pubyear", "title", "author", "publication_year"),
+        Index("ix_catalog_items_multipart_sequence", "multipart_set_id", "sequence_in_set"),
     )
 
     # Relationships with cascade delete for related records
+    multipart_set = relationship("MultiPartSet", back_populates="items")
     favorites = relationship(
         "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
     )
