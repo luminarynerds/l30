@@ -5,6 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from ..models.room import RejectionReason
+
 
 # ============================================================================
 # Equipment Schemas
@@ -94,6 +96,19 @@ class RoomBase(BaseModel):
     operating_hours: WeeklyOperatingHours | dict | None = None
     image_url: str | None = Field(None, max_length=500)
 
+    # Accessibility metadata
+    wheelchair_accessible: bool = False
+    hearing_loop: bool = False
+    accessible_restroom_nearby: bool = False
+    accessibility_notes: str | None = None
+
+    # Setup/teardown buffers (admin-configurable; minutes)
+    setup_buffer_minutes: int = Field(default=0, ge=0, le=240)
+    teardown_buffer_minutes: int = Field(default=0, ge=0, le=240)
+
+    # Per-patron rolling 30-day cap (NULL = unlimited)
+    max_bookings_per_patron_per_month: int | None = Field(default=None, ge=1, le=200)
+
     @field_validator("room_type", mode="before")
     @classmethod
     def validate_room_type(cls, v: object) -> str:
@@ -138,6 +153,16 @@ class RoomUpdate(BaseModel):
     operating_hours: WeeklyOperatingHours | dict | None = None
     image_url: str | None = Field(None, max_length=500)
     is_active: bool | None = None
+    # Accessibility metadata (optional updates)
+    wheelchair_accessible: bool | None = None
+    hearing_loop: bool | None = None
+    accessible_restroom_nearby: bool | None = None
+    accessibility_notes: str | None = None
+    # Setup/teardown buffers
+    setup_buffer_minutes: int | None = Field(None, ge=0, le=240)
+    teardown_buffer_minutes: int | None = Field(None, ge=0, le=240)
+    # Per-patron rolling 30-day cap
+    max_bookings_per_patron_per_month: int | None = Field(None, ge=1, le=200)
 
     @field_validator("room_type", mode="before")
     @classmethod
@@ -175,6 +200,16 @@ class RoomResponse(BaseModel):
     operating_hours: dict | None
     image_url: str | None
     is_active: bool
+    # Accessibility metadata
+    wheelchair_accessible: bool = False
+    hearing_loop: bool = False
+    accessible_restroom_nearby: bool = False
+    accessibility_notes: str | None = None
+    # Setup/teardown buffers (admin-only operational fields, exposed in response)
+    setup_buffer_minutes: int = 0
+    teardown_buffer_minutes: int = 0
+    # Per-patron rolling 30-day cap (NULL = unlimited)
+    max_bookings_per_patron_per_month: int | None = None
     created_at: datetime | None = None
     class Config:
         from_attributes = True
@@ -233,6 +268,11 @@ class ReservationCreate(ReservationBase):
     is_recurring: bool | None = False
     recurrence_pattern: str | None = None  # daily, weekly, biweekly, monthly
     recurrence_end_date: datetime | None = None
+    # Accommodation request (accessibility / special needs)
+    accommodation_requested: bool | None = False
+    accommodation_details: str | None = None
+    # Meeting-room policy acknowledgement (required when room.requires_approval)
+    policy_acknowledged: bool | None = False
 
     @model_validator(mode="after")
     def validate_recurring(self) -> "ReservationCreate":
@@ -263,7 +303,50 @@ class ReservationApproval(BaseModel):
     """Schema for approving/rejecting a reservation."""
     approved: bool
     rejection_reason: str | None = Field(None, max_length=500)
+    rejection_reason_code: str | None = None  # RejectionReason value, structured category
     internal_notes: str | None = None
+
+    @field_validator("rejection_reason_code", mode="before")
+    @classmethod
+    def validate_rejection_reason_code(cls, v: object) -> str | None:
+        if v is None or v == "":
+            return None
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
+        valid = {e.value for e in RejectionReason}
+        if s not in valid:
+            raise ValueError(f"rejection_reason_code must be one of: {', '.join(sorted(valid))}")
+        return s
+
+
+class ReservationDeny(BaseModel):
+    """Schema for staff to structurally deny a reservation.
+
+    rejection_reason_code is a controlled enum (content-neutral categories);
+    rejection_reason is supplementary free-text notes.
+    """
+    rejection_reason_code: str = Field(...)
+    rejection_reason: str | None = Field(None, max_length=500)
+    internal_notes: str | None = None
+
+    @field_validator("rejection_reason_code", mode="before")
+    @classmethod
+    def validate_rejection_reason_code(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
+        valid = {e.value for e in RejectionReason}
+        if s not in valid:
+            raise ValueError(f"rejection_reason_code must be one of: {', '.join(sorted(valid))}")
+        return s
+
+
+class AccommodationAcknowledge(BaseModel):
+    """Schema for staff to acknowledge an accommodation request."""
+    notes: str | None = Field(None, max_length=1000)
 
 
 class ReservationCancellation(BaseModel):
@@ -321,6 +404,13 @@ class ReservationResponse(BaseModel):
     cancelled_by: int | None
     cancellation_reason: str | None
     is_staff_override: bool | None = False
+    rejection_reason_code: str | None = None
+    accommodation_requested: bool = False
+    accommodation_details: str | None = None
+    accommodation_acknowledged_at: datetime | None = None
+    accommodation_acknowledged_by: int | None = None
+    policy_acknowledged: bool = False
+    policy_acknowledged_at: datetime | None = None
 
     @field_validator("is_recurring", "is_staff_override", mode="before")
     @classmethod

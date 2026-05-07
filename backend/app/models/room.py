@@ -33,6 +33,17 @@ class ReservationStatus(str, Enum):
     rejected = "rejected"  # Staff rejected the request
 
 
+class RejectionReason(str, Enum):
+    """Content-neutral structured rejection categories for room reservation denials."""
+    schedule_conflict = "schedule_conflict"
+    capacity_exceeded = "capacity_exceeded"
+    incomplete_information = "incomplete_information"
+    prior_policy_violation = "prior_policy_violation"
+    fee_unpaid = "fee_unpaid"
+    out_of_hours = "out_of_hours"
+    other = "other"
+
+
 class RecurrencePattern(str, Enum):
     """Pattern for recurring reservations."""
     daily = "daily"
@@ -95,6 +106,20 @@ class Room(TimestampMixin, Base):
 
     # Status
     is_active = Column(Boolean, default=True)
+
+    # Accessibility metadata (surfaced to patrons)
+    wheelchair_accessible = Column(Boolean, default=False, nullable=False)
+    hearing_loop = Column(Boolean, default=False, nullable=False)
+    accessible_restroom_nearby = Column(Boolean, default=False, nullable=False)
+    accessibility_notes = Column(Text, nullable=True)
+
+    # Setup/teardown buffers (in minutes). When > 0, conflict-detection
+    # extends the occupied window by these durations within the same room.
+    setup_buffer_minutes = Column(Integer, default=0, nullable=False)
+    teardown_buffer_minutes = Column(Integer, default=0, nullable=False)
+
+    # Per-patron rolling 30-day booking cap. NULL = unlimited.
+    max_bookings_per_patron_per_month = Column(Integer, nullable=True)
 
     # Timestamps, server_default=func.now())
 
@@ -168,6 +193,24 @@ class RoomReservation(TimestampMixin, Base):
     approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
     rejection_reason = Column(String(500), nullable=True)
+    # Structured rejection category (free-text rejection_reason becomes
+    # supplementary notes when rejection_reason_code is set).
+    rejection_reason_code = Column(
+        SQLEnum(RejectionReason, name="rejectionreason", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        nullable=True,
+    )
+
+    # Accommodation request (accessibility + special needs)
+    accommodation_requested = Column(Boolean, default=False, nullable=False)
+    accommodation_details = Column(Text, nullable=True)
+    accommodation_acknowledged_at = Column(DateTime(timezone=True), nullable=True)
+    accommodation_acknowledged_by = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Meeting-room policy acknowledgement (required for approval-gated rooms)
+    policy_acknowledged = Column(Boolean, default=False, nullable=False)
+    policy_acknowledged_at = Column(DateTime(timezone=True), nullable=True)
 
     # Check-in tracking for no-show detection
     checked_in_at = Column(DateTime(timezone=True), nullable=True)
@@ -204,6 +247,7 @@ class RoomReservation(TimestampMixin, Base):
     approver = relationship("User", foreign_keys=[approved_by])
     canceller = relationship("User", foreign_keys=[cancelled_by])
     early_releaser = relationship("User", foreign_keys=[released_early_by])
+    accommodation_acknowledger = relationship("User", foreign_keys=[accommodation_acknowledged_by])
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent_reservation = relationship(
         "RoomReservation",

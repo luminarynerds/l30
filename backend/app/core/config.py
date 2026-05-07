@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
     password_min_length: int = Field(default=8, alias="PASSWORD_MIN_LENGTH")
 
+    # Cloudflare Turnstile (bot verification on public forms)
+    # If unset, verification is fail-open in dev. Production deployments MUST set this.
+    turnstile_secret_key: str | None = Field(default=None, alias="CF_TURNSTILE_SECRET")
+
     # Email (SendGrid)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY
@@ -271,6 +275,19 @@ class Settings(BaseSettings):
     # Download Tracking
     download_ip_hash_salt: str = Field(default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT")
     download_retention_days: int = Field(default=90, alias="DOWNLOAD_RETENTION_DAYS")
+
+    # Event Registration / Attendance Retention
+    # Conservative defaults; staff can override via env. By default we
+    # anonymize (rather than delete) so per-event aggregate counts stay stable.
+    event_registration_retention_days: int = Field(
+        default=365, alias="EVENT_REGISTRATION_RETENTION_DAYS"
+    )
+    attendance_record_retention_days: int = Field(
+        default=730, alias="ATTENDANCE_RECORD_RETENTION_DAYS"
+    )
+    retention_anonymize_instead_of_delete: bool = Field(
+        default=True, alias="RETENTION_ANONYMIZE"
+    )
 
     # Accessibility (Ace by DAISY)
     ace_binary_path: str = Field(default="npx", alias="ACE_BINARY_PATH")

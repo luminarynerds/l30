@@ -35,6 +35,22 @@ NO_SHOW_GRACE_MINUTES = 15  # Minutes after start time before marking as no-show
 REMINDER_HOURS_BEFORE = 24  # Hours before reservation to send reminder
 
 
+async def _get_room_buffers(db: AsyncSession, room_id: int) -> tuple[int, int]:
+    """Return (setup_buffer_minutes, teardown_buffer_minutes) for the room.
+
+    Defensively defaults to (0, 0) if either column is NULL (older rows).
+    """
+    row = await db.execute(
+        select(Room.setup_buffer_minutes, Room.teardown_buffer_minutes).where(Room.id == room_id)
+    )
+    res = row.first()
+    if not res:
+        return (0, 0)
+    setup = int(res[0] or 0)
+    teardown = int(res[1] or 0)
+    return (setup, teardown)
+
+
 async def check_room_availability(
     db: AsyncSession,
     room_id: int,
@@ -46,7 +62,26 @@ async def check_room_availability(
     Check if a room is available for the specified time range.
 
     Returns True if available, False if there's a conflict.
+
+    When the room has setup_buffer_minutes or teardown_buffer_minutes > 0,
+    the overlap window is expanded so a new reservation [s, e] conflicts
+    with an existing [s', e'] in the same room when:
+        (s - setup) < (e' + teardown)  AND  (e + teardown) > (s' - setup)
+    The query window is therefore expanded by (setup + teardown) on each side.
+    Behavior is unchanged for rooms that don't opt in (both buffers == 0).
     """
+    setup, teardown = await _get_room_buffers(db, room_id)
+
+    if setup > 0 or teardown > 0:
+        # Expand query window to catch existing reservations whose buffered
+        # footprint overlaps with the new reservation's buffered footprint.
+        # Both existing and new reservations need [setup] before and [teardown] after.
+        effective_start = start_time - timedelta(minutes=setup + teardown)
+        effective_end = end_time + timedelta(minutes=setup + teardown)
+    else:
+        effective_start = start_time
+        effective_end = end_time
+
     query = (
         select(RoomReservation)
         .where(RoomReservation.room_id == room_id)
@@ -57,11 +92,11 @@ async def check_room_availability(
                 ReservationStatus.checked_in,
             ])
         )
-        # Check for overlapping time ranges
+        # Check for overlapping time ranges (buffer-expanded if applicable)
         .where(
             and_(
-                RoomReservation.start_time < end_time,
-                RoomReservation.end_time > start_time,
+                RoomReservation.start_time < effective_end,
+                RoomReservation.end_time > effective_start,
             )
         )
     )
@@ -82,7 +117,21 @@ async def get_conflicting_reservations(
     end_time: datetime,
     exclude_reservation_id: int | None = None,
 ) -> list[RoomReservation]:
-    """Get all reservations that conflict with the specified time range."""
+    """Get all reservations that conflict with the specified time range.
+
+    Honors per-room setup/teardown buffers (see check_room_availability).
+    """
+    setup, teardown = await _get_room_buffers(db, room_id)
+    if setup > 0 or teardown > 0:
+        # Expand query window to catch existing reservations whose buffered
+        # footprint overlaps with the new reservation's buffered footprint.
+        # Both existing and new reservations need [setup] before and [teardown] after.
+        effective_start = start_time - timedelta(minutes=setup + teardown)
+        effective_end = end_time + timedelta(minutes=setup + teardown)
+    else:
+        effective_start = start_time
+        effective_end = end_time
+
     query = (
         select(RoomReservation)
         .where(RoomReservation.room_id == room_id)
@@ -95,8 +144,8 @@ async def get_conflicting_reservations(
         )
         .where(
             and_(
-                RoomReservation.start_time < end_time,
-                RoomReservation.end_time > start_time,
+                RoomReservation.start_time < effective_end,
+                RoomReservation.end_time > effective_start,
             )
         )
     )
@@ -106,6 +155,29 @@ async def get_conflicting_reservations(
 
     result = await db.execute(query)
     return list(result.scalars().all())
+
+
+async def count_patron_room_bookings_last_30_days(
+    db: AsyncSession,
+    patron_id: int,
+    room_id: int,
+) -> int:
+    """Count active (pending/confirmed/checked_in) bookings by patron for a
+    given room within the last 30 days (rolling window from now)."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=30)
+    result = await db.execute(
+        select(func.count(RoomReservation.id))
+        .where(RoomReservation.patron_id == patron_id)
+        .where(RoomReservation.room_id == room_id)
+        .where(RoomReservation.start_time >= cutoff)
+        .where(RoomReservation.status.in_([
+            ReservationStatus.pending,
+            ReservationStatus.confirmed,
+            ReservationStatus.checked_in,
+        ]))
+    )
+    return int(result.scalar() or 0)
 
 
 async def validate_reservation_rules(
@@ -224,6 +296,9 @@ async def create_reservation(
     is_recurring: bool = False,
     recurrence_pattern: str | None = None,
     recurrence_end_date: datetime | None = None,
+    accommodation_requested: bool = False,
+    accommodation_details: str | None = None,
+    policy_acknowledged: bool = False,
 ) -> RoomReservation:
     """
     Create a new room reservation.
@@ -240,6 +315,7 @@ async def create_reservation(
     if is_recurring:
         initial_status = ReservationStatus.pending
 
+    now_utc = datetime.now(timezone.utc)
     reservation = RoomReservation(
         room_id=room.id,
         patron_id=patron.id if patron else None,
@@ -256,6 +332,10 @@ async def create_reservation(
         is_staff_override=False,
         recurrence_pattern=RecurrencePattern(recurrence_pattern) if recurrence_pattern else None,
         recurrence_end_date=recurrence_end_date,
+        accommodation_requested=bool(accommodation_requested),
+        accommodation_details=accommodation_details,
+        policy_acknowledged=bool(policy_acknowledged),
+        policy_acknowledged_at=now_utc if policy_acknowledged else None,
     )
 
     db.add(reservation)
@@ -372,12 +452,20 @@ async def reject_reservation(
     approver: User,
     reason: str | None = None,
     internal_notes: str | None = None,
+    rejection_reason_code: str | None = None,
 ) -> RoomReservation:
-    """Reject a pending reservation."""
+    """Reject a pending reservation.
+
+    rejection_reason_code is a structured (content-neutral) category from
+    RejectionReason; rejection_reason is supplementary free-text notes.
+    """
+    from ..models.room import RejectionReason
     reservation.status = ReservationStatus.rejected
     reservation.approved_by = approver.id
     reservation.approved_at = datetime.now(timezone.utc)
     reservation.rejection_reason = reason
+    if rejection_reason_code:
+        reservation.rejection_reason_code = RejectionReason(rejection_reason_code)
     if internal_notes:
         reservation.internal_notes = internal_notes
 
