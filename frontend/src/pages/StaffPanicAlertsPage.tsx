@@ -49,7 +49,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
   if (!canManageAlerts) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-cream-50">
+      <div className="min-h-screen flex items-center justify-center bg-cream-50 dark:bg-earth-900">
         <div className="text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
@@ -121,7 +121,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Panic Alerts">    <div className="min-h-screen bg-cream-50">
+    <AdminShell title="Panic Alerts">    <div className="min-h-screen bg-cream-50 dark:bg-earth-900">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -243,10 +243,11 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                           <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             Alert #{alert.id}
                           </h3>
-                          <span className="px-2 py-1 text-xs font-semibold rounded-full capitalize" style={{
-                            backgroundColor: alert.status === 'active' ? '#fecaca' : '#fef3c7',
-                            color: alert.status === 'active' ? '#991b1b' : '#92400e',
-                          }}>
+                          <span className={`px-2 py-1 text-xs font-semibold rounded-full capitalize ${
+                            alert.status === "active"
+                              ? "bg-red-200 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                              : "bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                          }`}>
                             {alert.status}
                           </span>
                           <span className="px-2 py-1 text-xs font-medium rounded bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -318,7 +319,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                                 [alert.id]: e.target.value,
                               }))
                             }
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                           />
                           <button
                             onClick={() => void handleResolve(alert.id)}

@@ -308,7 +308,7 @@ async def _handle_escalation(
 ) -> ChatResult:
     """Generate a ticket draft and return it for staff review."""
     try:
-        handoff = build_handoff(
+        handoff = await build_handoff(
             signal=signal,
             library_id=library_id,
             library_name=library_name,

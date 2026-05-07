@@ -150,7 +150,7 @@ def _validate_draft(data: dict) -> TicketDraft:
     )
 
 
-def generate_draft(ctx: TicketContext) -> TicketDraft:
+async def generate_draft(ctx: TicketContext) -> TicketDraft:
     """
     Call Claude to generate a structured ticket draft from a conversation.
 
@@ -163,24 +163,32 @@ def generate_draft(ctx: TicketContext) -> TicketDraft:
     system_prompt = _load_prompt()
     user_message = _build_user_message(ctx)
 
-    response = httpx.post(
-        ANTHROPIC_API_URL,
+    # Scrub patron PII from the prompt BEFORE sending to external API.
+    # The Anthropic API call is the first point where data leaves the
+    # library's instance, so anonymization must happen here, not just
+    # at persistence time.
+    anonymizer = AnonymizationService()
+    msg_result = await anonymizer.anonymize(user_message)
+    user_message = msg_result.cleaned_text
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.post(
+            ANTHROPIC_API_URL,
         headers={
             "x-api-key": ANTHROPIC_API_KEY,
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         },
-        json={
-            "model": TICKET_MODEL,
-            "max_tokens": 1500,
-            "temperature": 0.0,    # Deterministic; same conversation -> same draft.
-            "system": system_prompt,
-            "messages": [
-                {"role": "user", "content": user_message},
-            ],
-        },
-        timeout=60.0,
-    )
+            json={
+                "model": TICKET_MODEL,
+                "max_tokens": 1500,
+                "temperature": 0.0,    # Deterministic; same conversation -> same draft.
+                "system": system_prompt,
+                "messages": [
+                    {"role": "user", "content": user_message},
+                ],
+            },
+        )
     response.raise_for_status()
     body = response.json()
 
@@ -234,8 +242,10 @@ async def submit_ticket(
     # Scrub patron PII from transcript messages and AI-generated fields
     anonymizer = AnonymizationService()
     transcript_json = []
+    transcript_results = []
     for m in ctx.transcript:
         result = await anonymizer.anonymize(m.content)
+        transcript_results.append(result)
         transcript_json.append({
             "role": m.role,
             "content": result.cleaned_text,
@@ -244,6 +254,15 @@ async def submit_ticket(
 
     summary_result = await anonymizer.anonymize(draft.summary)
     desc_result = await anonymizer.anonymize(draft.description)
+    steps_result = await anonymizer.anonymize(draft.attempted_steps or "")
+    # Track whether Ollama NER was available for name detection.
+    # If regex-only, patron names may survive scrubbing.
+    all_results = [summary_result, desc_result, steps_result] + transcript_results
+    ner_available = any(r.ollama_enhanced for r in all_results)
+    config_cleaned = {}
+    for k, v in (draft.config_excerpts or {}).items():
+        r = await anonymizer.anonymize(str(v))
+        config_cleaned[k] = r.cleaned_text
 
     await db.execute(
         text("""
@@ -274,9 +293,15 @@ async def submit_ticket(
             "severity": draft.severity,
             "summary": summary_result.cleaned_text,
             "description": desc_result.cleaned_text,
-            "attempted_steps": draft.attempted_steps or None,
+            "attempted_steps": steps_result.cleaned_text or None,
             "referenced_docs": draft.referenced_docs,
-            "config_excerpts": json.dumps(draft.config_excerpts),
+            "config_excerpts": json.dumps({
+                **config_cleaned,
+                "_scrub_metadata": {
+                    "ner_available": ner_available,
+                    "scrub_method": "regex+ner" if ner_available else "regex_only",
+                },
+            }),
             "transcript": json.dumps(transcript_json),
             "reporter_name": ctx.reporter_name,
             "reporter_email": ctx.reporter_email,

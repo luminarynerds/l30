@@ -126,7 +126,7 @@ class HandoffResult:
     review_message: str         # what the agent says to the user about the handoff
 
 
-def build_handoff(
+async def build_handoff(
     signal: EscalationSignal,
     library_id: str,
     library_name: str,
@@ -144,6 +144,9 @@ def build_handoff(
 
     The chat UI takes the draft and shows it as an editable form.
     Staff confirms/edits, then calls confirm_handoff() to persist.
+
+    Async because generate_draft() anonymizes PII before the external
+    API call, which requires the async AnonymizationService.
     """
     ctx = TicketContext(
         library_id=library_id,
@@ -158,7 +161,7 @@ def build_handoff(
         reporter_role=reporter_role,
     )
 
-    draft = generate_draft(ctx)
+    draft = await generate_draft(ctx)
 
     review_message = _build_review_message(draft, signal)
 
