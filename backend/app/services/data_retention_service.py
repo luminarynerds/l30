@@ -22,14 +22,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_deletion_complete_email
+from ..models.attendance import AttendanceCheckIn
 from ..models.audit_log import AuditAction, AuditLog
+from ..models.cipa_compliance import ComputerSession
 from ..models.circulation import Checkout, Hold
+from ..models.computer import ComputerReservation
+from ..models.equipment import EquipmentCheckout
 from ..models.event_registration import EventRegistration
+from ..models.event_review import EventReview
 from ..models.favorite import Favorite
 from ..models.fine import Fine
 from ..models.reading import ReadingLog, ReadingStats
 from ..models.reading_list import ReadingList
 from ..models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
+from ..models.room import RoomQueue, RoomReservation, RoomWaitlist
 from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
 
 logger = logging.getLogger(__name__)
@@ -330,22 +336,32 @@ async def _record_deleted_email(
 
 async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     """
-    Delete all personal data for a user.
+    Delete all personal data for a user (GDPR Article 17).
 
-    DELETED:
+    DELETED (records lose meaning without the patron):
     - Authentication tokens and password history
     - Personal preferences and settings
     - Holds (cancelled first)
     - Favorites
     - Reading lists
     - Reading logs and stats
-    - Event registrations
+    - Event registrations (matched on patron_email — table has no user_id)
+    - Event reviews (matched on patron_email)
+    - Room reservations, room waitlist entries, room queue entries
+    - Equipment checkouts
 
-    ANONYMIZED (user_id set to NULL):
+    ANONYMIZED (foreign key / PII fields nulled, record retained for stats):
     - Checkout history (preserved for library statistics)
     - Fine records (legal/financial requirement)
     - Audit logs (preserved for compliance)
+    - Attendance check-ins (preserved for program attendance counts)
+    - Computer reservations and computer sessions (preserved for usage stats / CIPA)
     """
+    # Look up the user's email so we can clean up tables keyed on patron_email
+    # rather than user_id (events, reviews use email-only identifiers).
+    email_result = await db.execute(select(User.email).where(User.id == user_id))
+    user_email = email_result.scalar_one_or_none()
+
     # Delete tokens and history
     await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
     await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == user_id))
@@ -363,7 +379,69 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     await db.execute(delete(ReadingList).where(ReadingList.user_id == user_id))
     await db.execute(delete(ReadingLog).where(ReadingLog.user_id == user_id))
     await db.execute(delete(ReadingStats).where(ReadingStats.user_id == user_id))
-    await db.execute(delete(EventRegistration).where(EventRegistration.user_id == user_id))
+
+    # Event registrations and reviews are keyed on patron_email (no user_id column).
+    # Use a case-insensitive match so capitalization differences don't leave PII behind.
+    if user_email:
+        normalized_email = user_email.lower()
+        await db.execute(
+            delete(EventRegistration).where(
+                func.lower(EventRegistration.patron_email) == normalized_email
+            )
+        )
+        await db.execute(
+            delete(EventReview).where(
+                func.lower(EventReview.patron_email) == normalized_email
+            )
+        )
+
+    # Delete room-related records — these lose meaning without the patron.
+    await db.execute(delete(RoomWaitlist).where(RoomWaitlist.patron_id == user_id))
+    await db.execute(delete(RoomQueue).where(RoomQueue.patron_id == user_id))
+    # Room reservations: anonymize so historical room usage stats stay intact,
+    # but strip the patron_id and any contact PII captured for the booking.
+    await db.execute(
+        update(RoomReservation)
+        .where(RoomReservation.patron_id == user_id)
+        .values(
+            patron_id=None,
+            contact_name=None,
+            contact_email=None,
+            contact_phone=None,
+        )
+    )
+
+    # Equipment checkouts — delete patron-linked records (FK is SET NULL but the
+    # row contains personal lending history, so remove it entirely).
+    await db.execute(
+        delete(EquipmentCheckout).where(EquipmentCheckout.user_id == user_id)
+    )
+
+    # Anonymize attendance check-ins so program/event attendance counts remain
+    # accurate without retaining patron identifiers or guest contact details.
+    await db.execute(
+        update(AttendanceCheckIn)
+        .where(AttendanceCheckIn.patron_id == user_id)
+        .values(patron_id=None, guest_name=None, guest_email=None, guest_phone=None)
+    )
+
+    # Anonymize computer reservations and sessions (kept for usage stats /
+    # CIPA reporting, but strip patron link and guest PII).
+    await db.execute(
+        update(ComputerReservation)
+        .where(ComputerReservation.patron_id == user_id)
+        .values(
+            patron_id=None,
+            guest_name=None,
+            guest_email=None,
+            guest_phone=None,
+        )
+    )
+    await db.execute(
+        update(ComputerSession)
+        .where(ComputerSession.patron_id == user_id)
+        .values(patron_id=None)
+    )
 
     # Anonymize checkout and fine history (keep for library statistics and legal requirements)
     await db.execute(
