@@ -14,6 +14,7 @@ import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
 import PanicAlertTracking from "../components/staff/dashboard/PanicAlertTracking"
+import MyShiftsTile from "../components/staff/dashboard/MyShiftsTile"
 import { useStaffDashboardData } from "../hooks/useStaffDashboardData"
 
 export default function StaffDashboardPage(): React.ReactElement {
@@ -25,6 +26,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
   const { isFeatureEnabled } = useOrganizationFeatures()
   const emergencyServicesEnabled = isFeatureEnabled('emergency_services_enabled')
+  const staffSchedulingEnabled = isFeatureEnabled('staff_scheduling_enabled')
 
   const { preferences, updatePreferences } = usePreferences()
   const isDeskMode = !!preferences.dashboard_layout?.desk_mode
@@ -151,6 +153,12 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <Link to="/staff/circulation?tab=overdues" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_count || stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p></Link>
                 <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p></Link>
               </div>
+
+              {staffSchedulingEnabled && !isSectionHidden("my-shifts") && (
+                <DashboardSection id="my-shifts" title="My Shifts" collapsed={isSectionCollapsed("my-shifts")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+                  <MyShiftsTile />
+                </DashboardSection>
+              )}
 
               {!isSectionHidden("library-stats") && (
                 <DashboardSection id="library-stats" title="Library Stats Overview" collapsed={isSectionCollapsed("library-stats")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
