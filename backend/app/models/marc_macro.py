@@ -15,7 +15,6 @@ from enum import Enum
 
 from sqlalchemy import (
     Column,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -24,10 +23,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
 
 from ..core.database import Base
 from ..core.enum_helpers import EnumColumn
+from .mixins import TimestampMixin
 
 
 class MarcMacroVisibility(str, Enum):
@@ -35,7 +34,7 @@ class MarcMacroVisibility(str, Enum):
     shared = "shared"
 
 
-class MarcMacro(Base):
+class MarcMacro(Base, TimestampMixin):
     """A reusable sequence of MARC field edits."""
     __tablename__ = "marc_macros"
 
@@ -62,14 +61,6 @@ class MarcMacro(Base):
     #    "value": "...", "find": "...", "replace": "..."}
     # Validated by MarcMacroService before run.
     steps = Column(JSONB, nullable=False, default=list)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
 
     owner = relationship("User", foreign_keys=[owner_id])
 
