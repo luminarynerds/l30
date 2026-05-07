@@ -491,13 +491,14 @@ async def create_user(
         first_name=user_data.first_name,
         last_name=user_data.last_name,
         role=user_data.role,
-        phone=user_data.phone,
         address=user_data.address,
         library_card=library_card,
         is_active=user_data.is_active,
         email_verified=True,
     )
 
+    if user_data.phone:
+        user.set_phone(user_data.phone)
     db.add(user)
     await db.flush()  # Flush to get the user ID before audit log
 

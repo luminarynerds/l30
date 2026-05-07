@@ -84,10 +84,7 @@ def _build_patron_search_filter(search: str):
         User.last_name,
         User.email,
         User.library_card,
-        User.phone,
-        User.address,
-        User.address_line1,
-        User.address_line2,
+        User.phone_last4,
         User.city,
         User.state,
         User.zip_code,
@@ -98,7 +95,7 @@ def _build_patron_search_filter(search: str):
     if compact_search:
         text_filters.extend(
             [
-                _normalized_contact_search(User.phone, compact_search),
+                User.phone_last4.contains(compact_search[-4:]) if len(compact_search) >= 4 else User.phone_last4.contains(compact_search),
                 _normalized_contact_search(User.library_card, compact_search),
             ]
         )

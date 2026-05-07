@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import re
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
@@ -125,8 +126,12 @@ class User(Base):
     card_upgraded_by_id = Column(Integer, nullable=True)
 
     # Patron contact info
-    phone = Column(String(20), nullable=True)
-    address = Column(Text, nullable=True)
+    _phone = Column("phone", String(500), nullable=True)
+    phone_hash = Column(String(64), nullable=True, index=True)
+    phone_last4 = Column(String(4), nullable=True)
+    phone = EncryptedPIIField("_phone")
+    _address = Column("address", Text, nullable=True)
+    address = EncryptedPIIField("_address")
 
     # Notice delivery preference
     notice_preference = Column(
@@ -136,8 +141,10 @@ class User(Base):
     )
 
     # Structured mailing address (USPS standards)
-    address_line1 = Column(String(100), nullable=True)  # Street address
-    address_line2 = Column(String(100), nullable=True)  # Apt, Suite, Unit, etc.
+    _address_line1 = Column("address_line1", String(500), nullable=True)
+    address_line1 = EncryptedPIIField("_address_line1")
+    _address_line2 = Column("address_line2", String(500), nullable=True)
+    address_line2 = EncryptedPIIField("_address_line2")
     city = Column(String(100), nullable=True)
     state = Column(String(2), nullable=True)  # 2-letter state code
     zip_code = Column(String(10), nullable=True)  # ZIP or ZIP+4
@@ -436,6 +443,19 @@ class User(Base):
         uselist=False,
         lazy="select"
     )
+
+    def set_phone(self, value: str | None) -> None:
+        """Set phone with derived hash and last4 for search."""
+        self.phone = value  # EncryptedPIIField handles encryption
+        if value:
+            from ..core.encryption import hash_pii
+            stripped = re.sub(r"\D", "", value)
+            self.phone_hash = hash_pii(stripped, field="phone")
+            self.phone_last4 = stripped[-4:] if len(stripped) >= 4 else stripped
+        else:
+            self.phone_hash = None
+            self.phone_last4 = None
+
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
