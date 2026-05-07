@@ -68,6 +68,7 @@ const HomeDeliveryReportsPage = lazy(() => import('../pages/HomeDeliveryReportsP
 const StaffLinkedDataPage = lazy(() => import('../pages/StaffLinkedDataPage'))
 const StaffSPARQLPage = lazy(() => import('../pages/StaffSPARQLPage'))
 const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
+const StaffLocalAuthoritiesPage = lazy(() => import('../pages/StaffLocalAuthoritiesPage'))
 const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
@@ -254,6 +255,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="linked-data" element={<Auth><StaffLinkedDataPage /></Auth>} />
       <Route path="sparql" element={<Auth><StaffSPARQLPage /></Auth>} />
       <Route path="lcsh" element={<Auth><StaffLCSHPage /></Auth>} />
+      <Route path="local-authorities" element={<Auth><StaffLocalAuthoritiesPage /></Auth>} />
       <Route path="audit-reversal" element={<Auth><StaffAuditReversalPage /></Auth>} />
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
