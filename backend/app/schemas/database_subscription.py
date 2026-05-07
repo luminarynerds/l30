@@ -241,6 +241,7 @@ class DatabaseSubscriptionBase(BaseModel):
 
     # Access restrictions
     simultaneous_users: Optional[int] = None
+    session_ttl_minutes: Optional[int] = None
     patron_types_allowed: List[str] = Field(default_factory=list)
     branch_restrictions: List[str] = Field(default_factory=list)
 
@@ -262,6 +263,13 @@ class DatabaseSubscriptionBase(BaseModel):
         """Validate that end date is after start date."""
         if 'subscription_start' in info.data and v < info.data['subscription_start']:
             raise ValueError('subscription_end must be after subscription_start')
+        return v
+
+    @field_validator("session_ttl_minutes")
+    @classmethod
+    def validate_session_ttl(cls, v):
+        if v is not None and (v < 5 or v > 480):
+            raise ValueError("session_ttl_minutes must be between 5 and 480")
         return v
 
 
@@ -305,6 +313,7 @@ class DatabaseSubscriptionUpdate(BaseModel):
     purchase_order: Optional[str] = None
     invoice_number: Optional[str] = None
     simultaneous_users: Optional[int] = None
+    session_ttl_minutes: Optional[int] = None
     patron_types_allowed: Optional[List[str]] = None
     branch_restrictions: Optional[List[str]] = None
     is_active: Optional[bool] = None
@@ -314,6 +323,13 @@ class DatabaseSubscriptionUpdate(BaseModel):
     usage_stats_url: Optional[str] = None
     notes: Optional[str] = None
     internal_notes: Optional[str] = None
+
+    @field_validator("session_ttl_minutes")
+    @classmethod
+    def validate_session_ttl(cls, v):
+        if v is not None and (v < 5 or v > 480):
+            raise ValueError("session_ttl_minutes must be between 5 and 480")
+        return v
 
 
 class DatabaseSubscriptionResponse(DatabaseSubscriptionBase):
@@ -366,6 +382,10 @@ class DatabaseSubscriptionPublic(BaseModel):
     # Restrictions (patron-relevant)
     patron_types_allowed: List[str] = []
     simultaneous_users: Optional[int] = None
+    session_ttl_minutes: Optional[int] = None
+
+    # Authentication requirement (for frontend lock icon / login prompt)
+    requires_authentication: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

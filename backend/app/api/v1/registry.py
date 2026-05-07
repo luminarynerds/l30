@@ -136,6 +136,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     seo_meta = _lazy_import('app.api.v1.seo_meta')
     app.include_router(seo_meta.router, prefix="/api/v1")
 
+    # --- Patron validation (third-party vendor auth, no toggle) ---
+    patron_validation = _lazy_import("app.api.v1.patron_validation")
+    app.include_router(patron_validation.router, prefix="/api/v1")
+
     # --- Carbon metrics (no toggle) ---
     carbon_metrics = _lazy_import("app.api.v1.carbon_metrics")
     app.include_router(carbon_metrics.router, prefix="/api/v1")
@@ -334,6 +338,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Digital access ---
     database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     app.include_router(database_subscriptions.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+    stanza_import = _lazy_import('app.api.v1.stanza_import')
+    app.include_router(stanza_import.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
     # --- Home delivery ---
     delivery_requests = _lazy_import('app.api.v1.delivery_requests')
