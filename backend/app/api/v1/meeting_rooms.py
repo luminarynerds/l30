@@ -1,3 +1,9 @@
+# DEPRECATED — do not import
+# RETIRED 2026-05-07: This router is a lean duplicate of `app.api.v1.rooms`
+# and `app.api.v1.staff.rooms`. Its mounts in registry.py are commented out
+# (lines ~576-578 and ~991-992). See docs/audit-rooms-route-mapping.md for
+# the coverage matrix. Kept on disk for rollback safety only — do not import
+# or extend.
 """Meeting Room Booking API endpoints."""
 
 import logging
