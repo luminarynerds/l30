@@ -14,10 +14,12 @@ from datetime import datetime, date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .dependencies import require_staff
+from ...models.multi_branch import Branch
 from ...services.shift_swap_service import ShiftSwapService
 from ...schemas.shift_swap import (
     ShiftSwapListingCreate, ShiftSwapListingUpdate, ShiftSwapListingResponse,
@@ -44,7 +46,7 @@ router = APIRouter(prefix="/shift-swap", tags=["shift-swap"])
 # Listing Endpoints
 # ============================================================================
 
-@router.post("/listings", response_model=ShiftSwapListingResponse, dependencies=[Depends(require_staff)])
+@router.post("/listings", response_model=ShiftSwapListingResponse)
 async def create_listing(
     listing: ShiftSwapListingCreate,
     current_user: User = Depends(require_staff),
@@ -74,7 +76,7 @@ async def create_listing(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/listings", response_model=dict, dependencies=[Depends(require_staff)])
+@router.get("/listings", response_model=dict)
 async def get_listings(
     branch_id: Optional[int] = Query(None),
     listing_type: Optional[ShiftSwapListingType] = Query(None),
@@ -87,7 +89,7 @@ async def get_listings(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get shift swap listings with optional filters"""
+    """Get shift swap listings with optional filters, enriched with display fields."""
     try:
         service = ShiftSwapService(db)
         listings, total = await service.get_listings(
@@ -99,10 +101,40 @@ async def get_listings(
             shift_date_to=date_to,
             limit=limit,
             offset=offset,
+            eager_load_relations=True,
         )
 
+        listing_ids = [l.id for l in listings]
+        branch_ids = {l.branch_id for l in listings if l.branch_id is not None}
+
+        branches_by_id: dict = {}
+        if branch_ids:
+            branch_result = await db.execute(
+                select(Branch).where(Branch.id.in_(branch_ids))
+            )
+            branches_by_id = {b.id: b for b in branch_result.scalars().all()}
+
+        claim_counts = await service.get_claim_counts(listing_ids)
+        claimed_by_me = await service.get_listings_claimed_by(current_user.id, listing_ids)
+
+        enriched = []
+        for l in listings:
+            base = ShiftSwapListingResponse.from_orm(l).dict()
+            user_full_name = None
+            if getattr(l, "user", None) is not None:
+                user_full_name = f"{l.user.first_name or ''} {l.user.last_name or ''}".strip() or None
+            branch = branches_by_id.get(l.branch_id)
+            enriched.append({
+                **base,
+                "user_name": user_full_name,
+                "branch_name": branch.name if branch else None,
+                "claims_count": claim_counts.get(l.id, 0),
+                "is_owner": l.user_id == current_user.id,
+                "has_claimed": l.id in claimed_by_me,
+            })
+
         return {
-            "listings": [ShiftSwapListingResponse.from_orm(l) for l in listings],
+            "listings": enriched,
             "total": total,
             "limit": limit,
             "offset": offset,
@@ -111,7 +143,7 @@ async def get_listings(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/listings/{listing_id}", response_model=ShiftSwapListingDetailResponse, dependencies=[Depends(require_staff)])
+@router.get("/listings/{listing_id}", response_model=ShiftSwapListingDetailResponse)
 async def get_listing(
     listing_id: int,
     current_user: User = Depends(require_staff),
@@ -128,19 +160,34 @@ async def get_listing(
         # Get claims count
         claims = await service.get_claims_for_listing(listing_id)
 
+        # The branch relationship on ShiftSwapListing is intentionally disabled,
+        # so look the branch up explicitly.
+        branch = None
+        if listing.branch_id is not None:
+            branch_result = await db.execute(
+                select(Branch).where(Branch.id == listing.branch_id)
+            )
+            branch = branch_result.scalar_one_or_none()
+
+        user_full_name = None
+        if getattr(listing, "user", None) is not None:
+            user_full_name = f"{listing.user.first_name or ''} {listing.user.last_name or ''}".strip() or None
+
         return {
             **ShiftSwapListingResponse.from_orm(listing).dict(),
-            "user_name": listing.user.first_name + " " + listing.user.last_name,
-            "branch_name": listing.branch.name,
+            "user_name": user_full_name,
+            "branch_name": branch.name if branch else None,
             "claims_count": len(claims),
             "is_owner": listing.user_id == current_user.id,
             "has_claimed": any(c.claimer_id == current_user.id for c in claims),
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.put("/listings/{listing_id}", response_model=ShiftSwapListingResponse, dependencies=[Depends(require_staff)])
+@router.put("/listings/{listing_id}", response_model=ShiftSwapListingResponse)
 async def update_listing(
     listing_id: int,
     update: ShiftSwapListingUpdate,
@@ -174,7 +221,7 @@ async def update_listing(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/listings/{listing_id}/withdraw", response_model=ShiftSwapListingResponse, dependencies=[Depends(require_staff)])
+@router.post("/listings/{listing_id}/withdraw", response_model=ShiftSwapListingResponse)
 async def withdraw_listing(
     listing_id: int,
     current_user: User = Depends(require_staff),
@@ -198,7 +245,7 @@ async def withdraw_listing(
 # Claim Endpoints
 # ============================================================================
 
-@router.post("/claims", response_model=ShiftSwapClaimResponse, dependencies=[Depends(require_staff)])
+@router.post("/claims", response_model=ShiftSwapClaimResponse)
 async def claim_shift(
     claim: ShiftSwapClaimCreate,
     current_user: User = Depends(require_staff),
@@ -227,7 +274,7 @@ async def claim_shift(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/listings/{listing_id}/claims", response_model=list, dependencies=[Depends(require_staff)])
+@router.get("/listings/{listing_id}/claims", response_model=list)
 async def get_listing_claims(
     listing_id: int,
     current_user: User = Depends(require_staff),
@@ -259,7 +306,7 @@ async def get_listing_claims(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/claims/{claim_id}/approve", response_model=ShiftSwapClaimResponse, dependencies=[Depends(require_staff)])
+@router.post("/claims/{claim_id}/approve", response_model=ShiftSwapClaimResponse)
 async def approve_claim(
     claim_id: int,
     approval: ShiftSwapClaimApprove,
@@ -286,7 +333,7 @@ async def approve_claim(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/claims/{claim_id}/reject", response_model=ShiftSwapClaimResponse, dependencies=[Depends(require_staff)])
+@router.post("/claims/{claim_id}/reject", response_model=ShiftSwapClaimResponse)
 async def reject_claim(
     claim_id: int,
     rejection: ShiftSwapClaimReject,
@@ -317,7 +364,7 @@ async def reject_claim(
 # Preference Profile Endpoints
 # ============================================================================
 
-@router.get("/preferences", response_model=StaffPreferenceProfileResponse, dependencies=[Depends(require_staff)])
+@router.get("/preferences", response_model=StaffPreferenceProfileResponse)
 async def get_preference_profile(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -331,7 +378,7 @@ async def get_preference_profile(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/preferences", response_model=StaffPreferenceProfileResponse, dependencies=[Depends(require_staff)])
+@router.post("/preferences", response_model=StaffPreferenceProfileResponse)
 async def create_preference_profile(
     preferences: StaffPreferenceProfileCreate,
     current_user: User = Depends(require_staff),
@@ -351,7 +398,7 @@ async def create_preference_profile(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.put("/preferences", response_model=StaffPreferenceProfileResponse, dependencies=[Depends(require_staff)])
+@router.put("/preferences", response_model=StaffPreferenceProfileResponse)
 async def update_preference_profile(
     preferences: StaffPreferenceProfileUpdate,
     current_user: User = Depends(require_staff),
@@ -375,7 +422,7 @@ async def update_preference_profile(
 # Reliability Score Endpoints
 # ============================================================================
 
-@router.get("/reliability/{user_id}", response_model=SwapperReliabilityScoreResponse, dependencies=[Depends(require_staff)])
+@router.get("/reliability/{user_id}", response_model=SwapperReliabilityScoreResponse)
 async def get_reliability_score(
     user_id: int,
     current_user: User = Depends(require_staff),
@@ -390,7 +437,7 @@ async def get_reliability_score(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/reliability", response_model=SwapperReliabilityScoreResponse, dependencies=[Depends(require_staff)])
+@router.get("/reliability", response_model=SwapperReliabilityScoreResponse)
 async def get_my_reliability_score(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -408,7 +455,7 @@ async def get_my_reliability_score(
 # Notifications Endpoints
 # ============================================================================
 
-@router.get("/notifications", response_model=ShiftSwapNotificationBatch, dependencies=[Depends(require_staff)])
+@router.get("/notifications", response_model=ShiftSwapNotificationBatch)
 async def get_notifications(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -435,7 +482,7 @@ async def get_notifications(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.put("/notifications/{notification_id}/read", dependencies=[Depends(require_staff)])
+@router.put("/notifications/{notification_id}/read")
 async def mark_notification_read(
     notification_id: int,
     current_user: User = Depends(require_staff),
@@ -458,7 +505,7 @@ async def mark_notification_read(
 # Matches Endpoints
 # ============================================================================
 
-@router.get("/matches", response_model=dict, dependencies=[Depends(require_staff)])
+@router.get("/matches", response_model=dict)
 async def get_my_matches(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -484,7 +531,7 @@ async def get_my_matches(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/matches/{match_id}/accept", dependencies=[Depends(require_staff)])
+@router.post("/matches/{match_id}/accept")
 async def accept_match(
     match_id: int,
     current_user: User = Depends(require_staff),
@@ -503,7 +550,7 @@ async def accept_match(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/matches/{match_id}/reject", dependencies=[Depends(require_staff)])
+@router.post("/matches/{match_id}/reject")
 async def reject_match(
     match_id: int,
     current_user: User = Depends(require_staff),
@@ -522,7 +569,7 @@ async def reject_match(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/matches/run", dependencies=[Depends(require_staff)])
+@router.post("/matches/run")
 async def run_matching(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -546,7 +593,7 @@ async def run_matching(
 # Dashboard Endpoint
 # ============================================================================
 
-@router.get("/dashboard", response_model=ShiftSwapDashboardResponse, dependencies=[Depends(require_staff)])
+@router.get("/dashboard", response_model=ShiftSwapDashboardResponse)
 async def get_dashboard(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -556,8 +603,7 @@ async def get_dashboard(
         service = ShiftSwapService(db)
 
         # Get user's listings
-        user_listings, _ = await service.get_listings(limit=5)
-        user_listings = [l for l in user_listings if l.user_id == current_user.id]
+        user_listings, _ = await service.get_listings(user_id=current_user.id, limit=5)
 
         # Get reliability score
         reliability = await service.get_or_create_reliability_score(current_user.id)
