@@ -43,6 +43,7 @@ from ..models.room import RoomQueue, RoomReservation, RoomWaitlist
 from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
 from ..models.database_subscription import DatabaseAccessLog
 from ..models.staff_safety import DataRetentionPolicy
+from ..models.law_enforcement_request import LawEnforcementRequest, WorkflowStatus
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -199,7 +200,9 @@ async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
     return deleted_count
 
 
-async def process_scheduled_deletions(db: AsyncSession) -> int:
+async def process_scheduled_deletions(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> int:
     """
     Process accounts scheduled for deletion that have passed their deletion date.
 
@@ -231,6 +234,14 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
 
     for user in users_to_delete:
         try:
+            # Skip patrons with active litigation holds
+            if user.id in held_patron_ids:
+                logger.warning(
+                    "Skipping deletion of user %d - active litigation hold",
+                    user.id,
+                )
+                continue
+
             # Check if user still has unpaid fines or active checkouts
             # (They may have accrued during the grace period)
             fines_result = await db.execute(
@@ -495,7 +506,9 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     await db.execute(delete(User).where(User.id == user_id))
 
 
-async def anonymize_old_checkouts(db: AsyncSession) -> int:
+async def anonymize_old_checkouts(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> int:
     """
     Anonymize checkout records older than the retention period.
 
@@ -507,15 +520,17 @@ async def anonymize_old_checkouts(db: AsyncSession) -> int:
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
 
+    conditions = [
+        Checkout.user_id.isnot(None),
+        Checkout.returned_at.isnot(None),
+        Checkout.returned_at < cutoff,
+    ]
+    if held_patron_ids:
+        conditions.append(Checkout.user_id.notin_(held_patron_ids))
+
     result = await db.execute(
         update(Checkout)
-        .where(
-            and_(
-                Checkout.user_id.isnot(None),
-                Checkout.returned_at.isnot(None),
-                Checkout.returned_at < cutoff,
-            )
-        )
+        .where(and_(*conditions))
         .values(user_id=None)
     )
 
@@ -527,7 +542,9 @@ async def anonymize_old_checkouts(db: AsyncSession) -> int:
 
 
 
-async def anonymize_old_access_logs(db: AsyncSession) -> int:
+async def anonymize_old_access_logs(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> int:
     """
     Anonymize database access logs older than the retention period.
 
@@ -540,14 +557,16 @@ async def anonymize_old_access_logs(db: AsyncSession) -> int:
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=ACCESS_LOG_RETENTION_DAYS)
 
+    conditions = [
+        DatabaseAccessLog.accessed_at < cutoff,
+        DatabaseAccessLog.user_id.isnot(None),
+    ]
+    if held_patron_ids:
+        conditions.append(DatabaseAccessLog.user_id.notin_(held_patron_ids))
+
     result = await db.execute(
         update(DatabaseAccessLog)
-        .where(
-            and_(
-                DatabaseAccessLog.accessed_at < cutoff,
-                DatabaseAccessLog.user_id.isnot(None),
-            )
-        )
+        .where(and_(*conditions))
         .values(user_id=None)
     )
 
@@ -642,7 +661,9 @@ ANONYMIZED_NAME_PLACEHOLDER = "[anonymized]"
 _RETENTION_BATCH_SIZE = 1000
 
 
-async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
+async def anonymize_old_event_registrations(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> dict:
     """Anonymize or delete EventRegistration rows whose event ended long ago.
 
     PII fields cleared: patron_name, patron_email, patron_phone.
@@ -660,6 +681,15 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
         days=cfg.event_registration_retention_days
     )
 
+    # Look up emails for patrons under litigation hold so we can exclude
+    # their event registrations (which are keyed on patron_email, not user_id).
+    held_emails: set[str] = set()
+    if held_patron_ids:
+        email_result = await db.execute(
+            select(func.lower(User.email)).where(User.id.in_(held_patron_ids))
+        )
+        held_emails = {row[0] for row in email_result.all() if row[0]}
+
     # Use end_time when available, otherwise fall back to start_time.
     event_time = func.coalesce(Event.end_time, Event.start_time)
 
@@ -676,6 +706,7 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
     anonymized = 0
     deleted = 0
     skipped = 0
+    held = 0
 
     if cfg.retention_anonymize_instead_of_delete:
         # Process in batches to keep transactions reasonably sized.
@@ -683,6 +714,9 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
         for reg_id, email in rows:
             if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
                 skipped += 1
+                continue
+            if email and email.lower() in held_emails:
+                held += 1
                 continue
             to_anonymize.append(reg_id)
 
@@ -702,7 +736,10 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
                 anonymized += 1
             await db.flush()
     else:
-        ids = [reg_id for reg_id, _ in rows]
+        ids = [
+            reg_id for reg_id, email in rows
+            if not (email and email.lower() in held_emails)
+        ]
         for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
             chunk = ids[i : i + _RETENTION_BATCH_SIZE]
             res = await db.execute(
@@ -710,11 +747,18 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
             )
             deleted += res.rowcount or 0
             await db.flush()
+        held = len(rows) - len(ids)
 
+    if held:
+        logger.warning(
+            "Event-registration retention: %d record(s) skipped due to litigation hold",
+            held,
+        )
     summary = {
         "anonymized": anonymized,
         "deleted": deleted,
         "skipped_already_anonymized": skipped,
+        "skipped_litigation_hold": held,
     }
     if anonymized or deleted:
         logger.info(
@@ -727,7 +771,9 @@ async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
     return summary
 
 
-async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
+async def anonymize_old_attendance_records(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> dict:
     """Anonymize or delete AttendanceCheckIn rows from sessions older than the
     configured retention window.
 
@@ -745,7 +791,11 @@ async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
     ).date()
 
     base_select = (
-        select(AttendanceCheckIn.id, AttendanceCheckIn.guest_email)
+        select(
+            AttendanceCheckIn.id,
+            AttendanceCheckIn.guest_email,
+            AttendanceCheckIn.patron_id,
+        )
         .join(AttendanceSession, AttendanceCheckIn.session_id == AttendanceSession.id)
         .where(AttendanceSession.session_date < cutoff_date)
     )
@@ -756,17 +806,21 @@ async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
     anonymized = 0
     deleted = 0
     skipped = 0
+    held = 0
 
     if cfg.retention_anonymize_instead_of_delete:
         to_anonymize: list[int] = []
-        for ci_id, email in rows:
+        for ci_id, email, patron_id in rows:
             # guest_email is nullable here, so a row with NULL email can't be
             # marked already-anonymized via the email domain. We use the
-            # marker only when an email is present — if guest_email is NULL
+            # marker only when an email is present -- if guest_email is NULL
             # AND guest_name/library_card_number/phone are also empty we
             # still re-issue the update (cheap, idempotent in effect).
             if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
                 skipped += 1
+                continue
+            if patron_id and patron_id in held_patron_ids:
+                held += 1
                 continue
             to_anonymize.append(ci_id)
 
@@ -786,7 +840,12 @@ async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
                 anonymized += 1
             await db.flush()
     else:
-        ids = [ci_id for ci_id, _ in rows]
+        ids = []
+        for ci_id, email, patron_id in rows:
+            if patron_id and patron_id in held_patron_ids:
+                held += 1
+                continue
+            ids.append(ci_id)
         for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
             chunk = ids[i : i + _RETENTION_BATCH_SIZE]
             res = await db.execute(
@@ -795,10 +854,16 @@ async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
             deleted += res.rowcount or 0
             await db.flush()
 
+    if held:
+        logger.warning(
+            "Attendance retention: %d record(s) skipped due to litigation hold",
+            held,
+        )
     summary = {
         "anonymized": anonymized,
         "deleted": deleted,
         "skipped_already_anonymized": skipped,
+        "skipped_litigation_hold": held,
     }
     if anonymized or deleted:
         logger.info(
@@ -822,6 +887,15 @@ _JOB_DATA_TYPE_MAP = {
     "reading_logs_anonymized": "reading_programs",
 }
 
+# Jobs that anonymize/delete patron-linked records and must respect litigation holds.
+_PATRON_SENSITIVE_JOBS = {
+    "scheduled_deletions_processed",
+    "checkouts_anonymized",
+    "access_logs_anonymized",
+    "event_registrations_retention",
+    "attendance_records_retention",
+}
+
 
 async def _get_legal_holds(db: AsyncSession) -> dict[str, bool]:
     """
@@ -834,6 +908,51 @@ async def _get_legal_holds(db: AsyncSession) -> dict[str, bool]:
         .where(DataRetentionPolicy.is_active == True)
     )
     return {row.data_type: row.has_legal_hold_exception for row in result.all()}
+
+
+# Terminal statuses: request is resolved and no longer requires a hold.
+_LE_TERMINAL_STATUSES = {
+    WorkflowStatus.COMPLETED,
+    WorkflowStatus.REJECTED,
+    WorkflowStatus.WITHDRAWN,
+}
+
+
+async def get_litigation_hold_patron_ids(db: AsyncSession) -> set[int]:
+    """Return patron IDs with active (non-terminal) law enforcement requests.
+
+    Any patron who is the subject of an active law enforcement request must
+    not have their records anonymized or deleted until the matter concludes.
+    """
+    result = await db.execute(
+        select(LawEnforcementRequest.patron_id).where(
+            and_(
+                LawEnforcementRequest.patron_id.isnot(None),
+                LawEnforcementRequest.workflow_status.notin_(
+                    [s.value for s in _LE_TERMINAL_STATUSES]
+                ),
+            )
+        )
+    )
+    return {row[0] for row in result.all()}
+
+
+async def has_active_litigation_hold(db: AsyncSession, patron_id: int) -> bool:
+    """Check if a specific patron has an active litigation hold.
+
+    Useful for UI display and pre-deletion checks.
+    """
+    result = await db.execute(
+        select(LawEnforcementRequest.id).where(
+            and_(
+                LawEnforcementRequest.patron_id == patron_id,
+                LawEnforcementRequest.workflow_status.notin_(
+                    [s.value for s in _LE_TERMINAL_STATUSES]
+                ),
+            )
+        ).limit(1)
+    )
+    return result.scalar_one_or_none() is not None
 
 
 async def run_all_retention_jobs(db: AsyncSession) -> dict:
@@ -873,6 +992,14 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
     # Query legal holds once for all jobs
     legal_holds = await _get_legal_holds(db)
 
+    # Query active law enforcement requests for patron-level litigation holds
+    held_patron_ids = await get_litigation_hold_patron_ids(db)
+    if held_patron_ids:
+        logger.warning(
+            "Litigation hold active: %d patron(s) excluded from retention jobs",
+            len(held_patron_ids),
+        )
+
     for key, func in jobs:
         try:
             # Check if a legal hold blocks this purge category
@@ -881,7 +1008,11 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
                 logger.info(f"Skipping purge for {key}: legal hold active on {data_type}")
                 continue
 
-            results[key] = await func(db)
+            # Pass litigation-hold patron IDs to jobs that support it
+            if key in _PATRON_SENSITIVE_JOBS:
+                results[key] = await func(db, held_patron_ids=held_patron_ids)
+            else:
+                results[key] = await func(db)
             await db.commit()
         except Exception as e:
             await db.rollback()
