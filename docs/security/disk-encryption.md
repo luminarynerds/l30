@@ -196,13 +196,25 @@ age -d -i l30-backup.key l30_backup_20260507-020000.sql.gz.age \
 
 ### Recovery drill (recommended quarterly)
 
-1. Pull the latest `*.sql.gz.age` from S3
-2. Decrypt with the recovery identity on a fresh staging box
-3. Restore into a throwaway Postgres
-4. Run `SELECT count(*) FROM patrons;` and a few sanity queries
-5. Tear down
+Use `scripts/recovery-drill.sh`, which automates the full flow on a workstation that has the secret identity loaded from the password manager:
 
-If a drill ever fails (bad recipient, missing tool, lost key), fix it immediately. A backup you can't restore is not a backup.
+```bash
+# Against a local archive
+./scripts/recovery-drill.sh \
+    --identity ~/l30-backup.key \
+    --archive /path/to/l30_backup_20260507-020000.sql.gz.age
+
+# Against the latest object in S3
+./scripts/recovery-drill.sh \
+    --identity ~/l30-backup.key \
+    --s3-bucket l30-backups
+```
+
+The script spins up an ephemeral pgvector container, streams `age -d | gunzip | psql` into it, runs sanity checks (table count, database size, spot-checks on a few core tables), and tears the container down. Exit code 0 = drill passed.
+
+**Run this on an operator workstation or a dedicated recovery box, NEVER on the prod host** — the secret identity must not live on prod.
+
+If a drill ever fails (bad recipient, missing tool, lost key, schema drift), fix it immediately. A backup you can't restore is not a backup.
 
 ---
 
