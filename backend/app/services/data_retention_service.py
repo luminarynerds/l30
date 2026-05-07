@@ -22,8 +22,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_deletion_complete_email
+from ..models.attendance import AttendanceCheckIn, AttendanceSession
 from ..models.audit_log import AuditAction, AuditLog
 from ..models.circulation import Checkout, Hold
+from ..models.event import Event
 from ..models.event_registration import EventRegistration
 from ..models.favorite import Favorite
 from ..models.fine import Fine
@@ -495,13 +497,189 @@ async def flag_inactive_accounts(db: AsyncSession) -> int:
     return len(inactive_ids)
 
 
+# Marker used to make event-registration / attendance-checkin anonymization
+# idempotent across runs. Any row whose email matches this domain is skipped.
+ANONYMIZED_EMAIL_DOMAIN = "@anonymized.invalid"
+ANONYMIZED_NAME_PLACEHOLDER = "[anonymized]"
+_RETENTION_BATCH_SIZE = 1000
+
+
+async def anonymize_old_event_registrations(db: AsyncSession) -> dict:
+    """Anonymize or delete EventRegistration rows whose event ended long ago.
+
+    PII fields cleared: patron_name, patron_email, patron_phone.
+    patron_email is NOT NULL on the model, so when anonymizing we substitute
+    a deterministic placeholder of the form "anon-<id>@anonymized.invalid"
+    which doubles as our idempotency marker for subsequent runs.
+
+    Operational metadata (status, registered_at, accommodation_*) is left
+    intact so per-event aggregate reporting continues to work.
+
+    Returns counts: {"anonymized": N, "deleted": M, "skipped_already_anonymized": K}.
+    """
+    cfg = get_settings()
+    cutoff = datetime.now(timezone.utc) - timedelta(
+        days=cfg.event_registration_retention_days
+    )
+
+    # Use end_time when available, otherwise fall back to start_time.
+    event_time = func.coalesce(Event.end_time, Event.start_time)
+
+    # Candidate rows: joined to events whose effective time is past cutoff.
+    base_select = (
+        select(EventRegistration.id, EventRegistration.patron_email)
+        .join(Event, EventRegistration.event_id == Event.id)
+        .where(event_time < cutoff)
+    )
+
+    result = await db.execute(base_select)
+    rows = result.all()
+
+    anonymized = 0
+    deleted = 0
+    skipped = 0
+
+    if cfg.retention_anonymize_instead_of_delete:
+        # Process in batches to keep transactions reasonably sized.
+        to_anonymize: list[int] = []
+        for reg_id, email in rows:
+            if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
+                skipped += 1
+                continue
+            to_anonymize.append(reg_id)
+
+        for i in range(0, len(to_anonymize), _RETENTION_BATCH_SIZE):
+            chunk = to_anonymize[i : i + _RETENTION_BATCH_SIZE]
+            # Per-row update so the email placeholder embeds the row id.
+            for reg_id in chunk:
+                await db.execute(
+                    update(EventRegistration)
+                    .where(EventRegistration.id == reg_id)
+                    .values(
+                        patron_name=ANONYMIZED_NAME_PLACEHOLDER,
+                        patron_email=f"anon-{reg_id}{ANONYMIZED_EMAIL_DOMAIN}",
+                        patron_phone=None,
+                    )
+                )
+                anonymized += 1
+            await db.flush()
+    else:
+        ids = [reg_id for reg_id, _ in rows]
+        for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
+            chunk = ids[i : i + _RETENTION_BATCH_SIZE]
+            res = await db.execute(
+                delete(EventRegistration).where(EventRegistration.id.in_(chunk))
+            )
+            deleted += res.rowcount or 0
+            await db.flush()
+
+    summary = {
+        "anonymized": anonymized,
+        "deleted": deleted,
+        "skipped_already_anonymized": skipped,
+    }
+    if anonymized or deleted:
+        logger.info(
+            "Event-registration retention: anonymized=%d deleted=%d skipped=%d (cutoff=%s)",
+            anonymized,
+            deleted,
+            skipped,
+            cutoff.isoformat(),
+        )
+    return summary
+
+
+async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
+    """Anonymize or delete AttendanceCheckIn rows from sessions older than the
+    configured retention window.
+
+    The model name is AttendanceCheckIn (per backend/app/models/attendance.py).
+    PII fields cleared: guest_name, guest_email, guest_phone, library_card_number.
+    The check-in's link to the parent session and aggregate counts on the
+    session (total_checked_in etc.) are intentionally untouched.
+
+    Cutoff is measured against AttendanceSession.session_date, the canonical
+    "when the record happened" field on the session.
+    """
+    cfg = get_settings()
+    cutoff_date = (
+        datetime.now(timezone.utc) - timedelta(days=cfg.attendance_record_retention_days)
+    ).date()
+
+    base_select = (
+        select(AttendanceCheckIn.id, AttendanceCheckIn.guest_email)
+        .join(AttendanceSession, AttendanceCheckIn.session_id == AttendanceSession.id)
+        .where(AttendanceSession.session_date < cutoff_date)
+    )
+
+    result = await db.execute(base_select)
+    rows = result.all()
+
+    anonymized = 0
+    deleted = 0
+    skipped = 0
+
+    if cfg.retention_anonymize_instead_of_delete:
+        to_anonymize: list[int] = []
+        for ci_id, email in rows:
+            # guest_email is nullable here, so a row with NULL email can't be
+            # marked already-anonymized via the email domain. We use the
+            # marker only when an email is present — if guest_email is NULL
+            # AND guest_name/library_card_number/phone are also empty we
+            # still re-issue the update (cheap, idempotent in effect).
+            if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
+                skipped += 1
+                continue
+            to_anonymize.append(ci_id)
+
+        for i in range(0, len(to_anonymize), _RETENTION_BATCH_SIZE):
+            chunk = to_anonymize[i : i + _RETENTION_BATCH_SIZE]
+            for ci_id in chunk:
+                await db.execute(
+                    update(AttendanceCheckIn)
+                    .where(AttendanceCheckIn.id == ci_id)
+                    .values(
+                        guest_name=None,
+                        guest_email=f"anon-{ci_id}{ANONYMIZED_EMAIL_DOMAIN}",
+                        guest_phone=None,
+                        library_card_number=None,
+                    )
+                )
+                anonymized += 1
+            await db.flush()
+    else:
+        ids = [ci_id for ci_id, _ in rows]
+        for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
+            chunk = ids[i : i + _RETENTION_BATCH_SIZE]
+            res = await db.execute(
+                delete(AttendanceCheckIn).where(AttendanceCheckIn.id.in_(chunk))
+            )
+            deleted += res.rowcount or 0
+            await db.flush()
+
+    summary = {
+        "anonymized": anonymized,
+        "deleted": deleted,
+        "skipped_already_anonymized": skipped,
+    }
+    if anonymized or deleted:
+        logger.info(
+            "Attendance retention: anonymized=%d deleted=%d skipped=%d (cutoff=%s)",
+            anonymized,
+            deleted,
+            skipped,
+            cutoff_date.isoformat(),
+        )
+    return summary
+
+
 async def run_all_retention_jobs(db: AsyncSession) -> dict:
     """
     Run all data retention jobs.
 
     Returns summary of actions taken.
     """
-    results = {
+    results: dict = {
         "refresh_tokens_deleted": 0,
         "password_history_cleaned": 0,
         "consent_tokens_cleared": 0,
@@ -509,6 +687,8 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "scheduled_deletions_processed": 0,
         "checkouts_anonymized": 0,
         "inactive_accounts_flagged": 0,
+        "event_registrations_retention": {},
+        "attendance_records_retention": {},
     }
 
     jobs = [
@@ -519,6 +699,8 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         ("scheduled_deletions_processed", process_scheduled_deletions),
         ("checkouts_anonymized", anonymize_old_checkouts),
         ("inactive_accounts_flagged", flag_inactive_accounts),
+        ("event_registrations_retention", anonymize_old_event_registrations),
+        ("attendance_records_retention", anonymize_old_attendance_records),
     ]
 
     for key, func in jobs:
@@ -527,15 +709,24 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
             await db.commit()
         except Exception as e:
             await db.rollback()
-            logger.warning(f"Retention job '{key}' failed (skipping): {e}")
+            logger.warning("Retention job '%s' failed (skipping): %s", key, e)
 
-    logger.info(f"Data retention jobs completed: {results}")
+    logger.info("Data retention jobs completed: %s", results)
 
     # #12: Emit per-type deletion counters for monitoring
     try:
         from ..core.metrics import increment
         for key, count in results.items():
-            if count > 0:
+            if isinstance(count, dict):
+                # New retention summaries report multiple sub-counts.
+                for subkey, subcount in count.items():
+                    if isinstance(subcount, int) and subcount > 0:
+                        increment(
+                            "data_retention_records_deleted",
+                            {"type": f"{key}.{subkey}"},
+                            subcount,
+                        )
+            elif isinstance(count, int) and count > 0:
                 increment("data_retention_records_deleted", {"type": key}, count)
     except Exception:
         logger.debug("Failed to emit data retention deletion metrics")

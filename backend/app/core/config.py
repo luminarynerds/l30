@@ -276,6 +276,19 @@ class Settings(BaseSettings):
     download_ip_hash_salt: str = Field(default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT")
     download_retention_days: int = Field(default=90, alias="DOWNLOAD_RETENTION_DAYS")
 
+    # Event Registration / Attendance Retention
+    # Conservative defaults; staff can override via env. By default we
+    # anonymize (rather than delete) so per-event aggregate counts stay stable.
+    event_registration_retention_days: int = Field(
+        default=365, alias="EVENT_REGISTRATION_RETENTION_DAYS"
+    )
+    attendance_record_retention_days: int = Field(
+        default=730, alias="ATTENDANCE_RECORD_RETENTION_DAYS"
+    )
+    retention_anonymize_instead_of_delete: bool = Field(
+        default=True, alias="RETENTION_ANONYMIZE"
+    )
+
     # Accessibility (Ace by DAISY)
     ace_binary_path: str = Field(default="npx", alias="ACE_BINARY_PATH")
     ace_timeout_seconds: int = Field(default=120, alias="ACE_TIMEOUT_SECONDS")
