@@ -30,12 +30,17 @@ async def verify_turnstile(token: str | None, remote_ip: str | None) -> bool:
     secret = settings.turnstile_secret_key
 
     if not secret:
-        # Dev fail-open: log a warning but allow the request through.
-        # Production deployments MUST set CF_TURNSTILE_SECRET.
-        logger.warning(
-            "TURNSTILE_SECRET_KEY is unset; skipping bot verification (fail-open). "
-            "Set CF_TURNSTILE_SECRET in production."
-        )
+        settings_env = getattr(settings, "environment", "development")
+        if settings_env == "production":
+            logger.error(
+                "TURNSTILE_SECRET_KEY is unset in PRODUCTION -- bot verification disabled. "
+                "Set CF_TURNSTILE_SECRET to enable Turnstile protection."
+            )
+        else:
+            logger.warning(
+                "TURNSTILE_SECRET_KEY is unset; skipping bot verification (fail-open). "
+                "Set CF_TURNSTILE_SECRET in production."
+            )
         return True
 
     if not token:
