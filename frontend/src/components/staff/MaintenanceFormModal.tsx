@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, Loader2 } from 'lucide-react'
 import { type Equipment, type MaintenanceType } from '../../api/equipment-api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * useDebounce Hook
  *
  * Returns a debounced version of the provided value that only updates

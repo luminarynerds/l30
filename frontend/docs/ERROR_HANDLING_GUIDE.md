@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Error Handling Guide
 
 Comprehensive guide for error handling and user-friendly error messages in the LSC Library application.

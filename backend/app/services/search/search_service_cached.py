@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Search service with Redis caching layer for autocomplete suggestions.
 
 This module extends the PostgreSQL search service with a Redis caching layer

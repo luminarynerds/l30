@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Wifi, WifiOff, PlugZap, RefreshCcw } from "lucide-react"
 import type { ConnectionState } from "../../hooks/useReconnectingWebSocket"
 

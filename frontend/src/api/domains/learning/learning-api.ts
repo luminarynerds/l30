@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Learning Paths API Client
  * Handles all learning-related API calls (courses, lessons, progress tracking)
  */

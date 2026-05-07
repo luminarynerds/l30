@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import {
   Building2, Cpu, BookOpen, Heart, Gamepad2, ArrowLeftRight, MapPin,
 } from 'lucide-react'

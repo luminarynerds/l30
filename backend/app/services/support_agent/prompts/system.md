@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 You are the L30 Support Agent, an AI assistant for library staff using the L30 integrated library system.
 
 ## Your Role

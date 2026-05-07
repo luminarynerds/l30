@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """add courses.duration_days and enrollments.due_at
 
 Revision ID: course_dur_due_001

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """OPDS (Open Publication Distribution System) Feed Export.
 
 Generates OPDS 2.0 Atom feed for library catalog.

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 32: Board reports, budget, and circulation statistics
 -- board_report_templates (3), board_reports (6),
 -- board_public_comment_periods (3), board_public_comments (8),

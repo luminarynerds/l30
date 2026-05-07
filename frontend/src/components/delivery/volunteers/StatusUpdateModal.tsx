@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, Loader2 } from 'lucide-react';
 import { UseMutationResult } from '@tanstack/react-query';
 import { VolunteerStatus } from '../../../api/homeDeliveryApi';

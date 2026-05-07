@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Sparkles, Save, Loader2 } from "lucide-react"
 import { SectionCard, Label, InputField, TextArea, PrimaryButton } from "./ai-settings-primitives"
 import type { OllamaStatus } from "./types"

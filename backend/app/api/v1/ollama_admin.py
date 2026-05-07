@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Ollama Admin Controls API - Full admin management for AI guardrails, models, and usage.
 
 Provides endpoints for:

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Monitor, Map, Printer, Wrench, Users, Headphones, Search, Award, Baby, Palette, Shield, Boxes, Laptop, Library, Cpu } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 

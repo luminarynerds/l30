@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react';
 import { Plus, X, Edit3, Trash2, Clock, ChevronDown, ChevronUp, Loader } from 'lucide-react';
 import type { Person, TimelineEvent } from '@/api/genealogy-research-api';

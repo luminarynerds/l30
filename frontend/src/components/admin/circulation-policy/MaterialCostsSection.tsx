@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react'
 import { BarChart3, DollarSign, FolderOpen, FileText } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'

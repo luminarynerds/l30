@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /* eslint-disable react-refresh/only-export-components */
 import { lazy, Suspense } from 'react'
 import { Route, useParams } from 'react-router-dom'

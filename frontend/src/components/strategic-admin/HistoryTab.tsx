@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Plus, Edit2, Trash2, Image, Save } from "lucide-react";
 import { useTranslation } from '@/i18n';
 import { TimelineEvent, Plan } from "./strategic-types";

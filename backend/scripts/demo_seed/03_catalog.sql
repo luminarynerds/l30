@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- 03_catalog.sql
 -- Demo seed: 100 catalog items + 150 item copies
 -- Depends on: 01_foundation.sql (library_systems, branches), 02_users.sql (users/staff)

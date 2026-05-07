@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 5: Events, event registrations, programs, and program registrations
 -- Realistic demo data for a small Ohio public library
 

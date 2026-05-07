@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Drift check: compare Python (str, Enum) classes against Postgres enum types."""
 
 import sys

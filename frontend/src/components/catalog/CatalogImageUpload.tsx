@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef, useCallback } from 'react'
 import { Upload, Star, Loader2, Trash2 } from 'lucide-react'
 import type { CatalogImage } from '@/api/catalog-api'

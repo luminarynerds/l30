@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * FAQ Category: Borrowing & Returns
  */
 import { Link } from 'react-router-dom'
@@ -59,7 +63,7 @@ export const borrowingCategory: FAQCategory = {
           <p className="font-medium">4 ways to renew:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
             <li>Online through your account</li>
-            <li>Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
+            <li>Call <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a></li>
             <li>Use our mobile app</li>
             <li>Visit us in person</li>
           </ol>
@@ -170,27 +174,17 @@ export const borrowingCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.borrowing.items.8.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
-            <strong>Fines are capped</strong> so they won't keep growing. We want you to feel comfortable using the library!
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mt-3">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <span className="font-medium">Daily late fee</span>
-              <span className="block text-lsc-orange font-bold">$0.25/day per item</span>
-            </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <span className="font-medium">Maximum per item</span>
-              <span className="block text-lsc-orange font-bold">$10.00</span>
-            </div>
-          </div>
-          <p className="font-medium mt-3">Key facts:</p>
-          <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Fines under $10 won't affect your borrowing privileges</li>
+          <p className="font-medium">Lost or damaged items:</p>
+          <ul className="list-disc list-inside space-y-2 ml-2">
+            <li>You will be charged the <strong>replacement cost</strong> of the item</li>
+            <li><strong>Return it</strong> and the charge goes away (even if late)</li>
+            <li>A small processing fee may apply for damaged items</li>
             <li>Pay online, by phone, or at any branch</li>
-            <li>We accept partial payments</li>
-            <li>Digital items return automatically - no late fees possible!</li>
             <li>Payment plans available for larger balances</li>
           </ul>
+          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+            <strong>Remember:</strong> We do not charge daily overdue fines. Digital items return automatically.
+          </p>
         </div>
       ),
     },

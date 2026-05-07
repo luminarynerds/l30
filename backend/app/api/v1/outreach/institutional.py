@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Institutional card management and checkout endpoints, plus bulk checkout endpoints."""
 
 from datetime import date, datetime, timedelta

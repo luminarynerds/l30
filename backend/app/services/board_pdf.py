@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Board of Trustees PDF Generation Service
 
@@ -29,6 +31,7 @@ from ..models.board.vote import BoardVote, BoardVoteCast
 
 import os
 from ..core.branding import branding
+from .board_pdf_accessible import AccessibleDocTemplate, apply_pdf_ua_metadata
 
 _LIBRARY_NAME = branding.library_name
 
@@ -276,7 +279,7 @@ def generate_meeting_agenda_pdf(
         board_members: Optional list of board member dicts with name, position
     """
     buffer = BytesIO()
-    doc = SimpleDocTemplate(
+    doc = AccessibleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=0.5 * inch,
@@ -444,7 +447,7 @@ def generate_meeting_minutes_pdf(
         agenda_items: Optional list of agenda items with actions taken
     """
     buffer = BytesIO()
-    doc = SimpleDocTemplate(
+    doc = AccessibleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=0.5 * inch,
@@ -607,7 +610,7 @@ def generate_public_notice_pdf(
         posting_date: Date the notice is being posted
     """
     buffer = BytesIO()
-    doc = SimpleDocTemplate(
+    doc = AccessibleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=0.75 * inch,
@@ -771,7 +774,7 @@ def generate_vote_record_pdf(
         votes_cast: List of BoardVoteCast objects
     """
     buffer = BytesIO()
-    doc = SimpleDocTemplate(
+    doc = AccessibleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=0.5 * inch,
@@ -932,7 +935,7 @@ def generate_board_packet_pdf(
         brief_content: AI-generated meeting brief content
     """
     buffer = BytesIO()
-    doc = SimpleDocTemplate(
+    doc = AccessibleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=0.5 * inch,

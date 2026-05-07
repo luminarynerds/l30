@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Laptop, Wifi, Camera, Tablet, Gamepad2, Telescope, Microscope, Hammer, Box } from 'lucide-react'
 import { type EquipmentType } from '../../api/equipment-api'
 

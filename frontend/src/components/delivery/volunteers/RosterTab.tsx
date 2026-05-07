@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Search, Loader2, Users, Eye, Settings, Calendar, Clock, Shield, CheckCircle, Phone, Truck } from 'lucide-react';
 import { DeliveryVolunteer, VolunteerStatus } from '../../../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n';

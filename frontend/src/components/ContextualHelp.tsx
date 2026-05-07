@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * ContextualHelp Component
  * In-section help callouts with contextual guidance and action buttons
  * Replaces scattered "Need help?" boxes with accessible, semantic alert containers

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 18: Equipment lending and makerspace
 -- equipment (8), equipment_checkouts (5), makerspace_resources (5),
 -- makerspace_certification_types (3), makerspace_certifications (10),

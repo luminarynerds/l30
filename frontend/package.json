@@ -36,7 +36,7 @@
     "build-storybook": "storybook build",
     "audit:ui-api-coverage": "node scripts/check-ui-api-coverage.mjs",
     "api:generate-spec": "cd ../backend && DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation python scripts/generate_openapi.py --format json --output openapi.json",
-    "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts",
+    "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts && python ../spdx_header.py --root src/api/generated --copyright \"Luminary Nerds\" --apply",
     "api:generate": "npm run api:generate-spec && npm run api:generate-types",
     "api:check": "node scripts/check-api-types-freshness.mjs"
   },
@@ -70,7 +70,7 @@
     "flatted": "^3.4.0",
     "undici": "^7.24.0",
     "yauzl": "^3.2.1",
-    "basic-ftp": "^5.3.0",
+    "basic-ftp": "^5.3.1",
     "express": {
       "path-to-regexp": "0.1.13"
     }

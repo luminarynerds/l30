@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     open: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # roll_demo_dates.sh - Keeps demo data fresh by rolling expired dates forward
 # Runs weekly via cron. Calculates the minimum number of 7-day increments needed
 # to bring each expired date into the future.

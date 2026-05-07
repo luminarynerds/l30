@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Serials management models for periodical subscriptions, issues, and claiming."""
 
 from enum import Enum
@@ -182,8 +184,8 @@ class SerialSubscription(Base, TimestampMixin):
 
     # Relationships
     serial_title = relationship("SerialTitle", back_populates="subscriptions")
-    vendor = relationship("Vendor", foreign_keys=[vendor_id])
-    fund = relationship("Fund", foreign_keys=[fund_id])
+    vendor = relationship("Vendor", foreign_keys=[vendor_id], back_populates="serial_subscriptions")
+    fund = relationship("Fund", foreign_keys=[fund_id], back_populates="serial_subscriptions")
     branch = relationship("Branch", foreign_keys=[branch_id])
     issues = relationship("SerialIssue", back_populates="subscription")
     created_by = relationship("User", foreign_keys=[created_by_id])

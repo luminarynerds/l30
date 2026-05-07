@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from "react"
 import { Loader2, TrendingUp, Activity, AlertTriangle, DoorOpen, Calendar, Clock, Users } from "lucide-react"
 import type { RoomUtilizationReport, PopularTimesReport, NoShowReport } from "../../../../api/staff-rooms-api"

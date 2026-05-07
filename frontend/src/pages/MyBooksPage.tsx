@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * My Books - Unified view of all borrowed ebooks across sources
  * Combines MetisLib checkouts, Indie borrows, and Vault cards.
  */

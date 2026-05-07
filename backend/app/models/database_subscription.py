@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Database Subscription Management Models.
 
@@ -257,6 +259,7 @@ class DatabaseSubscription(Base):
 
     # Access restrictions
     simultaneous_users = Column(Integer)  # NULL = unlimited
+    session_ttl_minutes = Column(Integer)  # NULL = use system default (30 min)
     patron_types_allowed = Column(JSONB, default=[])  # Empty = all types
     branch_restrictions = Column(JSONB, default=[])  # Empty = all branches
 

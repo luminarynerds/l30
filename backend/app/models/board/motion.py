@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+from ..mixins import TimestampMixin, AuditMixin
 from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
@@ -41,7 +44,7 @@ class ResolutionStatus(str, Enum):
     RESCINDED = "rescinded"
 
 
-class BoardMotion(Base):
+class BoardMotion(Base, TimestampMixin, AuditMixin):
     """Tracks formal motions made during board meetings."""
     __tablename__ = "board_motions"
 
@@ -101,9 +104,6 @@ class BoardMotion(Base):
     withdrawn_at = Column(DateTime(timezone=True))
     withdrawn_reason = Column(Text)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", backref="motions")
@@ -123,10 +123,9 @@ class BoardMotion(Base):
     seconded_by = relationship("BoardMember", foreign_keys=[seconded_by_id])
     vote = relationship("BoardVote")
     referred_to_committee = relationship("Committee")
-    created_by = relationship("User", foreign_keys=[created_by_id])
 
 
-class BoardResolution(Base):
+class BoardResolution(Base, TimestampMixin, AuditMixin):
     """Formal resolutions adopted by the board."""
     __tablename__ = "board_resolutions"
 
@@ -180,9 +179,9 @@ class BoardResolution(Base):
     # Attachments - linked to board documents
     attachment_document_ids = Column(JSONB, default=list)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    # Retention
+    is_permanent = Column(Boolean, default=True)
+
 
     # Relationships
     originating_motion = relationship("BoardMotion", foreign_keys=[originating_motion_id])
@@ -193,5 +192,4 @@ class BoardResolution(Base):
     supersedes = relationship("BoardResolution", foreign_keys=[supersedes_resolution_id], remote_side=[id])
     superseded_by = relationship("BoardResolution", foreign_keys=[superseded_by_resolution_id], remote_side=[id])
     rescinded_by_motion = relationship("BoardMotion", foreign_keys=[rescinded_by_motion_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])

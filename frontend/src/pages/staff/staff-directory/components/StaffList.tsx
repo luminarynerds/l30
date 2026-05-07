@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Loader2, Mail, Phone, Badge } from 'lucide-react'
 import type { StaffMember } from '@/api/staff-api'
 import { useTranslation } from '@/i18n'

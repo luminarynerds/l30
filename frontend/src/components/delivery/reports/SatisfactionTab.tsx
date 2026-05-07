@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Loader2, Star, Package, Heart, Clock, AlertTriangle } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { RatingBar } from "./RatingBar"

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Book Drop and Automated Check-in Models.
 
@@ -212,7 +214,8 @@ class SIP2Device(Base):
     # e.g., {"hold": "bin_1", "transit": "bin_2", "reshelve": "bin_3"}
     sort_bin_mapping = Column(JSONB, default={})
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     book_drops = relationship("BookDrop", back_populates="sip2_device")
@@ -502,7 +505,8 @@ class CheckInException(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True))
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     check_in_result = relationship("CheckInResult")

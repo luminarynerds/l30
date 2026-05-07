@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Social DRM watermarking service for indie ebooks.
 
 Embeds invisible watermarks into EPUB and PDF files at download time.

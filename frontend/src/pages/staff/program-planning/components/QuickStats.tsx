@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useQuery } from '@tanstack/react-query'
 import { listTemplates, getMarketingReminders, getSuccessMetrics } from '@/api/program-planning-api'
 import { BookOpen, Bell, Clock, Target } from 'lucide-react'

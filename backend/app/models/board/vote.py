@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+from ..mixins import TimestampMixin, AuditMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -21,9 +24,10 @@ class VoteChoice(str, Enum):
     YES = "yes"
     NO = "no"
     ABSTAIN = "abstain"
+    RECUSAL = "recusal"
 
 
-class BoardVote(Base):
+class BoardVote(Base, TimestampMixin, AuditMixin):
     __tablename__ = "board_votes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -42,18 +46,15 @@ class BoardVote(Base):
     final_tally_yes = Column(Integer, default=0)
     final_tally_no = Column(Integer, default=0)
     final_tally_abstain = Column(Integer, default=0)
+    final_tally_recusal = Column(Integer, default=0)
 
     closed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     closed_at_actual = Column(DateTime(timezone=True))
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting")
     votes_cast = relationship("BoardVoteCast", back_populates="vote", cascade="all, delete-orphan")
-    created_by = relationship("User", foreign_keys=[created_by_id])
     closed_by = relationship("User", foreign_keys=[closed_by_id])
 
 

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Theme/subject circulation velocity visualization.
  * Displays a bar chart of circulation metrics by theme.
  */

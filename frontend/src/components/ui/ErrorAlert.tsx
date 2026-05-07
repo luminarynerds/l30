@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * ErrorAlert Component
  *
  * Displays inline error messages with brand-friendly messaging and recovery actions.

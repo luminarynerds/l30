@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 EDI processor service for orchestrating EDI operations.
 Handles sending orders, receiving responses, and processing transactions.
@@ -6,6 +8,7 @@ Handles sending orders, receiving responses, and processing transactions.
 import asyncio
 import json
 import logging
+import re
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -505,8 +508,80 @@ class EDIProcessor:
         )
         self.db.add(order_response)
 
-        # Update PO expected delivery if provided
-        if po and parsed.expected_delivery_date:
+        # --- Integration Point 2: Update PO items from ORDRSP ---
+        if not po:
+            return  # Response recorded for audit; no PO to update
+
+        # Reload PO with items and fund eagerly loaded
+        po_result = await self.db.execute(
+            select(PurchaseOrder)
+            .where(PurchaseOrder.id == po.id)
+            .options(
+                selectinload(PurchaseOrder.items),
+                selectinload(PurchaseOrder.fund),
+            )
+        )
+        po = po_result.scalar_one()
+
+        # Build ISBN lookup: normalized ISBN -> PO item
+        isbn_lookup: dict[str, Any] = {}
+        for po_item in po.items:
+            if po_item.isbn:
+                normalized = re.sub(r"[\s-]", "", po_item.isbn)
+                isbn_lookup[normalized] = po_item
+
+        total_price_adjustment = Decimal("0")
+
+        for resp_item in parsed.line_items:
+            if not resp_item.isbn:
+                continue
+            normalized_isbn = re.sub(r"[\s-]", "", resp_item.isbn)
+            po_item = isbn_lookup.get(normalized_isbn)
+            if not po_item:
+                continue
+
+            old_line_total = po_item.line_total
+
+            # Rejected
+            if resp_item.response_code == "RJ":
+                po_item.quantity = 0
+                note = "[EDI] Rejected by vendor"
+                if resp_item.response_description:
+                    note += f": {resp_item.response_description}"
+                po_item.notes = f"{po_item.notes}\n{note}" if po_item.notes else note
+                total_price_adjustment += po_item.line_total - old_line_total
+                continue
+
+            # Backordered
+            if resp_item.quantity_backordered and resp_item.quantity_backordered > 0:
+                note = f"[EDI] {resp_item.quantity_backordered} backordered"
+                if resp_item.expected_ship_date:
+                    note += f", expected {resp_item.expected_ship_date.strftime('%Y-%m-%d')}"
+                po_item.notes = f"{po_item.notes}\n{note}" if po_item.notes else note
+
+            # Price change
+            if resp_item.unit_price is not None and resp_item.unit_price != po_item.unit_price:
+                old_price = po_item.unit_price
+                po_item.unit_price = resp_item.unit_price
+                note = f"[EDI] Price changed ${old_price} -> ${resp_item.unit_price}"
+                po_item.notes = f"{po_item.notes}\n{note}" if po_item.notes else note
+                total_price_adjustment += po_item.line_total - old_line_total
+
+        # Adjust PO total
+        if total_price_adjustment:
+            po.total_amount = (po.total_amount or Decimal("0")) + total_price_adjustment
+
+        # Adjust fund encumbrance for submitted POs
+        if po.status == PurchaseOrderStatus.SUBMITTED and po.fund and total_price_adjustment:
+            new_encumbered = (po.fund.encumbered_amount or Decimal("0")) + total_price_adjustment
+            po.fund.encumbered_amount = max(new_encumbered, Decimal("0"))
+
+        # Cancel PO if all items rejected
+        if po.items and all(item.quantity == 0 for item in po.items):
+            po.status = PurchaseOrderStatus.CANCELLED
+
+        # Update expected delivery if provided
+        if parsed.expected_delivery_date:
             po.expected_delivery = parsed.expected_delivery_date.date()
 
     async def _process_shipment_notice(
@@ -546,6 +621,84 @@ class EDIProcessor:
         # Update PO expected delivery
         if po and parsed.expected_delivery_date:
             po.expected_delivery = parsed.expected_delivery_date.date()
+
+        # --- Auto-receive: match shipped items to PO items by ISBN ---
+        if not po or po.status not in (
+            PurchaseOrderStatus.SUBMITTED,
+            PurchaseOrderStatus.PARTIALLY_RECEIVED,
+        ):
+            return
+
+        # Reload PO with items, fund, and vendor for receive logic
+        from sqlalchemy.orm import selectinload as _sil
+        po_result = await self.db.execute(
+            select(PurchaseOrder)
+            .where(PurchaseOrder.id == po.id)
+            .options(
+                _sil(PurchaseOrder.items),
+                _sil(PurchaseOrder.fund),
+                _sil(PurchaseOrder.vendor),
+            )
+        )
+        po = po_result.scalars().first()
+        if not po or not po.items:
+            return
+
+        # Build ISBN lookup: strip hyphens/spaces for normalization
+        def _normalize_isbn(raw: str | None) -> str | None:
+            if not raw:
+                return None
+            return raw.replace("-", "").replace(" ", "").strip()
+
+        isbn_to_item = {}
+        for po_item in po.items:
+            norm = _normalize_isbn(po_item.isbn)
+            if norm:
+                isbn_to_item[norm] = po_item
+
+        items_to_receive: list[dict] = []
+        unmatched_isbns: list[str] = []
+
+        for shipped in parsed.line_items:
+            shipped_isbn = _normalize_isbn(shipped.isbn)
+            if not shipped_isbn or shipped_isbn not in isbn_to_item:
+                if shipped.isbn:
+                    unmatched_isbns.append(shipped.isbn)
+                continue
+
+            matched_item = isbn_to_item[shipped_isbn]
+            remaining = (matched_item.quantity or 0) - (matched_item.received_quantity or 0)
+            qty = min(shipped.quantity_shipped or 0, remaining)
+            if qty <= 0:
+                continue
+
+            items_to_receive.append({
+                "item_id": matched_item.id,
+                "received_quantity": qty,
+            })
+
+        if items_to_receive:
+            # Lazy import to avoid circular dependency
+            from app.services.po_facade_service import POFacadeService
+
+            facade = POFacadeService(self.db)
+            await facade.receive_order_from_edi(po, items_to_receive)
+            logger.info(
+                "Auto-received %d line items for PO %s from DESADV %s",
+                len(items_to_receive),
+                po.po_number,
+                parsed.shipment_number,
+            )
+
+        if unmatched_isbns:
+            logger.warning(
+                "DESADV %s: %d shipped ISBNs not matched to PO %s: %s",
+                parsed.shipment_number,
+                len(unmatched_isbns),
+                po.po_number if po else "???",
+                ", ".join(unmatched_isbns),
+            )
+
 
     async def _process_invoice(
         self,

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * EventCard - Displays a single event with bookmark functionality
  * Used in the main events list and personalized sections
  */

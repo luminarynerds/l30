@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * ESLint Plugin: lsc-design-tokens
  *
  * Enforces the LSC design token scale across all components and pages.

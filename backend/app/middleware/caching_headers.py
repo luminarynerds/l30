@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Response caching headers middleware for optimizing client-side and CDN caching.
 
 This middleware adds appropriate Cache-Control headers to GET endpoints based on

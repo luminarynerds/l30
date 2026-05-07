@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export { RoomList } from './RoomList'
 export { RoomDetail } from './RoomDetail'
 export { ReservationList } from './ReservationList'

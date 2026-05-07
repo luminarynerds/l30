@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { test, expect, Page } from '@playwright/test'
 const API_BASE = process.env.VITE_API_BASE
 if (!API_BASE) {

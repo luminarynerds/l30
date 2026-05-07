@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useEffect, useState } from "react"
 import { API_BASE } from '@/api/types';
 import { getAccessToken } from '@/utils/tokenStore';

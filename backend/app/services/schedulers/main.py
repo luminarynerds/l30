@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Main scheduler initialization and job registration.
 
 This module sets up the APScheduler scheduler and registers all jobs from the
@@ -97,6 +99,7 @@ from .release_ingestion_jobs import process_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import expire_overdue_indie_borrows, send_indie_due_soon_notifications
+from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from ..update_checker import run_scheduled_check
 
 settings = get_settings()
@@ -694,6 +697,29 @@ def init_scheduler() -> None:
             "Indie Ebook Due Soon Notifications",
             misfire_grace_time=3600,
         )
+
+
+    # === EDI JOBS ===
+
+    # EDI inbound message polling every 15 minutes (offset: :07,:22,:37,:52)
+    _add_job_to_unified(
+        poll_edi_inbound_messages,
+        CronTrigger(minute="7,22,37,52"),
+        "edi_inbound_polling",
+        ScheduleType.EDI_POLLING,
+        "EDI Inbound Message Polling",
+        misfire_grace_time=600,
+    )
+
+    # EDI retry processing every 30 minutes (at :00,:30)
+    _add_job_to_unified(
+        process_edi_retries,
+        CronTrigger(minute="0,30"),
+        "edi_retry_processing",
+        ScheduleType.EDI_RETRY,
+        "EDI Retry Processing",
+        misfire_grace_time=600,
+    )
 
     # === UPDATE CHECKER ===
 

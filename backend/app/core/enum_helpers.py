@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Enum helper utilities for L30.
 
 Ensures SQLAlchemy SQLEnum always uses Python enum VALUES (lowercase),

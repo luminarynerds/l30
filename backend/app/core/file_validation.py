@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """File upload validation utilities.
 
 Provides magic-byte validation and file size enforcement for all upload
@@ -33,7 +35,7 @@ MAX_FILE_SIZES = {
     'image': 10 * 1024 * 1024,          # 10MB for images
     'document': 25 * 1024 * 1024,        # 25MB for general documents
     'print': 25 * 1024 * 1024,           # 25MB for print job uploads
-    'audio': 50 * 1024 * 1024,           # 50MB for audio narration
+    'audio': 10 * 1024 * 1024,           # 10MB for audio (nginx client_max_body_size limit)
     'default': 10 * 1024 * 1024,         # 10MB default
 }
 

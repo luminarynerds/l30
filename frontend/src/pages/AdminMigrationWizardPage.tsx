@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Admin dashboard for library data migration management.
  *
  * Shows past migration jobs and allows starting new migrations.

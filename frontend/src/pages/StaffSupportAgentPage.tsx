@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Send, Loader, Bot, Plus, Ticket } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell'

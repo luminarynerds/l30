@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """CRUD Coverage Analyzer for L30 (Library 2030).
 
 Parses SQLAlchemy models and FastAPI routers to generate a coverage matrix

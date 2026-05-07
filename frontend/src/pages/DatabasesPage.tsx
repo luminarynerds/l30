@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Public A-Z Database List Page
  *
  * Displays available databases for patrons to access.
@@ -289,16 +293,15 @@ export default function DatabasesPage(): React.ReactElement {
         </h2>
         <div className="mt-3 text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
           <p>
-            <strong>From home:</strong> You'll need your library card number and
-            PIN to access these databases remotely.
+            <strong>From home:</strong> You'll need your library account (email and
+            password) to access these databases remotely.
           </p>
           <p>
             <strong>At the library:</strong> Access is automatic on library
             computers.
           </p>
           <p>
-            <strong>Questions?</strong> Contact the Reference Desk at (555)
-            123-4567 or{' '}
+            <strong>Questions?</strong> Contact the Reference Desk at (555) 555-0130 or{' '}
             <a
               href={`mailto:${branding.contact_email}`}
               className="underline hover:no-underline"

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Reset demo data for setup.l30.org
 # Cron: 0 4 * * * /opt/l30/scripts/reset-demo.sh >> /var/log/l30-demo-reset.log 2>&1
 set -e

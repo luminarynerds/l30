@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { FileText, Video, HelpCircle, Code, Beaker } from 'lucide-react';
 import { Lesson } from './training-types';
 

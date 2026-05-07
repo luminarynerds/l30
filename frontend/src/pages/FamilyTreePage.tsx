@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useState, useEffect, useCallback } from 'react'
 import { GitBranch, Plus, X, Loader, Link2, User } from 'lucide-react'

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * FAQ Category: System Status & Technical
  */
 import { Activity } from 'lucide-react'
@@ -57,7 +61,7 @@ export function getSystemStatusCategory(branding: Branding): FAQCategory {
           <p className="font-medium mt-4">Step 2: If everything shows "operational" but something still seems broken</p>
           <p>Contact us directly:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Call: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
+            <li>Call: <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a></li>
             <li>Email: <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a></li>
             <li>Ask staff at the library</li>
           </ul>

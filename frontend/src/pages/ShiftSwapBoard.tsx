@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import * as Sentry from "@sentry/browser"
 /**
  * Shift Swap Board
@@ -182,6 +186,21 @@ export const ShiftSwapBoard: React.FC = () => {
       loadNotifications()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to claim shift')
+    }
+  }
+
+  const handleWithdrawListing = async (listingId: number) => {
+    if (!window.confirm('Withdraw this shift listing? Anyone who has claimed it will be notified.')) {
+      return
+    }
+    try {
+      await shiftSwapApi.withdrawListing(listingId)
+      setShowListingDetails(false)
+      setSelectedListing(null)
+      loadListings()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to withdraw listing')
     }
   }
 
@@ -388,6 +407,7 @@ export const ShiftSwapBoard: React.FC = () => {
               listings={availableListings}
               onListingClick={handleListingClick}
               onQuickClaim={handleQuickClaim}
+              currentUserId={user?.id}
               isLoading={loading}
             />
           )}
@@ -410,6 +430,8 @@ export const ShiftSwapBoard: React.FC = () => {
             <ShiftSwapBoardView
               listings={myListings}
               onListingClick={handleListingClick}
+              onWithdraw={handleWithdrawListing}
+              currentUserId={user?.id}
               isLoading={loading}
             />
           )}
@@ -437,11 +459,13 @@ export const ShiftSwapBoard: React.FC = () => {
       {showListingDetails && selectedListing && (
         <ListingDetailsModal
           listing={selectedListing}
+          currentUserId={user?.id}
           onClose={() => {
             setShowListingDetails(false)
             setSelectedListing(null)
           }}
           onClaim={handleClaimShift}
+          onWithdraw={handleWithdrawListing}
           onRefresh={loadListings}
         />
       )}

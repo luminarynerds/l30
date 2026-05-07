@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Router registration registry - single source of truth for all API routes.
 
 This module registers every router used by the L30 API. Both production (main.py)
@@ -136,6 +138,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     seo_meta = _lazy_import('app.api.v1.seo_meta')
     app.include_router(seo_meta.router, prefix="/api/v1")
 
+    # --- Patron validation (third-party vendor auth, no toggle) ---
+    patron_validation = _lazy_import("app.api.v1.patron_validation")
+    app.include_router(patron_validation.router, prefix="/api/v1")
+
     # --- Carbon metrics (no toggle) ---
     carbon_metrics = _lazy_import("app.api.v1.carbon_metrics")
     app.include_router(carbon_metrics.router, prefix="/api/v1")
@@ -147,6 +153,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
+    events_feeds = _lazy_import('app.api.v1.events_feeds')
+    app.include_router(events_feeds.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
 
     # --- Meeting rooms ---
     staff_rooms = _lazy_import('app.api.v1.staff.rooms')
@@ -332,6 +340,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Digital access ---
     database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     app.include_router(database_subscriptions.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+    stanza_import = _lazy_import('app.api.v1.stanza_import')
+    app.include_router(stanza_import.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
     # --- Home delivery ---
     delivery_requests = _lazy_import('app.api.v1.delivery_requests')
@@ -554,6 +564,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
 
     admin_data_export = _lazy_import("app.api.v1.admin_data_export")
     app.include_router(admin_data_export.router, prefix="/api/v1", dependencies=_tech_deps)
+    app.include_router(admin_data_export.retention_router, prefix="/api/v1", dependencies=_tech_deps)
     # --- Digital access ---
     ebook_access_cards = _lazy_import('app.api.v1.ebook_access_cards')
     app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
@@ -571,11 +582,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     _wellness_deps = [Depends(require_staff_wellness_enabled)]
     app.include_router(focus_time.router, prefix="/api/v1", dependencies=_wellness_deps)
     app.include_router(public_positivity.router, prefix="/api/v1", dependencies=_wellness_deps)
-
-    # --- Meeting rooms ---
-    # RETIRED 2026-05-07: duplicate of rooms.py — see docs/audit-rooms-route-mapping.md
-    # meeting_rooms = _lazy_import('app.api.v1.meeting_rooms')
-    # app.include_router(meeting_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
 
     # --- AI tools ---
     ollama_admin = _lazy_import('app.api.v1.ollama_admin')
@@ -988,8 +994,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(book_challenges.resources_router, prefix="/api/v1", dependencies=_banned_deps)
     app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
     app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
-    # RETIRED 2026-05-07: duplicate of rooms.py — see docs/audit-rooms-route-mapping.md
-    # app.include_router(meeting_rooms.staff_router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
     app.include_router(patron_account.staff_router, prefix="/api/v1")
     app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Service layer for Public Libraries Survey (PLS) statistics export."""
 
 import csv
@@ -83,6 +85,7 @@ class PLSExportService:
         auto_count = 0
         override_count = 0
         missing_count = 0
+        fields_requiring_manual_input: list[str] = []
 
         for code, label, category in PLS_FIELDS:
             if code in overrides:
@@ -94,10 +97,12 @@ class PLSExportService:
                 continue
 
             value = await self._calculate_field(code, fy_start, fy_end)
-            source = "auto" if value is not None else "auto"
             if value is None:
+                source = "manual_required"
                 missing_count += 1
+                fields_requiring_manual_input.append(code)
             else:
+                source = "auto"
                 auto_count += 1
 
             elements.append({
@@ -113,6 +118,7 @@ class PLSExportService:
             "auto_calculated": auto_count,
             "manual_overrides": override_count,
             "missing": missing_count,
+            "fields_requiring_manual_input": fields_requiring_manual_input,
         }
 
     async def generate_csv(self, fiscal_year: int, overrides: dict | None = None) -> str:

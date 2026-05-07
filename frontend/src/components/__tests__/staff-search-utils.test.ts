@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { describe, expect, it } from 'vitest'
 import { buildDidYouMean, fuzzyScore, rankStaffSearchResults, type StaffSearchResult } from '../header-search/staff-search-utils'
 

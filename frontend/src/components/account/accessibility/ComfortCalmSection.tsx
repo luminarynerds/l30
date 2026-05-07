@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Check, Heart, Moon, RotateCcw, Shield, Type } from 'lucide-react'
 import { useUnifiedAccessibility } from '../../../features/accessibility'
 import { CollapsibleSection, SettingToggle } from './controls'

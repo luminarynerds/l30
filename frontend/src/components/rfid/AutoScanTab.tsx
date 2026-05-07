@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { RefreshCw, Square, Play } from "lucide-react"
 import type * as rfidSimulatorApi from "../../api/rfid-simulator-api"
 import type { RFIDSession } from "./types"

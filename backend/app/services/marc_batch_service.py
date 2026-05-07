@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Service layer for MARC batch import/export."""
 
 import io
@@ -34,7 +36,13 @@ class MarcBatchService:
 
         records = []
         if file_format == "marc21":
-            reader = MARCReader(io.BytesIO(file_content), to_unicode=True, force_utf8=True)
+            # force_utf8=False (default) lets pymarc inspect MARC leader byte 9
+            # to choose the encoding: 'a' decodes as UTF-8, ' ' (space) decodes
+            # as MARC-8 via pymarc.marc8_to_unicode. Hard-coding force_utf8=True
+            # silently corrupts MARC-8 input from older Polaris/Sierra/Koha/
+            # Evergreen exports, replacing diacritics and non-Roman scripts
+            # with U+FFFD.
+            reader = MARCReader(io.BytesIO(file_content), to_unicode=True)
         else:
             # For MARCXML, pymarc handles it differently
             from pymarc import parse_xml_to_array

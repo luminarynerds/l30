@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 12: Strategic planning
 -- strategic_plans (1), strategic_goals (5), strategic_initiatives (13),
 -- strategic_milestones (8), initiative_milestones (42),

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Link } from 'react-router-dom'
 import { Building2, ExternalLink, ArrowRight, BookOpen, Monitor, Users } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'

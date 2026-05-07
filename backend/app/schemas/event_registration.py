@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator, EmailStr
@@ -8,6 +10,17 @@ class RegistrationCreate(BaseModel):
     patron_email: EmailStr = Field(..., description="Patron's email address")
     patron_phone: str | None = Field(None, max_length=20, description="Patron's phone number")
     reminder_requested: bool = Field(False, description="Whether patron requested event reminders")
+    accommodation_requested: bool = Field(
+        False, description="Whether patron is requesting an accessibility accommodation"
+    )
+    accommodation_details: str | None = Field(
+        None,
+        max_length=2000,
+        description="Patron-supplied free-text describing the accommodation needed",
+    )
+    turnstile_token: str | None = Field(
+        None, description="Cloudflare Turnstile token from the public registration form"
+    )
 
     @field_validator("patron_phone", mode="before")
     @classmethod
@@ -31,6 +44,8 @@ class RegistrationResponse(BaseModel):
     registered_at: datetime
     status: str
     reminder_requested: bool = False
+    accommodation_requested: bool = False
+    accommodation_details: str | None = None
     waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
 
     class Config:
@@ -44,6 +59,8 @@ class MyEventRegistrationResponse(BaseModel):
     status: str
     registered_at: datetime
     reminder_requested: bool = False
+    accommodation_requested: bool = False
+    accommodation_details: str | None = None
     event_title: str
     event_start_time: datetime
     event_end_time: datetime | None = None

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from "react"
 import { Loader2, BarChart3, TrendingUp, Users, DollarSign, AlertCircle } from "lucide-react"
 import { StatisticsSummary, formatCurrency } from "@/api/book-drop-api"

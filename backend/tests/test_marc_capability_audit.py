@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Targeted checks for MARC staff-maintenance capabilities."""
 
 from types import SimpleNamespace

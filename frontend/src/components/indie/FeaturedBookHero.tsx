@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Featured Book Hero Banner
  * Staff-controlled hero banner for a featured indie ebook on the catalog page.
  * Mirrors FeaturedEventHero design pattern.

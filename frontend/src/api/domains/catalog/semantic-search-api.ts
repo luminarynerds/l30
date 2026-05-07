@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // ==================== Semantic Search API ====================
 // Client for AI-powered semantic search, autocomplete, discovery, and similarity
 

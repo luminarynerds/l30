@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 # L30 Library Backup and Restore Script
 # Manages database and system backups for disaster recovery

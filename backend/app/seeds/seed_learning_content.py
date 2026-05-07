@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Comprehensive seed script for learning platform content.
 Populates all 59 learning and training tables with realistic library staff training content.

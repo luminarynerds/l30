@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Loader2 } from "lucide-react"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { AdminShell } from "@/components/shells/AdminShell"

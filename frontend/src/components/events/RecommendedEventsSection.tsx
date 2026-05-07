@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * RecommendedEventsSection - Shows personalized event recommendations
  * Based on user's category and audience preferences
  */

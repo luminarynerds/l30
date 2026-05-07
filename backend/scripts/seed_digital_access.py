@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Seed digital access orders and cards for the Indie Vault system.
 Must be run AFTER seed_indie_content.py (needs users and ebooks).

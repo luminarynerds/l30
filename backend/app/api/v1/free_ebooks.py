@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Unified Free Ebooks catalog endpoint.
 
 Provides a single entry point to search across all free ebook sources:

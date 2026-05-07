@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board meeting minutes management API endpoints with lifecycle and approval workflow."""
 
 from datetime import datetime, timezone
@@ -18,7 +20,8 @@ from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
-                              BoardMinutesUpdate)
+                              BoardMinutesUpdate, MinutesAmendmentCreate,
+                              MinutesAmendmentResponse)
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
@@ -177,3 +180,88 @@ async def approve_minutes(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
+# ============ Minutes Amendments ============
+
+
+@router.post("/{meeting_id}/minutes/amendments", response_model=MinutesAmendmentResponse, status_code=201)
+async def create_minutes_amendment(
+    meeting_id: int,
+    body: MinutesAmendmentCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create an amendment to approved minutes (director/admin with separation of duties)."""
+    valid_roles = [UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if current_user.role not in valid_roles:
+        raise HTTPException(status_code=403, detail="Director or admin access required")
+
+    query = select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    result = await db.execute(query)
+    db_minutes = result.scalar_one_or_none()
+
+    if not db_minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
+
+    if not db_minutes.approved:
+        raise HTTPException(status_code=400, detail="Only approved minutes can be amended")
+
+    from ....models.board.minutes_amendment import BoardMinutesAmendment
+
+    now = datetime.now(timezone.utc)
+    amendment = BoardMinutesAmendment(
+        minutes_id=db_minutes.id,
+        amendment_text=body.amendment_text,
+        section_title=body.section_title,
+        original_text=body.original_text,
+        amendment_reason=body.amendment_reason,
+        amendment_vote_result=body.amendment_vote_result,
+        approved_at=now,
+        approved_by_id=current_user.id,
+        created_by_id=current_user.id,
+    )
+    db.add(amendment)
+
+    audit_entry = BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.MINUTES_UPDATED,
+        entity_type="BoardMinutesAmendment",
+        entity_id=0,
+        meeting_id=meeting_id,
+        details={
+            "amendment_reason": body.amendment_reason,
+            "vote_result": body.amendment_vote_result,
+            "section": body.section_title,
+            "amended_by": f"{current_user.first_name} {current_user.last_name}",
+        },
+    )
+    db.add(audit_entry)
+
+    await db.commit()
+    await db.refresh(amendment)
+    audit_entry.entity_id = amendment.id
+    await db.commit()
+
+    return amendment
+
+
+@router.get("/{meeting_id}/minutes/amendments", response_model=List[MinutesAmendmentResponse])
+async def list_minutes_amendments(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List amendments to meeting minutes (public)."""
+    from ....models.board.minutes_amendment import BoardMinutesAmendment
+
+    query = select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    result = await db.execute(query)
+    db_minutes = result.scalar_one_or_none()
+
+    if not db_minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
+
+    amendments_result = await db.execute(
+        select(BoardMinutesAmendment)
+        .where(BoardMinutesAmendment.minutes_id == db_minutes.id)
+        .order_by(BoardMinutesAmendment.created_at.asc())
+    )
+    return amendments_result.scalars().all()

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """HTTP cache header helpers for read-heavy GET endpoints.
 
 Adds Cache-Control to safe, idempotent responses so browsers and the

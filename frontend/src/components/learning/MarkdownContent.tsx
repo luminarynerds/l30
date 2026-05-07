@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * MarkdownContent - Renders markdown or HTML content safely.
  * Detects format automatically: if content has HTML tags, renders as HTML.
  * Otherwise, converts markdown to HTML first. Always sanitizes output.

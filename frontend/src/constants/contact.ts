@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Contact information for this library instance.
  * Fork? Update these values to match your library.
  * Future: these will be fetched from /api/v1/branding

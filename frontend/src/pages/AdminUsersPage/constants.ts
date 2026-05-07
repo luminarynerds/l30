@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // Page size options
 export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
 const PAGE_SIZE_STORAGE_KEY = 'admin-users-page-size'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Bot, Save, Loader2, ToggleLeft, ToggleRight, Edit3 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, Label, InputField, TextArea, PrimaryButton } from "./ai-settings-primitives"

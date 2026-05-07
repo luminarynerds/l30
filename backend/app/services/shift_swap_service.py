@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Shift Swap Service
 
@@ -106,12 +108,18 @@ class ShiftSwapService:
         status: Optional[ShiftSwapListingStatus] = None,
         shift_date_from: Optional[date] = None,
         shift_date_to: Optional[date] = None,
+        user_id: Optional[int] = None,
         limit: int = 50,
         offset: int = 0,
+        eager_load_relations: bool = False,
     ) -> Tuple[List[ShiftSwapListing], int]:
         """Get listings with optional filters"""
 
         query = select(ShiftSwapListing)
+        if eager_load_relations:
+            query = query.options(
+                selectinload(ShiftSwapListing.user),
+            )
 
         # Build filters
         filters = []
@@ -127,6 +135,8 @@ class ShiftSwapService:
             filters.append(ShiftSwapListing.shift_date >= shift_date_from)
         if shift_date_to is not None:
             filters.append(ShiftSwapListing.shift_date <= shift_date_to)
+        if user_id is not None:
+            filters.append(ShiftSwapListing.user_id == user_id)
 
         if filters:
             query = query.where(and_(*filters))
@@ -147,17 +157,66 @@ class ShiftSwapService:
 
         return listings, total
 
+    async def get_claim_counts(self, listing_ids: List[int]) -> dict:
+        """Return {listing_id: claim_count} for the given listing IDs in one query."""
+        if not listing_ids:
+            return {}
+        result = await self.session.execute(
+            select(ShiftSwapClaim.listing_id, func.count(ShiftSwapClaim.id))
+            .where(ShiftSwapClaim.listing_id.in_(listing_ids))
+            .group_by(ShiftSwapClaim.listing_id)
+        )
+        return {lid: count for lid, count in result.all()}
+
+    async def get_listings_claimed_by(self, claimer_id: int, listing_ids: List[int]) -> set:
+        """Return the subset of listing_ids that the given user has claimed."""
+        if not listing_ids:
+            return set()
+        result = await self.session.execute(
+            select(ShiftSwapClaim.listing_id).where(
+                and_(
+                    ShiftSwapClaim.claimer_id == claimer_id,
+                    ShiftSwapClaim.listing_id.in_(listing_ids),
+                )
+            )
+        )
+        return {lid for (lid,) in result.all()}
+
     async def withdraw_listing(self, listing_id: int, user_id: int) -> ShiftSwapListing:
-        """Withdraw a listing (only by owner)"""
+        """Withdraw a listing (only by owner). Cancels any pending claims and notifies their claimers."""
         listing = await self.get_listing(listing_id)
         if not listing:
             raise ValueError("Listing not found")
         if listing.user_id != user_id:
             raise ValueError("Not authorized to withdraw this listing")
+        if listing.status not in (ShiftSwapListingStatus.open, ShiftSwapListingStatus.claimed):
+            raise ValueError(f"Listing is {listing.status.value}, cannot withdraw")
 
+        now = datetime.now()
         listing.status = ShiftSwapListingStatus.withdrawn
-        listing.withdrawn_at = datetime.now()
+        listing.withdrawn_at = now
         listing.withdrawn_by_id = user_id
+
+        # Cancel any pending or approved claims and notify claimers so they aren't
+        # left with stale records pointing at a withdrawn listing.
+        claims = await self.get_claims_for_listing(listing_id)
+        for claim in claims:
+            if claim.status in (ShiftSwapClaimStatus.pending, ShiftSwapClaimStatus.approved):
+                # ShiftSwapClaim uses rejected_at/rejected_reason for both rejections
+                # and withdrawal-driven cancellations (no separate cancelled_at column).
+                claim.status = ShiftSwapClaimStatus.cancelled
+                claim.rejected_at = now
+                claim.rejected_reason = "Listing withdrawn by owner"
+                # Using claim_rejected type for withdrawal-driven cancellations.
+                # A dedicated listing_withdrawn type would be more precise.
+                await self._create_notification(
+                    claim.claimer_id,
+                    NotificationType.claim_rejected,
+                    title="Shift swap listing withdrawn",
+                    message=f"The listing for {listing.shift_date} you claimed was withdrawn by the poster.",
+                    listing_id=listing_id,
+                    claim_id=claim.id,
+                )
 
         await self._audit_action(
             user_id,
@@ -217,6 +276,10 @@ class ShiftSwapService:
 
         self.session.add(claim)
         await self.session.flush()
+
+        # Track total claims for the claimer's reliability denominator.
+        claimer_score = await self.get_or_create_reliability_score(claimer_id)
+        claimer_score.total_swap_claims += 1
 
         # Log audit
         await self._audit_action(

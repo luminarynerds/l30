@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # =============================================================================
 # L30 Library System - Development Docker Compose
 # =============================================================================
@@ -178,6 +180,7 @@ services:
     volumes:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
+      - /opt/l30-inventory/backend/app:/app/app:ro
       - l30_audit_logs:/var/log/l30
       - l30_nginx_logs:/var/log/l30-nginx:ro
     depends_on:

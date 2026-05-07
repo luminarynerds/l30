@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Event Marketing Automation - Setup Guide
 
 Complete guide to setting up the Event Marketing Automation system for one-event-everywhere distribution.

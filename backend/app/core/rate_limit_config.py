@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Endpoint rate limit configuration with per-category limits.
 
 Every API endpoint is mapped to a category, and each category defines

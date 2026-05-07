@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * HorizontalEventCarousel - Scrollable row of compact event cards
  * Used in the "For You" recommended events section
  */

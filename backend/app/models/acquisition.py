@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Acquisition models.
 
@@ -72,6 +74,7 @@ class Fund(Base, TimestampMixin):
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
+    serial_subscriptions = relationship("SerialSubscription", back_populates="fund")
 
     @validates("status")
     def validate_status_transition(self, key, value):
@@ -135,6 +138,7 @@ class Vendor(Base, TimestampMixin):
     edi_invoices = relationship("EDIInvoice", back_populates="vendor", cascade="all, delete-orphan")
     edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="vendor", cascade="all, delete-orphan")
     edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
+    serial_subscriptions = relationship("SerialSubscription", back_populates="vendor")
 
 
 class SelectionListStatus(str, enum.Enum):

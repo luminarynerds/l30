@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Feedbooks integration models.
 
 Feedbooks (feedbooks.com) provides access to public domain ebooks through

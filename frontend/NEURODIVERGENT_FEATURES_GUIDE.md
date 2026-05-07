@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Neurodivergent Features Guide
 
 **For:** Users with ADHD, Autism, Dyslexia, anxiety, or other neurodivergent differences

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Middleware that counts SQL queries per request.
 
 Uses SQLAlchemy engine events to count how many SQL statements are executed

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useCallback } from "react"
 import { listTransactions, SIP2Transaction } from "@/api/sip2-api"
 import { useTranslation } from "@/i18n"

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+from ..mixins import TimestampMixin, AuditMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
@@ -13,7 +16,7 @@ class MinutesStatus(str, Enum):
     APPROVED = "approved"
 
 
-class BoardMinutes(Base):
+class BoardMinutes(Base, TimestampMixin, AuditMixin):
     __tablename__ = "board_minutes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -49,16 +52,26 @@ class BoardMinutes(Base):
     notes = Column(Text)
     plain_language_summary = Column(Text, nullable=True)
 
+    # Executive session sealing
+    is_sealed = Column(Boolean, default=False, index=True)
+    sealed_at = Column(DateTime(timezone=True), nullable=True)
+    sealed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    unsealed_at = Column(DateTime(timezone=True), nullable=True)
+    unsealed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    unseal_reason = Column(Text, nullable=True)
+    sealed_sections_encrypted = Column(Text, nullable=True)  # Fernet-encrypted JSON
+
+    # Records retention
+    is_permanent = Column(Boolean, default=True)
+
     # Metadata
     prepared_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     prepared_at = Column(DateTime(timezone=True))
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="minutes")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     prepared_by = relationship("User", foreign_keys=[prepared_by_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    sealed_by = relationship("User", foreign_keys=[sealed_by_id])
+    unsealed_by = relationship("User", foreign_keys=[unsealed_by_id])

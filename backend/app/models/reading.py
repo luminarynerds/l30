@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Reading Log models for Read to Reduce program.
 Children can log reading minutes to reduce their "reading minutes owed" balance.
@@ -466,11 +468,11 @@ class FamilyReadingChallenge(Base):
     # Relationships
     program = relationship("ReadingProgram")
     registrations = relationship(
-        "FamilyChallenggeRegistration", back_populates="challenge", cascade="all, delete-orphan"
+        "FamilyChallengeRegistration", back_populates="challenge", cascade="all, delete-orphan"
     )
 
 
-class FamilyChallenggeRegistration(Base):
+class FamilyChallengeRegistration(Base):
     """Family unit registration in a family reading challenge."""
 
     __tablename__ = "family_challenge_registrations"

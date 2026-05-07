@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star, RefreshCw, AlertCircle } from 'lucide-react'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ExternalLink, MapPin, Phone, Scale } from 'lucide-react'
 import type { LegalProviderSummary } from '@/api/legal-api'
 

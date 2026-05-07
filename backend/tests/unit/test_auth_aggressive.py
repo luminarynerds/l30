@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Aggressive Authentication & Authorization Tests
 Location: tests/unit/test_auth_aggressive.py

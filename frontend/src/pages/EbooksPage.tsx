@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * MetisLib eBooks Page — L30 Design
  * Dark glass aesthetic with horizontal scroll sections
  */

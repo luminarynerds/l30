@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * AssignCourseModal — manager-driven course assignment (Wave 4).
  *
  * Wraps the staff portal's `<Modal>` (which already handles ESC dismissal,

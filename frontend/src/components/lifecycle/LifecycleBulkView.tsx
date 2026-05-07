@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import type { RefObject } from "react"
 import { Layers, Loader2, Barcode, CheckCircle2, XCircle, X } from "lucide-react"
 import {

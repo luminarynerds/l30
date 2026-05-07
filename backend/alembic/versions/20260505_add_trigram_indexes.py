@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """add trigram GIN indexes for search suggestions
 
 Revision ID: trigram_idx_001

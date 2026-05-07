@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Public branding endpoint -- returns library identity for the frontend."""
 
 from fastapi import APIRouter, Depends, HTTPException

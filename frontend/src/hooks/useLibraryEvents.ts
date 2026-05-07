@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * useLibraryEvents - Real-time library notification hook.
  *
  * Connects to the patron WebSocket endpoint with JWT authentication,

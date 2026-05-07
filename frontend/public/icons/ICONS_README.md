@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # PWA Icons for Library Service Center
 
 This directory contains the icons required for the PWA (Progressive Web App) manifest.

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- ============================================================================
 -- CHILDREN'S BOOKS WITH DIVERSE PROTAGONISTS (10)
 -- Supports demo narrative: Rachel Kim's equity story from the podcast

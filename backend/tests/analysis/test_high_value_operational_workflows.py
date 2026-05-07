@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Guardrails for end-to-end coverage in high-value operational modules."""
 
 from pathlib import Path

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Type } from "lucide-react";
 import ToggleSwitch from "../controls/ToggleSwitch";
 import ButtonGroup from "../controls/ButtonGroup";

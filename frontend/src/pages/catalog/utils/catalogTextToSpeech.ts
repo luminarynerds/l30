@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export function speakText(text: string, onEnd?: () => void): SpeechSynthesisUtterance | null {
   if (!('speechSynthesis' in window)) return null
   window.speechSynthesis.cancel()

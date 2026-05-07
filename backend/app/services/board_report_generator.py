@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board Report Generator for PowerPoint and PDF exports.
 
 Generates professional presentation materials from board report data.
