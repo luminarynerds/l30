@@ -31,7 +31,7 @@ from ...models.reading import (
     SharedReadingList,
     SharedReadingListItem,
     FamilyReadingChallenge,
-    FamilyChallenggeRegistration,
+    FamilyChallengeRegistration,
     TakeHomeReadingBundle,
     BundleDistribution,
     TeacherTrainingModule,
@@ -1109,7 +1109,7 @@ async def register_family_in_challenge(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
 
     # Create registration
-    registration = FamilyChallenggeRegistration(
+    registration = FamilyChallengeRegistration(
         challenge_id=challenge_id,
         parent_user_id=registration_data.parent_user_id,
         child_user_id=registration_data.child_user_id,
