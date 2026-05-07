@@ -24,6 +24,7 @@ from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.pii_scope import filter_patron_data
+from ....middleware.pii_filter import pii_filtered
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
@@ -276,9 +277,10 @@ class PatronContextCardResponse(BaseModel):
 
 @router.get("/statistics", response_model=PatronStatisticsResponse)
 @limiter.limit("10/minute")
+@pii_filtered
 async def get_patron_statistics(
     request: Request,
-    staff_user: User = Depends(require_staff),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -523,6 +525,7 @@ async def get_patron_statistics(
 
 
 @router.get("", response_model=PatronListResponse)
+@pii_filtered
 async def list_patrons(
     search: Optional[str] = Query(
         None, description="Search by name, email, or card number"
@@ -557,7 +560,7 @@ async def list_patrons(
     # Pagination
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    staff_user: User = Depends(require_staff),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -788,16 +791,17 @@ async def list_patrons(
     filtered_patrons = []
     for p in patrons:
         patron_dict = UserResponse.model_validate(p).model_dump(mode="json")
-        filtered_patrons.append(filter_patron_data(patron_dict, staff_user.role))
+        filtered_patrons.append(filter_patron_data(patron_dict, current_user.role))
 
     return {"patrons": filtered_patrons, "total_count": total_count}
 
 
 @router.get("/{patron_id}", response_model=PatronDetailResponse)
+@pii_filtered
 async def get_patron_detail(
     patron_id: int,
     request: Request,
-    staff_user: User = Depends(require_staff),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get detailed patron info including checkouts, holds, and fines."""
@@ -806,7 +810,7 @@ async def get_patron_detail(
     # Audit log: staff viewed patron record
     from ....models.audit_log import AuditAction, AuditLog
     db.add(AuditLog(
-        admin_id=staff_user.id,
+        admin_id=current_user.id,
         target_user_id=patron.id,
         action=AuditAction.VIEWED,
         details={"resource_type": "patron_record", "endpoint": "get_patron_detail"},
@@ -914,10 +918,11 @@ async def get_patron_detail(
 
 
 @router.get("/{patron_id}/context-card", response_model=PatronContextCardResponse)
+@pii_filtered
 async def get_patron_context_card(
     patron_id: int,
     request: Request,
-    staff_user: User = Depends(require_staff),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -938,7 +943,7 @@ async def get_patron_context_card(
     # Audit log: staff viewed patron context card
     from ....models.audit_log import AuditAction, AuditLog
     db.add(AuditLog(
-        admin_id=staff_user.id,
+        admin_id=current_user.id,
         target_user_id=patron.id,
         action=AuditAction.VIEWED,
         details={"resource_type": "patron_record", "endpoint": "get_patron_context_card"},
@@ -1318,18 +1323,19 @@ async def get_approval_statuses(
 
 @router.put("/{patron_id}", response_model=UserResponse)
 @limiter.limit("30/minute")
+@pii_filtered
 async def update_patron(
     request: Request,
     patron_id: int,
     patron_update: UserUpdate,
-    staff_user: User = Depends(require_staff),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update patron information."""
     from datetime import datetime, timezone
     from ....models.audit_log import AuditAction, AuditLog
 
-    if patron_id == staff_user.id:
+    if patron_id == current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Cannot edit your own patron record through staff tools",
@@ -1355,10 +1361,10 @@ async def update_patron(
     # Audit log if any changes detected
     if changes:
         audit_log = AuditLog(
-            admin_id=staff_user.id,
+            admin_id=current_user.id,
             target_user_id=patron.id,
             action=AuditAction.UPDATE_USER,
-            details={"changes": changes, "edited_by": staff_user.email},
+            details={"changes": changes, "edited_by": current_user.email},
         )
         db.add(audit_log)
 
