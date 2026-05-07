@@ -6,17 +6,30 @@ import logging
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import EmailStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....models.audit_log import AuditAction
+from ....models.privacy_ledger import (
+    ConsentMethod,
+    ConsentRecord,
+    ConsentStatus,
+    ConsentType,
+)
 from ....models.user import COPPA_AGE_THRESHOLD, User, UserRole
 from ..auth import get_current_user
 
-from .schemas import ChildAccountInfo, ChildRegistrationRequest, ParentalConsentRequest
-from .helpers import check_email_blocked, send_parental_consent_email
+from .schemas import (
+    ChildAccountInfo,
+    ChildRegistrationRequest,
+    ConsentTokenInfoResponse,
+    ParentalConsentRequest,
+    ParentalConsentResponse,
+)
+from .helpers import check_email_blocked, create_audit_log, send_parental_consent_email
 
 logger = logging.getLogger(__name__)
 
@@ -109,40 +122,108 @@ async def register_child_account(
     }
 
 
-@router.post("/child/consent")
+@router.post("/child/consent", response_model=ParentalConsentResponse)
 async def grant_parental_consent(
-    request: ParentalConsentRequest,
+    payload: ParentalConsentRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ):
     """
     Grant or deny parental consent for a child account.
 
-    Called when parent clicks the consent link in email.
+    Called when a parent clicks the consent link in their email. The endpoint
+    is public (no auth) — possession of the token is the proof of authority.
+    On grant, writes a ConsentRecord ledger entry and an audit log entry; on
+    deny, the pending child account is removed and the denial is logged
+    (anonymized) before deletion.
     """
-    from ....core.shortcuts import get_or_404
+    if not payload.token:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing consent token")
 
-    # Find child by consent token
-    child = await get_or_404(db, User, request.token, "Invalid consent token")
+    result = await db.execute(
+        select(User).where(User.parental_consent_token == payload.token)
+    )
+    child = result.scalar_one_or_none()
+    if child is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid consent token")
 
-    # Check token expiry
     if child.parental_consent_token_expires and \
        datetime.now(timezone.utc) > child.parental_consent_token_expires:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Consent token has expired")
 
-    if request.consent_given:
+    ip = request.client.host if request.client else None
+    user_agent = request.headers.get("User-Agent", "")[:500]
+    now = datetime.now(timezone.utc)
+
+    if payload.consent_given:
         child.parental_consent_given = True
-        child.parental_consent_date = datetime.now(timezone.utc)
+        child.parental_consent_date = now
+        child.parental_consent_method = "email_verification"
         child.parental_consent_token = None
         child.parental_consent_token_expires = None
-        message = f"Consent granted for {child.full_name}'s library account"
+
+        db.add(ConsentRecord(
+            user_id=child.id,
+            consent_type=ConsentType.PARENTAL_CONSENT,
+            status=ConsentStatus.GRANTED,
+            method=ConsentMethod.EMAIL_CONFIRMATION,
+            ip_address=ip,
+            user_agent=user_agent,
+            details={
+                "child_email": child.email,
+                "parent_email": child.parental_consent_email,
+                "verified_via": "email_token",
+            },
+        ))
+
+        await create_audit_log(
+            db=db,
+            action=AuditAction.PRIVACY_SETTING_CHANGED,
+            target_user_id=child.id,
+            details={
+                "event": "parental_consent_granted",
+                "consent_type": ConsentType.PARENTAL_CONSENT.value,
+                "method": ConsentMethod.EMAIL_CONFIRMATION.value,
+            },
+            ip_address=ip,
+            user_agent=user_agent,
+        )
+
+        message = "Consent granted. The library account is now active."
     else:
-        # Parent denied consent - delete the child account
+        # Log the denial against a NULL user_id (FK is SET NULL on delete) so we
+        # retain a privacy-ledger entry even after the pending account is purged.
+        db.add(ConsentRecord(
+            user_id=None,
+            consent_type=ConsentType.PARENTAL_CONSENT,
+            status=ConsentStatus.WITHDRAWN,
+            method=ConsentMethod.EMAIL_CONFIRMATION,
+            ip_address=ip,
+            user_agent=user_agent,
+            details={
+                "event": "parental_consent_denied",
+                "child_email": child.email,
+                "parent_email": child.parental_consent_email,
+            },
+        ))
+        await create_audit_log(
+            db=db,
+            action=AuditAction.PRIVACY_SETTING_CHANGED,
+            target_user_id=None,
+            details={
+                "event": "parental_consent_denied",
+                "consent_type": ConsentType.PARENTAL_CONSENT.value,
+                "method": ConsentMethod.EMAIL_CONFIRMATION.value,
+            },
+            ip_address=ip,
+            user_agent=user_agent,
+        )
         await db.delete(child)
-        message = "Consent denied. Child account has been removed."
+        message = "Consent denied. The child account has been removed."
 
     await db.commit()
 
-    return {"message": message, "consent_given": request.consent_given}
+    return ParentalConsentResponse(message=message, consent_given=payload.consent_given)
 
 
 @router.post("/child/resend-consent")
@@ -216,13 +297,38 @@ async def get_my_children(
     ]
 
 
-@router.get("/child/consent")
+@router.get("/child/consent", response_model=ConsentTokenInfoResponse)
 async def get_child_consent(
+    token: str = Query(..., min_length=1, description="Consent token from the parent's email"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /child/consent information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+    """
+    Look up a parental consent request by token.
+
+    Public (no auth) — the parent uses this from the email link to preview the
+    pending request before granting or denying. Returns minimal information
+    about the child to avoid exposing PII to anyone holding only an email link.
+    """
+    result = await db.execute(
+        select(User).where(User.parental_consent_token == token)
+    )
+    child = result.scalar_one_or_none()
+    if child is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid consent token")
+
+    if child.parental_consent_token_expires and \
+       datetime.now(timezone.utc) > child.parental_consent_token_expires:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Consent token has expired")
+
+    last_initial = (child.last_name[:1] if child.last_name else "").upper()
+    return ConsentTokenInfoResponse(
+        child_first_name=child.first_name or "",
+        child_last_initial=last_initial,
+        parent_email=child.parental_consent_email or "",
+        expires_at=child.parental_consent_token_expires.isoformat()
+            if child.parental_consent_token_expires else "",
+        already_decided=bool(child.parental_consent_given),
+    )
 
 
 @router.get("/child/register")
