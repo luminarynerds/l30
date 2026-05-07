@@ -13,8 +13,19 @@ from typing import Optional
 import xml.etree.ElementTree as ET
 
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
+from sqlalchemy import inspect as sa_inspect
 
+from ..core.branding import branding
 from ..models.catalog import CatalogItem, ItemType, ContentRating
+
+
+def _relationship_is_loaded(obj, attr_name: str) -> bool:
+    """True when a SQLAlchemy relationship attribute has already been loaded.
+
+    Touching an unloaded relationship in a sync function raises MissingGreenlet
+    under async sessions; callers that need set-level MARC fields must eager-load.
+    """
+    return attr_name not in sa_inspect(obj).unloaded
 
 _LIBRARY_CODE = os.environ.get("LIBRARY_CODE", "L30")
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
@@ -278,7 +289,12 @@ class CatalogMARCService:
             )
 
         # 245 - Title Statement
+        # Subfield order per MARC: $a, $n (number of part), $p (name of part), $c.
         title_subfields = [Subfield(code="a", value=f"{item.title}")]
+        if item.volume_number:
+            title_subfields.append(Subfield(code="n", value=item.volume_number))
+        if item.volume_label:
+            title_subfields.append(Subfield(code="p", value=item.volume_label))
         if item.author:
             title_subfields.append(Subfield(code="c", value=f"{item.author}."))
 
@@ -320,8 +336,35 @@ class CatalogMARCService:
                     Field(tag="264", indicators=[" ", "1"], subfields=pub_subfields)
                 )
 
-        # 490 - Series Statement
-        if item.series_name:
+        # 490 - Series Statement (+ 830 traced added entry for structured sets)
+        # If this item belongs to a MultiPartSet, prefer the set title and emit
+        # an 830 added entry so siblings can be discovered as a coherent set.
+        # Fall back to the free-form series_name on the item.
+        set_title = None
+        if (
+            _relationship_is_loaded(item, "multipart_set")
+            and item.multipart_set is not None
+        ):
+            set_title = item.multipart_set.title
+
+        if set_title:
+            designation = item.volume_number or (
+                str(item.sequence_in_set) if item.sequence_in_set else None
+            )
+            series_subfields = [Subfield(code="a", value=set_title)]
+            if designation:
+                series_subfields.append(Subfield(code="v", value=designation))
+            # Indicator1=1: series traced (a corresponding 830 follows).
+            record.add_field(
+                Field(tag="490", indicators=["1", " "], subfields=series_subfields)
+            )
+            added_subfields = [Subfield(code="a", value=set_title)]
+            if designation:
+                added_subfields.append(Subfield(code="v", value=designation))
+            record.add_field(
+                Field(tag="830", indicators=[" ", "0"], subfields=added_subfields)
+            )
+        elif item.series_name:
             series_subfields = [Subfield(code="a", value=item.series_name)]
             if item.series_number:
                 series_subfields.append(Subfield(code="v", value=item.series_number))
