@@ -5,6 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from ..models.room import RejectionReason
+
 
 # ============================================================================
 # Equipment Schemas
@@ -313,10 +315,7 @@ class ReservationApproval(BaseModel):
         if isinstance(v, Enum):
             v = v.value
         s = str(v)
-        valid = {
-            "schedule_conflict", "capacity_exceeded", "incomplete_information",
-            "prior_policy_violation", "fee_unpaid", "out_of_hours", "other",
-        }
+        valid = {e.value for e in RejectionReason}
         if s not in valid:
             raise ValueError(f"rejection_reason_code must be one of: {', '.join(sorted(valid))}")
         return s
@@ -339,10 +338,7 @@ class ReservationDeny(BaseModel):
         if isinstance(v, Enum):
             v = v.value
         s = str(v)
-        valid = {
-            "schedule_conflict", "capacity_exceeded", "incomplete_information",
-            "prior_policy_violation", "fee_unpaid", "out_of_hours", "other",
-        }
+        valid = {e.value for e in RejectionReason}
         if s not in valid:
             raise ValueError(f"rejection_reason_code must be one of: {', '.join(sorted(valid))}")
         return s
