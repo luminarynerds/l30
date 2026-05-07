@@ -22,6 +22,7 @@ from ....models.board import (
 )
 from ....models.board.minutes import BoardMinutes
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
+from ....core.audit_log import audit_log_event
 from ....models.user import User, UserRole
 from ....schemas.board import (
     AgendaItemBase,
@@ -366,6 +367,17 @@ async def create_meeting_endpoint(
 
     from ....services.board_service import create_meeting as create_meeting_svc
     db_meeting = await create_meeting_svc(meeting.model_dump(), current_user.id, db)
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.MEETING_CREATED,
+        entity_type="BoardMeeting",
+        entity_id=db_meeting.id,
+        meeting_id=db_meeting.id,
+        details={"title": db_meeting.title, "meeting_type": db_meeting.meeting_type,
+                 "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None},
+    ))
+    await db.commit()
     return db_meeting
 
 
@@ -382,9 +394,18 @@ async def update_meeting(
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
-    for key, value in meeting.model_dump(exclude_unset=True).items():
+    update_data = meeting.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
         setattr(db_meeting, key, value)
-    db_meeting.updated_at = datetime.now(timezone.utc)
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.MEETING_UPDATED,
+        entity_type="BoardMeeting",
+        entity_id=meeting_id,
+        meeting_id=meeting_id,
+        details={"updated_fields": list(update_data.keys())},
+    ))
     await db.commit()
     await db.refresh(db_meeting)
     return db_meeting
@@ -442,6 +463,32 @@ async def delete_meeting(
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
+    # Guard: cannot delete meeting with approved minutes
+    minutes_result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
+    meeting_minutes = minutes_result.scalar_one_or_none()
+    if meeting_minutes and meeting_minutes.approved:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete meeting with approved minutes. Minutes are permanent records.",
+        )
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.MEETING_DELETED,
+        entity_type="BoardMeeting",
+        entity_id=meeting_id,
+        meeting_id=meeting_id,
+        details={"title": db_meeting.title,
+                 "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None},
+    ))
+    audit_log_event(
+        event_type="BOARD_MEETING_DELETED",
+        user_id=current_user.id,
+        severity="WARNING",
+        details={"meeting_id": meeting_id, "title": db_meeting.title},
+    )
     await db.delete(db_meeting)
     await db.commit()
     return {"message": "Meeting deleted"}
@@ -469,6 +516,16 @@ async def add_agenda_item(
         **item.model_dump(), meeting_id=meeting_id, created_by_id=current_user.id
     )
     db.add(db_item)
+    await db.flush()
+
+    db.add(BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.AGENDA_ITEM_ADDED,
+        entity_type="AgendaItem",
+        entity_id=db_item.id,
+        meeting_id=meeting_id,
+        details={"title": db_item.title, "item_number": db_item.item_number},
+    ))
     await db.commit()
     await db.refresh(db_item)
     return db_item
