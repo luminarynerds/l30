@@ -190,19 +190,23 @@ class ShiftSwapService:
         if listing.status not in (ShiftSwapListingStatus.open, ShiftSwapListingStatus.claimed):
             raise ValueError(f"Listing is {listing.status.value}, cannot withdraw")
 
+        now = datetime.now()
         listing.status = ShiftSwapListingStatus.withdrawn
-        listing.withdrawn_at = datetime.now()
+        listing.withdrawn_at = now
         listing.withdrawn_by_id = user_id
 
         # Cancel any pending or approved claims and notify claimers so they aren't
         # left with stale records pointing at a withdrawn listing.
-        now = datetime.now()
         claims = await self.get_claims_for_listing(listing_id)
         for claim in claims:
             if claim.status in (ShiftSwapClaimStatus.pending, ShiftSwapClaimStatus.approved):
+                # ShiftSwapClaim uses rejected_at/rejected_reason for both rejections
+                # and withdrawal-driven cancellations (no separate cancelled_at column).
                 claim.status = ShiftSwapClaimStatus.cancelled
                 claim.rejected_at = now
                 claim.rejected_reason = "Listing withdrawn by owner"
+                # Using claim_rejected type for withdrawal-driven cancellations.
+                # A dedicated listing_withdrawn type would be more precise.
                 await self._create_notification(
                     claim.claimer_id,
                     NotificationType.claim_rejected,
