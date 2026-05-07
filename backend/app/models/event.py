@@ -56,3 +56,19 @@ class Event(Base, TimestampMixin):
 
     # Indie author link (engagement platform)
     indie_author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="SET NULL"), nullable=True)
+
+    # Branch hosting this event. SET NULL on branch delete so historical
+    # events survive a branch closure without cascading deletion.
+    branch_id = Column(
+        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    # Accessibility flags — surfaced on the public event detail page so
+    # patrons can see what's already provided without contacting staff.
+    wheelchair_accessible = Column(Boolean, default=False, nullable=False, server_default="false")
+    asl_provided = Column(Boolean, default=False, nullable=False, server_default="false")
+    captioning_provided = Column(Boolean, default=False, nullable=False, server_default="false")
+    assistive_listening = Column(Boolean, default=False, nullable=False, server_default="false")
+    sensory_friendly = Column(Boolean, default=False, nullable=False, server_default="false")
+    large_print_available = Column(Boolean, default=False, nullable=False, server_default="false")
+    accessibility_notes = Column(Text, nullable=True)

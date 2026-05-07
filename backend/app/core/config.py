@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
     password_min_length: int = Field(default=8, alias="PASSWORD_MIN_LENGTH")
 
+    # Cloudflare Turnstile (bot verification on public forms)
+    # If unset, verification is fail-open in dev. Production deployments MUST set this.
+    turnstile_secret_key: str | None = Field(default=None, alias="CF_TURNSTILE_SECRET")
+
     # Email (SendGrid)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY

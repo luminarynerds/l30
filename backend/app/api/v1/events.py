@@ -13,6 +13,7 @@ from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
+from ...core.turnstile import verify_turnstile
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, EventRegistrationStatus
 from ...models.event_review import EventReview, ReviewModerationStatus
@@ -476,9 +477,22 @@ async def delete_event(
 
 
 @router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 async def register_for_event(
-    event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
+    request: Request,
+    event_id: int,
+    registration: RegistrationCreate,
+    db: AsyncSession = Depends(get_db),
 ):
+    # Bot verification (Cloudflare Turnstile). Fails open in dev when the
+    # secret isn't configured; production deployments must set CF_TURNSTILE_SECRET.
+    remote_ip = request.client.host if request.client else None
+    if not await verify_turnstile(registration.turnstile_token, remote_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Bot verification failed",
+        )
+
     # Check event exists and is published (with row lock to prevent race conditions)
     result = await db.execute(
         select(Event)
@@ -542,6 +556,8 @@ async def register_for_event(
         patron_phone=registration.patron_phone,
         status=reg_status,
         reminder_requested=registration.reminder_requested,
+        accommodation_requested=registration.accommodation_requested,
+        accommodation_details=registration.accommodation_details,
     )
     db.add(new_registration)
     await db.commit()
@@ -704,13 +720,71 @@ async def cancel_registration(
             next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
 
+    cancelled_email = registration.patron_email
+    cancelled_name = registration.patron_name
+    promoted_email = promoted_registration.patron_email if promoted_registration else None
+    promoted_name = promoted_registration.patron_name if promoted_registration else None
+
     await db.commit()
+
+    # Transactional emails (CAN-SPAM safe — no marketing CTAs).
+    await _send_event_cancellation_email(event, cancelled_email, cancelled_name, db)
+    if promoted_registration and promoted_email:
+        await _send_event_waitlist_promoted_email(event, promoted_email, promoted_name, db)
 
     response = {"message": "Registration cancelled successfully"}
     if promoted_registration:
         response["promoted_email"] = promoted_registration.patron_email
 
     return response
+
+
+async def _send_event_cancellation_email(event, recipient_email, patron_name, db):
+    """Send a transactional cancellation email. Best-effort; never raises."""
+    if not recipient_email:
+        return
+    try:
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType as NType
+        email_service = EmailSenderService()
+        await email_service.send_templated(
+            notification_type=NType.EVENT_REGISTRATION_CANCELLED,
+            recipient_email=recipient_email,
+            context_data={
+                "patron_name": patron_name or "",
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+            },
+            db=db,
+        )
+    except Exception as e:  # noqa: BLE001 — best-effort transactional email
+        logger.warning("Failed to send event cancellation email: %s", e)
+
+
+async def _send_event_waitlist_promoted_email(event, recipient_email, patron_name, db):
+    """Send a transactional waitlist-promotion email. Best-effort; never raises."""
+    if not recipient_email:
+        return
+    try:
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType as NType
+        email_service = EmailSenderService()
+        await email_service.send_templated(
+            notification_type=NType.EVENT_WAITLIST_PROMOTED,
+            recipient_email=recipient_email,
+            context_data={
+                "patron_name": patron_name or "",
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+            },
+            db=db,
+        )
+    except Exception as e:  # noqa: BLE001 — best-effort transactional email
+        logger.warning("Failed to send waitlist-promotion email: %s", e)
 
 
 @router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
@@ -760,16 +834,59 @@ async def staff_cancel_registration(
             next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
 
+    cancelled_email = registration.patron_email
+    cancelled_name = registration.patron_name
+    promoted_email = promoted_registration.patron_email if promoted_registration else None
+    promoted_name = promoted_registration.patron_name if promoted_registration else None
+
     await db.commit()
+
+    # Transactional emails (CAN-SPAM safe — no marketing CTAs).
+    await _send_event_cancellation_email(event, cancelled_email, cancelled_name, db)
+    if promoted_registration and promoted_email:
+        await _send_event_waitlist_promoted_email(event, promoted_email, promoted_name, db)
 
     response = {
         "message": "Registration cancelled successfully",
-        "cancelled_email": registration.patron_email,
+        "cancelled_email": cancelled_email,
     }
     if promoted_registration:
         response["promoted_email"] = promoted_registration.patron_email
 
     return response
+
+
+@router.post(
+    "/{event_id}/registrations/{registration_id}/acknowledge-accommodation",
+    status_code=status.HTTP_200_OK,
+)
+async def acknowledge_accommodation(
+    event_id: int,
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Mark an accommodation request as acknowledged by staff.
+
+    Records who acknowledged it and when, so patrons can be reassured the
+    request has been read & arranged. Requires staff or admin role.
+    """
+    result = await db.execute(
+        select(EventRegistration)
+        .where(EventRegistration.id == registration_id)
+        .where(EventRegistration.event_id == event_id)
+    )
+    registration = result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
+        )
+
+    registration.accommodation_acknowledged_at = datetime.now(timezone.utc)
+    registration.accommodation_acknowledged_by = current_user.id
+    await db.commit()
+
+    return {"ok": True}
 
 
 # ============================================================================
