@@ -8,6 +8,7 @@ from .api_key import APIKey
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
+from .multipart import MultiPartSet, MultiPartSetType
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
