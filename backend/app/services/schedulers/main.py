@@ -76,6 +76,9 @@ from .journey_analytics_jobs import (
     detect_journey_dropoffs,
     aggregate_journey_metrics,
 )
+from .engagement_jobs import (
+    dispatch_longitudinal_surveys,
+)
 from .misc_jobs import (
     renew_annual_closures,
     send_daily_operational_alerts,
@@ -736,6 +739,16 @@ def init_scheduler() -> None:
     # Initialize tech booking scheduled jobs
     from ..tech_booking_scheduler import initialize_tech_booking_jobs
     initialize_tech_booking_jobs(scheduler)
+
+    # Daily longitudinal engagement-survey dispatch (9 AM)
+    scheduler.add_job(
+        dispatch_longitudinal_surveys,
+        CronTrigger(hour=9, minute=0),
+        id="engagement_longitudinal_dispatch",
+        name="Engagement Longitudinal Survey Dispatch",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     scheduler.start()
     logger.info(
