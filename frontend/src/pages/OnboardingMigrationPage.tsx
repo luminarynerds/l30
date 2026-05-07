@@ -12,7 +12,7 @@ import { useTranslation } from '@/i18n'
 export default function OnboardingMigrationPage() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-orange/10 to-gray-50 dark:from-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-b from-lsc-orange/10 to-lsc-cream dark:from-gray-800 dark:to-gray-900">
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-lsc-orange to-orange-600 text-white py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">

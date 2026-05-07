@@ -179,7 +179,7 @@ export default function FeaturedEventHero({
           {/* Learn more button */}
           <button
             onClick={() => onEventClick(event)}
-            className="inline-flex items-center gap-2 rounded-xl border border-cream-300/30 px-5 py-2.5 text-sm font-medium text-cream-200 hover:bg-cream-50/10 transition-colors focus:outline-none focus:ring-2 focus:ring-cream-300/50 focus:ring-offset-2 focus:ring-offset-earth-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-cream-300/30 px-5 py-2.5 text-sm font-medium text-cream-200 hover:bg-cream-50/10 dark:hover:bg-earth-700/50 transition-colors focus:outline-none focus:ring-2 focus:ring-cream-300/50 focus:ring-offset-2 focus:ring-offset-earth-800"
           >
             {t('events.learnMore')}
           </button>
