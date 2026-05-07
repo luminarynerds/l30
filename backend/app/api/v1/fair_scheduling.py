@@ -45,9 +45,104 @@ from ...schemas.fair_scheduling import (
     StaffSchedulingProfileResponse,
     # Dashboard
     FairSchedulingDashboardResponse,
+    # My Shifts
+    MyShiftResponse, MyShiftsResponse,
 )
 
 router = APIRouter(prefix="/fair-scheduling", tags=["fair-scheduling"])
+
+
+# ============================================================================
+# My Shifts (current user's upcoming shifts — for the staff dashboard tile)
+# ============================================================================
+
+@router.get("/me/shifts", response_model=MyShiftsResponse, dependencies=[Depends(require_staff)])
+async def get_my_shifts(
+    days_ahead: int = Query(14, ge=1, le=60),
+    include_today: bool = Query(True),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return upcoming shifts for the current staff member, plus open swap/callout flags.
+
+    Used by the staff dashboard's "My Shifts" tile. Excludes cancelled shifts.
+    """
+    from datetime import timedelta
+    from ...models.staff_schedule_fairness import StaffShift, ShiftStatus
+    from ...models.shift_swap import ShiftSwapListing, ShiftSwapListingStatus
+    from ...models.fair_scheduling import CalloutCoverageRequest, CalloutStatus
+
+    today = date.today()
+    range_start = today if include_today else today + timedelta(days=1)
+    range_end = today + timedelta(days=days_ahead)
+
+    shifts_result = await db.execute(
+        select(StaffShift)
+        .where(
+            StaffShift.staff_id == current_user.id,
+            StaffShift.shift_date >= range_start,
+            StaffShift.shift_date <= range_end,
+            StaffShift.status != ShiftStatus.CANCELLED,
+        )
+        .order_by(StaffShift.shift_date.asc(), StaffShift.scheduled_start.asc())
+    )
+    shifts = shifts_result.scalars().all()
+
+    if not shifts:
+        return MyShiftsResponse(shifts=[], range_start=range_start, range_end=range_end)
+
+    shift_ids = [s.id for s in shifts]
+
+    # Open swap listings — match by (date, start, end) composite since ShiftSwapListing
+    # has no FK to StaffShift. Adding end_time reduces false positives when a staffer
+    # has two shifts on the same day with the same start (e.g. split shift, two branches).
+    # A proper fix would add a shift_id FK via migration.
+    swap_result = await db.execute(
+        select(
+            ShiftSwapListing.shift_date,
+            ShiftSwapListing.shift_start_time,
+            ShiftSwapListing.shift_end_time,
+        ).where(
+            ShiftSwapListing.user_id == current_user.id,
+            ShiftSwapListing.shift_date >= range_start,
+            ShiftSwapListing.shift_date <= range_end,
+            ShiftSwapListing.status == ShiftSwapListingStatus.open,
+            ShiftSwapListing.listing_type == "giving_away",
+        )
+    )
+    swap_keys = {(row[0], row[1], row[2]) for row in swap_result.all()}
+
+    # Open callout coverage requests for this staffer's shifts
+    callout_result = await db.execute(
+        select(CalloutCoverageRequest.original_shift_id).where(
+            CalloutCoverageRequest.original_shift_id.in_(shift_ids),
+            CalloutCoverageRequest.callout_staff_id == current_user.id,
+            CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING, CalloutStatus.PARTIAL]),
+        )
+    )
+    callout_shift_ids = {row[0] for row in callout_result.all()}
+
+    return MyShiftsResponse(
+        shifts=[
+            MyShiftResponse(
+                shift_id=s.id,
+                branch_id=s.branch_id,
+                shift_date=s.shift_date,
+                shift_type=s.shift_type.value if hasattr(s.shift_type, "value") else str(s.shift_type),
+                status=s.status.value if hasattr(s.status, "value") else str(s.status),
+                scheduled_start=s.scheduled_start,
+                scheduled_end=s.scheduled_end,
+                scheduled_hours=s.scheduled_hours,
+                is_holiday=s.is_holiday,
+                is_weekend=s.is_weekend,
+                has_open_swap=(s.shift_date, s.scheduled_start, s.scheduled_end) in swap_keys,
+                has_open_callout=s.id in callout_shift_ids,
+            )
+            for s in shifts
+        ],
+        range_start=range_start,
+        range_end=range_end,
+    )
 
 
 # ============================================================================
