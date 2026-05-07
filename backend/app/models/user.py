@@ -15,6 +15,11 @@ from ..core.database import Base
 # COPPA age threshold - users under this age require parental consent
 COPPA_AGE_THRESHOLD = 13
 
+# Teen threshold - users between COPPA_AGE_THRESHOLD and this age have
+# developing privacy interests (ALA guidance). Full parental visibility
+# ends at 13; title-level detail is redacted from household views.
+TEEN_AGE_THRESHOLD = 18
+
 
 class UserRole(str, Enum):
     SUPER_ADMIN = "super_admin"
@@ -453,6 +458,19 @@ class User(Base):
         if age is None:
             return False  # If no DOB, assume not a minor
         return age < COPPA_AGE_THRESHOLD
+
+    @property
+    def is_teen(self) -> bool:
+        """Check if user is aged 13-17 (between COPPA and adult thresholds)."""
+        age = self.age
+        if age is None:
+            return False
+        return COPPA_AGE_THRESHOLD <= age < TEEN_AGE_THRESHOLD
+
+    @property
+    def is_youth(self) -> bool:
+        """Check if user is under 18 (minor or teen)."""
+        return self.is_minor or self.is_teen
 
     @property
     def requires_parental_consent(self) -> bool:

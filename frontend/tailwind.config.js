@@ -27,10 +27,10 @@ export default {
         'lsc-gold': '#B8860B',                             // Dark goldenrod (staff message board)
         'lsc-primary': 'rgb(var(--accent-rose-rgb) / <alpha-value>)', // Theme-aware primary action
         'lsc-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',  // Theme-aware accent
-        'lsc-orange-dark': '#783E3E',                      // Darker rose (hover states) -- legacy name
-        'lsc-orange300': '#D49898',                        // Light rose (dark mode hover text) -- legacy name
-        'lsc-orange800': '#783E3E',                        // Deep rose (hover/dark variants) -- legacy name
-        'lsc-600': '#904E4E',                              // Mid-dark rose
+        'lsc-orange-dark': 'rgb(var(--accent-700-rgb) / <alpha-value>)',  // Darker rose (hover states) -- legacy name
+        'lsc-orange300': 'rgb(var(--accent-300-rgb) / <alpha-value>)', // Light rose (dark mode hover text) -- legacy name
+        'lsc-orange800': 'rgb(var(--accent-700-rgb) / <alpha-value>)', // Deep rose (hover/dark variants) -- legacy name
+        'lsc-600': 'rgb(var(--accent-600-rgb) / <alpha-value>)',       // Mid-dark rose
         'lsc-cream0': 'rgb(240 236 240 / 0)',              // Transparent cream (ring-lsc-cream0)
         'lsc-foundation-green': '#7BA098',  // Muted sage
         // Platform-neutral aliases (new code should use these)
@@ -44,40 +44,40 @@ export default {
         'brand-green': '#7BA098',
         brand: {
           DEFAULT: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
-          50: '#FAF3F3',
-          200: '#E6C8C8',
-          300: '#D49898',
-          400: '#C88080',
+          50: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          200: 'rgb(var(--accent-200-rgb) / <alpha-value>)',
+          300: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
           500: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
-          600: '#904E4E',
-          700: '#783E3E',
-          800: '#602E2E',
-          900: '#482020',
+          600: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
+          700: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
+          800: 'rgb(var(--accent-800-rgb) / <alpha-value>)',
+          900: 'rgb(var(--accent-900-rgb) / <alpha-value>)',
         },
         library: {
-          50: '#FAF3F3',
-          100: '#F2E0E0',
-          200: '#E6C8C8',
-          300: '#D49898',
-          400: '#C88080',
-          500: '#B07070',
-          600: '#904E4E',
-          700: '#783E3E',
-          800: '#602E2E',
-          900: '#482020',
+          50: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          100: 'rgb(var(--accent-100-rgb) / <alpha-value>)',
+          200: 'rgb(var(--accent-200-rgb) / <alpha-value>)',
+          300: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          500: 'rgb(var(--accent-500-rgb) / <alpha-value>)',
+          600: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
+          700: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
+          800: 'rgb(var(--accent-800-rgb) / <alpha-value>)',
+          900: 'rgb(var(--accent-900-rgb) / <alpha-value>)',
         },
         sage: {
-          DEFAULT: '#C88080',
-          50: '#FAF3F3',
-          100: '#F2E0E0',
-          200: '#E6C8C8',
-          300: '#D49898',
-          400: '#C88080',
-          500: '#B07070',
-          600: '#904E4E',
-          700: '#783E3E',
-          800: '#602E2E',
-          900: '#482020',
+          DEFAULT: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          50: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          100: 'rgb(var(--accent-100-rgb) / <alpha-value>)',
+          200: 'rgb(var(--accent-200-rgb) / <alpha-value>)',
+          300: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          500: 'rgb(var(--accent-500-rgb) / <alpha-value>)',
+          600: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
+          700: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
+          800: 'rgb(var(--accent-800-rgb) / <alpha-value>)',
+          900: 'rgb(var(--accent-900-rgb) / <alpha-value>)',
         },
         earth: {
           DEFAULT: '#8A8690',
@@ -106,17 +106,17 @@ export default {
           900: '#2A2530',
         },
         amber: {
-          DEFAULT: '#C88080',
-          50: '#FAF3F3',
-          100: '#F2E0E0',
-          200: '#E6C8C8',
-          300: '#D49898',
-          400: '#C88080',
-          500: '#B07070',
-          600: '#904E4E',
-          700: '#783E3E',
-          800: '#602E2E',
-          900: '#482020',
+          DEFAULT: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          50: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          100: 'rgb(var(--accent-100-rgb) / <alpha-value>)',
+          200: 'rgb(var(--accent-200-rgb) / <alpha-value>)',
+          300: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          500: 'rgb(var(--accent-500-rgb) / <alpha-value>)',
+          600: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
+          700: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
+          800: 'rgb(var(--accent-800-rgb) / <alpha-value>)',
+          900: 'rgb(var(--accent-900-rgb) / <alpha-value>)',
         },
         forest: {
           500: '#7BA098',
@@ -127,19 +127,19 @@ export default {
         },
         education: {
           primary: '#7BA098',
-          secondary: '#C88080',
+          secondary: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
         },
         kids: {
-          DEFAULT: '#D49898',
-          light: '#FAF3F3',
-          accent: '#C88080',
-          dark: '#904E4E',
+          DEFAULT: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          light: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          accent: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          dark: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
         },
         teen: {
-          DEFAULT: '#C88080',
-          light: '#FAF3F3',
+          DEFAULT: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          light: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
           accent: '#7BA098',
-          dark: '#783E3E',
+          dark: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
         },
         staff: {
           DEFAULT: '#7BA098',
@@ -148,10 +148,10 @@ export default {
           dark: '#5B8078',
         },
         resources: {
-          DEFAULT: '#C88080',
-          light: '#FAF3F3',
-          accent: '#D49898',
-          dark: '#904E4E',
+          DEFAULT: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
+          light: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
+          accent: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
+          dark: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
         },
       },
       fontFamily: {

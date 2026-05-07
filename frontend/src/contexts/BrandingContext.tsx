@@ -113,11 +113,59 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       const b = parseInt(hex.slice(5, 7), 16)
       return `${r} ${g} ${b}`
     }
+    const hexToHsl = (hex: string): [number, number, number] => {
+      const r = parseInt(hex.slice(1, 3), 16) / 255
+      const g = parseInt(hex.slice(3, 5), 16) / 255
+      const b = parseInt(hex.slice(5, 7), 16) / 255
+      const max = Math.max(r, g, b), min = Math.min(r, g, b)
+      const l = (max + min) / 2
+      if (max === min) return [0, 0, l * 100]
+      const d = max - min
+      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+      let h = 0
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+      else if (max === g) h = ((b - r) / d + 2) / 6
+      else h = ((r - g) / d + 4) / 6
+      return [h * 360, s * 100, l * 100]
+    }
+    const hslToRgbStr = (h: number, s: number, l: number): string => {
+      const s1 = s / 100, l1 = l / 100
+      const c = (1 - Math.abs(2 * l1 - 1)) * s1
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+      const m = l1 - c / 2
+      let r = 0, g = 0, b = 0
+      if (h < 60) { r = c; g = x }
+      else if (h < 120) { r = x; g = c }
+      else if (h < 180) { g = c; b = x }
+      else if (h < 240) { g = x; b = c }
+      else if (h < 300) { r = x; b = c }
+      else { r = c; b = x }
+      return `${Math.round((r + m) * 255)} ${Math.round((g + m) * 255)} ${Math.round((b + m) * 255)}`
+    }
+    const deriveShades = (hex: string): Record<number, string> => {
+      const [h, s] = hexToHsl(hex)
+      return {
+        50: hslToRgbStr(h, Math.max(s * 0.3, 8), 96),
+        100: hslToRgbStr(h, Math.max(s * 0.4, 12), 88),
+        200: hslToRgbStr(h, Math.max(s * 0.5, 16), 78),
+        300: hslToRgbStr(h, s * 0.7, 60),
+        400: hslToRgbStr(h, s * 0.8, 50),
+        500: hslToRgbStr(h, s, 44),
+        600: hslToRgbStr(h, s, 35),
+        700: hslToRgbStr(h, s, 28),
+        800: hslToRgbStr(h, s, 22),
+        900: hslToRgbStr(h, s, 16),
+      }
+    }
     const root = document.documentElement
     root.style.setProperty('--accent-orange', branding.primary_color)
     root.style.setProperty('--accent-orange-rgb', hexToRgb(branding.primary_color))
     root.style.setProperty('--accent-orange-light', branding.accent_color)
     root.style.setProperty('--accent-orange-light-rgb', hexToRgb(branding.accent_color))
+    const shades = deriveShades(branding.accent_color)
+    for (const [shade, rgb] of Object.entries(shades)) {
+      root.style.setProperty(`--accent-${shade}-rgb`, rgb)
+    }
   }, [branding.primary_color, branding.accent_color])
 
   const contextValue = useMemo(() => ({
