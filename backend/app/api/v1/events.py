@@ -1,11 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +100,170 @@ async def list_event_audiences(
     )
     audiences = [row[0] for row in result.all() if row[0]]
     return sorted(audiences)
+
+
+# ---------------------------------------------------------------------------
+# Public iCal subscription feed
+# ---------------------------------------------------------------------------
+
+
+def _ical_escape(text: str | None) -> str:
+    """Escape a string per RFC 5545 text value rules.
+
+    Order matters: backslash must be escaped first, then ; , and newline.
+    """
+    if not text:
+        return ""
+    return (
+        text.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+        .replace("\r", "\\n")
+    )
+
+
+def _ical_fold(line: str) -> str:
+    """Fold long content lines to <=75 octets per RFC 5545.
+
+    Continuation lines start with a single space. Operates on UTF-8 byte length.
+    """
+    encoded = line.encode("utf-8")
+    if len(encoded) <= 75:
+        return line
+    parts: list[bytes] = []
+    remaining = encoded
+    # First chunk: up to 75 bytes; subsequent chunks: up to 74 bytes (1 byte for leading space)
+    first = True
+    while remaining:
+        chunk_size = 75 if first else 74
+        # Avoid splitting in the middle of a UTF-8 multibyte sequence.
+        chunk = remaining[:chunk_size]
+        # Walk back if we've split a multibyte char.
+        while chunk and (chunk[-1] & 0xC0) == 0x80:
+            chunk = chunk[:-1]
+        if not chunk:
+            # Defensive: take a single byte to make progress (shouldn't happen for valid UTF-8).
+            chunk = remaining[:1]
+        parts.append((b"\r\n " if not first else b"") + chunk)
+        remaining = remaining[len(chunk):]
+        first = False
+    return b"".join(parts).decode("utf-8")
+
+
+def _format_utc(dt: datetime) -> str:
+    """Format a datetime as a UTC iCal timestamp YYYYMMDDTHHMMSSZ."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y%m%dT%H%M%SZ")
+
+
+@router.get("/calendar.ics")
+async def events_ical_feed(
+    request: Request,
+    branch: int | None = Query(None, description="Filter by branch id (currently no-op; reserved)"),
+    audience: str | None = Query(None, description="Filter by audience"),
+    limit: int = Query(200, ge=1, le=500, description="Max events to include"),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Public, subscribable iCal feed of upcoming published events.
+
+    Mountable in Google Calendar / Apple Calendar / Outlook. Returns a single
+    VCALENDAR with one VEVENT per published, upcoming event (with a 1-day tail
+    so freshly-finished events remain discoverable, capped 6 months ahead).
+    """
+    settings = get_settings()
+    site_url = settings.frontend_url.rstrip("/")
+    parsed = urlparse(site_url)
+    host = parsed.hostname or "l30.org"
+
+    now = datetime.now(timezone.utc)
+    lower_bound = now - timedelta(days=1)
+    upper_bound = now + timedelta(days=183)  # ~6 months
+
+    query = (
+        select(Event)
+        .where(Event.is_published == True)  # noqa: E712
+        .where(Event.start_time >= lower_bound)
+        .where(Event.start_time <= upper_bound)
+        .order_by(Event.start_time.asc())
+        .limit(limit)
+    )
+    if audience:
+        query = query.where(Event.audience == audience)
+    # `branch` is accepted but Event has no branch FK in the current schema; no-op.
+
+    result = await db.execute(query)
+    events = result.scalars().all()
+
+    dtstamp = _format_utc(now)
+    lines: list[str] = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//l/30 Community Library//Events//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{_ical_escape('L30 Library Events')}",
+        "X-WR-TIMEZONE:UTC",
+    ]
+
+    for event in events:
+        start = event.start_time
+        if event.end_time:
+            end = event.end_time
+        else:
+            # Default to 1-hour duration if end_time is null.
+            end = (start if start.tzinfo else start.replace(tzinfo=timezone.utc)) + timedelta(hours=1)
+
+        last_modified = getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
+        url = f"{site_url}/events/detail/{event.id}"
+
+        categories: list[str] = []
+        if event.tags:
+            categories.extend(t for t in event.tags if t)
+        if event.category:
+            categories.append(event.category)
+
+        ev_lines: list[str] = [
+            "BEGIN:VEVENT",
+            f"UID:event-{event.id}@{host}",
+            f"DTSTAMP:{dtstamp}",
+            f"DTSTART:{_format_utc(start)}",
+            f"DTEND:{_format_utc(end)}",
+            f"SUMMARY:{_ical_escape(event.title)}",
+            "STATUS:CONFIRMED",
+            f"URL:{url}",
+            f"LAST-MODIFIED:{_format_utc(last_modified)}",
+        ]
+        if event.description:
+            ev_lines.append(f"DESCRIPTION:{_ical_escape(event.description)}")
+        # Prefer physical location; fall back to virtual link if virtual.
+        loc = event.location or (event.virtual_link if event.is_virtual else None)
+        if loc:
+            ev_lines.append(f"LOCATION:{_ical_escape(loc)}")
+        if categories:
+            # Per RFC 5545, CATEGORIES is a comma-separated list of escaped TEXT values.
+            ev_lines.append(
+                "CATEGORIES:" + ",".join(_ical_escape(c) for c in categories)
+            )
+        ev_lines.append("END:VEVENT")
+        lines.extend(ev_lines)
+
+    lines.append("END:VCALENDAR")
+
+    folded = "\r\n".join(_ical_fold(line) for line in lines) + "\r\n"
+
+    return Response(
+        content=folded,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": 'inline; filename="library-events.ics"',
+            "Cache-Control": "public, max-age=900",
+        },
+    )
 
 
 @router.get("", response_model=PaginatedResponse[EventWithStats])
@@ -463,10 +630,20 @@ async def update_event(
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_event(
     event_id: int,
+    reason: str | None = Query(
+        None,
+        description="Optional cancellation reason included in the patron notification.",
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Delete an event. Requires staff or admin role."""
+    """Delete an event. Requires staff or admin role.
+
+    Before deleting, every confirmed/waitlisted registration is marked
+    CANCELLED (preserves a clear audit trail rather than relying solely on
+    the FK CASCADE) and an EVENT_CANCELLED email is dispatched to each
+    affected patron. Email failures never block deletion.
+    """
     result = await db.execute(
         select(Event).where(Event.id == event_id).with_for_update()
     )
@@ -474,6 +651,57 @@ async def delete_event(
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
+    # Snapshot affected registrations before deletion. We mark them CANCELLED
+    # explicitly (instead of relying on ondelete=CASCADE) so the audit trail
+    # shows an intentional cancellation rather than a silent row vanish.
+    affected_result = await db.execute(
+        select(EventRegistration)
+        .where(EventRegistration.event_id == event_id)
+        .where(
+            EventRegistration.status.in_([
+                EventRegistrationStatus.CONFIRMED.value,
+                EventRegistrationStatus.WAITLISTED.value,
+            ])
+        )
+    )
+    affected_registrations = affected_result.scalars().all()
+
+    cancellation_reason = reason or "The library has cancelled this event."
+    event_title = event.title
+    event_date_str = event.start_time.strftime("%B %d, %Y")
+    event_time_str = event.start_time.strftime("%I:%M %p")
+    event_location_str = event.location or "See event details"
+
+    # Notify affected patrons before tearing down the event row. Each send is
+    # individually guarded so a single failure cannot block the deletion.
+    for reg in affected_registrations:
+        if not reg.patron_email:
+            continue
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_CANCELLED,
+                recipient_email=reg.patron_email,
+                context_data={
+                    "patron_name": reg.patron_name,
+                    "event_title": event_title,
+                    "event_date": event_date_str,
+                    "event_time": event_time_str,
+                    "event_location": event_location_str,
+                    "cancellation_reason": cancellation_reason,
+                },
+                db=db,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to send event cancellation email to {reg.patron_email}: {e}")
+
+    # Mark registrations CANCELLED for audit clarity, then drop the event.
+    for reg in affected_registrations:
+        reg.status = EventRegistrationStatus.CANCELLED.value
+
+    await db.flush()
     await db.delete(event)
     await db.commit()
 
@@ -722,6 +950,28 @@ async def cancel_registration(
             next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
 
+    # Send waitlist promotion email before commit, mirroring the
+    # confirmation-email try/except pattern at the top of this module.
+    if promoted_registration and promoted_registration.patron_email:
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_WAITLIST_PROMOTED,
+                recipient_email=promoted_registration.patron_email,
+                context_data={
+                    "patron_name": promoted_registration.patron_name,
+                    "event_title": event.title,
+                    "event_date": event.start_time.strftime("%B %d, %Y"),
+                    "event_time": event.start_time.strftime("%I:%M %p"),
+                    "event_location": event.location or "See event details",
+                },
+                db=db,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to send waitlist promotion email: {e}")
+
     cancelled_email = registration.patron_email
     cancelled_name = registration.patron_name
     promoted_email = promoted_registration.patron_email if promoted_registration else None
@@ -835,6 +1085,28 @@ async def staff_cancel_registration(
         if next_in_line:
             next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
+
+    # Send waitlist promotion email before commit, mirroring the
+    # confirmation-email try/except pattern at the top of this module.
+    if promoted_registration and promoted_registration.patron_email:
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_WAITLIST_PROMOTED,
+                recipient_email=promoted_registration.patron_email,
+                context_data={
+                    "patron_name": promoted_registration.patron_name,
+                    "event_title": event.title,
+                    "event_date": event.start_time.strftime("%B %d, %Y"),
+                    "event_time": event.start_time.strftime("%I:%M %p"),
+                    "event_location": event.location or "See event details",
+                },
+                db=db,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to send waitlist promotion email: {e}")
 
     cancelled_email = registration.patron_email
     cancelled_name = registration.patron_name

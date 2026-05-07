@@ -19,6 +19,7 @@ from ..models.computer import (
     ExtensionStatus
 )
 from ..models.user import User
+from . import operations_audit_service as ops_audit
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -212,6 +213,39 @@ async def check_in_reservation(
     return session
 
 
+async def _emit_session_reset_signal(
+    *,
+    session_id: int,
+    computer_id: Optional[int],
+    patron_id: Optional[int],
+    logoff_reason: str,
+) -> bool:
+    """Placeholder hook for downstream workstation deprovisioning.
+
+    Returns whether a real reset trigger was emitted. Today this is always
+    ``False`` — no wipe system is integrated. Callers MUST treat the return
+    value as authoritative when recording audit metadata so the trail does
+    not falsely claim a reset occurred.
+
+    # TODO: integrate workstation deprovisioning (Deep Freeze / SmartShield /
+    # userprofile reset). Real wipe must be wired before claiming
+    # privacy-at-session-end. The LAPTOP_LENDING_AGREEMENT
+    # (equipment.py:738-742) currently promises a system reset that this
+    # codepath does NOT perform.
+    """
+    # Intentionally a no-op. Do not await any real deprovisioning work here
+    # until a wipe backend has been chosen, configured, and security-reviewed.
+    logger.debug(
+        "session_reset_signal_skipped session_id=%s computer_id=%s "
+        "patron_id=%s logoff_reason=%s reason=no_integration_wired",
+        session_id,
+        computer_id,
+        patron_id,
+        logoff_reason,
+    )
+    return False
+
+
 async def end_session(
     db: AsyncSession,
     session_id: int,
@@ -245,6 +279,46 @@ async def end_session(
         computer_id=session.computer_id,
         session_id=session_id,
         user_id=session.patron_id,
+    )
+
+    # Compute session duration for audit metadata (None if start time missing).
+    duration_minutes: Optional[int] = None
+    if session.session_start_time and session.actual_end_time:
+        delta = session.actual_end_time - session.session_start_time
+        duration_minutes = max(0, int(delta.total_seconds() // 60))
+
+    # Fire the deprovisioning hook. Today this is a no-op placeholder; it
+    # returns False so the audit trail stays honest about the fact that no
+    # workstation reset actually happened.
+    reset_trigger_emitted = await _emit_session_reset_signal(
+        session_id=session_id,
+        computer_id=session.computer_id,
+        patron_id=session.patron_id,
+        logoff_reason=logoff_reason,
+    )
+
+    # Structured operational audit entry (DB-queryable trail).
+    await ops_audit.log_computer_session_ended(
+        db,
+        session_id=session_id,
+        computer_id=session.computer_id,
+        patron_id=session.patron_id,
+        duration_minutes=duration_minutes,
+        logoff_reason=logoff_reason,
+        reset_trigger_emitted=reset_trigger_emitted,
+    )
+
+    # Structured logger line mirroring the audit fields. Explicit
+    # reset_trigger_emitted=False makes it grep-able that no wipe fired.
+    logger.info(
+        "computer_session_ended session_id=%s computer_id=%s patron_id=%s "
+        "duration_minutes=%s logoff_reason=%s reset_trigger_emitted=%s",
+        session_id,
+        session.computer_id,
+        session.patron_id,
+        duration_minutes,
+        logoff_reason,
+        reset_trigger_emitted,
     )
 
     return session

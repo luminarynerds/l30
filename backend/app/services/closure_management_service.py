@@ -333,7 +333,23 @@ class ClosureManagementService:
         branch: Branch,
         reschedule_programs: bool = True,
     ) -> None:
-        """Cancel events scheduled during closure period and queue rescheduling."""
+        """Cancel events scheduled during closure period and notify registrants.
+
+        Each affected event has its confirmed/waitlisted registrations marked
+        CANCELLED for audit clarity, and an EVENT_CANCELLED email is dispatched
+        to every patron. We only mark ``closure.events_canceled = True`` after
+        the fan-out completes so a partial run is not silently treated as done.
+        """
+        import logging
+        logger = logging.getLogger(__name__)
+
+        from app.models.event_registration import (
+            EventRegistration,
+            EventRegistrationStatus,
+        )
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType
+
         # Find events within the closure date range
         result = await self.db.execute(
             select(Event)
@@ -345,9 +361,65 @@ class ClosureManagementService:
                 )
             )
         )
-        result.scalars().all()
+        events = result.scalars().all()
 
-        # In production, this also notifies registered attendees.
+        cancellation_reason = (
+            f"This event is cancelled because {branch.name} is closed: {closure.reason}"
+            if getattr(closure, "reason", None)
+            else f"This event is cancelled because {branch.name} is closed."
+        )
+
+        email_service = EmailSenderService()
+
+        for event in events:
+            reg_result = await self.db.execute(
+                select(EventRegistration)
+                .where(EventRegistration.event_id == event.id)
+                .where(
+                    EventRegistration.status.in_([
+                        EventRegistrationStatus.CONFIRMED.value,
+                        EventRegistrationStatus.WAITLISTED.value,
+                    ])
+                )
+            )
+            registrations = reg_result.scalars().all()
+
+            event_date_str = event.start_time.strftime("%B %d, %Y")
+            event_time_str = event.start_time.strftime("%I:%M %p")
+            event_location_str = event.location or "See event details"
+
+            for reg in registrations:
+                if not reg.patron_email:
+                    continue
+                try:
+                    await email_service.send_templated(
+                        notification_type=NotificationType.EVENT_CANCELLED,
+                        recipient_email=reg.patron_email,
+                        context_data={
+                            "patron_name": reg.patron_name,
+                            "event_title": event.title,
+                            "event_date": event_date_str,
+                            "event_time": event_time_str,
+                            "event_location": event_location_str,
+                            "cancellation_reason": cancellation_reason,
+                        },
+                        db=self.db,
+                    )
+                except Exception as e:
+                    logger.warning(
+                        "Failed to send closure cancellation email to %s for event %s: %s",
+                        reg.patron_email,
+                        event.id,
+                        e,
+                    )
+
+            for reg in registrations:
+                reg.status = EventRegistrationStatus.CANCELLED.value
+
+        # Service layer: flush, do not commit. Caller controls the transaction.
+        await self.db.flush()
+
+        # Mark closure flags only after the fan-out has completed.
         closure.events_canceled = True
         closure.programs_rescheduled = reschedule_programs
 

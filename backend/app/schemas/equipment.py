@@ -166,6 +166,20 @@ class EquipmentCheckoutRenew(BaseModel):
     notes: Optional[str] = None
 
 
+class EquipmentReportLost(BaseModel):
+    """Schema for reporting equipment as lost (outside the return flow)."""
+    reason: str = Field(..., min_length=1, max_length=500)
+    assess_replacement_fee: bool = True
+    notes: Optional[str] = None
+
+
+class EquipmentReportDamaged(BaseModel):
+    """Schema for reporting equipment as damaged (outside the return flow)."""
+    damage_description: str = Field(..., min_length=1, max_length=1000)
+    fee_amount: Optional[Decimal] = Field(None, ge=0)
+    notes: Optional[str] = None
+
+
 class EquipmentCheckoutResponse(BaseModel):
     """Schema for equipment checkout response."""
     id: int

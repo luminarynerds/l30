@@ -969,5 +969,39 @@ class DomainTemplateProvider:
             NotificationType.EVENT_CANCELLED: NotificationTemplate(
                 subject="Event Cancelled: {event_title}",
                 body="We're sorry, {event_title} scheduled for {event_date} has been cancelled. {cancellation_reason}",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #dc2626;">Event Cancelled</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>We\'re sorry to let you know that the following event has been cancelled:</p>'
+                    '<div style="background: #fef2f2; padding: 16px; border-radius: 8px; margin: 16px 0;">'
+                    '<h3 style="margin: 0 0 8px;">{event_title}</h3>'
+                    '<p style="margin: 4px 0;">Date: {event_date}</p>'
+                    '<p style="margin: 4px 0;">Time: {event_time}</p>'
+                    '<p style="margin: 4px 0;">Location: {event_location}</p>'
+                    '</div>'
+                    '<p>{cancellation_reason}</p>'
+                    '<p>We apologize for any inconvenience.</p>'
+                    '</div>'
+                ),
+            ),
+
+            NotificationType.EVENT_WAITLIST_PROMOTED: NotificationTemplate(
+                subject="You're In: {event_title}",
+                body="Good news! A spot opened up and you've been moved off the waitlist for {event_title} on {event_date} at {event_time}. Location: {event_location}.",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #16a34a;">You\'re In!</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>Good news! A spot has opened up and you have been promoted from the waitlist. You are now confirmed for:</p>'
+                    '<div style="background: #f0fdf4; padding: 16px; border-radius: 8px; margin: 16px 0;">'
+                    '<h3 style="margin: 0 0 8px;">{event_title}</h3>'
+                    '<p style="margin: 4px 0;">Date: {event_date}</p>'
+                    '<p style="margin: 4px 0;">Time: {event_time}</p>'
+                    '<p style="margin: 4px 0;">Location: {event_location}</p>'
+                    '</div>'
+                    '<p>We look forward to seeing you there!</p>'
+                    '</div>'
+                ),
             ),
         }
