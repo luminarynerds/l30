@@ -91,20 +91,24 @@ async def get_my_shifts(
 
     shift_ids = [s.id for s in shifts]
 
-    # Open swap listings — match by (user_id, shift_date, start_time) since listings
-    # reference shifts by date/time rather than by foreign key.
+    # Open swap listings — match by (date, start, end) composite since ShiftSwapListing
+    # has no FK to StaffShift. Adding end_time reduces false positives when a staffer
+    # has two shifts on the same day with the same start (e.g. split shift, two branches).
+    # A proper fix would add a shift_id FK via migration.
     swap_result = await db.execute(
         select(
             ShiftSwapListing.shift_date,
             ShiftSwapListing.shift_start_time,
+            ShiftSwapListing.shift_end_time,
         ).where(
             ShiftSwapListing.user_id == current_user.id,
             ShiftSwapListing.shift_date >= range_start,
             ShiftSwapListing.shift_date <= range_end,
             ShiftSwapListing.status == ShiftSwapListingStatus.open,
+            ShiftSwapListing.listing_type == "giving_away",
         )
     )
-    swap_keys = {(row[0], row[1]) for row in swap_result.all()}
+    swap_keys = {(row[0], row[1], row[2]) for row in swap_result.all()}
 
     # Open callout coverage requests for this staffer's shifts
     callout_result = await db.execute(
@@ -129,7 +133,7 @@ async def get_my_shifts(
                 scheduled_hours=s.scheduled_hours,
                 is_holiday=s.is_holiday,
                 is_weekend=s.is_weekend,
-                has_open_swap=(s.shift_date, s.scheduled_start) in swap_keys,
+                has_open_swap=(s.shift_date, s.scheduled_start, s.scheduled_end) in swap_keys,
                 has_open_callout=s.id in callout_shift_ids,
             )
             for s in shifts
