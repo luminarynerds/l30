@@ -953,14 +953,6 @@ class DomainTemplateProvider:
                 ),
             ),
 
-            NotificationType.EVENT_WAITLIST_PROMOTED: NotificationTemplate(
-                subject="You're confirmed: {event_title}",
-                body=(
-                    "Good news, {patron_name}: a spot opened up and you're now confirmed for "
-                    "{event_title} on {event_date} at {event_time}. Location: {event_location}."
-                ),
-            ),
-
             NotificationType.EVENT_REMINDER: NotificationTemplate(
                 subject="Reminder: {event_title} is Tomorrow!",
                 body="Reminder: {event_title} is tomorrow, {event_date} at {event_time}. Location: {event_location}.",
