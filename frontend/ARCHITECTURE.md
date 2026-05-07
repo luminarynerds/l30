@@ -138,36 +138,34 @@ useNeurodivergentUX()
 /opt/l30/frontend/src/
 │
 ├─ hooks/
-│  └─ useNeurodivergentUX.ts          ← Main hook (NEW)
+│  └─ useNeurodivergentUX.ts          ← Main hook
 │
 ├─ components/
-│  └─ neurodivergent/                 ← New folder
+│  └─ neurodivergent/
 │     ├─ NeurodivergentCard.tsx       ← Adaptive card
 │     ├─ ConditionalConfirm.tsx       ← Confirmation wrapper
 │     ├─ QuietModeToggle.tsx          ← Quick toggle
 │     ├─ FocusModeLayout.tsx          ← Layout wrapper
 │     └─ index.ts                     ← Barrel export
 │
+├─ lib/
+│  └─ neurodivergent-presets.ts       ← Preset definitions
+│
 ├─ features/accessibility/
 │  ├─ context/
 │  │  └─ AccessibilityContext.tsx     ← Existing
 │  └─ types/
-│     └─ accessibility.types.ts       ← Existing
-│
-├─ contexts/
-│  └─ NeurodivergentSettingsContext.tsx  ← Existing
+│     └─ neurodivergent.types.ts      ← ND type definitions
 │
 ├─ types/
-│  └─ neurodivergent-settings.ts      ← Existing
+│  └─ neurodivergent-settings.ts      ← Settings type definitions
 │
-├─ pages/
-│  ├─ EventsPage.tsx                  ← To update
-│  ├─ AccountPage.tsx                 ← To update
-│  ├─ HomePage.tsx                    ← To update
-│  └─ CatalogPage.tsx                 ← ✅ Reference implementation
+├─ contexts/
+│  ├─ PreferencesContext.tsx           ← User preferences (includes ND settings)
+│  └─ EssentialsModeContext.tsx        ← Essentials/simplified mode
 │
-└─ components/
-   └─ Layout.tsx                       ← To update
+└─ pages/
+   └─ catalog/                        ← Reference implementation for ND UX
 ```
 
 ## Settings Categories

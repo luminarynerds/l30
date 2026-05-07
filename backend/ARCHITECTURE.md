@@ -27,21 +27,27 @@ L30 is a full-featured library management system (ILS) built with FastAPI, SQLAl
 backend/
 ├── app/
 │   ├── main.py              # FastAPI app, middleware, router registration
-│   ├── api/v1/              # Route handlers (400 files)
-│   │   ├── __init__.py      # Module registry
+│   ├── api/v1/              # Route handlers (405 files)
+│   │   ├── registry.py      # Single source of truth for router registration
+│   │   ├── feature_guards.py # Feature flag dependencies
 │   │   ├── auth/            # Auth package (helpers, login, registration, etc.)
 │   │   ├── catalog/         # Catalog package (browse, crud, search, images)
 │   │   ├── circulation/     # Circulation package (checkouts, holds, hold_shelf, jobs)
 │   │   ├── privacy/         # Privacy/GDPR package
+│   │   ├── outreach/        # Community outreach package
 │   │   ├── staff/           # Staff operations package
+│   │   ├── staff_fines/     # Fine management package
+│   │   ├── staff_lost_damaged/ # Lost/damaged items package
 │   │   ├── indie/           # Indie author platform package
 │   │   ├── board/           # Board governance package
 │   │   ├── acquisition/     # Acquisitions package
 │   │   ├── legal/           # Legal resources package
+│   │   ├── strategic/       # Strategic planning package
+│   │   ├── setup/           # Initial setup wizard package
 │   │   └── *.py             # Flat route modules (not yet split into packages)
-│   ├── models/              # SQLAlchemy models (179 files)
-│   ├── schemas/             # Pydantic schemas (126 files)
-│   ├── services/            # Business logic (296 files)
+│   ├── models/              # SQLAlchemy models (241 files)
+│   ├── schemas/             # Pydantic schemas (146 files)
+│   ├── services/            # Business logic (445 files across 16 directories)
 │   ├── core/                # Config, database, auth, rate limiting, caching
 │   └── middleware/          # Request logging
 ├── scripts/                 # Seed data scripts
@@ -74,16 +80,26 @@ router.include_router(browse.router)
 router.include_router(crud.router)
 ```
 
-**Current packages:** auth, catalog, circulation, privacy, outreach, staff_fines, acquisition, board, indie, legal, staff, staff_lost_damaged, strategic
+**Current packages:** auth, catalog, circulation, privacy, outreach, staff, staff_fines, staff_lost_damaged, acquisition, board, legal, strategic, setup
 
 ### 2. Flat Modules (legacy)
-Smaller route files remain as single `.py` files in `api/v1/`. These are registered directly in `main.py`.
+Smaller route files remain as single `.py` files in `api/v1/`. These are registered directly via registry.py.
 
 ## Router Registration
 
-`main.py` imports and registers all routers via `app.include_router(module.router, prefix="/api/v1")`. Modules are imported directly — there is no auto-discovery.
+`api/v1/registry.py` is the single source of truth for all API routes. It uses lazy imports to avoid loading all 326 routers upfront, significantly reducing startup time during testing.
 
-`api/v1/__init__.py` serves as a secondary registry that tracks which modules are enabled vs disabled. Disabled modules are commented out with reasons (missing models, optional features, broken dependencies).
+```python
+def register_all_routers(app: FastAPI):
+    module = _lazy_import('app.api.v1.some_module')
+    app.include_router(module.router, prefix="/api/v1")
+```
+
+`main.py` calls `register_all_routers(app)` on startup.
+
+### Feature Guards
+
+Routes are conditionally enabled based on library feature flags. `api/v1/feature_guards.py` defines dependency functions (e.g., `require_acquisition_enabled`, `require_events_enabled`) that are passed as router dependencies in registry.py. This allows libraries to activate only the modules they need.
 
 ## Key Patterns
 
@@ -95,7 +111,7 @@ Smaller route files remain as single `.py` files in `api/v1/`. These are registe
 ### Database
 - Async sessions via `get_db` dependency
 - Schema sync on startup (entrypoint.sh runs DDL generation from models)
-- 1010 tables in production
+- 1,048 tables in production
 
 ### Caching
 - Redis-backed with `get_cached`/`set_cached` helpers in `core/cache.py`
@@ -107,16 +123,6 @@ Smaller route files remain as single `.py` files in `api/v1/`. These are registe
 ### Pagination
 - `PaginationDefaults` in `core/pagination_config.py`
 - Standard params: `page` (1-based), `per_page` (default 20, max varies)
-
-## Disabled Modules
-
-~46 modules are disabled in `api/v1/__init__.py` with documented reasons. Common reasons:
-- **Missing model dependencies** (makerspace, notifications, strategic)
-- **Optional features** not yet enabled (RFID, SIP2, SPARQL, streaming)
-- **Contract cancelled** (OverDrive)
-- **Broken dependencies** (compliance import cycle, teen_volunteer timestamp)
-
-These modules' `.py` files exist on disk but are not imported or registered.
 
 ## Nginx Architecture
 
@@ -132,7 +138,7 @@ The Docker nginx config is `nginx/nginx.prod.conf` (not `nginx.conf` — that's 
 ## Development Notes
 
 - Backend port: 8804 (direct), 8081 (through nginx)
-- Database: `l30` user, `l30_library` database, port 5435
-- Redis: port 6381
+- Database: `l30` user, `l30_library` database, port 5435 (dev) / 5434 (prod)
+- Redis: port 6381 (dev) / 6379 (prod)
 - Rebuild after code changes: `docker compose up -d --build backend`
 - Health check: `curl http://localhost:8081/api/v1/health`
