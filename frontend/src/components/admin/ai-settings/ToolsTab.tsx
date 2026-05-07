@@ -72,7 +72,7 @@ export function ToolsTab({
                 <InputField type="number" value={editingTool.max_tokens} onChange={(e) => setEditingTool({ ...editingTool, max_tokens: parseInt(e.target.value) })} />
               </div>
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 flex-wrap">
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={editingTool.in_library_only} onChange={(e) => setEditingTool({ ...editingTool, in_library_only: e.target.checked })} className="rounded" />
                 In-library only
@@ -81,6 +81,63 @@ export function ToolsTab({
                 <input type="checkbox" checked={editingTool.requires_auth} onChange={(e) => setEditingTool({ ...editingTool, requires_auth: e.target.checked })} className="rounded" />
                 Requires authentication
               </label>
+            </div>
+
+            <div className="border-t border-lsc-border dark:border-earth-700 pt-4 space-y-3">
+              <div>
+                <h5 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Minor &amp; patron-type gating</h5>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Tools that gate by age automatically require sign-in so the user&apos;s status can be checked.
+                </p>
+              </div>
+              <div className="flex items-center gap-6 flex-wrap">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={editingTool.block_for_minors}
+                    onChange={(e) => setEditingTool({ ...editingTool, block_for_minors: e.target.checked })}
+                    className="rounded"
+                  />
+                  Block users under 13 (COPPA)
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={editingTool.requires_parental_consent}
+                    onChange={(e) => setEditingTool({ ...editingTool, requires_parental_consent: e.target.checked })}
+                    className="rounded"
+                  />
+                  Require parental consent
+                </label>
+              </div>
+              <div>
+                <Label>Block patron types</Label>
+                <div className="flex items-center gap-4 mt-1 flex-wrap">
+                  {(["child", "teen", "adult"] as const).map((pt) => {
+                    const checked = (editingTool.block_for_patron_types || []).includes(pt)
+                    return (
+                      <label key={pt} className="flex items-center gap-2 text-sm capitalize">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const current = editingTool.block_for_patron_types || []
+                            const next = e.target.checked
+                              ? Array.from(new Set([...current, pt]))
+                              : current.filter((v) => v !== pt)
+                            setEditingTool({ ...editingTool, block_for_patron_types: next })
+                          }}
+                          className="rounded"
+                        />
+                        {pt}
+                      </label>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  Selected types are blocked even if the COPPA flag is off (e.g. block teens but not children).
+                </p>
+              </div>
             </div>
             <div className="flex gap-2">
               <PrimaryButton onClick={onSaveToolPrompt} disabled={saving}>
@@ -105,6 +162,21 @@ export function ToolsTab({
               <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"}`}>
                 {tool.enabled ? "Active" : "Disabled"}
               </span>
+              {tool.block_for_minors && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Adults only
+                </span>
+              )}
+              {tool.requires_parental_consent && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Parental consent
+                </span>
+              )}
+              {(tool.block_for_patron_types?.length ?? 0) > 0 && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Blocks: {tool.block_for_patron_types.join(", ")}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <button

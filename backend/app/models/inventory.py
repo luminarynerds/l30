@@ -110,6 +110,12 @@ class ItemCopy(Base):
         nullable=True,
     )
 
+    # Volume override for copies that diverge from the catalog item's
+    # volume_number — e.g. an omnibus binding spanning "1-3", a single volume
+    # missing from a set, or a replacement copy with different pagination.
+    # Leave NULL to inherit volume_number from the parent CatalogItem.
+    volume_override = Column(String(50), nullable=True)
+
     # Notes and special handling
     notes = Column(Text)
     is_fragile = Column(
