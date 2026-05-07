@@ -16,7 +16,7 @@ from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
 logger = logging.getLogger(__name__)
-from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus
+from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus, BoardVote
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
@@ -28,6 +28,20 @@ router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
 
 
 # ============ Authenticated Minutes Management ============
+
+async def _lock_meeting_votes(db, meeting_id, user_id):
+    """Lock all unlocked votes for a meeting."""
+    result = await db.execute(
+        select(BoardVote).where(BoardVote.meeting_id == meeting_id, BoardVote.locked_at.is_(None))
+    )
+    now = datetime.now(timezone.utc)
+    for vote in result.scalars().all():
+        vote.locked_at = now
+        db.add(BoardAuditLog(user_id=user_id, action=BoardAuditAction.VOTE_LOCKED,
+            entity_type="BoardVote", entity_id=vote.id, meeting_id=meeting_id,
+            details={"reason": "meeting_adjourned"}))
+    await db.flush()
+
 
 
 @router.post("/{meeting_id}/minutes", response_model=BoardMinutesResponse)
@@ -65,6 +79,8 @@ async def create_minutes(
             if key != "meeting_id":
                 setattr(existing, key, value)
         existing.updated_at = datetime.now(timezone.utc)
+        if meeting.end_time:
+            await _lock_meeting_votes(db, meeting_id, current_user.id)
         await db.commit()
         await db.refresh(existing)
         return existing
@@ -78,6 +94,8 @@ async def create_minutes(
     )
     db.add(db_minutes)
     await db.commit()
+    if meeting.end_time:
+        await _lock_meeting_votes(db, meeting_id, current_user.id)
     await db.refresh(db_minutes)
     return db_minutes
 
