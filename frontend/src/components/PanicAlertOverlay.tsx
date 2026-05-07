@@ -15,7 +15,7 @@ const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
 
 /**
  * Global panic alert overlay for managers.
- * Polls for active alerts and shows fullscreen disruptive banner + audio alarm.
+ * Polls for active alerts and shows fullscreen disruptive banner with configurable audio alert.
  * Mount this at app root level so it works regardless of current page.
  */
 export default function PanicAlertOverlay() {
