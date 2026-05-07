@@ -18,10 +18,10 @@ The goal was to build a complete, realistic ILS quickly, then bring in experienc
 
 | Layer | Technology |
 |-------|-----------|
-| Backend API | Python 3.11+ / FastAPI 0.109+ / Uvicorn |
+| Backend API | Python 3.12 / FastAPI 0.109+ / Uvicorn |
 | ORM | SQLAlchemy 2.0 (async) / asyncpg |
 | Database | PostgreSQL 16 with pgvector extension |
-| Cache / Sessions | Redis |
+| Cache / Sessions | Redis 7 |
 | Frontend | React 18 / TypeScript / Vite / Tailwind CSS |
 | Data Fetching | TanStack Query (React Query) / openapi-fetch |
 | Routing | react-router-dom |
@@ -31,7 +31,7 @@ The goal was to build a complete, realistic ILS quickly, then bring in experienc
 | Auth | JWT (PyJWT) / bcrypt / TOTP (pyotp) |
 | Containerization | Docker Compose |
 | Reverse Proxy | nginx (container) + nginx (host) |
-| CI/CD | GitHub Actions (18 workflows) |
+| CI/CD | GitHub Actions (20 workflows) |
 | Package Management | uv (Python) / npm (frontend) |
 
 ## Directory Map
@@ -40,28 +40,36 @@ The goal was to build a complete, realistic ILS quickly, then bring in experienc
 /opt/l30/
 ├── backend/
 │   └── app/
-│       ├── api/v1/          # 173 route files, 5 subdirectories
-│       │   ├── board/       # Board governance endpoints
-│       │   ├── indie/       # Indie author platform endpoints
-│       │   ├── legal/       # Legal/law enforcement endpoints
-│       │   ├── staff/       # Staff operations endpoints
-│       │   └── strategic/   # Strategic planning endpoints
-│       ├── models/          # 147 SQLAlchemy models
-│       ├── services/        # Business logic (16 service directories)
-│       ├── schemas/         # Pydantic request/response validation
+│       ├── api/v1/          # 405 route files, 13 domain packages
+│       │   ├── acquisition/  # Acquisitions endpoints
+│       │   ├── auth/         # Authentication package
+│       │   ├── board/        # Board governance endpoints
+│       │   ├── catalog/      # Catalog CRUD, browse, search, images
+│       │   ├── circulation/  # Checkouts, holds, hold shelf, jobs
+│       │   ├── legal/        # Legal/law enforcement endpoints
+│       │   ├── outreach/     # Community outreach endpoints
+│       │   ├── privacy/      # Privacy/GDPR package
+│       │   ├── setup/        # Initial setup wizard
+│       │   ├── staff/        # Staff operations endpoints
+│       │   ├── staff_fines/  # Fine management endpoints
+│       │   ├── staff_lost_damaged/ # Lost/damaged item endpoints
+│       │   └── strategic/    # Strategic planning endpoints
+│       ├── models/          # 241 SQLAlchemy models
+│       ├── services/        # Business logic (16 directories, 445 files)
+│       ├── schemas/         # Pydantic request/response validation (146 files)
 │       ├── core/            # Auth, config, middleware, security
 │       ├── seeds/           # Database seed scripts
 │       ├── templates/       # Email/document templates (Jinja2)
-│       ├── tests/           # 608 test files (pytest)
+│       ├── tests/           # Test files (pytest)
 │       └── main.py          # FastAPI app entry point
 ├── frontend/
 │   └── src/
-│       ├── pages/           # 20 page directories (route-based)
-│       ├── components/      # 40+ component directories
-│       ├── features/        # 10 feature modules
+│       ├── pages/           # 21 page directories (route-based)
+│       ├── components/      # 72 component directories
+│       ├── features/        # 8 feature modules
 │       ├── api/             # API client layer + generated types
 │       │   └── generated/
-│       │       └── schema.d.ts  # 150K lines, auto-generated from OpenAPI
+│       │       └── schema.d.ts  # ~273K lines, auto-generated from OpenAPI
 │       ├── hooks/           # Custom React hooks
 │       ├── contexts/        # React context providers
 │       ├── types/           # TypeScript type definitions
@@ -74,7 +82,7 @@ The goal was to build a complete, realistic ILS quickly, then bring in experienc
 ├── nginx/
 │   └── nginx.prod.conf      # Container nginx config
 ├── scripts/                 # Deployment, backup, utility scripts
-├── .github/workflows/       # 18 CI/CD workflows
+├── .github/workflows/       # 20 CI/CD workflows
 ├── docs/                    # Project documentation
 └── .env.example             # Environment variable template
 ```
@@ -86,12 +94,12 @@ Five Docker containers in production:
 ```
                     ┌─────────────────┐
     Internet ───────│  Host nginx     │
-    (l30   │  :443 -> :8080  │
+    (l30   │  :443 -> :8081  │
      .com)          └────────┬────────┘
                              │
                     ┌────────▼────────┐
                     │  l30-nginx      │
-                    │  :8080 -> :80   │
+                    │  :8081 -> :80   │
                     └───┬─────────┬───┘
                         │         │
                ┌────────▼──┐  ┌──▼────────┐
@@ -107,13 +115,13 @@ Five Docker containers in production:
          └──────────┘
 ```
 
-Host nginx handles TLS termination and proxies to container nginx on port 8080. Container nginx routes /api/* to the backend and everything else to the frontend.
+Host nginx handles TLS termination and proxies to container nginx on port 8081. Container nginx routes /api/* to the backend and everything else to the frontend.
 
 Database is exposed on host port 5434 (not 5432) for direct access without conflicting with any host PostgreSQL.
 
 ## Data Model
 
-147 SQLAlchemy models organized by domain:
+241 SQLAlchemy models across 1,048 database tables, organized by domain:
 
 | Domain | Key Models | Description |
 |--------|-----------|-------------|
@@ -135,15 +143,16 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 
 ## API Surface
 
-173 route files providing RESTful endpoints. Routes are organized as:
-- Top-level files in api/v1/ for core features (auth, catalog, circulation, events)
-- Subdirectories for complex domains (board/, indie/, legal/, staff/, strategic/)
-- Registry pattern: all routers registered in api/v1/registry.py
+405 route files providing RESTful endpoints across 326 registered routers. Routes are organized as:
+- 14 domain packages in api/v1/ for complex domains (auth, catalog, circulation, etc.)
+- Top-level files in api/v1/ for smaller features
+- Registry pattern: all routers registered via lazy imports in api/v1/registry.py
+- Feature guards: routes are conditionally enabled based on library feature flags
 
 ## Authentication and Authorization
 
 - JWT-based: Access tokens issued on login, passed via Authorization header
-- 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOUND, PATRON, CHILD
+- 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOND, PATRON, CHILD
 - Role enforcement: Dependency injection (require_admin(), require_staff(), check_staff_access()) in route decorators
 - COPPA compliance: Age threshold of 13, CHILD role for minors
 - Patron statuses: ACTIVE, SUSPENDED (auto-liftable), BLOCKED (manual), DECEASED
@@ -151,17 +160,18 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 
 ## Frontend Architecture
 
-- Routing: react-router-dom with page-based organization
+- Routing: react-router-dom with page-based organization (21 page directories)
 - Data fetching: TanStack Query for server state, openapi-fetch for type-safe API calls
-- Type generation: OpenAPI schema generates schema.d.ts (150K lines, not hand-written)
-- State management: React context providers for auth, theme, i18n
+- Type generation: OpenAPI schema generates schema.d.ts (~273K lines, not hand-written)
+- State management: React context providers for auth, theme, i18n, accessibility
 - Styling: Tailwind CSS with some inline styles (known issue)
 - Error tracking: Sentry initialized in main.tsx
 - i18n: Internationalization support built in
+- Accessibility: Neurodivergent UX system with focus mode, quiet mode, and sensory presets
 
 ## CI/CD
 
-18 GitHub Actions workflows in .github/workflows/:
+20 GitHub Actions workflows in .github/workflows/:
 
 | Workflow | Purpose |
 |----------|---------|
@@ -181,6 +191,8 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 | perf-benchmarks.yml | Performance benchmarks |
 | public-pages-tests.yml | Public page rendering |
 | test-405-errors.yml | Method-not-allowed validation |
+| drift-check.yml | Configuration drift detection |
+| release.yml | Release management |
 | claude-code-review.yml | AI-assisted code review |
 | claude.yml | Claude integration |
 
@@ -191,5 +203,6 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 - Monorepo: Backend and frontend in one repo for coordinated deploys.
 - Generated types: Frontend TypeScript types generated from backend OpenAPI schema, not manually maintained.
 - Seed-first development: Rich seed data so the app looks lived-in from first run.
+- Feature guards: Routes are conditionally enabled via feature flags, allowing libraries to activate only the modules they need.
 - Rate limiting: slowapi integrated but intentionally disabled during current testing phase.
 - OpenTelemetry: Full observability stack (traces for FastAPI, SQLAlchemy, Redis, httpx) with OTLP exporter.
