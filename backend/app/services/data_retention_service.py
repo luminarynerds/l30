@@ -36,7 +36,7 @@ from ..models.event_registration import EventRegistration
 from ..models.event_review import EventReview
 from ..models.favorite import Favorite
 from ..models.fine import Fine
-from ..models.reading import ReadingLog, ReadingLogEntry, ReadingStats
+from ..models.reading import ReadingLog, ReadingLogEntry, ReadingRegistration, ReadingStats
 from ..models.reading_list import ReadingList
 from ..models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 from ..models.room import RoomQueue, RoomReservation, RoomWaitlist
@@ -579,25 +579,47 @@ async def anonymize_old_access_logs(
 
 
 
-async def anonymize_old_reading_log_entries(db: AsyncSession) -> int:
+async def anonymize_old_reading_log_entries(
+    db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
+) -> int:
     """Anonymize reading program log entries older than the retention period.
 
     Clears title, author, and notes from ReadingLogEntry records while
     preserving aggregate metrics (minutes, books, pages) for reporting.
+    Entries belonging to patrons with active litigation holds are skipped.
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
 
+    # ReadingLogEntry links to user via ReadingRegistration.
+    # Find entry IDs belonging to held patrons so we can exclude them.
+    held_entry_ids = set()
+    if held_patron_ids:
+        held_result = await db.execute(
+            select(ReadingLogEntry.id)
+            .join(ReadingRegistration, ReadingLogEntry.registration_id == ReadingRegistration.id)
+            .where(ReadingRegistration.user_id.in_(held_patron_ids))
+        )
+        held_entry_ids = {row[0] for row in held_result.all()}
+
+    conditions = [
+        ReadingLogEntry.logged_at < cutoff,
+        ReadingLogEntry.title.isnot(None),
+    ]
+    if held_entry_ids:
+        conditions.append(ReadingLogEntry.id.notin_(held_entry_ids))
+
     result = await db.execute(
         update(ReadingLogEntry)
-        .where(
-            ReadingLogEntry.logged_at < cutoff,
-            ReadingLogEntry.title.isnot(None),
-        )
+        .where(and_(*conditions))
         .values(title=None, author=None, notes=None, book_cover_url=None)
     )
     anonymized_count = result.rowcount
-    if anonymized_count > 0:
-        logger.info(f"Anonymized {anonymized_count} old reading program log entries")
+    held_count = len(held_entry_ids)
+    if anonymized_count > 0 or held_count > 0:
+        logger.info(
+            "Reading log retention: anonymized=%d held=%d (cutoff=%s)",
+            anonymized_count, held_count, cutoff.isoformat(),
+        )
     return anonymized_count
 
 async def flag_inactive_accounts(db: AsyncSession) -> int:
@@ -894,6 +916,7 @@ _PATRON_SENSITIVE_JOBS = {
     "access_logs_anonymized",
     "event_registrations_retention",
     "attendance_records_retention",
+    "reading_logs_anonymized",
 }
 
 
