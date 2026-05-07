@@ -21,6 +21,8 @@ from ....models.favorite import Favorite
 from ....models.fine import Fine
 from ....models.reading import ReadingLog, ReadingStats
 from ....models.reading_list import ReadingList
+from ....models.ai_agents import AgentConversation
+from ....models.ebook_checkout_log import EbookCheckoutLog
 from ....models.user import DeletedEmail, PasswordHistory, RefreshToken, User
 from ....models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 
@@ -289,7 +291,28 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         .values(user_id=None)
     )
 
-    # 12. Soft-delete the user record: clear PII but keep the row for referential integrity
+    # 12. Anonymize AI conversation logs (strip content but keep row for analytics)
+    await db.execute(
+        update(AgentConversation)
+        .where(AgentConversation.user_id == user_id)
+        .values(
+            user_message="[deleted]",
+            agent_response="[deleted]",
+            conversation_context=None,
+            detected_intent=None,
+            feedback_note=None,
+            user_id=None,
+        )
+    )
+
+    # 13. Anonymize ebook checkout logs (keep for library statistics)
+    await db.execute(
+        update(EbookCheckoutLog)
+        .where(EbookCheckoutLog.user_id == user_id)
+        .values(user_id=None, metadata_=None)
+    )
+
+    # 14. Soft-delete the user record: clear PII but keep the row for referential integrity
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if user:

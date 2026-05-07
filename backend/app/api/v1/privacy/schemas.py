@@ -44,6 +44,8 @@ class DataExportResponse(BaseModel):
     favorites: list
     reading_lists: list
     event_registrations: list
+    ai_conversations: list
+    ebook_checkouts: list
     privacy_change_history: list  # New: privacy setting changes
     exported_at: str
 
@@ -177,6 +179,8 @@ class EnhancedDataExportResponse(BaseModel):
     favorites: list
     reading_lists: list
     event_registrations: list
+    ai_conversations: list
+    ebook_checkouts: list
     privacy_change_history: list
     consent_records: list
     data_sharing_log: list

@@ -156,7 +156,6 @@ class MetisLibClient:
         params: dict | None = None,
         json_body: dict | None = None,
         patron_hash: str | None = None,
-        patron_email: str | None = None,
         timeout: float | None = None,
         extra_headers: dict | None = None,
     ) -> dict:
@@ -166,8 +165,6 @@ class MetisLibClient:
         headers: dict = {}
         if patron_hash:
             headers["X-Patron-Ref"] = patron_hash
-        if patron_email:
-            headers["X-Patron-Email"] = patron_email
         if extra_headers:
             headers.update(extra_headers)
 
@@ -317,11 +314,10 @@ class MetisLibClient:
         await self._invalidate("metislib:ebook:*", "metislib:trending:*")
         return result
 
-    async def get_download_url(self, access_id: int, patron_hash: str, patron_email: str | None = None) -> dict:
+    async def get_download_url(self, access_id: int, patron_hash: str) -> dict:
         return await self._request(
             "GET", f"/access/download/{access_id}",
             patron_hash=patron_hash,
-            patron_email=patron_email,
         )
 
     async def get_patron_checkouts(self, patron_hash: str) -> list[dict]:
