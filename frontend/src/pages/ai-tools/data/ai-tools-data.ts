@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import {
   PenTool, BookOpen, Cat, MapPin, Palette, Headphones,
 } from 'lucide-react'

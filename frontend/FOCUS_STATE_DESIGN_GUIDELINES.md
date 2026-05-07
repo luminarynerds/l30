@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Focus State Design Guidelines
 
 Design system guidelines for implementing consistent, accessible focus states across the L/30 Library application.

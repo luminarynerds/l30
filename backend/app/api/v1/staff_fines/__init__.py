@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines Management API - Package init.
 
 Merges all sub-module routers into a single `router` for backward compatibility

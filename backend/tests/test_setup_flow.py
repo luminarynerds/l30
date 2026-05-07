@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Integration tests for the setup wizard flow."""
 import pytest
 from httpx import AsyncClient

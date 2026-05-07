@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Social Sharing API Service
  * Handles all requests to the /sharing endpoints for tracking and analytics
  */

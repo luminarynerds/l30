@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from "react"
 import { Loader2, Inbox, Plus, Play, Edit3, Trash2 } from "lucide-react"
 import { BookDrop, BookDropStatus, BOOK_DROP_STATUSES, getBookDropStatusLabel, getBackdateModeLabel } from "@/api/book-drop-api"

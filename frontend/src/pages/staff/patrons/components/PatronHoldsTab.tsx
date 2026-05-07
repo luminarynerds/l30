@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Bookmark, CheckCircle2, Clock, Package, XCircle, AlertTriangle, Calendar, Hash } from "lucide-react"
 import type { Hold } from "../../../../api/api"
 

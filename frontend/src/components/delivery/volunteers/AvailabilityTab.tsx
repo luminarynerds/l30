@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { CheckCircle, XCircle } from 'lucide-react';
 import { DeliveryVolunteer } from '../../../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n';

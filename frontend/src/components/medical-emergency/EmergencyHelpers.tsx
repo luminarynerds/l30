@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Heart, AlertTriangle, Droplet, AlertCircle, Activity, Shield } from 'lucide-react';
 
 export function getEmergencyIcon(type: string) {

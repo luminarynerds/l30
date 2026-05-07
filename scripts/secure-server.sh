@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # ==============================================================================
 # L30 Server Security Setup
 # Run this ONCE on a fresh Ubuntu server before installing L30.

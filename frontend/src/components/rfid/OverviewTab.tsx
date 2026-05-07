@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Cpu, Play, Tag, AlertTriangle, Plus, Zap } from "lucide-react"
 import type { RFIDReader, RFIDSession } from "./types"
 import type { TagReadResult, SecurityAlertResult } from "../../api/rfid-simulator-api"

@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Form Validation Quick Start Guide
 
 Quick reference for implementing form validation in LSC Library application.

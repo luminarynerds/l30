@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Send } from 'lucide-react'
 import { formatDate } from '@/utils/helpers'
 import type { PendingReviewItem } from '@/api/review-response-api'

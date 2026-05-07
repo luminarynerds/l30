@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 CREATE INDEX IF NOT EXISTS idx_achievements_achievement_id ON achievements(achievement_id); -- References achievements
 CREATE INDEX IF NOT EXISTS idx_achievements_lab_id ON achievements(lab_id); -- References learning_labs
 CREATE INDEX IF NOT EXISTS idx_achievements_user_id ON achievements(user_id); -- References users

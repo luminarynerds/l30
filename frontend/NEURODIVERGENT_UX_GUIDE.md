@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Neurodivergent UX Implementation Guide
 
 This guide shows you how to connect neurodivergent settings to any component in the app.

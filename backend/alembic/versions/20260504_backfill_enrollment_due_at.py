@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """backfill enrollments.due_at from enrolled_at + 30 days
 
 Revision ID: enroll_due_backfill_001

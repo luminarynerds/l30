@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ShoppingCart, RotateCcw, Zap, X, CheckCircle, XCircle } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { StaffRFIDReader, BatchResult } from "./staff-rfid-types"

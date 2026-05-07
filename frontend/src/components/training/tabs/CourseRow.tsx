@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * CourseRow - Single training table row.
  *
  * Extracted so future waves (4 + 5) can add badges / chips without touching

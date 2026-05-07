@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Link } from 'react-router-dom'
 import { ShieldAlert, BarChart3, Library, Flame, ChevronRight } from 'lucide-react'
 import { US_STATES_MAP } from '@/components/ban-tracker/ban-tracker-data'

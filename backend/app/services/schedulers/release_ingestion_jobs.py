@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Scheduled jobs for the Release Tracker feature.
 
 Handles automatic ingestion of new book releases from external sources

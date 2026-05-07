@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Reusable form field component with consistent styling
  * Enhanced with inline validation, success states, and accessibility improvements
  */

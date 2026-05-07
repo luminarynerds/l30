@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 11: Board governance
 -- board_members (5), board_committees (2), board_committee_members (6),
 -- board_meetings (7), agenda_items (31), meeting_attendance (35),

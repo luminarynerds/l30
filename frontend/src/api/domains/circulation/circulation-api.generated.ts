@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Type-safe circulation API powered by the OpenAPI-generated client.
  *
  * This file demonstrates the migration pattern: each function wraps the

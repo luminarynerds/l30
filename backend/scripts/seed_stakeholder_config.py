@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Seed script: Set service_area and buy_now_trigger defaults in organization_features.configuration.
 Run: cd /opt/l30/backend && python3 scripts/seed_stakeholder_config.py

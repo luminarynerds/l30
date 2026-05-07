@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Phone, Mail, MessageSquare, Clock } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { CascadeContact, CascadeData } from "./types"

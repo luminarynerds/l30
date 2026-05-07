@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import type { ElementType } from "react"
 import { History, Clock, BarChart3, Layers } from "lucide-react"
 

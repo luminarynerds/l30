@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Staff Picks Section
  * Horizontal scrollable row of staff-curated indie book picks.
  * Mirrors HorizontalEventCarousel scroll pattern.

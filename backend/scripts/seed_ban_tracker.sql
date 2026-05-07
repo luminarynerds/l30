@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- ============================================================================
 -- BAN TRACKER SEED: Real-world banned book data for demo
 -- Based on ALA and PEN America most-challenged lists 2023-2025

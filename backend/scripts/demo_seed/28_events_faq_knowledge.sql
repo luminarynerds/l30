@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 28: Event feedback/reviews, discussion guides, knowledge base, FAQ, homepage, tutorials, recommendations
 -- Depends on: 02_users.sql (staff 1-15, patrons 16-210), 05_events_programs.sql (events 1-18),
 --             22_book_clubs_community.sql (book_club_meetings 1-15), 03_catalog.sql (catalog_items 1-100)

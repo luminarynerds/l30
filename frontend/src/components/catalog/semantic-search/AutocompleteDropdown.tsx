@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Brain, Loader2, X } from 'lucide-react'
 import { type AutocompleteSuggestion } from '@/api/domains/catalog/semantic-search-api'
 import { clsx } from '@/utils/helpers'

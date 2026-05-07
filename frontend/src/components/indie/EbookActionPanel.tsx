@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Smart CTA panel for indie ebook detail page.
  * Renders different actions based on patron type and buy-now status.
  */

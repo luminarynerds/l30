@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Service layer for strategic planning operations.
 
 Contains all business logic extracted from the strategic planning router

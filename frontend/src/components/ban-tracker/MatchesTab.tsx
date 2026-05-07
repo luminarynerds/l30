@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Eye, Loader2, MapPin, RefreshCw } from 'lucide-react'
 import { banTypeBadgeClasses, formatReason, formatDate } from './ban-tracker-data'
 import type { BanReportMatch } from './types'

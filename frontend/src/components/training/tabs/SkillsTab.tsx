@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * SkillsTab - Skills training tab for the staff training dashboard.
  *
  * Owns its own skill view state (list/create/edit/assessment/progress) so the

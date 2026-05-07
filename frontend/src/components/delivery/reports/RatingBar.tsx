@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Star } from "lucide-react"
 
 export function RatingBar({ rating, count, total }: { rating: number; count: number; total: number }) {

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Hardened Ollama content review for vetting pipeline.
 
 Spec Section 4.2 Track 3: Quality, appropriateness, AI-generated likelihood.

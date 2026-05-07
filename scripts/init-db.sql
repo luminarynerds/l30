@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- PostgreSQL initialization script for L30 Library
 -- This script runs automatically on first database initialization
 -- Location: Mounted to /docker-entrypoint-initdb.d/init-extensions.sql

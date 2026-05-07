@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Neurodivergent Components - Quick Start Guide
 
 Get started with the 6 new neurodivergent-friendly accessibility components in under 5 minutes.

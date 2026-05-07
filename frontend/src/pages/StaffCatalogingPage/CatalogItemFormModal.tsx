@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useRef, useEffect } from "react"
 import { CatalogItem, CatalogImage as CatalogImageType, DuplicateCandidate } from "../../api/catalog-api"
 import { Z3950SearchResult } from "../../api/cataloging-api"

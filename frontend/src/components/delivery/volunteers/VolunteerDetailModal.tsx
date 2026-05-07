@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, CheckCircle, XCircle, Star } from 'lucide-react';
 import { DeliveryVolunteer } from '../../../api/homeDeliveryApi';
 import { VolunteerStatusBadge } from './VolunteerBadges';

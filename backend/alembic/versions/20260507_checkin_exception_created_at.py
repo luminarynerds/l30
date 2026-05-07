@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """add created_at to check_in_exceptions and merge heads
 
 Revision ID: checkin_exception_001

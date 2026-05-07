@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * StepByStepGuide Component
  * Displays numbered sequential steps with visual progress indicators
  * Designed for neurodivergent accessibility with clear visual hierarchy and progressive disclosure

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """OpenTelemetry tracing middleware for request span enrichment.
 
 Enriches the auto-instrumented FastAPI span with domain-specific attributes

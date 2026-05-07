@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import * as Sentry from "@sentry/browser"
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'

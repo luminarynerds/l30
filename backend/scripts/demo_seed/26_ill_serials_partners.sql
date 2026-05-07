@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 26: ILL, serials, and partner organizations
 -- Depends on: 02_users.sql (staff 1-15, patrons 16-210), 03_catalog.sql (catalog_items 1-100),
 --             09_outreach.sql (outreach_partners 1-5), branches (1=Main, 2=Bookmobile)

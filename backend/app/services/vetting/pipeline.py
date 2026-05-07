@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Vetting pipeline orchestrator.
 
 Runs the full automated review pipeline for an indie ebook submission:

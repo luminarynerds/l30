@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Public reading lists browse and discovery API endpoints.
 
 Allows patrons to discover, search, and browse public reading lists

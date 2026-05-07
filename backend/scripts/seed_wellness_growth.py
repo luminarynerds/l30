@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Theme 5: Wellness & Growth (50 items)"""
 import asyncio, sys
 from pathlib import Path

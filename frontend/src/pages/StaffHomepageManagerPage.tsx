@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Staff Homepage Manager Page
  * Route: /staff/homepage (staff only)
  * Manages homepage quick links and library hours (weekly schedule + overrides).

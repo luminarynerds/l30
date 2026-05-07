@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from 'react'
 import { Leaf, TrendingDown, TrendingUp, BarChart3, Loader2 } from 'lucide-react'
 import api from '@/lib/api-client'

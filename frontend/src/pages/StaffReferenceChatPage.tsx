@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useCallback, useEffect, useState } from "react"
 import { MessageSquare, Send, RefreshCw, Clock, User, CheckCircle } from "lucide-react"
 import toast from "react-hot-toast"

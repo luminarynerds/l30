@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Site-wide search analytics: query log + click-through log.
 
 Powers trending queries, did-you-mean suggestions, zero-result detection,

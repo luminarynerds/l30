@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef } from 'react'
 import { Calendar, List, ChevronDown, CalendarDays, LayoutList } from 'lucide-react'
 import { clsx } from '@/utils/helpers'

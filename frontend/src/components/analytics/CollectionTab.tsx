@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from "react"
 import { Loader2, PieChart, BarChart3, BookOpen } from "lucide-react"
 import toast from "react-hot-toast"

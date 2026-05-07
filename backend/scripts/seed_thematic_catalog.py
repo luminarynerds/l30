@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Thematic Catalog Expansion - 300+ Items Organized by 6 Core Themes
 Seeds the LSC library with a comprehensive, diverse collection that showcases

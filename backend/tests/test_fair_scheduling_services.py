@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Tests for Fair Scheduling Services:
 - Exhaustion Tracking Service (fatigue calculation and levels)

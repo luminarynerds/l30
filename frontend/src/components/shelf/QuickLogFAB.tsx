@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Pencil } from 'lucide-react'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'

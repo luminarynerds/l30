@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """AI Guardrails enforcement service.
 
 Applies content guardrails before and after every AI generation:

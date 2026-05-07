@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react"
 
 export function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: boolean }) {

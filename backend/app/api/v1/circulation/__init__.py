@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Circulation domain package -- checkouts, holds, hold-shelf, and jobs."""
 
 from fastapi import APIRouter

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for Indie Domain Core Endpoints
 
 Comprehensive test suite for the Indie (Independent Authors/Publishers) system covering:

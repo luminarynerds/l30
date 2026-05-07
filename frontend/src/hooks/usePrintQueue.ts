@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Print Queue Hook
  *
  * Manages polling of the print job queue with automatic refresh every 5 seconds.

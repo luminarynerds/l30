@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie ebook lending endpoints -- borrow, return, active borrows, waitlist, download."""
 import logging
 

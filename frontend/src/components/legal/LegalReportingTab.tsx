@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { FileText, Calendar, Users, BookOpen, Calculator, MapPin, BarChart3, AlertCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 

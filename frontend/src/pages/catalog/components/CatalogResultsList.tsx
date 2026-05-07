@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from 'react'
 import { BookOpen, Headphones, Smartphone, Film, AlertTriangle } from 'lucide-react'
 import { type Virtualizer } from '@tanstack/react-virtual'

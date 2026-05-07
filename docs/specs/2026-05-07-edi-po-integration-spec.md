@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # EDI-PO Integration Spec
 
 Connect the existing EDI module to the PO workflow so inbound vendor messages

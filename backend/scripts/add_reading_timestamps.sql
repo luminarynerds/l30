@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Add timestamp columns to reading-related tables
 -- These columns were added to SQLAlchemy models but need to exist in the live database.
 -- Safe to run multiple times (uses IF NOT EXISTS).

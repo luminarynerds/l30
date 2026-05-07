@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board Report Generation Service for L30 Library.
 
 Provides automated generation of comprehensive board reports including:

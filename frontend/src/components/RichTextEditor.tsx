@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * RichTextEditor - A simple rich text editor with basic formatting
  * Supports: bold, italic, bullet lists, numbered lists, links
  * Stores content as HTML

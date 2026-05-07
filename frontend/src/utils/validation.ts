@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Reusable validation utilities
  * Consolidates validation logic used across multiple form components
  * These functions are simpler, lower-level validators than formValidation.ts

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * First-run onboarding: migration wizard with welcome framing.
  */
 import { Library } from 'lucide-react'

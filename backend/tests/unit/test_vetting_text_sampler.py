@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for multi-position text sampling."""
 import pytest
 from app.services.vetting.text_sampler import extract_positional_sample

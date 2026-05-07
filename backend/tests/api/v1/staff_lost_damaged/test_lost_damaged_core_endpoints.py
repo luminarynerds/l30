@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for Staff Lost & Damaged Domain Core Endpoints
 
 Comprehensive test suite for lost and damaged item management covering:

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Loader2, CheckCircle, Bell, History, Play, Server } from "lucide-react"
 import { getSeverityColor, getStatusColor, formatResponseTime, type LinkHealthSummary, type LinkHealthAlert, type PlatformStatus } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * CheckoutModal Component
  *
  * A comprehensive modal for staff checkout operations. Enables searching for patrons,

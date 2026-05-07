@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Calendar } from 'lucide-react'
 import { EventsPageContent } from './events/components'
 import StandardPageLayout from '@/components/StandardPageLayout'

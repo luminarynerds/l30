@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ArrowRight } from 'lucide-react'
 import { LegalCollection } from '@/api/legal-api'
 

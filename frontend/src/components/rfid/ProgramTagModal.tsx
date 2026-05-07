@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, Tag } from "lucide-react"
 import { ModalBackdrop } from "@/components/ui/ModalBackdrop"
 import { useTranslation } from "@/i18n"

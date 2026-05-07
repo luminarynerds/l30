@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Router registration registry - single source of truth for all API routes.
 
 This module registers every router used by the L30 API. Both production (main.py)

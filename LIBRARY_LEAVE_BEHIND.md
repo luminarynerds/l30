@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # MetisLib — 1-Page Leave-Behind for Library Meetings
 
 *Print this as a PDF. Bring to every pitch meeting.*

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Proxy patron request endpoints to MetisLib. Public — no auth required."""
 import logging
 from fastapi import APIRouter, HTTPException, Query

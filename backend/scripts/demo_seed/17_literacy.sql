@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 17: Literacy tutoring program
 -- literacy_tutors (5), literacy_learners (8), literacy_tutor_matches (5),
 -- literacy_session_schedules (5), literacy_session_logs (18),

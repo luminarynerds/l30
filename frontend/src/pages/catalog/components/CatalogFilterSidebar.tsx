@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useEffect, type ReactNode } from 'react'
 import { X, Filter, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'

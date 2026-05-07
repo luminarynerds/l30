@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import * as Sentry from "@sentry/browser"
 /**
  * Social sharing utilities for generating share URLs and tracking shares

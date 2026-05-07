@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for release ingestion scheduler job.
 
 This module tests the daily release ingestion job that fetches new releases

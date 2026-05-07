@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """ManyBooks integration models.
 
 ManyBooks (manybooks.net) curates free ebooks from multiple sources including

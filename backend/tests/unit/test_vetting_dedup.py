@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for SimHash-based content deduplication."""
 import pytest
 from app.services.vetting.dedup import compute_simhash, simhash_similarity

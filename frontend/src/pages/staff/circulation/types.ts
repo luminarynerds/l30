@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export { type Patron, type PatronCheckout } from "@/api/api"
 
 export const isValidBarcodeFormat = (value: string): boolean => {

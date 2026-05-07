@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Editorial Feature Card
  * Card component for displaying editorial features in grid layouts.
  * Cover image with overlay gradient, type badge, title, subtitle, linked author.

@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Error Handling Implementation Migration Guide
 
 This guide provides step-by-step instructions for migrating existing endpoints to use the new standardized error handling system.

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Cash Drawer Management API
  * Handles drawer CRUD, session lifecycle, transactions, and PDF reports
  */

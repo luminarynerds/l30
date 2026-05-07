@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # HTTP 405 Error Monitoring Dashboard Configuration
 # Use this configuration to set up monitoring dashboards in your preferred tool
 # (Sentry, Grafana, DataDog, etc.)

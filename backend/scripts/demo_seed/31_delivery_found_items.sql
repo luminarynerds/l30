@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 31: Delivery, found items, homebound, and damaged items
 -- Depends on: users (staff 1-15, patrons 16-210), branches (1-2), catalog_items, item_copies
 

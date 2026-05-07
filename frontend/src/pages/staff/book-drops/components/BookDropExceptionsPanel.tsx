@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from "react"
 import { Loader2, CheckCircle, AlertTriangle } from "lucide-react"
 import { CheckInException, EXCEPTION_TYPES, getExceptionTypeLabel } from "@/api/book-drop-api"

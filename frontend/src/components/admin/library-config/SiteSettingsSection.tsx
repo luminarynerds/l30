@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import * as Sentry from '@sentry/browser'
 import { useState, useEffect } from 'react'
 import api from '@/api/api'

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Unit tests for patron account API endpoints (patron_account.py).
 
 Tests the FastAPI route handlers using mocked service layer dependencies.

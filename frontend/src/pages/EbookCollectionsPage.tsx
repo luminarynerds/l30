@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Library, BookOpen, Loader2, ArrowLeft } from 'lucide-react'

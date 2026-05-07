@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * New This Week Section
  * Compact horizontal scrollable strip showcasing recently added indie books.
  * Simpler than Staff Picks — fewer details, more visual.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for OCLC submission queue service."""
 import pytest
 from app.services.oclc_queue_service import should_queue_for_oclc, build_queue_entry

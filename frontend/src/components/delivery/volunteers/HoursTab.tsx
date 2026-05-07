@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Clock, Loader2, Plus, CheckCircle } from 'lucide-react';
 import { UseMutationResult } from '@tanstack/react-query';
 import { DeliveryVolunteer } from '../../../api/homeDeliveryApi';

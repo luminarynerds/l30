@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Page, expect } from "@playwright/test"
 
 /** Navigate to a page and wait for it to be interactive */

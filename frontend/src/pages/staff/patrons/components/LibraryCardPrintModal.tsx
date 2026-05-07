@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useRef } from "react"
 import { X, Printer, BookOpen } from "lucide-react"
 import { t } from '@/i18n'

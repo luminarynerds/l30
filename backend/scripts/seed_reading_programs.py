@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Reading Programs Seeder for Bébé Memorial Library
 Seeds reading programs data for the public reading programs pages using ORM models.

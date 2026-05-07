@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * AuthorUpdateCard
  * Reusable card for the author updates feed.
  * Shows author info, update type badge, body text, linked content, and reactions.

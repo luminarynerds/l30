@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Reading Programs API for L30 Library.
 Manage reading challenges, summer reading, and reading log entries.

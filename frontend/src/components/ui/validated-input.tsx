@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * ValidatedInput - Input component with inline validation feedback
  * Supports on-blur validation, success states, error messages, and helper text
  * Follows L30 brand voice guidelines for error messaging

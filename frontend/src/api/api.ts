@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // ==================== Legacy API Re-export ====================
 // This file maintains backward compatibility with existing imports from services/api.ts
 // All exports are now reorganized in /api/ with domain-based organization

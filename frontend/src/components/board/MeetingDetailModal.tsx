@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, Calendar, Clock, MapPin, FileText, Edit2 } from 'lucide-react'

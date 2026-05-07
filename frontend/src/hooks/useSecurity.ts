@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Custom hook for managing security-related operations (password, sessions)
  */
 import { useState, useCallback } from 'react'

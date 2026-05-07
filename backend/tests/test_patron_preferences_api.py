@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Unit tests for patron preferences API endpoints (patron_preferences.py).
 
 Tests the FastAPI route handlers for patron accessibility preferences.
