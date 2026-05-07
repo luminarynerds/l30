@@ -10,7 +10,7 @@ class PLSDataElement(BaseModel):
     label: str
     category: str  # collection, circulation, programs, staffing, finance, facilities
     value: int | float | str | None
-    source: str  # auto, manual_override
+    source: str  # auto, manual_override, manual_required
     notes: str | None = None
 
 
@@ -22,6 +22,7 @@ class PLSPreviewResponse(BaseModel):
     auto_calculated: int
     manual_overrides: int
     missing: int
+    fields_requiring_manual_input: list[str] = []
 
 
 class PLSOverrideRequest(BaseModel):
