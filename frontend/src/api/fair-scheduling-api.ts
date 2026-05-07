@@ -17,10 +17,36 @@ const buildQueryString = (params?: QueryParams): string => {
   return qs ? `?${qs}` : ''
 }
 
+export interface MyShift {
+  shift_id: number
+  branch_id: number
+  shift_date: string
+  shift_type: string
+  status: string
+  scheduled_start: string
+  scheduled_end: string
+  scheduled_hours: number
+  is_holiday: boolean
+  is_weekend: boolean
+  has_open_swap: boolean
+  has_open_callout: boolean
+}
+
+export interface MyShiftsResponse {
+  shifts: MyShift[]
+  range_start: string
+  range_end: string
+}
+
 export const fairSchedulingApi = {
   // Dashboard
   async getDashboard() {
     return await api.get(`${API_BASE}/fair-scheduling/dashboard`)
+  },
+
+  // My Shifts (current user)
+  async getMyShifts(params?: { days_ahead?: number; include_today?: boolean }): Promise<MyShiftsResponse> {
+    return await api.get(`${API_BASE}/fair-scheduling/me/shifts${buildQueryString(params)}`)
   },
 
   // Schedule Generation
