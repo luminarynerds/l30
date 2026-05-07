@@ -812,6 +812,7 @@ async def get_patron_detail(
         details={"resource_type": "patron_record", "endpoint": "get_patron_detail"},
         ip_address=request.client.host if request.client else None,
     ))
+    await db.flush()
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -943,6 +944,7 @@ async def get_patron_context_card(
         details={"resource_type": "patron_record", "endpoint": "get_patron_context_card"},
         ip_address=request.client.host if request.client else None,
     ))
+    await db.flush()
 
     # =========================================================================
     # Checkouts Summary

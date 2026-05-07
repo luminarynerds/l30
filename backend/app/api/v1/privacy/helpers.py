@@ -299,6 +299,8 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
             user_message="[deleted]",
             agent_response="[deleted]",
             conversation_context=None,
+            detected_intent=None,
+            feedback_note=None,
             user_id=None,
         )
     )
@@ -307,7 +309,7 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
     await db.execute(
         update(EbookCheckoutLog)
         .where(EbookCheckoutLog.user_id == user_id)
-        .values(user_id=None)
+        .values(user_id=None, metadata_=None)
     )
 
     # 14. Soft-delete the user record: clear PII but keep the row for referential integrity
