@@ -269,7 +269,7 @@ class OfflineSyncService:
             try:
                 # SAVEPOINT: one failed op cannot poison the session for remaining ops
                 async with db.begin_nested():
-                await release()
+                    await release()
             except Exception:
                 logger.exception("Failed to release deferred checkout lock")
 
