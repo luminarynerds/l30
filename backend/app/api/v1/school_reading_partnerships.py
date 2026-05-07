@@ -50,8 +50,8 @@ from ...schemas.reading import (
     SharedReadingListResponse,
     FamilyReadingChallengeCreate,
     FamilyReadingChallengeResponse,
-    FamilyChallengRegistrationCreate,
-    FamilyChallengRegistrationResponse,
+    FamilyChallengeRegistrationCreate,
+    FamilyChallengeRegistrationResponse,
     TakeHomeReadingBundleCreate,
     TakeHomeReadingBundleResponse,
     TeacherTrainingModuleCreate,
@@ -1091,14 +1091,14 @@ async def get_family_challenge(
 
 @router.post(
     "/family-challenges/{challenge_id}/register",
-    response_model=FamilyChallengRegistrationResponse,
+    response_model=FamilyChallengeRegistrationResponse,
     status_code=status.HTTP_201_CREATED,
 )
 @limiter.limit("60/minute")
 async def register_family_in_challenge(
     request: Request,
     challenge_id: int,
-    registration_data: FamilyChallengRegistrationCreate,
+    registration_data: FamilyChallengeRegistrationCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
