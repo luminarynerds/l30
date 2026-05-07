@@ -10,6 +10,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from ..core.encryption import EncryptedPIIField
 
 
 # COPPA age threshold - users under this age require parental consent
@@ -107,7 +108,8 @@ class User(Base):
     # Estate contact information for deceased patrons
     estate_contact_name = Column(String(200), nullable=True)
     estate_contact_email = Column(String(255), nullable=True)
-    estate_contact_phone = Column(String(20), nullable=True)
+    _estate_contact_phone = Column("estate_contact_phone", String(500), nullable=True)
+    estate_contact_phone = EncryptedPIIField("_estate_contact_phone")
 
     # Flag for estate follow-up on outstanding items/fines
     estate_followup_required = Column(Boolean, default=False, nullable=False)
@@ -153,7 +155,8 @@ class User(Base):
 
     # Enhanced patron fields
     emergency_contact_name = Column(String(200), nullable=True)
-    emergency_contact_phone = Column(String(20), nullable=True)
+    _emergency_contact_phone = Column("emergency_contact_phone", String(500), nullable=True)
+    emergency_contact_phone = EncryptedPIIField("_emergency_contact_phone")
     preferred_contact_method = Column(String(20), nullable=True)  # email, phone, mail
     language_preference = Column(String(50), nullable=True)
     accessibility_needs = Column(Text, nullable=True)
@@ -172,7 +175,8 @@ class User(Base):
     parental_consent_given = Column(Boolean, default=False, nullable=False)
     parental_consent_date = Column(DateTime(timezone=True), nullable=True)
     parental_consent_method = Column(String(50), nullable=True)  # "email_verification", "in_person", "phone"
-    parental_consent_email = Column(String(255), nullable=True)
+    _parental_consent_email = Column("parental_consent_email", String(500), nullable=True)
+    parental_consent_email = EncryptedPIIField("_parental_consent_email")
     parent_guardian_name = Column(String(200), nullable=True)
     parental_consent_token = Column(String(255), nullable=True, index=True)
     parental_consent_token_expires = Column(DateTime(timezone=True), nullable=True)
@@ -219,7 +223,8 @@ class User(Base):
     totp_setup_dismissals = Column(Integer, default=0, server_default='0', nullable=False)  # 2FA setup prompt dismissal count
 
     # Recovery email
-    recovery_email = Column(String(254), nullable=True)
+    _recovery_email = Column("recovery_email", String(500), nullable=True)
+    recovery_email = EncryptedPIIField("_recovery_email")
     recovery_email_verified = Column(Boolean, default=False, nullable=False)
     recovery_email_token = Column(String(255), nullable=True)
     recovery_email_token_expires = Column(DateTime(timezone=True), nullable=True)
