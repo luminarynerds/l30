@@ -66,14 +66,18 @@ async def check_room_availability(
     When the room has setup_buffer_minutes or teardown_buffer_minutes > 0,
     the overlap window is expanded so a new reservation [s, e] conflicts
     with an existing [s', e'] in the same room when:
-        s < e' + teardown  AND  e + setup > s'
+        (s - setup) < (e' + teardown)  AND  (e + teardown) > (s' - setup)
+    The query window is therefore expanded by (setup + teardown) on each side.
     Behavior is unchanged for rooms that don't opt in (both buffers == 0).
     """
     setup, teardown = await _get_room_buffers(db, room_id)
 
     if setup > 0 or teardown > 0:
-        effective_start = start_time - timedelta(minutes=setup)
-        effective_end = end_time + timedelta(minutes=teardown)
+        # Expand query window to catch existing reservations whose buffered
+        # footprint overlaps with the new reservation's buffered footprint.
+        # Both existing and new reservations need [setup] before and [teardown] after.
+        effective_start = start_time - timedelta(minutes=setup + teardown)
+        effective_end = end_time + timedelta(minutes=setup + teardown)
     else:
         effective_start = start_time
         effective_end = end_time
@@ -119,8 +123,11 @@ async def get_conflicting_reservations(
     """
     setup, teardown = await _get_room_buffers(db, room_id)
     if setup > 0 or teardown > 0:
-        effective_start = start_time - timedelta(minutes=setup)
-        effective_end = end_time + timedelta(minutes=teardown)
+        # Expand query window to catch existing reservations whose buffered
+        # footprint overlaps with the new reservation's buffered footprint.
+        # Both existing and new reservations need [setup] before and [teardown] after.
+        effective_start = start_time - timedelta(minutes=setup + teardown)
+        effective_end = end_time + timedelta(minutes=setup + teardown)
     else:
         effective_start = start_time
         effective_end = end_time
