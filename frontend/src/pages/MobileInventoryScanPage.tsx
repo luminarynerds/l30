@@ -321,7 +321,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
     // Look for an active audit that matches this location
     const activeAudit = auditsData?.items.find(
-      (a) => a.status === 'in_progress' && a.location?.toLowerCase().includes(section.location.toLowerCase()),
+      (a) => a.completed_at === null && a.location_filter?.toLowerCase().includes(section.location.toLowerCase()),
     )
 
     if (activeAudit) {
@@ -331,7 +331,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
       try {
         const newAudit = await startInventoryAudit({
           name: `Mobile Scan: ${section.location} - ${new Date().toLocaleDateString()}`,
-          location: section.location,
+          location_filter: section.location,
         })
         setActiveAuditId(newAudit.id)
       } catch {

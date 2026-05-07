@@ -544,6 +544,7 @@ async def log_condition_change(
 async def list_audits(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    status: str | None = Query(None, pattern="^(in_progress|completed)$"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -552,6 +553,13 @@ async def list_audits(
 
     query = select(InventoryAudit).options(selectinload(InventoryAudit.created_by))
     count_query = select(func.count(InventoryAudit.id))
+
+    if status == "in_progress":
+        query = query.where(InventoryAudit.completed_at.is_(None))
+        count_query = count_query.where(InventoryAudit.completed_at.is_(None))
+    elif status == "completed":
+        query = query.where(InventoryAudit.completed_at.is_not(None))
+        count_query = count_query.where(InventoryAudit.completed_at.is_not(None))
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0

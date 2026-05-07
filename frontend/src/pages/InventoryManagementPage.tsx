@@ -126,7 +126,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   })
 
   const startAuditMutation = useMutation({
-    mutationFn: (data: { name: string; location?: string }) => startInventoryAudit(data),
+    mutationFn: (data: { name: string; location_filter?: string }) => startInventoryAudit(data),
     onSuccess: (audit) => {
       toast.success(t('toast.inventoryManagement.auditStarted'))
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
@@ -407,7 +407,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{selectedAudit.name}</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{selectedAudit.location || 'All locations'}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{selectedAudit.location_filter || 'All locations'}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -416,7 +416,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     >
                       Back
                     </button>
-                    {selectedAudit.status === 'in_progress' && (
+                    {selectedAudit.completed_at === null && (
                       <button
                         onClick={() => completeAuditMutation.mutate(selectedAudit.id)}
                         disabled={completeAuditMutation.isPending}
@@ -432,24 +432,24 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                   <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{auditDetail?.total_expected ?? 0}</p>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{auditDetail?.items_expected ?? 0}</p>
                   </div>
                   <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
                     <p className="text-sm text-green-600 dark:text-green-400">Scanned</p>
-                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{auditDetail?.total_scanned ?? 0}</p>
+                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{auditDetail?.items_found ?? 0}</p>
                   </div>
                   <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
                     <p className="text-sm text-red-600 dark:text-red-400">Missing</p>
-                    <p className="text-2xl font-bold text-red-700 dark:text-red-300">{auditDetail?.total_missing ?? 0}</p>
+                    <p className="text-2xl font-bold text-red-700 dark:text-red-300">{auditDetail?.items_missing ?? 0}</p>
                   </div>
                   <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                    <p className="text-sm text-yellow-600 dark:text-yellow-400">Unexpected</p>
-                    <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{auditDetail?.total_found_unexpected ?? 0}</p>
+                    <p className="text-sm text-yellow-600 dark:text-yellow-400">Misplaced</p>
+                    <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{auditDetail?.items_misplaced ?? 0}</p>
                   </div>
                 </div>
 
                 {/* Scan Form */}
-                {selectedAudit.status === 'in_progress' && (
+                {selectedAudit.completed_at === null && (
                   <form onSubmit={handleScanAudit} className="mb-6">
                     <div className="flex gap-2">
                       <input
@@ -501,15 +501,15 @@ export default function InventoryManagementPage(): React.ReactElement {
                           <div>
                             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{audit.name}</h3>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                              {audit.location || 'All locations'} &bull; Started {new Date(audit.started_at).toLocaleDateString()}
+                              {audit.location_filter || 'All locations'} &bull; Started {new Date(audit.started_at).toLocaleDateString()}
                             </p>
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                            audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
-                            audit.status === 'in_progress' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' :
-                            'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
+                            audit.completed_at
+                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                              : 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
                           }`}>
-                            {audit.status.replace('_', ' ')}
+                            {audit.completed_at ? 'completed' : 'in progress'}
                           </span>
                         </div>
                       </div>
@@ -739,7 +739,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   Cancel
                 </button>
                 <button
-                  onClick={() => startAuditMutation.mutate({ name: newAuditName, ...(newAuditLocation ? { location: newAuditLocation } : {}),})}
+                  onClick={() => startAuditMutation.mutate({ name: newAuditName, ...(newAuditLocation ? { location_filter: newAuditLocation } : {}),})}
                   disabled={startAuditMutation.isPending || !newAuditName.trim()}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
