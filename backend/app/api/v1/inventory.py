@@ -372,7 +372,7 @@ async def withdraw_copy(
     await create_lifecycle_event(
         db=db,
         item_copy_id=copy_id,
-        event_type=LifecycleEventType.DISPOSED,
+        event_type=LifecycleEventType.CONDITION_CHANGED,
         description=f"Item withdrawn from circulation: {request.reason}",
         metadata={"reason": request.reason, "previous_condition": str(previous_condition)},
         performed_by_id=current_user.id,
