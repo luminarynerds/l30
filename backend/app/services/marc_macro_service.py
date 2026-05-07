@@ -159,6 +159,9 @@ class MarcMacroService:
                     "error": "catalog item not found",
                 })
                 continue
+            # Snapshot fields the macro touches so we can roll back on error
+            targets = [SUPPORTED_TARGETS[s.target()] for s in steps]
+            snapshot = {col: getattr(item, col) for col in targets}
             try:
                 changed, skipped = self._apply_steps(item, steps)
                 results.append({
@@ -168,6 +171,9 @@ class MarcMacroService:
                     "error": None,
                 })
             except Exception as exc:  # noqa: BLE001 - surface to caller
+                # Restore snapshot so partial step mutations are not flushed
+                for col, val in snapshot.items():
+                    setattr(item, col, val)
                 logger.warning("macro %s on item %s failed: %s", macro_id, item_id, exc)
                 results.append({
                     "catalog_item_id": item_id,
@@ -248,13 +254,26 @@ class MarcMacroService:
             return []
         return [v.strip() for v in re.split(r",\s*", value) if v.strip()]
 
-    @staticmethod
-    def _coerce(column: str, value: str | None) -> object | None:
+    _INT_RANGE: dict[str, tuple[int, int]] = {
+        "publication_year": (1000, 2100),
+        "page_count": (1, 999_999),
+    }
+
+    @classmethod
+    def _coerce(cls, column: str, value: str | None) -> object | None:
         if value is None:
             return None
         if column in INT_FIELDS:
             match = re.search(r"-?\d+", str(value))
-            return int(match.group(0)) if match else None
+            if match is None:
+                return None
+            num = int(match.group(0))
+            lo, hi = cls._INT_RANGE.get(column, (-(2**31), 2**31 - 1))
+            if num < lo or num > hi:
+                raise ValueError(
+                    f"{column} value {num} outside allowed range {lo}–{hi}"
+                )
+            return num
         return value
 
     # ----- Permissions ------------------------------------------------
