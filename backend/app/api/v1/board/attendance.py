@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Optional
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,7 @@ from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
 logger = logging.getLogger(__name__)
+from ....core.audit_log import audit_log_event
 from ....models.board import BoardMeeting, MeetingAttendance, AttendanceStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -39,6 +40,7 @@ def _check_director_or_staff(current_user: User):
 )
 async def mark_absent_endpoint(
     meeting_id: int,
+    request: Request,
     user_id: int = Query(..., description="User ID to mark absent"),
     excused: bool = Query(False, description="Whether the absence is excused"),
     reason: Optional[str] = Query(None, description="Reason for absence"),
@@ -104,6 +106,14 @@ async def mark_absent_endpoint(
             notes=f"User {user_id} marked {'excused' if excused else 'absent'}: {reason or 'No reason provided'}"
         )
         db.add(audit_entry)
+        audit_log_event(
+            event_type="BOARD_ATTENDANCE_MARKED_ABSENT",
+            user_id=current_user.id,
+            email=current_user.email,
+            ip_address=str(request.client.host) if request.client else "unknown",
+            severity="INFO",
+            details={"meeting_id": meeting_id, "entity_type": "MeetingAttendance", "target_user_id": user_id, "excused": excused},
+        )
 
         await db.commit()
         await db.refresh(attendance)
@@ -121,6 +131,7 @@ async def mark_absent_endpoint(
 )
 async def checkin_endpoint(
     meeting_id: int,
+    request: Request,
     user_id: int = Query(..., description="User ID to check in"),
     status_value: str = Query("present", pattern="^(present|tardy)$"),
     attended_remotely: bool = Query(False),
@@ -191,6 +202,14 @@ async def checkin_endpoint(
             notes=f"User {user_id} checked in ({'remote' if attended_remotely else 'in-person'})"
         )
         db.add(audit_entry)
+        audit_log_event(
+            event_type="BOARD_ATTENDANCE_CHECKED_IN",
+            user_id=current_user.id,
+            email=current_user.email,
+            ip_address=str(request.client.host) if request.client else "unknown",
+            severity="INFO",
+            details={"meeting_id": meeting_id, "entity_type": "MeetingAttendance", "target_user_id": user_id, "attended_remotely": attended_remotely},
+        )
 
         await db.commit()
         await db.refresh(attendance)
@@ -208,6 +227,7 @@ async def checkin_endpoint(
 )
 async def checkout_endpoint(
     meeting_id: int,
+    request: Request,
     user_id: int = Query(..., description="User ID to check out"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -281,6 +301,14 @@ async def checkout_endpoint(
             notes=f"User {user_id} checked out (session: {session_duration_minutes} min)"
         )
         db.add(audit_entry)
+        audit_log_event(
+            event_type="BOARD_ATTENDANCE_CHECKED_OUT",
+            user_id=current_user.id,
+            email=current_user.email,
+            ip_address=str(request.client.host) if request.client else "unknown",
+            severity="INFO",
+            details={"meeting_id": meeting_id, "entity_type": "MeetingAttendance", "target_user_id": user_id, "session_duration_minutes": session_duration_minutes},
+        )
 
         await db.commit()
         await db.refresh(attendance)

@@ -5,12 +5,13 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
+from ....core.audit_log import audit_log_event
 from ....models.board.retention import (
     BoardLegalHold,
     BoardRecordDisposition,
@@ -77,6 +78,7 @@ async def update_retention_schedule(
 @router.post("/legal-holds", response_model=LegalHoldResponse, status_code=201)
 async def place_legal_hold(
     body: LegalHoldCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -111,6 +113,16 @@ async def place_legal_hold(
     await db.refresh(hold)
     audit_entry.entity_id = hold.id
     await db.commit()
+
+    audit_log_event(
+        event_type="BOARD_LEGAL_HOLD_PLACED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="CRITICAL",
+        details={"hold_id": hold.id, "entity_type": "BoardLegalHold", "title": body.title, "reason": body.reason, "scope_entity_type": body.entity_type, "scope_entity_id": body.entity_id},
+    )
+
     return hold
 
 
@@ -133,6 +145,7 @@ async def list_legal_holds(
 async def release_legal_hold(
     hold_id: int,
     body: LegalHoldReleaseRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -164,4 +177,14 @@ async def release_legal_hold(
 
     await db.commit()
     await db.refresh(hold)
+
+    audit_log_event(
+        event_type="BOARD_LEGAL_HOLD_RELEASED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="CRITICAL",
+        details={"hold_id": hold.id, "entity_type": "BoardLegalHold", "title": hold.title, "release_reason": body.reason},
+    )
+
     return hold

@@ -17,6 +17,8 @@ sub-routers. Each sub-router handles a specific area of board governance:
 - committees.py  - Committee management
 - reports.py     - Board report generation (PDF, PowerPoint)
 - pdf_exports.py - PDF export endpoints for agendas, minutes, notices, packets
+- retention.py   - Records retention schedules and legal holds
+- coi_disclosures.py - Conflict of interest disclosure management
 
 All URL paths are preserved from the original monolithic router.
 """
@@ -34,10 +36,10 @@ from ....services.organization_features_service import OrganizationFeaturesServi
 
 # Import all sub-routers
 from . import (
-    export,
     audit_logs,
     action_items,
     attendance,
+    coi_disclosures,
     committees,
     documents,
     meetings,
@@ -49,6 +51,7 @@ from . import (
     public_comments,
     recusals,
     reports,
+    retention,
     voting,
 )
 
@@ -120,5 +123,6 @@ router.include_router(pdf_exports.router)
 router.include_router(recusals.router)
 router.include_router(audit_logs.router)
 
-# Data portability exports
-router.include_router(export.router)
+# Records retention and COI
+router.include_router(retention.router)
+router.include_router(coi_disclosures.router)

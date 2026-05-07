@@ -5,12 +5,13 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
+from ....core.audit_log import audit_log_event
 from ....models.board import BoardMember, BoardRecusalDeclaration
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/board/recusals", tags=["board-recusals"])
 @router.post("", response_model=RecusalResponse, status_code=201)
 async def declare_recusal(
     body: RecusalDeclareRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -84,6 +86,15 @@ async def declare_recusal(
     audit_entry.entity_id = recusal.id
     await db.commit()
 
+    audit_log_event(
+        event_type="BOARD_RECUSAL_DECLARED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"recusal_id": recusal.id, "entity_type": "BoardRecusalDeclaration", "vote_id": body.vote_id, "motion_id": body.motion_id, "member_name": board_member.full_name},
+    )
+
     return recusal
 
 
@@ -123,6 +134,7 @@ async def list_recusals(
 async def withdraw_recusal(
     recusal_id: int,
     body: RecusalWithdrawRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -164,4 +176,14 @@ async def withdraw_recusal(
 
     await db.commit()
     await db.refresh(recusal)
+
+    audit_log_event(
+        event_type="BOARD_RECUSAL_WITHDRAWN",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"recusal_id": recusal.id, "entity_type": "BoardRecusalDeclaration", "reason": body.reason, "member_name": board_member.full_name if board_member else "Unknown"},
+    )
+
     return recusal

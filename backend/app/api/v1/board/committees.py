@@ -5,13 +5,14 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
+from ....core.audit_log import audit_log_event
 from ....models.board import Committee, CommitteeMember, BoardMember, BoardMeeting, BoardDocument
 from ....models.user import User, UserRole
 from ....schemas.board import (
@@ -131,6 +132,7 @@ async def get_committee_members(
 @router.post("", response_model=CommitteeResponse, status_code=status.HTTP_201_CREATED)
 async def create_committee(
     committee: CommitteeCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -153,6 +155,14 @@ async def create_committee(
     db.add(db_committee)
     await db.commit()
     await db.refresh(db_committee)
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_CREATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"committee_id": db_committee.id, "entity_type": "Committee", "name": db_committee.name},
+    )
     return db_committee
 
 
@@ -160,6 +170,7 @@ async def create_committee(
 async def update_committee(
     committee_id: int,
     committee: CommitteeUpdate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -175,12 +186,21 @@ async def update_committee(
     db_committee.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_committee)
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_UPDATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"committee_id": committee_id, "entity_type": "Committee", "updated_fields": list(committee.model_dump(exclude_unset=True).keys())},
+    )
     return db_committee
 
 
 @router.post("/{committee_id}/dissolve")
 async def dissolve_committee(
     committee_id: int,
+    request: Request,
     reason: str = Query(..., description="Reason for dissolution"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -213,12 +233,21 @@ async def dissolve_committee(
         member.removed_by_id = current_user.id
 
     await db.commit()
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_DISSOLVED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"committee_id": committee_id, "entity_type": "Committee", "name": db_committee.name, "reason": reason},
+    )
     return {"message": "Committee dissolved", "dissolution_date": db_committee.dissolution_date}
 
 
 @router.delete("/{committee_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_committee(
     committee_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -228,6 +257,14 @@ async def delete_committee(
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_DELETED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"committee_id": committee_id, "entity_type": "Committee", "name": db_committee.name},
+    )
     await db.delete(db_committee)
     await db.commit()
 
@@ -239,6 +276,7 @@ async def delete_committee(
 async def add_committee_member(
     committee_id: int,
     member: CommitteeMemberCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -311,6 +349,14 @@ async def add_committee_member(
     db.add(db_member)
     await db.commit()
     await db.refresh(db_member)
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_MEMBER_ADDED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"committee_id": committee_id, "entity_type": "CommitteeMember", "member_id": db_member.id, "board_member_id": member.board_member_id, "role": member.role},
+    )
     return db_member
 
 
@@ -319,6 +365,7 @@ async def update_committee_member(
     committee_id: int,
     member_id: int,
     member: CommitteeMemberUpdate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -358,6 +405,14 @@ async def update_committee_member(
     db_member.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_member)
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_MEMBER_UPDATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"committee_id": committee_id, "entity_type": "CommitteeMember", "member_id": member_id, "updated_fields": list(member.model_dump(exclude_unset=True).keys())},
+    )
     return db_member
 
 
@@ -366,6 +421,7 @@ async def remove_committee_member(
     committee_id: int,
     member_id: int,
     removal: CommitteeMemberRemove,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -393,6 +449,14 @@ async def remove_committee_member(
     db_member.updated_at = datetime.now(timezone.utc)
 
     await db.commit()
+    audit_log_event(
+        event_type="BOARD_COMMITTEE_MEMBER_REMOVED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"committee_id": committee_id, "entity_type": "CommitteeMember", "member_id": member_id, "reason": removal.removal_reason},
+    )
     return {"message": "Committee member removed"}
 
 

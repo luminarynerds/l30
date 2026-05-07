@@ -5,12 +5,13 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
+from ....core.audit_log import audit_log_event
 from ....models.board import BoardMember
 from ....models.board.coi_disclosure import BoardCOIDisclosure, COI_CATEGORIES
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
@@ -24,6 +25,7 @@ router = APIRouter(prefix="/board/coi-disclosures", tags=["board-coi"])
 @router.post("", response_model=COIDisclosureResponse, status_code=201)
 async def submit_disclosure(
     body: COIDisclosureCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -89,6 +91,16 @@ async def submit_disclosure(
     ))
     await db.commit()
     await db.refresh(disclosure)
+
+    audit_log_event(
+        event_type="BOARD_COI_DISCLOSURE_SUBMITTED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"disclosure_id": disclosure.id, "entity_type": "BoardCOIDisclosure", "fiscal_year": body.fiscal_year, "member_name": board_member.full_name},
+    )
+
     return disclosure
 
 

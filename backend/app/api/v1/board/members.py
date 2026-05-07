@@ -5,12 +5,13 @@
 from datetime import datetime, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
+from ....core.audit_log import audit_log_event
 from ....models.board import BoardMember
 from ....models.user import User, UserRole
 from ....schemas.board import (
@@ -58,6 +59,7 @@ async def get_board_member(member_id: int, db: AsyncSession = Depends(get_db)):
 @router.post("", response_model=BoardMemberResponse, status_code=status.HTTP_201_CREATED)
 async def create_board_member_endpoint(
     member: BoardMemberCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -67,6 +69,14 @@ async def create_board_member_endpoint(
 
     # Delegate to service layer
     db_member = await create_board_member(member.model_dump(), db)
+    audit_log_event(
+        event_type="BOARD_MEMBER_CREATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"member_id": db_member.id, "entity_type": "BoardMember", "full_name": db_member.full_name},
+    )
     return db_member
 
 
@@ -74,6 +84,7 @@ async def create_board_member_endpoint(
 async def update_board_member_endpoint(
     member_id: int,
     member: BoardMemberUpdate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -83,12 +94,21 @@ async def update_board_member_endpoint(
 
     # Delegate to service layer
     db_member = await update_board_member(member_id, member.model_dump(exclude_unset=True), db)
+    audit_log_event(
+        event_type="BOARD_MEMBER_UPDATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"member_id": member_id, "entity_type": "BoardMember", "updated_fields": list(member.model_dump(exclude_unset=True).keys())},
+    )
     return db_member
 
 
 @router.delete("/{member_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_board_member_endpoint(
     member_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -98,6 +118,14 @@ async def delete_board_member_endpoint(
 
     db_member = await get_or_404(db, BoardMember, member_id, "Board member not found")
 
+    audit_log_event(
+        event_type="BOARD_MEMBER_DELETED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"member_id": member_id, "entity_type": "BoardMember", "full_name": db_member.full_name},
+    )
     await db.delete(db_member)
     await db.commit()
     return {"message": "Board member deleted"}
