@@ -796,11 +796,22 @@ async def list_patrons(
 @router.get("/{patron_id}", response_model=PatronDetailResponse)
 async def get_patron_detail(
     patron_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get detailed patron info including checkouts, holds, and fines."""
     patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    # Audit log: staff viewed patron record
+    from ....models.audit_log import AuditAction, AuditLog
+    db.add(AuditLog(
+        admin_id=staff_user.id,
+        target_user_id=patron.id,
+        action=AuditAction.VIEWED,
+        details={"resource_type": "patron_record", "endpoint": "get_patron_detail"},
+        ip_address=request.client.host if request.client else None,
+    ))
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -904,6 +915,7 @@ async def get_patron_detail(
 @router.get("/{patron_id}/context-card", response_model=PatronContextCardResponse)
 async def get_patron_context_card(
     patron_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -921,6 +933,16 @@ async def get_patron_context_card(
     - Loyalty program status
     """
     patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    # Audit log: staff viewed patron context card
+    from ....models.audit_log import AuditAction, AuditLog
+    db.add(AuditLog(
+        admin_id=staff_user.id,
+        target_user_id=patron.id,
+        action=AuditAction.VIEWED,
+        details={"resource_type": "patron_record", "endpoint": "get_patron_context_card"},
+        ip_address=request.client.host if request.client else None,
+    ))
 
     # =========================================================================
     # Checkouts Summary
