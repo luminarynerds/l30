@@ -93,7 +93,19 @@ async def count_closure_days(
         filters.append(BranchClosure.branch_id == branch_id)
 
     result = await db.execute(
-        select(BranchClosure).where(or_(*filters))
+        select(BranchClosure).where(
+            or_(*filters),
+            # Only load closures that overlap the overdue window.
+            # Annual closures are exempt from date filtering because their
+            # stored dates are templates projected onto each year in Python.
+            or_(
+                BranchClosure.is_annual.is_(True),
+                and_(
+                    BranchClosure.end_date >= range_start,
+                    BranchClosure.start_date <= range_end,
+                ),
+            ),
+        )
     )
     closures = result.scalars().all()
 
@@ -190,6 +202,9 @@ async def check_and_create_overdue_fine(
     # Don't fine for library-closed days. Range is the calendar window the
     # patron could have returned the item: from the day after the due date
     # through today (or the last day of the overdue window, equivalently).
+    # TODO: Pass the item's branch_id to count branch-specific closures.
+    # Currently only system-wide closures are counted; a branch closed
+    # for renovation still accrues fines for patrons at that branch.
     closure_days = await count_closure_days(
         db,
         range_start=due_date.date() + timedelta(days=1),
