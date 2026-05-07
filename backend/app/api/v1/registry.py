@@ -556,6 +556,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
 
     admin_data_export = _lazy_import("app.api.v1.admin_data_export")
     app.include_router(admin_data_export.router, prefix="/api/v1", dependencies=_tech_deps)
+    app.include_router(admin_data_export.retention_router, prefix="/api/v1", dependencies=_tech_deps)
     # --- Digital access ---
     ebook_access_cards = _lazy_import('app.api.v1.ebook_access_cards')
     app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
