@@ -8,6 +8,7 @@ from .api_key import APIKey
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
+from .catalog_authority import AuthorityTerm, AuthorityTermRelation
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
@@ -1011,6 +1012,7 @@ __all__ = [
     'PatronStatus',
     # Catalog
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
+    'AuthorityTerm', 'AuthorityTermRelation',
     # Events
     'Event', 'EventRegistration', 'EventRegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # Circulation
