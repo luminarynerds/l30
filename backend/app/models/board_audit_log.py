@@ -114,6 +114,19 @@ class BoardAuditAction(str, Enum):
     PUBLIC_COMMENT_REJECTED = "public_comment_rejected"
     PUBLIC_COMMENT_READ_INTO_RECORD = "public_comment_read_into_record"
 
+    # Executive session sealing actions
+    MINUTES_SEALED = "minutes_sealed"
+    MINUTES_UNSEALED = "minutes_unsealed"
+
+    # Recusal actions
+    RECUSAL_DECLARED = "recusal_declared"
+    RECUSAL_WITHDRAWN = "recusal_withdrawn"
+
+    # Records retention actions
+    LEGAL_HOLD_PLACED = "legal_hold_placed"
+    LEGAL_HOLD_RELEASED = "legal_hold_released"
+    RECORD_DISPOSITION = "record_disposition"
+
 
 class BoardAuditLog(Base):
     """
