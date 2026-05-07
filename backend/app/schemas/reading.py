@@ -422,7 +422,7 @@ class SchoolBadgeEarnedResponse(BaseModel):
 # ============================================================================
 
 
-class FamilyChallengRegistrationCreate(BaseModel):
+class FamilyChallengeRegistrationCreate(BaseModel):
     """Schema for registering family in reading challenge."""
 
     challenge_id: int
@@ -432,7 +432,7 @@ class FamilyChallengRegistrationCreate(BaseModel):
     child_goal: Optional[int] = None
 
 
-class FamilyChallengRegistrationResponse(BaseModel):
+class FamilyChallengeRegistrationResponse(BaseModel):
     """Schema for family challenge registration response."""
 
     id: int
