@@ -134,6 +134,10 @@ async def dispatch_longitudinal_surveys() -> dict:
         surveys = (await db.execute(survey_stmt)).scalars().all()
         total = 0
         for survey in surveys:
-            total += await _dispatch_for_survey(db, survey, now)
-        await db.commit()
+            try:
+                total += await _dispatch_for_survey(db, survey, now)
+                await db.commit()
+            except Exception:
+                logger.exception("engagement.longitudinal: failed survey_id=%s", survey.id)
+                await db.rollback()
     return {"surveys_processed": len(surveys), "dispatches_created": total}

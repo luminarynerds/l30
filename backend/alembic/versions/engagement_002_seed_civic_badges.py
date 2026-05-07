@@ -18,6 +18,7 @@ rules pass as ``{"action": "award_badge", "badge": "civic_first_action"}``.
 """
 from typing import Sequence, Union
 
+import sqlalchemy as sa
 from alembic import op
 
 revision: str = "engagement_002"
@@ -69,38 +70,30 @@ CIVIC_BADGES = [
 def upgrade() -> None:
     for badge in CIVIC_BADGES:
         op.execute(
-            f"""
-            INSERT INTO learning_badges
+            sa.text("""INSERT INTO learning_badges
                 (name, description, badge_type, rarity, category,
                  criteria, xp_value, is_active, is_secret,
                  current_awards, created_at, updated_at)
             VALUES (
-                '{badge["name"]}',
-                $description${badge["description"]}$description$,
-                '{badge["badge_type"]}',
-                '{badge["rarity"]}',
-                '{badge["category"]}',
-                '{badge["criteria"]}'::jsonb,
-                {badge["xp_value"]},
-                true,
-                false,
-                0,
-                NOW(),
-                NOW()
+                :name, :description, :badge_type, :rarity, :category,
+                :criteria::jsonb, :xp_value,
+                true, false, 0, NOW(), NOW()
             )
-            ON CONFLICT (name) DO NOTHING;
-            """
+            ON CONFLICT (name) DO NOTHING"""),
+            badge,
         )
 
 
 def downgrade() -> None:
-    names = ", ".join(f"'{b['name']}'" for b in CIVIC_BADGES)
+    names = [b["name"] for b in CIVIC_BADGES]
     op.execute(
-        f"""
-        DELETE FROM learning_user_badges
-        WHERE badge_id IN (SELECT id FROM learning_badges WHERE name IN ({names}));
-        """
+        sa.text(
+            "DELETE FROM learning_user_badges"
+            " WHERE badge_id IN (SELECT id FROM learning_badges WHERE name = ANY(:names))"
+        ),
+        {"names": names},
     )
     op.execute(
-        f"DELETE FROM learning_badges WHERE name IN ({names});"
+        sa.text("DELETE FROM learning_badges WHERE name = ANY(:names)"),
+        {"names": names},
     )
