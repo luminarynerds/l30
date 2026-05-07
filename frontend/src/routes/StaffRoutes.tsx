@@ -113,6 +113,7 @@ const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
 const SerialsDashboardPage = lazy(() => import('../pages/SerialsDashboardPage'))
 const SerialTitlesPage = lazy(() => import('../pages/SerialTitlesPage'))
 const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
+const StaffArchivalCollectionsPage = lazy(() => import('../pages/StaffArchivalCollectionsPage'))
 
 const StaffSupportAgentPage = lazy(() => import('../pages/StaffSupportAgentPage'))
 const SupportTicketsPage = lazy(() => import("../pages/SupportTicketsPage"))
@@ -382,6 +383,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/serials" element={<RequireFeature feature="serials_enabled"><Auth><SerialsDashboardPage /></Auth></RequireFeature>} />
       <Route path="admin/serials/titles" element={<RequireFeature feature="serials_enabled"><Auth><SerialTitlesPage /></Auth></RequireFeature>} />
       <Route path="admin/serials/issues" element={<RequireFeature feature="serials_enabled"><Auth><SerialIssuesPage /></Auth></RequireFeature>} />
+      <Route path="admin/archival-collections" element={<RequireFeature feature="collection_management_enabled"><Auth><StaffArchivalCollectionsPage /></Auth></RequireFeature>} />
       <Route path="admin/releases" element={<RequireFeature feature="acquisition_enabled"><Auth><ReleasesManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
       <Route path="admin/scheduler" element={<Navigate to="/staff/admin/system#scheduler" replace />} />
