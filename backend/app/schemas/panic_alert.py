@@ -89,6 +89,11 @@ class PanicAlertNotificationPreferencesCreate(BaseModel):
     branch_ids: Optional[list[int]] = None
 
     sound_enabled: bool = False
+    sound_preference: str = Field(
+        default="gentle_chime",
+        max_length=32,
+        description="Identifier of the alarm tone preset to play (e.g. 'gentle_chime', 'two_tone', 'urgent_siren').",
+    )
     vibration_enabled: bool = True
 
 
@@ -107,6 +112,7 @@ class PanicAlertNotificationPreferencesResponse(BaseModel):
     branch_ids: Optional[list[int]]
 
     sound_enabled: bool
+    sound_preference: str = "gentle_chime"
     vibration_enabled: bool
 
     class Config:
