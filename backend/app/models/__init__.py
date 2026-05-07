@@ -68,6 +68,7 @@ from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
 )
+from .local_authority import LocalAuthority, LocalAuthorityType, LocalAuthorityStatus
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics, SocialSharingConfig
 from .genealogy_research import (
     GenealogyResearchProject, GenealogyPerson, FamilyRelationship,
