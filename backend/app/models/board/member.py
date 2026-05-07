@@ -1,3 +1,4 @@
+from ..mixins import TimestampMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -13,7 +14,7 @@ class BoardPosition(str, Enum):
     MEMBER = "member"
 
 
-class BoardMember(Base):
+class BoardMember(Base, TimestampMixin):
     __tablename__ = "board_members"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -26,6 +27,7 @@ class BoardMember(Base):
     term_start_date = Column(DateTime(timezone=True), nullable=False)
     term_end_date = Column(DateTime(timezone=True))
     is_current = Column(Boolean, default=True, index=True)
+    is_chair = Column(Boolean, default=False)
 
     bio = Column(Text)
     photo_url = Column(String(500))
@@ -34,8 +36,6 @@ class BoardMember(Base):
     public_email = Column(String(255))
     office_hours = Column(Text)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

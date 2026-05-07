@@ -12,8 +12,10 @@ from .committee import (
     Committee, CommitteeMember, CommitteeType, CommitteeStatus, CommitteeMemberRole
 )
 from .motion import BoardMotion, MotionType, MotionStatus, BoardResolution, ResolutionStatus
+from .recusal import BoardRecusalDeclaration
 from .public_comment import PublicComment, PublicCommentPeriod, CommentType, CommentStatus
 from .report import BoardReport, BoardReportTemplate, BoardReportSchedule, ReportStatus, ReportFormat, ReportFrequency
+from .retention import BoardRecordRetentionSchedule, BoardLegalHold, BoardRecordDisposition
 
 __all__ = [
     "BoardMember",
@@ -50,6 +52,7 @@ __all__ = [
     "MotionStatus",
     "BoardResolution",
     "ResolutionStatus",
+    "BoardRecusalDeclaration",
     "PublicComment",
     "PublicCommentPeriod",
     "CommentType",
@@ -60,4 +63,7 @@ __all__ = [
     "ReportStatus",
     "ReportFormat",
     "ReportFrequency",
+    "BoardRecordRetentionSchedule",
+    "BoardLegalHold",
+    "BoardRecordDisposition",
 ]
