@@ -8,8 +8,14 @@
 #   0 2 * * * /opt/l30/scripts/automated-backup.sh >> /opt/l30/backups/backup.log 2>&1
 #
 # Optional environment variables:
-#   BACKUP_S3_BUCKET    - S3 bucket name for off-site replication
-#   BACKUP_WEBHOOK_URL  - Webhook URL for success/failure notifications
+#   BACKUP_S3_BUCKET            - S3 bucket name for off-site replication
+#   BACKUP_WEBHOOK_URL          - Webhook URL for success/failure notifications
+#   BACKUP_AGE_RECIPIENTS_FILE  - Path to a file with age public-key recipients
+#                                 (one per line). When set, archives are encrypted
+#                                 with `age -R` and written as *.sql.gz.age.
+#                                 The matching private key is NEVER stored on
+#                                 this host; restores require an operator with
+#                                 the identity file.
 
 set -euo pipefail
 umask 077
@@ -24,7 +30,25 @@ fi
 BACKUP_DIR="/opt/l30/backups/daily"
 RETENTION_DAYS=30
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz"
+
+# Encryption is on iff BACKUP_AGE_RECIPIENTS_FILE points at a non-empty file.
+# Determined here so filename and downstream verification stay consistent.
+ENCRYPT_ENABLED=0
+if [ -n "${BACKUP_AGE_RECIPIENTS_FILE:-}" ]; then
+    if [ ! -s "$BACKUP_AGE_RECIPIENTS_FILE" ]; then
+        echo "[$(date)] ERROR: BACKUP_AGE_RECIPIENTS_FILE is set but file is missing or empty: $BACKUP_AGE_RECIPIENTS_FILE"
+        exit 1
+    fi
+    if ! command -v age >/dev/null 2>&1; then
+        echo "[$(date)] ERROR: BACKUP_AGE_RECIPIENTS_FILE is set but \`age\` is not installed"
+        exit 1
+    fi
+    ENCRYPT_ENABLED=1
+    BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz.age"
+else
+    echo "[$(date)] WARNING: BACKUP_AGE_RECIPIENTS_FILE not set — backup will be written unencrypted"
+    BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz"
+fi
 
 mkdir -p "$BACKUP_DIR"
 
@@ -56,14 +80,27 @@ if [ "$AVAILABLE_KB" -lt "$REQUIRED_SPACE_KB" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Dump database via Docker, compress with gzip
+# Dump database via Docker, compress with gzip, optionally encrypt with age.
+# Streamed end-to-end so plaintext never touches disk when encryption is on.
+# `set -o pipefail` is in effect so a failure at any stage aborts.
 # ---------------------------------------------------------------------------
-if docker compose -f /opt/l30/docker-compose.prod.yml exec -T database \
-    pg_dump -U l30 --clean --if-exists --no-owner l30_library 2>/dev/null \
-    | gzip > "$BACKUP_FILE"; then
+DUMP_CMD=(docker compose -f /opt/l30/docker-compose.prod.yml exec -T database
+          pg_dump -U l30 --clean --if-exists --no-owner l30_library)
 
+if [ "$ENCRYPT_ENABLED" = "1" ]; then
+    BACKUP_OK=0
+    "${DUMP_CMD[@]}" 2>/dev/null \
+        | gzip \
+        | age -R "$BACKUP_AGE_RECIPIENTS_FILE" > "$BACKUP_FILE" \
+        && BACKUP_OK=1
+else
+    BACKUP_OK=0
+    "${DUMP_CMD[@]}" 2>/dev/null | gzip > "$BACKUP_FILE" && BACKUP_OK=1
+fi
+
+if [ "$BACKUP_OK" = "1" ]; then
     SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
-    echo "[$(date)] Backup completed: $BACKUP_FILE ($SIZE)"
+    echo "[$(date)] Backup completed: $BACKUP_FILE ($SIZE, encrypted=$ENCRYPT_ENABLED)"
 else
     echo "[$(date)] ERROR: Backup failed!"
     send_notification "failure" "Database dump failed"
@@ -81,14 +118,29 @@ fi
 
 # ---------------------------------------------------------------------------
 # Backup integrity verification
+#
+# For encrypted backups we cannot run gzip -t without the private key (which
+# must not live on this host). Verify the age framing instead: the file must
+# start with the documented "age-encryption.org/v1" header line.
+# For unencrypted backups, keep the existing gzip integrity check.
 # ---------------------------------------------------------------------------
-if ! gzip -t "$BACKUP_FILE" 2>/dev/null; then
-    echo "[$(date)] ERROR: Backup file failed integrity check!"
-    send_notification "failure" "Backup file failed gzip integrity check"
-    rm -f "$BACKUP_FILE"
-    exit 1
+if [ "$ENCRYPT_ENABLED" = "1" ]; then
+    if ! head -c 21 "$BACKUP_FILE" | grep -q '^age-encryption.org/v1$'; then
+        echo "[$(date)] ERROR: Backup file failed age header check!"
+        send_notification "failure" "Backup file is missing age header (encryption may have failed)"
+        rm -f "$BACKUP_FILE"
+        exit 1
+    fi
+    echo "[$(date)] Backup integrity verified (age header check passed)"
+else
+    if ! gzip -t "$BACKUP_FILE" 2>/dev/null; then
+        echo "[$(date)] ERROR: Backup file failed integrity check!"
+        send_notification "failure" "Backup file failed gzip integrity check"
+        rm -f "$BACKUP_FILE"
+        exit 1
+    fi
+    echo "[$(date)] Backup integrity verified (gzip check passed)"
 fi
-echo "[$(date)] Backup integrity verified (gzip check passed)"
 
 # ---------------------------------------------------------------------------
 # Optional S3 off-site replication (gated by BACKUP_S3_BUCKET)
@@ -105,13 +157,13 @@ fi
 # ---------------------------------------------------------------------------
 # Cleanup old backups (keep last RETENTION_DAYS days)
 # ---------------------------------------------------------------------------
-DELETED=$(find "$BACKUP_DIR" -name "l30_backup_*.sql.gz" -mtime +${RETENTION_DAYS} -delete -print | wc -l)
+DELETED=$(find "$BACKUP_DIR" \( -name "l30_backup_*.sql.gz" -o -name "l30_backup_*.sql.gz.age" \) -mtime +${RETENTION_DAYS} -delete -print | wc -l)
 if [ "$DELETED" -gt 0 ]; then
     echo "[$(date)] Cleaned up $DELETED backup(s) older than ${RETENTION_DAYS} days"
 fi
 
 # Show backup inventory
-TOTAL=$(find "$BACKUP_DIR" -name "l30_backup_*.sql.gz" | wc -l)
+TOTAL=$(find "$BACKUP_DIR" \( -name "l30_backup_*.sql.gz" -o -name "l30_backup_*.sql.gz.age" \) | wc -l)
 TOTAL_SIZE=$(du -sh "$BACKUP_DIR" 2>/dev/null | cut -f1)
 echo "[$(date)] Backup inventory: $TOTAL backups, total size: $TOTAL_SIZE"
 echo "[$(date)] Backup complete."

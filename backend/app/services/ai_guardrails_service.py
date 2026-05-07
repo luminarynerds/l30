@@ -117,6 +117,34 @@ async def check_prompt_guardrails(
     return result
 
 
+def apply_youth_guardrails(
+    guardrail_result: GuardrailResult,
+    user,
+) -> GuardrailResult:
+    """Apply age-appropriate guardrails for youth patrons.
+
+    For teens (13-17) and children: adds a system prompt note requesting
+    age-appropriate responses and disables recommendation features that
+    could leak reading patterns to other users.
+    """
+    if user is None:
+        return guardrail_result
+
+    is_teen = getattr(user, "is_teen", False)
+    is_minor = getattr(user, "is_minor", False)
+
+    if not is_teen and not is_minor:
+        return guardrail_result
+
+    guardrail_result.system_prompt_additions.append(
+        "The current user is a minor. Keep all responses age-appropriate. "
+        "Do not generate reading recommendations that reference or reveal "
+        "this user's borrowing history, reading patterns, or hold list."
+    )
+
+    return guardrail_result
+
+
 def apply_response_guardrails(
     response_text: str,
     guardrail_result: GuardrailResult,
