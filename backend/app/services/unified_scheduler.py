@@ -77,6 +77,10 @@ class ScheduleType(str, Enum):
     # Indie ebook lending
     INDIE_LENDING = "indie_lending"
 
+    # EDI (Electronic Data Interchange)
+    EDI_POLLING = "edi_polling"
+    EDI_RETRY = "edi_retry"
+
 
 @dataclass
 class ScheduleConfig:
