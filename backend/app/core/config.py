@@ -152,6 +152,21 @@ class Settings(BaseSettings):
     elasticsearch_index_prefix: str = Field(default="lsc_", alias="ELASTICSEARCH_INDEX_PREFIX")
     elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
 
+    # PostgreSQL FTS tunables. Changing search_text_config requires rebuilding
+    # the search_tsv generated column (see migration search_tsv_generated_001).
+    search_text_config: str = Field(default="english", alias="SEARCH_TEXT_CONFIG")
+    # pg_trgm similarity threshold (0.0-1.0). Lower = more recall, more noise.
+    search_trigram_threshold: float = Field(default=0.15, alias="SEARCH_TRIGRAM_THRESHOLD")
+    # ts_rank_cd normalization flag. Bit-OR of: 1=log(doc-length), 2=doc-length,
+    # 4=mean harmonic distance, 8=unique-words, 16=log(unique+1), 32=rank/(rank+1).
+    # 32 alone keeps scores in [0,1); 1|32 also penalises very long docs.
+    search_ts_rank_normalization: int = Field(default=32, alias="SEARCH_TS_RANK_NORMALIZATION")
+    # Reciprocal-rank-fusion constant. 60 is the published default; raise to
+    # flatten contributions from top ranks, lower to amplify them.
+    search_rrf_k: int = Field(default=60, alias="SEARCH_RRF_K")
+    # Below this length, queries skip FTS and go straight to trigram.
+    search_fts_min_query_length: int = Field(default=3, alias="SEARCH_FTS_MIN_QUERY_LENGTH")
+
     # AI / Embedding Services
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
 

@@ -188,23 +188,18 @@ async def _execute_catalog_search(
             query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
             count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
 
-    # Sensitivity level filter - role-based access control (DISABLED for minimal v0.1 - column not in schema)
-    # if sensitivity_level:
-    #     query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
-    #     count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
-    # else:
-    #     if not current_user:
-    #         query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-    #         count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-    # elif current_user and current_user.role == UserRole.PATRON:
-    #         query = query.where(
-    #             (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-    #             (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-    #         )
-    #         count_query = count_query.where(
-    #             (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-    #             (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-    #         )
+    # Sensitivity level filter - role-based access enforced first, explicit
+    # filter narrows within the allowed set. Mirrors browse.py:477-484.
+    if not current_user:
+        query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+        count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+    elif current_user.role == UserRole.PATRON:
+        query = query.where(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
+        count_query = count_query.where(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
+
+    if sensitivity_level:
+        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
+        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
 
     # New arrivals filter
     if is_new:

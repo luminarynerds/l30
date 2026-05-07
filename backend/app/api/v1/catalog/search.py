@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.cache import (
     get_cached,
@@ -15,7 +16,6 @@ from ....core.cache import (
 from ....core.database import get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
-from ....core.shortcuts import get_or_404
 from ....core.branding import branding
 from ....core.pagination_config import PaginationDefaults
 from ....core.rate_limit import limiter
@@ -86,7 +86,11 @@ async def export_catalog_marc_batch(
     if format not in ("binary", "marcxml"):
         raise HTTPException(status_code=400, detail="Invalid format. Use 'binary' or 'marcxml'")
 
-    base_query = select(CatalogItem).order_by(CatalogItem.id)
+    base_query = (
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.multipart_set))
+        .order_by(CatalogItem.id)
+    )
     if item_type:
         base_query = base_query.where(CatalogItem.item_type == item_type)
     if status:
@@ -464,7 +468,14 @@ async def export_item_marc(
     - marcxml: MARCXML format
     - dc: Dublin Core XML format
     """
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    result = await db.execute(
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.multipart_set))
+        .where(CatalogItem.id == item_id)
+    )
+    item = result.scalar_one_or_none()
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
 
     try:
         if format == "binary":

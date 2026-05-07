@@ -228,3 +228,123 @@ class TestSchemas:
         u = MultiPartSetUpdate(total_parts=12)
         assert u.title is None
         assert u.total_parts == 12
+
+
+class TestMultiPartMARCExport:
+    """MARC fields surfaced from MultiPartSet membership and volume metadata."""
+
+    @pytest.mark.asyncio
+    async def test_volume_number_emitted_in_245_n(self, test_db: AsyncSession):
+        from app.services.catalog_marc_service import catalog_marc_service
+
+        item = CatalogItem(
+            title="The Two Towers",
+            author="J.R.R. Tolkien",
+            item_type=ItemType.book,
+            volume_number="2",
+            volume_label="The Two Towers",
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
+
+        record = catalog_marc_service.create_marc_record(item)
+        f245 = record["245"]
+        assert f245 is not None
+        assert f245["n"] == "2"
+        assert f245["p"] == "The Two Towers"
+
+    @pytest.mark.asyncio
+    async def test_set_emits_490_and_traced_830(self, test_db: AsyncSession):
+        from app.services.catalog_marc_service import catalog_marc_service
+
+        s = MultiPartSet(
+            title="The Lord of the Rings",
+            set_type=MultiPartSetType.multivolume,
+            total_parts=3,
+        )
+        test_db.add(s)
+        await test_db.flush()
+
+        item = CatalogItem(
+            title="The Fellowship of the Ring",
+            author="J.R.R. Tolkien",
+            item_type=ItemType.book,
+            multipart_set_id=s.id,
+            volume_number="1",
+            sequence_in_set=1,
+        )
+        test_db.add(item)
+        await test_db.commit()
+
+        result = await test_db.execute(
+            select(CatalogItem)
+            .options(selectinload(CatalogItem.multipart_set))
+            .where(CatalogItem.id == item.id)
+        )
+        loaded = result.scalar_one()
+
+        record = catalog_marc_service.create_marc_record(loaded)
+
+        f490 = record["490"]
+        assert f490 is not None
+        assert f490["a"] == "The Lord of the Rings"
+        assert f490["v"] == "1"
+        assert f490.indicators[0] == "1"  # traced
+
+        f830 = record["830"]
+        assert f830 is not None, "490 ind1=1 must be paired with an 830 added entry"
+        assert f830["a"] == "The Lord of the Rings"
+        assert f830["v"] == "1"
+
+    @pytest.mark.asyncio
+    async def test_no_set_falls_back_to_series_name(self, test_db: AsyncSession):
+        from app.services.catalog_marc_service import catalog_marc_service
+
+        item = CatalogItem(
+            title="Standalone",
+            author="Some Author",
+            item_type=ItemType.book,
+            series_name="Loose Series",
+            series_number="3",
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
+
+        record = catalog_marc_service.create_marc_record(item)
+        f490 = record["490"]
+        assert f490 is not None
+        assert f490["a"] == "Loose Series"
+        assert f490["v"] == "3"
+        assert record.get_fields("830") == []  # no traced entry without a set
+
+    @pytest.mark.asyncio
+    async def test_unloaded_relationship_does_not_crash(self, test_db: AsyncSession):
+        """If a caller forgets to eager-load multipart_set, fall through cleanly."""
+        from app.services.catalog_marc_service import catalog_marc_service
+
+        s = MultiPartSet(title="Some Set", set_type=MultiPartSetType.multivolume)
+        test_db.add(s)
+        await test_db.flush()
+
+        item = CatalogItem(
+            title="V1",
+            item_type=ItemType.book,
+            multipart_set_id=s.id,
+            volume_number="1",
+            sequence_in_set=1,
+        )
+        test_db.add(item)
+        await test_db.commit()
+
+        # Re-fetch WITHOUT selectinload — relationship should be unloaded.
+        result = await test_db.execute(
+            select(CatalogItem).where(CatalogItem.id == item.id)
+        )
+        loaded = result.scalar_one()
+
+        # Should not raise MissingGreenlet despite unloaded relationship.
+        record = catalog_marc_service.create_marc_record(loaded)
+        # 245 $n is still present (scalar field, no relationship needed).
+        assert record["245"]["n"] == "1"

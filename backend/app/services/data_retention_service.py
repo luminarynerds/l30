@@ -40,10 +40,11 @@ from ..models.reading import ReadingLog, ReadingLogEntry, ReadingStats
 from ..models.reading_list import ReadingList
 from ..models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 from ..models.room import RoomQueue, RoomReservation, RoomWaitlist
-from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
+from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User, UserRole, COPPA_AGE_THRESHOLD
 from ..models.database_subscription import DatabaseAccessLog
 from ..models.staff_safety import DataRetentionPolicy
 from ..models.law_enforcement_request import LawEnforcementRequest, WorkflowStatus
+from ..models.compliance_tracking import COPPACompliance
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -56,6 +57,7 @@ INACTIVE_ACCOUNT_YEARS = 3  # Archive accounts inactive for 3 years
 CHECKOUT_ANONYMIZE_YEARS = 7  # Anonymize checkout records after 7 years
 EMAIL_BLOCK_PERIOD_DAYS = 90  # Re-registration block period
 ACCESS_LOG_RETENTION_DAYS = int(os.getenv("DATABASE_ACCESS_LOG_RETENTION_DAYS", "365"))
+DEFAULT_MINOR_RETENTION_MONTHS = 12  # COPPA default if no COPPACompliance record exists
 
 
 def hash_email_for_block(email: str) -> str:
@@ -67,6 +69,60 @@ def hash_email_for_block(email: str) -> str:
     salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
     salted = f"{salt}:{email.lower().strip()}"
     return hashlib.sha256(salted.encode()).hexdigest()
+
+
+async def _get_minor_retention_months(db: AsyncSession) -> int:
+    """Query COPPACompliance for minor_data_retention_months.
+
+    Returns the configured value or DEFAULT_MINOR_RETENTION_MONTHS if no record exists.
+    """
+    result = await db.execute(
+        select(COPPACompliance.minor_data_retention_months).limit(1)
+    )
+    value = result.scalar_one_or_none()
+    return value if value is not None else DEFAULT_MINOR_RETENTION_MONTHS
+
+
+async def _get_minor_patron_ids(db: AsyncSession) -> set[int]:
+    """Return IDs of patrons who are currently minors.
+
+    A patron is considered a minor if:
+    - Their role is CHILD, OR
+    - Their date_of_birth indicates age < COPPA_AGE_THRESHOLD (13)
+
+    Patrons who aged up (role transitioned to PATRON) are NOT included --
+    their records get the standard adult retention period.
+    """
+    from datetime import date
+
+    today = date.today()
+    coppa_cutoff = today.replace(year=today.year - COPPA_AGE_THRESHOLD)
+
+    result = await db.execute(
+        select(User.id).where(
+            and_(
+                User.is_active == True,
+                or_(
+                    User.role == UserRole.CHILD.value,
+                    and_(
+                        User.date_of_birth.isnot(None),
+                        User.date_of_birth > coppa_cutoff,
+                    ),
+                ),
+            )
+        )
+    )
+    return {row[0] for row in result.all()}
+
+
+async def _get_minor_patron_emails(db: AsyncSession, minor_ids: set[int]) -> set[str]:
+    """Return lowercased emails for a set of minor patron IDs."""
+    if not minor_ids:
+        return set()
+    result = await db.execute(
+        select(func.lower(User.email)).where(User.id.in_(minor_ids))
+    )
+    return {row[0] for row in result.all() if row[0]}
 
 
 async def cleanup_expired_refresh_tokens(db: AsyncSession) -> int:
@@ -541,6 +597,44 @@ async def anonymize_old_checkouts(
     return anonymized_count
 
 
+async def _anonymize_minor_checkouts(
+    db: AsyncSession,
+    *,
+    minor_ids: set[int],
+    retention_months: int,
+    held_patron_ids: set[int] = frozenset(),
+) -> int:
+    """Anonymize checkout records for minor patrons using the shorter COPPA retention period."""
+    if not minor_ids:
+        return 0
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_months * 30)
+    target_ids = minor_ids - held_patron_ids
+
+    if not target_ids:
+        return 0
+
+    conditions = [
+        Checkout.user_id.in_(target_ids),
+        Checkout.returned_at.isnot(None),
+        Checkout.returned_at < cutoff,
+    ]
+
+    result = await db.execute(
+        update(Checkout)
+        .where(and_(*conditions))
+        .values(user_id=None)
+    )
+
+    count = result.rowcount
+    if count > 0:
+        logger.info(
+            "COPPA minor retention: anonymized %d checkout records (retention=%d months)",
+            count,
+            retention_months,
+        )
+    return count
+
 
 async def anonymize_old_access_logs(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
@@ -577,6 +671,42 @@ async def anonymize_old_access_logs(
     return anonymized_count
 
 
+async def _anonymize_minor_access_logs(
+    db: AsyncSession,
+    *,
+    minor_ids: set[int],
+    retention_months: int,
+    held_patron_ids: set[int] = frozenset(),
+) -> int:
+    """Anonymize database access logs for minor patrons using the shorter COPPA retention period."""
+    if not minor_ids:
+        return 0
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_months * 30)
+    target_ids = minor_ids - held_patron_ids
+
+    if not target_ids:
+        return 0
+
+    conditions = [
+        DatabaseAccessLog.user_id.in_(target_ids),
+        DatabaseAccessLog.accessed_at < cutoff,
+    ]
+
+    result = await db.execute(
+        update(DatabaseAccessLog)
+        .where(and_(*conditions))
+        .values(user_id=None)
+    )
+
+    count = result.rowcount
+    if count > 0:
+        logger.info(
+            "COPPA minor retention: anonymized %d database access log records (retention=%d months)",
+            count,
+            retention_months,
+        )
+    return count
 
 
 async def anonymize_old_reading_log_entries(db: AsyncSession) -> int:
@@ -874,6 +1004,129 @@ async def anonymize_old_attendance_records(
             cutoff_date.isoformat(),
         )
     return summary
+
+
+async def _anonymize_minor_event_registrations(
+    db: AsyncSession,
+    *,
+    minor_emails: set[str],
+    retention_months: int,
+    held_patron_ids: set[int] = frozenset(),
+) -> int:
+    """Anonymize event registrations for minor patrons using the shorter COPPA retention period."""
+    if not minor_emails:
+        return 0
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_months * 30)
+    event_time = func.coalesce(Event.end_time, Event.start_time)
+
+    # Look up emails under litigation hold to exclude
+    held_emails: set[str] = set()
+    if held_patron_ids:
+        email_result = await db.execute(
+            select(func.lower(User.email)).where(User.id.in_(held_patron_ids))
+        )
+        held_emails = {row[0] for row in email_result.all() if row[0]}
+
+    target_emails = minor_emails - held_emails
+
+    if not target_emails:
+        return 0
+
+    base_select = (
+        select(EventRegistration.id, EventRegistration.patron_email)
+        .join(Event, EventRegistration.event_id == Event.id)
+        .where(
+            event_time < cutoff,
+            func.lower(EventRegistration.patron_email).in_(target_emails),
+        )
+    )
+
+    result = await db.execute(base_select)
+    rows = result.all()
+
+    anonymized = 0
+    for reg_id, email in rows:
+        if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
+            continue
+        await db.execute(
+            update(EventRegistration)
+            .where(EventRegistration.id == reg_id)
+            .values(
+                patron_name=ANONYMIZED_NAME_PLACEHOLDER,
+                patron_email=f"anon-{reg_id}{ANONYMIZED_EMAIL_DOMAIN}",
+                patron_phone=None,
+            )
+        )
+        anonymized += 1
+
+    if anonymized > 0:
+        await db.flush()
+        logger.info(
+            "COPPA minor retention: anonymized %d event registration records (retention=%d months)",
+            anonymized,
+            retention_months,
+        )
+    return anonymized
+
+
+async def _anonymize_minor_attendance_records(
+    db: AsyncSession,
+    *,
+    minor_ids: set[int],
+    retention_months: int,
+    held_patron_ids: set[int] = frozenset(),
+) -> int:
+    """Anonymize attendance records for minor patrons using the shorter COPPA retention period."""
+    if not minor_ids:
+        return 0
+
+    cutoff_date = (
+        datetime.now(timezone.utc) - timedelta(days=retention_months * 30)
+    ).date()
+    target_ids = minor_ids - held_patron_ids
+
+    if not target_ids:
+        return 0
+
+    base_select = (
+        select(AttendanceCheckIn.id, AttendanceCheckIn.guest_email)
+        .join(AttendanceSession, AttendanceCheckIn.session_id == AttendanceSession.id)
+        .where(
+            AttendanceSession.session_date < cutoff_date,
+            AttendanceCheckIn.patron_id.in_(target_ids),
+        )
+    )
+
+    result = await db.execute(base_select)
+    rows = result.all()
+
+    anonymized = 0
+    for ci_id, email in rows:
+        if email and email.endswith(ANONYMIZED_EMAIL_DOMAIN):
+            continue
+        await db.execute(
+            update(AttendanceCheckIn)
+            .where(AttendanceCheckIn.id == ci_id)
+            .values(
+                guest_name=None,
+                guest_email=f"anon-{ci_id}{ANONYMIZED_EMAIL_DOMAIN}",
+                guest_phone=None,
+                library_card_number=None,
+            )
+        )
+        anonymized += 1
+
+    if anonymized > 0:
+        await db.flush()
+        logger.info(
+            "COPPA minor retention: anonymized %d attendance records (retention=%d months)",
+            anonymized,
+            retention_months,
+        )
+    return anonymized
+
+
 # Map purge job keys to data_retention_policies.data_type values
 _JOB_DATA_TYPE_MAP = {
     "refresh_tokens_deleted": "patron_accounts",
@@ -973,7 +1226,18 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "attendance_records_retention": {},
         "access_logs_anonymized": 0,
         "reading_logs_anonymized": 0,
+        "minor_records_anonymized": 0,
     }
+
+    # Query COPPA minor retention period and current minor patron IDs
+    minor_retention_months = await _get_minor_retention_months(db)
+    minor_ids = await _get_minor_patron_ids(db)
+    if minor_ids:
+        logger.info(
+            "COPPA minor retention: %d minor patron(s), retention=%d months",
+            len(minor_ids),
+            minor_retention_months,
+        )
 
     jobs = [
         ("refresh_tokens_deleted", cleanup_expired_refresh_tokens),
@@ -1017,6 +1281,34 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         except Exception as e:
             await db.rollback()
             logger.warning("Retention job '%s' failed (skipping): %s", key, e)
+
+    # COPPA minor retention: apply shorter retention period for current minors
+    if minor_ids:
+        minor_total = 0
+        minor_emails = await _get_minor_patron_emails(db, minor_ids)
+
+        minor_jobs = [
+            ("minor_checkouts", _anonymize_minor_checkouts, {"minor_ids": minor_ids}),
+            ("minor_access_logs", _anonymize_minor_access_logs, {"minor_ids": minor_ids}),
+            ("minor_event_registrations", _anonymize_minor_event_registrations, {"minor_emails": minor_emails}),
+            ("minor_attendance", _anonymize_minor_attendance_records, {"minor_ids": minor_ids}),
+        ]
+
+        for label, job_func, kwargs in minor_jobs:
+            try:
+                count = await job_func(
+                    db,
+                    retention_months=minor_retention_months,
+                    held_patron_ids=held_patron_ids,
+                    **kwargs,
+                )
+                minor_total += count
+                await db.commit()
+            except Exception as e:
+                await db.rollback()
+                logger.warning("Minor retention job '%s' failed (skipping): %s", label, e)
+
+        results["minor_records_anonymized"] = minor_total
 
     logger.info("Data retention jobs completed: %s", results)
 
