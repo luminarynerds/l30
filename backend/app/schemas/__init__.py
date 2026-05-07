@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from .fine import (FineCreate, FineListResponse, FinePayment, FineResponse,
                    FineWaive)
 from .user import Token, UserCreate, UserLogin, UserResponse

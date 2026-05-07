@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /** TypeScript types for computer management system. */
 
 export type ComputerType = "kids" | "teen" | "adult" | "accessible";

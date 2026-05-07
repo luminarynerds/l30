@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Unified Compliance Audit API Service
  *
  * Client for the unified compliance audit platform endpoints.

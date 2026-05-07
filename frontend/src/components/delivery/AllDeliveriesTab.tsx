@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Truck, Search, Loader2, Eye } from 'lucide-react';
 import type { Delivery, DeliveryStatus, DeliveryRoute } from '../../api/homeDeliveryApi';
 import { DeliveryStatusBadge } from './DeliveryStatusBadge';

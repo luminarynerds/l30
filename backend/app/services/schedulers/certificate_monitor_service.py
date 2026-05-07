@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """SSL/TLS certificate expiration monitor.
 
 Checks domain and SIP2 certificates and returns a summary dict

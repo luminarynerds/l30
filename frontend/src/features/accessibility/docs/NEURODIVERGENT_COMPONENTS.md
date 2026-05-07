@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Neurodivergent-Friendly Components Documentation
 
 This document provides comprehensive documentation for the 6 new accessibility components designed specifically for neurodivergent users (ADHD, Autism, Dyslexia, etc.).

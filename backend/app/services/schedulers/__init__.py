@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Scheduler services module.
 
 This module provides a unified interface for all scheduled background jobs.

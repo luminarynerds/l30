@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * TeamMemberRow - one row in the manager's Team tab table.
  *
  * Extracted from TeamTab so Wave 4 (assign-training workflow) can drop in an

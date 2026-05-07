@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Timezone-aware datetime helpers used across backend services.
 
 This module intentionally normalizes all date math to UTC so API responses,

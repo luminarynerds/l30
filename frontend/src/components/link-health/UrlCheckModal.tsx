@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Loader2, Search, X } from "lucide-react"
 import { getStatusColor, formatResponseTime, type LinkHealthCheck } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"

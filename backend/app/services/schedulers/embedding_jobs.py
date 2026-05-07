@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Scheduled jobs for semantic search embedding generation.
 
 Ensures new catalog items automatically get embeddings for semantic search

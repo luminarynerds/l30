@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Shared formatting helpers used across staff pages.
  *
  * These cover the three most commonly duplicated formatters in the codebase:

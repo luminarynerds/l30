@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * EventPreferencesModal - Let users set their favorite event categories and audiences
  * Stores preferences in localStorage for personalized event recommendations
  */

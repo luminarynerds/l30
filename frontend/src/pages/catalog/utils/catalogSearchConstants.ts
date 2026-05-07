@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 
 export const QUIET_BANNER_KEY = 'lsc-quiet-mode-banner-dismissed'

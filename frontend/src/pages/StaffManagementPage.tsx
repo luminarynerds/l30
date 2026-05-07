@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Search, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Phone, Mail, Globe } from 'lucide-react'
 import { getInitials, getPartyAbbrev, getPartyColor } from './helpers'
 import type { RepresentativeInfo } from './types'

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Reading Certificates API for L30 Library.
 Generate, manage, and verify reading certificates and program completion records.

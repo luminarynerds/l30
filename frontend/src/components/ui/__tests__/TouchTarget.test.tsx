@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * TouchTarget Component Tests
  *
  * Tests for TouchTarget wrapper component ensuring WCAG 2.2 Level AAA

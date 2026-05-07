@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Keyboard Shortcuts Cheat Sheet
 
 **Quick Reference:** All keyboard shortcuts in the Little Schitt's Creek Library System

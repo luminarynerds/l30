@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Check, CheckCircle, X } from "lucide-react"
 import { getSeverityColor, type LinkHealthAlert } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"

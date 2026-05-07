@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for review responses.
 
 Provides CRUD endpoints for author/staff responses to reviews on:

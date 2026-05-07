@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as apiClient from '@/lib/api-client'
 import * as tokenStore from '@/utils/tokenStore'

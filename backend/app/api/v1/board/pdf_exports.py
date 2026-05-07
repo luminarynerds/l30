@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board PDF export API endpoints - agenda, minutes, notice, vote record, and board packet PDFs."""
 
 from datetime import datetime, timezone

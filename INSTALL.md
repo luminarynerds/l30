@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Install L30 on a Sunday Afternoon
 
 A practical guide for librarians who want to run their own library system.

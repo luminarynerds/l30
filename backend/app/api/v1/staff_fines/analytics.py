@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Fine analytics, payment history list, and check clearance endpoints."""
 
 import logging

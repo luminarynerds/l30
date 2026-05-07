@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # LSC Foreign Key Index Analysis Report
 
 **Generated**: Wed Feb 11 21:15:58 UTC 2026

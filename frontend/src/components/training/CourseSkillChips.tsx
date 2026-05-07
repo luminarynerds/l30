@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * CourseSkillChips — Wave 5 skill chip strip.
  *
  * Renders the skills a course builds as a small list of chips. Two modes:

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react'
 import { Loader2, Clock, RefreshCw, Calendar, AlertCircle, CheckCircle, Hourglass } from 'lucide-react'
 import { Hold } from '../../api/api'

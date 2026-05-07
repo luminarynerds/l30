@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import {
   Search, Sparkles, BookOpen, Users, Gem, Loader,

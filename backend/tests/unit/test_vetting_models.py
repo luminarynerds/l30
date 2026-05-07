@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for vetting pipeline data models."""
 import pytest
 from app.services.vetting.models import TrackResult, TrackStatus, PipelineResult

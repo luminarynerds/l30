@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronRight, Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';

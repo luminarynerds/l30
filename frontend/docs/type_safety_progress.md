@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # TypeScript Type Safety Progress
 
 **Goal**: Remove all `any` types and replace with proper TypeScript interfaces/types

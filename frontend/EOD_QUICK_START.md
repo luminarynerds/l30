@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # EOD Management UI - Quick Start Guide
 
 Get up and running with the EOD Management frontend in 5 minutes.

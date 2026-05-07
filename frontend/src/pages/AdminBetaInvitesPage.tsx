@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useEffect, useState, useCallback } from 'react'
 import { Copy, Trash2, Plus, RefreshCw, CheckCircle, AlertCircle, Link2, Sparkles } from 'lucide-react'
 import api from '@/api/api'

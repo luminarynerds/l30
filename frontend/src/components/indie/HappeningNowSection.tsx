@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * HappeningNowSection
  * Compact display of live platform activity: live AMAs, upcoming events,
  * recent updates, new releases, and active reader count.

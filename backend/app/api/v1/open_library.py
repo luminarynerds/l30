@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Open Library API endpoints.
 
 Provides access to millions of free ebooks from Open Library / Internet Archive.

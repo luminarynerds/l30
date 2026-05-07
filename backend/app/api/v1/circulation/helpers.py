@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Circulation helper/utility functions used by endpoint modules."""
 
 from fastapi import HTTPException, status

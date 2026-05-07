@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { BookOpen, Plus, Play, Pause, Square, CheckCircle, XCircle, AlertTriangle, ArrowUpDown, ScanLine, Loader2 } from "lucide-react"
 import { AdminShell } from "../../components/shells/AdminShell"

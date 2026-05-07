@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """One-shot script to generate embeddings for all catalog items."""
 import asyncio
 import sys

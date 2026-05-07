@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for MARCA (MARC Author Record) generation."""
 import pytest
 from app.services.marca_service import generate_marca, update_marca_name

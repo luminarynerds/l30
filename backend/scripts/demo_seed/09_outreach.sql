@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 9: Outreach partners, volunteers, teen volunteers, and related tables
 -- Depends on: branches (1-2), users (staff 1-15, patrons 16-210)
 

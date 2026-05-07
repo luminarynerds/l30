@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))

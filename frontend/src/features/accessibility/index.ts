@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Accessibility Feature - Main Entry Point
  *
  * This module provides a centralized, accessible system for customizing

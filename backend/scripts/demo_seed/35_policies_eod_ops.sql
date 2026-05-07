@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 35: Policies, EOD operations, fine policies, checklists, safety inspections, internet acceptances
 -- policies (6), policy_acknowledgments (10), eod_templates (2), eod_sessions (6),
 -- eod_tasks (12), fine_policies (4), checklist_templates (3), shift_checklist_sessions (3),

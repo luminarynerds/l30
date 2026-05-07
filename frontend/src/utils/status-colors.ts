@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Unified status color helpers for Lost & Damaged domain.
  *
  * Each map returns Tailwind utility classes that include both light and dark

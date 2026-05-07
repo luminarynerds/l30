@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, Wrench, Users, Baby, Monitor, Briefcase, Music, Palette, Coffee, MessageCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 

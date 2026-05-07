@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """EPUB structural accessibility checker.
 
 Spec Section 4.2 Track 4: Check heading structure, alt text, reading order,

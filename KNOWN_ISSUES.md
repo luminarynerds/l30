@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Known Issues
 
 This is an honest self-assessment of what we know needs work. We are sharing this so your audit hours go toward finding things we missed, not rediscovering things we already know about.

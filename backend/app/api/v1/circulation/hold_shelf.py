@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Hold shelf management endpoints: shelf slots, expiring holds, patron-on-way,
 QR pickup, slip printing, pull list, shelf capacity."""
 

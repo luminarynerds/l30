@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Bookmark toggle button for indie ebooks (save for later).
  * Shows a bookmark icon that toggles saved state with optimistic UI.
  */

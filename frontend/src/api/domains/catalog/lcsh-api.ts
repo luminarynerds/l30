@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * LCSH (Library of Congress Subject Headings) API Service
  *
  * Provides access to controlled vocabulary subject headings for cataloging.

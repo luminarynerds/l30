@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 function StatusBadge({ status, colorMap }: { status: string; colorMap?: Record<string, string> }) {
   const defaultColors: Record<string, string> = {
     confirmed: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',

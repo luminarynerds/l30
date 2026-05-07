@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * useTeamMembership - small hook the dashboard shell uses to decide whether
  * to surface the Team tab.
  *

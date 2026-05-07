@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { RefreshCw } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, AIStatCard } from "./ai-settings-primitives"

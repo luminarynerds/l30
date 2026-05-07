@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { AlertTriangle, CheckCircle, XCircle, AlertOctagon } from "lucide-react"
 
 export const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {

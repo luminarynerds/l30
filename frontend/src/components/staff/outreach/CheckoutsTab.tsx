@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import type { BulkCheckoutStatus, getOverdueSummary } from '../../../api/staff-outreach-api'
 

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
   enrollment: { id: number; enrolled_at: string; completed_at: string | null; };

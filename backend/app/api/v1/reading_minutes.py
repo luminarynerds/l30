@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Reading Minutes API for children.
 Instead of monetary fines, children earn reading minutes they need to "pay off"

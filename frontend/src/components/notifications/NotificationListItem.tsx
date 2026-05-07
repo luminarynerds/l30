@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Check, Circle, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { clsx } from '../../utils/helpers'

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for Buy It Now trigger logic."""
 import pytest
 from unittest.mock import AsyncMock

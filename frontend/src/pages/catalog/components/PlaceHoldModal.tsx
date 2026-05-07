@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useRef, useState, useId } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'

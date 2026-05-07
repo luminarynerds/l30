@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useTranslation } from '@/i18n';
 import type { HomeDeliveryApplication, HomeDeliveryApplicationStatus } from '../../api/homeDeliveryApi';
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'

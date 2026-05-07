@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Strategic planning - Comments, notifications, and sharing endpoints."""
 
 from typing import List, Optional

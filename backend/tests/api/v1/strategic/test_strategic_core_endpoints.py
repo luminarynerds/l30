@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for Strategic Domain Core Endpoints
 
 Comprehensive test suite for the Strategic planning system covering:

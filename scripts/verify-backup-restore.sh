@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # L30 Library System - Backup Restore Verification
 # Validates that a backup can be successfully restored into a temporary
 # PostgreSQL instance and that critical tables contain data.

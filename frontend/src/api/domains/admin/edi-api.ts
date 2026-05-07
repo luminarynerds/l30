@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * EDI (Electronic Data Interchange) API client
  * Handles vendor EDI profiles, transactions, invoices, and reconciliation
  */

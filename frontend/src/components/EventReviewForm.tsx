@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { CheckCircle, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Event } from '@/api/api'

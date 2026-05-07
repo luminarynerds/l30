@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { RefObject } from 'react'
 import { Loader2, Check } from 'lucide-react'
 import { useTranslation } from '../../i18n/I18nContext'

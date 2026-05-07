@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // Test that all components and hooks can be imported
 import('src/features/accessibility/components/index.ts').then(() => {
   console.log('Components imported successfully')

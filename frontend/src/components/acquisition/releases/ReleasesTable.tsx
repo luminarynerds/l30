@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { ArrowUpDown, BookOpen, Calendar, ChevronLeft, ChevronRight, RefreshCw, TrendingUp } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { daysUntil, formatReleaseDate, getAgeBadgeClass, getStatusBadgeClass } from "./utils"

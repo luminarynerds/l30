@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Clock, Eye, Loader, RefreshCw } from 'lucide-react'
 import type { GenealogyDocument } from '@/api/genealogy-research-api'
 import { STATUS_COLORS, getDocIcon } from '../constants'

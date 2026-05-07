@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- =============================================================================
 -- 25_guest_patron_ops.sql - Guest Passes, Card Applications, Reading History,
 --   Patron Preferences, Recent Searches, Donations, Newsletter, Visit Counts

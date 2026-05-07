@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from pydantic_settings import BaseSettings
 from pydantic import Field, model_validator
 from functools import lru_cache

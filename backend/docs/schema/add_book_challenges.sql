@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Reference only: tables are auto-created from SQLAlchemy models. This file is for documentation.
 -- Book Challenge tracking tables for intellectual freedom documentation
 

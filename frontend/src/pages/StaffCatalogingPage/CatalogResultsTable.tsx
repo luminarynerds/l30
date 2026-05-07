@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from "react"
 import { CatalogItem, CatalogSearchResult } from "../../api/catalog-api"
 import { Edit, Trash2, Loader2, ChevronLeft, ChevronRight, Package, Search } from "lucide-react"

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Shelf Dashboard Smoke Tests
  *
  * Verifies the core rendering and interaction behavior of the new

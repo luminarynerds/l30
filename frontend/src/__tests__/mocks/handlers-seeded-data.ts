@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * MSW Handlers for Seeded Data Endpoints
  *
  * Provides mock handlers matching seeded data structure from backend.

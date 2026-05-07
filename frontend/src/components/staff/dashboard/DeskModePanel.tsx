@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Link } from "react-router-dom"
 import { LogOut, LogIn, RefreshCw, Search, Bookmark, UserPlus, DoorOpen, ClipboardCheck, Banknote, type LucideIcon } from "lucide-react"
 import type { StaffDashboardStats } from "../../../api/api"

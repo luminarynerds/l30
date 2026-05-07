@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useNudges } from '@/contexts/NudgeContext'
 import { NudgeToast } from './NudgeToast'
 import { NudgePanel } from './NudgePanel'

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Clock, Star, Plus, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { LegalReviewCycle, LegalGlossaryTerm } from '@/api/legal-api'

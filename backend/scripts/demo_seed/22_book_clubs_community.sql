@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 22: Book clubs, community features, positivity, and joy capture
 -- Depends on: 02_users.sql (staff 1-15, patrons 16-80), 03_catalog.sql (catalog_items 1-100)
 -- Tables: book_clubs, book_club_members, book_club_meetings,

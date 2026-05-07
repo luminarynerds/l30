@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Catalog Search — Comprehensive Test Suite
  *
  * Tests each of the key catalog search scenarios:

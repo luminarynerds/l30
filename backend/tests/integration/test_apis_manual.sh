@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Manual Integration Test Script for All 6 New APIs
 # This script tests all endpoints with and without authentication

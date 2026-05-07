@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'

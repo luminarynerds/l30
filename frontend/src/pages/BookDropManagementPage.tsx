@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useCallback, useEffect, useState } from "react"
 import type { CheckInSession } from '../api/domains/circulation/book-drop-api'
 import { useNavigate, useParams } from "react-router-dom"

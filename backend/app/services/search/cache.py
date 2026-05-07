@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Redis-backed cache service for search suggestions and query results.
 
 Provides a caching layer for expensive search operations to dramatically improve

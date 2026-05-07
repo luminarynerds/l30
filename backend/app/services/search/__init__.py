@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """PostgreSQL-native search service package.
 
 Provides full-text search using tsvector/tsquery with GIN indexes,

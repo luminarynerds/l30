@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Hook to dynamically load OpenDyslexic font
  * Only loads when dyslexia mode is enabled for performance
  */

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Public iCal and RSS feeds for upcoming published events.
 
 Mirrors the blueprint in ``backend/app/api/v1/board/meetings.py``. Helpers are

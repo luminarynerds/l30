@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Migration project API — multi-phase library migration with sequential gating.
 
 POST   /api/v1/migration-project/                         - create project

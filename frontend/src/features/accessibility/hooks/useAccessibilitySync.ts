@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * API Sync Hook for Accessibility Settings
  * Handles synchronization between local state and backend API for authenticated users
  */

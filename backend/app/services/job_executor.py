@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Job execution functions for scheduled background tasks.
 
 This module contains all the async job functions that are registered with

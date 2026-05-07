@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import {
   Plus, Loader2, Edit3, Trash2, Eye, EyeOff, Star, ChevronDown,
   Book, GripVertical, ArrowUp, ArrowDown, BookOpen, Calendar, User, CheckCircle,

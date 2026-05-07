@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Shared content rating mapping — backend values to display labels + colors.
  *
  * Backend enum (ContentRating): g, pg, pg13, r, nc17, e, e10, t, m

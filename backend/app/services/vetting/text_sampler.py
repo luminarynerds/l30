@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Multi-position text extraction for vetting pipeline.
 
 Spec Section 4.3: Sample from multiple positions to prevent front-loading evasion.

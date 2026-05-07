@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // ==================== Community Services Domain APIs ====================
 // APIs for community services including home delivery, outreach programs, emergency operations, and law enforcement coordination
 

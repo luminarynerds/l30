@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tech Support API — classes, resources, help options, quick links from database."""
 
 from typing import List, Optional

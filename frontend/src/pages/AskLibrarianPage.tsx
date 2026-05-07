@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useCallback, useEffect, useState } from "react";
 import { Send, Sparkles, Users, ArrowLeft } from "lucide-react";
 import { getAgents, chatWithAgent, type LibraryAgent } from "../api/library-agents-api";

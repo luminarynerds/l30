@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Seeded Data Display Integration Tests
  *
  * Verifies that seeded data from backend loads and displays correctly
