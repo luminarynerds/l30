@@ -9,6 +9,7 @@ from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .catalog_authority import AuthorityTerm, AuthorityTermRelation
+from .multipart import MultiPartSet, MultiPartSetType
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
@@ -69,6 +70,7 @@ from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
 )
+from .local_authority import LocalAuthority, LocalAuthorityType, LocalAuthorityStatus
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics, SocialSharingConfig
 from .genealogy_research import (
     GenealogyResearchProject, GenealogyPerson, FamilyRelationship,
@@ -103,7 +105,7 @@ from .privacy_ledger import (
     DataSharingLog, DataSharingPurpose,
     DataCorrectionLog, CorrectionStatus,
 )
-from .collection import Collection
+from .collection import ArchivalLevel, Collection, CollectionItem
 from .community import StaffBio
 from .room import Room, RoomAmenity
 from .signage import (
@@ -1137,6 +1139,8 @@ __all__ = [
     'PolicyChangeLog',
     # Collections
     'Collection',
+    'CollectionItem',
+    'ArchivalLevel',
     # Community
     'StaffBio',
     # Rooms

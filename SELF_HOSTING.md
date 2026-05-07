@@ -145,6 +145,12 @@ docker compose -f docker-compose.prod.yml exec database \
   pg_dump -U l30 l30_library > ./backups/backup_$(date +%Y%m%d).sql
 ```
 
+For automated nightly backups with off-site replication, see `scripts/automated-backup.sh`. To encrypt those archives at rest, set `BACKUP_AGE_RECIPIENTS_FILE` to the path of a file containing one or more age public recipients — see `docs/security/disk-encryption.md`.
+
+### At-rest encryption
+
+The DB cluster, uploads, audit logs, Redis data, and backup archives can be placed on a LUKS2-encrypted volume (auto-unlocked at boot via Tang/Clevis NBDE). Provisioning script: `scripts/setup-luks-nbde.sh`. Full runbook including data migration and rollback: `docs/security/disk-encryption.md`.
+
 ## Using a Custom Frontend
 
 The backend is a REST API served at `/api/v1/`. Interactive API docs are available at `/docs` (disabled in production by default; set `API_DOCS_ENABLED=true` to enable).

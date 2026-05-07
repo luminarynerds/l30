@@ -15,6 +15,7 @@ isn't available.
 """
 
 import base64
+import re
 import json
 import logging
 from collections import Counter
@@ -319,50 +320,34 @@ class SiteSearchService:
     async def _search_catalog(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
         if self._is_postgres:
             try:
-                return await self._search_catalog_fts(query, limit=limit)
+                results = await self._search_catalog_fts(query, limit=limit)
+                if results:
+                    return results
             except SQLAlchemyError:
                 logger.debug("FTS catalog search failed, falling back to ILIKE", exc_info=True)
         return await self._search_catalog_ilike(search_term, query, limit=limit)
 
     async def _search_catalog_fts(self, query: str, *, limit: int) -> list[SiteSearchResult]:
-        """English-stemmed FTS with ts_rank_cd, blended with checkout popularity.
-
-        Uses websearch_to_tsquery so users can write phrases with quotes,
-        boolean operators, and exclusions naturally.
-        """
+        """FTS using the pre-built search_tsv column with prefix matching."""
+        tsquery = _build_tsquery(query)
         stmt = text(
             """
-            WITH q AS (SELECT websearch_to_tsquery('english', :query) AS tsq)
+            WITH q AS (SELECT to_tsquery('english', :tsquery) AS tsq)
             SELECT
                 ci.id,
                 ci.title,
                 ci.author,
                 ci.description,
                 ci.total_checkouts,
-                ts_rank_cd(
-                    to_tsvector(
-                        'english',
-                        coalesce(ci.title, '') || ' ' ||
-                        coalesce(ci.author, '') || ' ' ||
-                        coalesce(ci.description, '')
-                    ),
-                    q.tsq
-                ) AS rank
+                ts_rank_cd(ci.search_tsv, q.tsq) AS rank
             FROM catalog_items ci, q
             WHERE ci.cataloging_status = 'cataloged'
-              AND (
-                to_tsvector(
-                    'english',
-                    coalesce(ci.title, '') || ' ' ||
-                    coalesce(ci.author, '') || ' ' ||
-                    coalesce(ci.description, '')
-                ) @@ q.tsq
-              )
+              AND ci.search_tsv @@ q.tsq
             ORDER BY rank DESC, ci.total_checkouts DESC NULLS LAST
             LIMIT :limit
             """
         )
-        rows = (await self.db.execute(stmt, {"query": query, "limit": limit})).all()
+        rows = (await self.db.execute(stmt, {"tsquery": tsquery, "limit": limit})).all()
 
         import math
 
@@ -372,9 +357,6 @@ class SiteSearchService:
                 _POPULARITY_CAP,
                 math.log1p(int(row.total_checkouts or 0)) * _POPULARITY_COEFF,
             )
-            # ts_rank_cd is unbounded but typically <1 — clamp into a stable range,
-            # and add the base 0.8 prefix used by the legacy ILIKE path so cross-source
-            # ordering stays consistent.
             base = 0.8 + min(0.5, float(row.rank or 0.0))
             snippet = row.description or row.author
             results.append(
@@ -389,8 +371,6 @@ class SiteSearchService:
                 )
             )
 
-        if not results:
-            return []
         return results
 
     async def _search_catalog_ilike(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
@@ -592,3 +572,16 @@ def _score_text(query: str, title: Optional[str], body: Optional[str]) -> float:
     if query_lower in body_lower:
         return 0.45
     return 0.2
+
+
+def _build_tsquery(query: str) -> str:
+    """Build a tsquery string with prefix matching on the last word."""
+    cleaned = re.sub(r"[!&|():*<>\\\'\"]", " ", query)
+    words = cleaned.split()
+    if not words:
+        return "''"
+    if len(words) == 1:
+        return f"{words[0]}:*"
+    parts = list(words[:-1])
+    parts.append(f"{words[-1]}:*")
+    return " & ".join(parts)

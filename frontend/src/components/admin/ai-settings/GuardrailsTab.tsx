@@ -40,7 +40,7 @@ export function GuardrailsTab({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Content Guardrails</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setBoundariesForWhatAi')}</p>
         </div>
-        <PrimaryButton onClick={() => setEditingGuardrail({ name: "", rule_type: "blocked_topic", rule_config: { keywords: [], message: "I'm not able to discuss that topic." }, applies_to_tools: [], priority: 0, enabled: true })}>
+        <PrimaryButton onClick={() => setEditingGuardrail({ name: "", rule_type: "blocked_topic", rule_config: { keywords: [], message: "I'm not able to discuss that topic." }, applies_to_tools: [], audience_minor: "all", audience_patron_types: [], priority: 0, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Guardrail
         </PrimaryButton>
       </div>
@@ -174,6 +174,57 @@ export function GuardrailsTab({
               </label>
             </div>
 
+            <div className="border-t border-lsc-border dark:border-earth-700 pt-4 space-y-3">
+              <div>
+                <h5 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Audience scoping</h5>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Limit when this rule fires. Defaults apply to everyone.
+                </p>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Apply to</Label>
+                  <select
+                    value={editingGuardrail.audience_minor || "all"}
+                    onChange={(e) => setEditingGuardrail({ ...editingGuardrail, audience_minor: e.target.value as "all" | "minors_only" | "adults_only" })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  >
+                    <option value="all">All users</option>
+                    <option value="minors_only">Minors only (under 13)</option>
+                    <option value="adults_only">Adults only</option>
+                  </select>
+                </div>
+                <div>
+                  <Label>Limit to patron types</Label>
+                  <div className="flex items-center gap-4 mt-2 flex-wrap">
+                    {(["child", "teen", "adult"] as const).map((pt) => {
+                      const checked = (editingGuardrail.audience_patron_types || []).includes(pt)
+                      return (
+                        <label key={pt} className="flex items-center gap-2 text-sm capitalize">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              const current = editingGuardrail.audience_patron_types || []
+                              const next = e.target.checked
+                                ? Array.from(new Set([...current, pt]))
+                                : current.filter((v) => v !== pt)
+                              setEditingGuardrail({ ...editingGuardrail, audience_patron_types: next })
+                            }}
+                            className="rounded"
+                          />
+                          {pt}
+                        </label>
+                      )
+                    })}
+                  </div>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                    Leave all unchecked to apply to every patron type.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="flex gap-2">
               <PrimaryButton onClick={onSaveGuardrail} disabled={saving || !editingGuardrail.name}>
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
@@ -208,6 +259,25 @@ export function GuardrailsTab({
             </div>
           </div>
           {g.description && <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{g.description}</p>}
+          {(g.audience_minor && g.audience_minor !== "all") || (g.audience_patron_types?.length ?? 0) > 0 ? (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              {g.audience_minor === "minors_only" && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Minors only
+                </span>
+              )}
+              {g.audience_minor === "adults_only" && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Adults only
+                </span>
+              )}
+              {(g.audience_patron_types?.length ?? 0) > 0 && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                  Types: {g.audience_patron_types.join(", ")}
+                </span>
+              )}
+            </div>
+          ) : null}
           <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">
             Priority: {g.priority} | Config: {JSON.stringify(g.rule_config).slice(0, 100)}...
           </div>
