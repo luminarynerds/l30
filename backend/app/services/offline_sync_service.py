@@ -1,6 +1,8 @@
 """Offline sync service -- route preparation, departure, return, batch sync."""
 
+import logging
 import secrets
+from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import select, and_
@@ -9,11 +11,62 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.offline_sync import OfflineSyncSession, ProcessedOfflineOp
 from ..models.user import User, UserRole, PatronStatus
 from ..models.catalog import CatalogItem, ItemStatus
+from ..models.inventory import ItemCopy
+from ..models.circulation import Checkout, CheckoutStatus
 from ..schemas.offline_sync import (
     CachedPatron, CachedItem, PrepareRouteResponse,
     SyncOperation, SyncOperationResult,
 )
 from app.core.datetime_utils import utc_now
+from app.core.errors import APIError as HTTPAPIError
+from app.core.exceptions import APIError, ConflictError
+
+logger = logging.getLogger(__name__)
+
+
+def _parse_op_timestamp(raw: str) -> Optional[datetime]:
+    """Parse the bookmobile-supplied ISO 8601 timestamp; None on failure."""
+    if not raw:
+        return None
+    try:
+        # Accept "Z" suffix as UTC
+        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+async def _lookup_patron(db: AsyncSession, barcode: Optional[str]) -> Optional[User]:
+    if not barcode:
+        return None
+    result = await db.execute(
+        select(User).where(User.library_card == barcode).limit(1)
+    )
+    return result.scalar_one_or_none()
+
+
+async def _lookup_item_copy(
+    db: AsyncSession, barcode: str,
+) -> tuple[Optional[ItemCopy], Optional[CatalogItem]]:
+    """Resolve a scanned barcode to (ItemCopy, CatalogItem).
+
+    Most scans hit ItemCopy.barcode (per-physical-copy). If no copy matches,
+    fall back to CatalogItem.barcode for libraries that store the patron-
+    facing barcode on the bib row.
+    """
+    copy_result = await db.execute(
+        select(ItemCopy).where(ItemCopy.barcode == barcode).limit(1)
+    )
+    copy = copy_result.scalar_one_or_none()
+    if copy:
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id).limit(1)
+        )
+        return copy, item_result.scalar_one_or_none()
+
+    item_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.barcode == barcode).limit(1)
+    )
+    return None, item_result.scalar_one_or_none()
 
 
 class OfflineSyncService:
@@ -127,6 +180,10 @@ class OfflineSyncService:
         """Process queued offline operations with idempotency."""
 
         results: List[SyncOperationResult] = []
+        # Distributed checkout locks must be released AFTER commit so a
+        # concurrent online checkout cannot slip in before our offline
+        # sync data is durable.
+        deferred_releases: list = []
 
         for op in operations:
             # Idempotency check
@@ -146,32 +203,35 @@ class OfflineSyncService:
 
             op_status = "synced"
             op_detail = None
+            op_when = _parse_op_timestamp(op.timestamp) or utc_now()
+            deferred_release = None
 
             try:
-                if op.type == "checkout":
-                    # TODO: call CirculationService.checkout when it exposes a barcode-based
-                    # static/class method. CirculationService currently uses instance methods
-                    # tied to a full request context (loan period, hold queue, etc.).
-                    raise NotImplementedError(
-                        f"Offline checkout sync not yet wired to CirculationService (item={op.item_barcode})"
-                    )
-                elif op.type == "checkin":
-                    # TODO: same -- wire to CirculationService.checkin_by_barcode when available
-                    raise NotImplementedError(
-                        f"Offline checkin sync not yet wired to CirculationService (item={op.item_barcode})"
-                    )
-                elif op.type == "renew":
-                    # TODO: wire to CirculationService.renew_by_barcode when available
-                    raise NotImplementedError(
-                        f"Offline renew sync not yet wired to CirculationService (item={op.item_barcode})"
-                    )
+                op_status, op_detail, deferred_release = (
+                    await OfflineSyncService._apply_operation(db, op, op_when)
+                )
+            except (ConflictError, HTTPAPIError) as e:
+                # Item already checked out, patron blocked, copy lock held, etc.
+                op_status = "conflict"
+                op_detail = str(e)[:500]
+            except APIError as e:
+                # Generic business-logic error (limit exceeded, invalid state)
+                # surface as a soft failure so staff can resolve.
+                op_status = "failed"
+                op_detail = str(e)[:500]
             except Exception as e:
-                error_msg = str(e)
-                if "conflict" in error_msg.lower() or "already" in error_msg.lower():
-                    op_status = "conflict"
-                else:
-                    op_status = "failed"
-                op_detail = error_msg[:500]
+                # Unexpected. Log with stack so operators can investigate;
+                # the bookmobile patron isn't blocked for unrelated reasons.
+                logger.exception(
+                    "Offline op failed unexpectedly",
+                    extra={
+                        "client_op_id": op.client_op_id,
+                        "session_id": session_id,
+                        "type": op.type,
+                    },
+                )
+                op_status = "failed"
+                op_detail = f"{type(e).__name__}: {e}"[:500]
 
             processed = ProcessedOfflineOp(
                 client_op_id=op.client_op_id,
@@ -185,6 +245,8 @@ class OfflineSyncService:
                 status=op_status,
                 detail=op_detail,
             ))
+            if deferred_release is not None:
+                deferred_releases.append(deferred_release)
 
         # Update session stats
         session_result = await db.execute(
@@ -198,7 +260,117 @@ class OfflineSyncService:
         session.synced_at = utc_now()
 
         await db.commit()
+
+        # Release locks now that the data is durable. Lock release failures
+        # are logged inside CheckoutResult.release_lock and don't bubble.
+        for release in deferred_releases:
+            try:
+                await release()
+            except Exception:
+                logger.exception("Failed to release deferred checkout lock")
+
         return results
+
+    @staticmethod
+    async def _apply_operation(
+        db: AsyncSession, op: SyncOperation, op_when: datetime,
+    ) -> tuple[str, Optional[str], Optional[object]]:
+        """Apply a single offline op to the live circulation tables.
+
+        Returns (status, detail, deferred_release). The deferred_release is
+        a coroutine factory the caller invokes after commit so distributed
+        locks are held until data is durable. Raises ConflictError / APIError
+        for the caller to map; non-fatal "not found" cases are returned as
+        soft failures so a single bad row doesn't poison the rest of the
+        batch.
+        """
+        # Imported lazily to avoid a circular import: checkout_service
+        # imports operations_audit_service which imports a number of models
+        # that pull from this module's neighbors.
+        from .checkout_service import (
+            create_checkout, return_checkout, renew_checkout,
+        )
+
+        copy, item = await _lookup_item_copy(db, op.item_barcode)
+        if item is None:
+            return "failed", f"Item barcode not found: {op.item_barcode}", None
+
+        if op.type == "checkout":
+            patron = await _lookup_patron(db, op.patron_barcode)
+            if patron is None:
+                return "failed", f"Patron barcode not found: {op.patron_barcode}", None
+            result = await create_checkout(
+                user=patron,
+                item_id=item.id,
+                db=db,
+                item_copy_id=copy.id if copy else None,
+            )
+            # Backdate the transaction to when it actually happened on the
+            # bookmobile so circulation reports reflect reality. Due date is
+            # recomputed from the offline timestamp + the loan period that
+            # create_checkout already applied.
+            if result.checkout.due_date and result.checkout.checked_out_at:
+                delta = result.checkout.due_date - result.checkout.checked_out_at
+                result.checkout.checked_out_at = op_when
+                result.checkout.due_date = op_when + delta
+            else:
+                result.checkout.checked_out_at = op_when
+            await db.flush()
+            return "synced", None, result.release_lock
+
+        if op.type == "checkin":
+            checkout_q = await db.execute(
+                select(Checkout)
+                .where(
+                    Checkout.item_id == item.id,
+                    Checkout.status.in_(
+                        [CheckoutStatus.active, CheckoutStatus.overdue]
+                    ),
+                )
+                .order_by(Checkout.checked_out_at.desc())
+                .limit(1)
+            )
+            checkout = checkout_q.scalar_one_or_none()
+            if checkout is None:
+                return "conflict", f"No active checkout for item {op.item_barcode}", None
+            patron_q = await db.execute(
+                select(User).where(User.id == checkout.user_id).limit(1)
+            )
+            patron = patron_q.scalar_one_or_none()
+            if patron is None:
+                return "failed", "Checkout references a missing patron", None
+            await return_checkout(checkout=checkout, db=db, user=patron)
+            checkout.returned_at = op_when
+            await db.flush()
+            return "synced", None, None
+
+        if op.type == "renew":
+            patron_for_renew = await _lookup_patron(db, op.patron_barcode)
+            checkout_q = await db.execute(
+                select(Checkout)
+                .where(
+                    Checkout.item_id == item.id,
+                    Checkout.status.in_(
+                        [CheckoutStatus.active, CheckoutStatus.overdue]
+                    ),
+                )
+                .order_by(Checkout.checked_out_at.desc())
+                .limit(1)
+            )
+            checkout = checkout_q.scalar_one_or_none()
+            if checkout is None:
+                return "conflict", f"No active checkout for item {op.item_barcode}", None
+            if patron_for_renew is None:
+                patron_q = await db.execute(
+                    select(User).where(User.id == checkout.user_id).limit(1)
+                )
+                patron_for_renew = patron_q.scalar_one_or_none()
+                if patron_for_renew is None:
+                    return "failed", "Checkout references a missing patron", None
+            await renew_checkout(checkout=checkout, user=patron_for_renew, db=db)
+            return "synced", None, None
+
+        return "failed", f"Unknown operation type: {op.type}", None
 
     @staticmethod
     async def validate_offline_token(
