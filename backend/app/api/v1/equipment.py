@@ -48,6 +48,8 @@ from ...schemas.equipment import (
     EquipmentCheckoutReturn,
     EquipmentCreate,
     EquipmentItemResponse,
+    EquipmentReportDamaged,
+    EquipmentReportLost,
     EquipmentListResponse,
     EquipmentReportSummary,
     EquipmentDemandAnalytics,
@@ -414,6 +416,95 @@ async def return_equipment_by_barcode(
         return_instructions=equipment.return_instructions if equipment else None,
         included_accessories=equipment.included_accessories if equipment else None,
     )
+
+
+def _build_checkout_response(
+    checkout: EquipmentCheckout,
+    equipment: Optional[Equipment],
+) -> EquipmentCheckoutResponse:
+    """Build the standard EquipmentCheckoutResponse for a checkout + equipment."""
+    return EquipmentCheckoutResponse(
+        id=checkout.id,
+        equipment_id=checkout.equipment_id,
+        user_id=checkout.user_id,
+        status=checkout.status,
+        checked_out_at=checkout.checked_out_at,
+        due_date=checkout.due_date,
+        returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
+        condition_at_checkout=checkout.condition_at_checkout,
+        condition_at_return=checkout.condition_at_return,
+        checkout_notes=checkout.checkout_notes,
+        return_notes=checkout.return_notes,
+        fine_amount=checkout.fine_amount,
+        fine_paid=checkout.fine_paid,
+        deposit_amount=checkout.deposit_amount,
+        deposit_collected=checkout.deposit_collected,
+        deposit_refunded=checkout.deposit_refunded,
+        deposit_refund_amount=checkout.deposit_refund_amount,
+        deposit_deduction_reason=checkout.deposit_deduction_reason,
+        equipment_name=equipment.name if equipment else None,
+        equipment_type=equipment.equipment_type if equipment else None,
+        equipment_barcode=equipment.barcode if equipment else None,
+        return_instructions=equipment.return_instructions if equipment else None,
+        included_accessories=equipment.included_accessories if equipment else None,
+    )
+
+
+@router.post(
+    "/checkouts/{checkout_id}/report-lost",
+    response_model=EquipmentCheckoutResponse,
+)
+async def report_equipment_lost_endpoint(
+    checkout_id: int,
+    payload: EquipmentReportLost,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Declare a checked-out equipment item as lost.
+
+    Marks the checkout as lost, the equipment status as LOST, and
+    (optionally) creates a replacement-cost fine on the patron. Writes
+    to both audit systems (ops_audit + HMAC-signed file log).
+    """
+    checkout = await equipment_service.report_equipment_lost(
+        db=db,
+        checkout_id=checkout_id,
+        staff_id=current_user.id,
+        reason=payload.reason,
+        assess_replacement_fee=payload.assess_replacement_fee,
+        notes=payload.notes,
+    )
+    equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
+    return _build_checkout_response(checkout, equipment)
+
+
+@router.post(
+    "/checkouts/{checkout_id}/report-damaged",
+    response_model=EquipmentCheckoutResponse,
+)
+async def report_equipment_damaged_endpoint(
+    checkout_id: int,
+    payload: EquipmentReportDamaged,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Declare a checked-out equipment item as damaged.
+
+    Adds a condition log entry, sets the equipment status to DAMAGED,
+    and (when fee_amount is provided) creates a damage fine on the
+    patron. Writes to both audit systems.
+    """
+    checkout = await equipment_service.report_equipment_damaged(
+        db=db,
+        checkout_id=checkout_id,
+        staff_id=current_user.id,
+        damage_description=payload.damage_description,
+        fee_amount=payload.fee_amount,
+        notes=payload.notes,
+    )
+    equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
+    return _build_checkout_response(checkout, equipment)
 
 
 @router.post("/renew/{checkout_id}", response_model=EquipmentCheckoutResponse)

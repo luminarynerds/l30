@@ -592,6 +592,160 @@ async def log_account_refund(
 
 
 # ---------------------------------------------------------------------------
+# Equipment audit logging
+# ---------------------------------------------------------------------------
+
+async def log_equipment_deposit_deducted(
+    db: AsyncSession,
+    *,
+    patron_id: Optional[int],
+    equipment_id: Optional[int],
+    checkout_id: int,
+    deposit_amount_cents: int,
+    deduction_amount_cents: int,
+    refund_amount_cents: int,
+    reason: Optional[str] = None,
+    staff: Optional[User] = None,
+    correlation_id: Optional[str] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a deduction taken from an equipment deposit (financial event).
+
+    Recorded under the ACCOUNT category because the deduction reduces the
+    patron's refundable balance. ``reason`` is denormalized so the entry
+    survives even if the checkout is later mutated.
+    """
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.ACCOUNT.value,
+        operation_type=OperationType.ACCOUNT_CHARGE.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
+        item_id=equipment_id,
+        checkout_id=checkout_id,
+        amount_cents=deduction_amount_cents,
+        before_state={
+            "deposit_amount_cents": deposit_amount_cents,
+        },
+        after_state={
+            "event": "equipment_deposit_deducted",
+            "equipment_id": equipment_id,
+            "equipment_checkout_id": checkout_id,
+            "deduction_amount_cents": deduction_amount_cents,
+            "refund_amount_cents": refund_amount_cents,
+        },
+        reason=reason,
+        correlation_id=correlation_id,
+        ip_address=ip_address,
+    ))
+
+
+async def log_equipment_deposit_refunded(
+    db: AsyncSession,
+    *,
+    patron_id: Optional[int],
+    equipment_id: Optional[int],
+    checkout_id: int,
+    refund_amount_cents: int,
+    deposit_amount_cents: int,
+    staff: Optional[User] = None,
+    correlation_id: Optional[str] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a successful equipment-deposit refund (financial event)."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.ACCOUNT.value,
+        operation_type=OperationType.ACCOUNT_REFUND.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
+        item_id=equipment_id,
+        checkout_id=checkout_id,
+        amount_cents=refund_amount_cents,
+        before_state={
+            "deposit_amount_cents": deposit_amount_cents,
+        },
+        after_state={
+            "event": "equipment_deposit_refunded",
+            "equipment_id": equipment_id,
+            "equipment_checkout_id": checkout_id,
+            "refund_amount_cents": refund_amount_cents,
+        },
+        correlation_id=correlation_id,
+        ip_address=ip_address,
+    ))
+
+
+async def log_equipment_reported_lost(
+    db: AsyncSession,
+    *,
+    patron_id: Optional[int],
+    equipment_id: int,
+    checkout_id: int,
+    reason: str,
+    replacement_fee_cents: Optional[int] = None,
+    staff: Optional[User] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log staff declaring equipment lost, optionally with a replacement fee."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.CIRCULATION.value,
+        operation_type=OperationType.CHECKOUT_MARKED_LOST.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
+        item_id=equipment_id,
+        checkout_id=checkout_id,
+        amount_cents=replacement_fee_cents,
+        after_state={
+            "event": "equipment_reported_lost",
+            "equipment_id": equipment_id,
+            "equipment_checkout_id": checkout_id,
+            "replacement_fee_cents": replacement_fee_cents,
+        },
+        reason=reason,
+        ip_address=ip_address,
+    ))
+
+
+async def log_equipment_reported_damaged(
+    db: AsyncSession,
+    *,
+    patron_id: Optional[int],
+    equipment_id: int,
+    checkout_id: int,
+    damage_description: str,
+    fee_amount_cents: Optional[int] = None,
+    staff: Optional[User] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log staff declaring equipment damaged, optionally with a damage fee."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.CIRCULATION.value,
+        operation_type=OperationType.ITEM_MARKED_DAMAGED.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
+        item_id=equipment_id,
+        checkout_id=checkout_id,
+        amount_cents=fee_amount_cents,
+        after_state={
+            "event": "equipment_reported_damaged",
+            "equipment_id": equipment_id,
+            "equipment_checkout_id": checkout_id,
+            "damage_description": damage_description,
+            "fee_amount_cents": fee_amount_cents,
+        },
+        reason=damage_description,
+        ip_address=ip_address,
+    ))
+
+
+# ---------------------------------------------------------------------------
 # Content moderation audit logging
 # ---------------------------------------------------------------------------
 
@@ -674,6 +828,47 @@ async def log_policy_change(
     ))
 
     return await _safe_add(db, record)
+
+
+# ---------------------------------------------------------------------------
+# Public computer session logging
+# ---------------------------------------------------------------------------
+
+async def log_computer_session_ended(
+    db: AsyncSession,
+    *,
+    session_id: int,
+    computer_id: Optional[int],
+    patron_id: Optional[int],
+    duration_minutes: Optional[int],
+    logoff_reason: str,
+    reset_trigger_emitted: bool,
+    correlation_id: Optional[str] = None,
+) -> bool:
+    """Log the end of a public-computer session.
+
+    ``reset_trigger_emitted`` is the honesty signal: today the platform
+    does NOT actually wipe the workstation when a session ends, so this
+    flag should be ``False`` until a real deprovisioning integration is
+    wired in. Auditors querying this log can use the flag to distinguish
+    "session ended on paper" from "session ended and machine was reset".
+    """
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.SYSTEM.value,
+        operation_type=OperationType.COMPUTER_SESSION_ENDED.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        after_state={
+            "session_id": session_id,
+            "computer_id": computer_id,
+            "patron_id": patron_id,
+            "duration_minutes": duration_minutes,
+            "logoff_reason": logoff_reason,
+            "reset_trigger_emitted": reset_trigger_emitted,
+        },
+        reason=logoff_reason,
+        correlation_id=correlation_id,
+    ))
 
 
 # ---------------------------------------------------------------------------

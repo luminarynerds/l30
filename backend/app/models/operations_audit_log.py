@@ -113,6 +113,9 @@ class OperationType(str, Enum):
     SYSTEM_MIGRATION_APPLIED = "system_migration_applied"
     SYSTEM_REPORT_GENERATED = "system_report_generated"
 
+    # Public-computer session lifecycle
+    COMPUTER_SESSION_ENDED = "computer_session_ended"
+
 
 class OperationsAuditLog(Base):
     """
