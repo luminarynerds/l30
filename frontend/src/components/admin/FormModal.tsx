@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useEffect } from 'react'
 import { X, Loader2, Save } from 'lucide-react'
 import { clsx } from '../../utils/helpers'

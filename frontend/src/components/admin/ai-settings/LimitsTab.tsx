@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Save, Loader2, Plus, Trash2, Edit3 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, Label, InputField, PrimaryButton, DangerButton } from "./ai-settings-primitives"

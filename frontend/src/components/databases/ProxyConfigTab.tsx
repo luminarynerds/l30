@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Plus, RefreshCw, Settings } from 'lucide-react'
 import { StatusBadge } from '@/components/admin'
 import type { ProxyConfig } from './types'

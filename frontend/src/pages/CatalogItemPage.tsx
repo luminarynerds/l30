@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * CatalogItemPage - Re-exports from the refactored catalog module.
  *
  * The implementation has been decomposed into:

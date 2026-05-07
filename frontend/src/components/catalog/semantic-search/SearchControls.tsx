@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { AlertCircle, Settings, Clock, Zap } from 'lucide-react'
 import { type EmbeddingHealthResponse } from '@/api/domains/catalog/semantic-search-api'
 import { clsx } from '@/utils/helpers'

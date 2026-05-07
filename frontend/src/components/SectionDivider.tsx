@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 export default function SectionDivider(): React.ReactElement {
   return (
     <div className="flex items-center justify-center max-w-[80%] mx-auto" role="separator">

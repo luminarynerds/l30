@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Brand Messages Constants — i18n Key Exports
  *
  * This file exports translation keys (not raw strings) for the L30 brand voice.

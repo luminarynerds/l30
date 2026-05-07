@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Landing Page Accessibility + Neurodivergent-Friendly Refresh
 
 This plan keeps the current calm visual style while making the page feel less "flat" and easier to use for people with different cognitive, sensory, and motor needs.

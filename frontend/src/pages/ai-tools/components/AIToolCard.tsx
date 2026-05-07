@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
 import { clsx } from '@/utils/helpers'

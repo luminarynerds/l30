@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, GripVertical, Eye, Save, Loader2, ClipboardList } from 'lucide-react';
 import type { SkillAssessmentQuestion } from './types';

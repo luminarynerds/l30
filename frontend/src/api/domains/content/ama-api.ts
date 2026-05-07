@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * AMA (Ask Me Anything) API Client
  * Proxied through L30 backend → MetisLib AMA service.
  * Endpoints: /api/v1/amas/*

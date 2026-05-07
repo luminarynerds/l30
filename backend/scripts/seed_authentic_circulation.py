@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Authentic Library Circulation Patterns
 Generates 6 months of realistic checkout/hold/fine data with diverse patron behaviors

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Bell } from "lucide-react"
 import { getSeverityColor, ALERT_SEVERITIES, type LinkHealthAlert, type AlertSeverity } from "@/api/link-health-api"
 

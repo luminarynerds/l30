@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board voting API endpoints - vote management and tally."""
 
 from datetime import datetime, timezone

@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Journey Instrumentation - Implementation Examples
 
 This document provides ready-to-use code examples and SQL queries for implementing the journey instrumentation system.

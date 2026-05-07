@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Button component with clear visual hierarchy and accessibility
  * Implements button variants (primary, secondary, tertiary) with proper touch targets
  *

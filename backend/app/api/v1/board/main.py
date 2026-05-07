@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Board governance API - thin aggregator router.
 
 This module creates the main board router and includes all domain-specific

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Add sample_text column to indie_ebooks for book preview feature.
 
 Revision ID: indie_sample_001

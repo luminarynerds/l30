@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """add search_query_log and search_click_log tables + catalog FTS index
 
 Revision ID: search_analytics_001

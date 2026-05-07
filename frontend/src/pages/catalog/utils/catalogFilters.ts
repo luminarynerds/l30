@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { FORMAT_LABELS } from './catalogHelpers'
 import { toTitleCaseLabel } from './catalogSearchCopy'
 

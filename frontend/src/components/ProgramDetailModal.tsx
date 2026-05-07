@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import FocusTrap from 'focus-trap-react'
 import { useEffect } from 'react'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'

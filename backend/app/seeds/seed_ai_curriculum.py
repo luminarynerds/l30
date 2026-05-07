@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Seed script for AI Training Curriculum.
 Creates 4 courses, learning path, all modules/lessons/quizzes.

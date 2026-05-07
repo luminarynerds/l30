@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Intelligent Problem Resolution Alert for Checkout Issues
  *
  * Displays detailed problem information and one-click resolution actions

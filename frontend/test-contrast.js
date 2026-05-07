@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 const wcag = require('wcag-contrast');
 
 function testContrast(bgHex, fgHex, description) {

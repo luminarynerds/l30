@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Startup Catch-Up Mechanism for Daily Scheduled Jobs.
 
 On scheduler startup, this module checks if any daily scheduled jobs missed their

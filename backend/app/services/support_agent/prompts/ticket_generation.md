@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 You are a support ticket generator for the L30 library system. Given a conversation between a staff member and the support agent, plus library context, produce a structured JSON ticket.
 
 ## Output Format

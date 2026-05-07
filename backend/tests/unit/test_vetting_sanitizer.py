@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for LLM input sanitization."""
 import pytest
 from app.services.vetting.sanitizer import sanitize_for_prompt, validate_llm_output

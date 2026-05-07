@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import type { FormEvent, ReactElement } from "react"
 import { Filter, Loader2, Search } from "lucide-react"
 

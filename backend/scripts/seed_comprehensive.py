@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Comprehensive LSC Library Data Seeder - 2026 Edition
 Seeds high-impact data for immediate visual impact

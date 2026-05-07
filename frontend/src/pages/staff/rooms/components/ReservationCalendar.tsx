@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useMemo } from "react"
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import type { StaffReservation } from "../../../../api/staff-rooms-api"

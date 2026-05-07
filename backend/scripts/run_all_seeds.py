@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Master seeding script for LSC Library System.
 Runs all seed scripts in the correct dependency order to fully populate the database.

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react'
 import { BookOpen, Plus, Loader2, Users, Pencil } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

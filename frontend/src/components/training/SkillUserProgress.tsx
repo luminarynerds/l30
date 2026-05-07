@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Filter, Loader2, Users } from 'lucide-react';
 import type { UserSkillProgress, ProficiencyLevel } from './types';

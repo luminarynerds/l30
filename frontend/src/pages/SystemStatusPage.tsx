@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * SystemStatusPage - Transparent system health dashboard
  *
  * Public page showing current system status, active issues,

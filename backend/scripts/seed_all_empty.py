@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Master seeder: Populate ALL empty tables with realistic library data.
 Reads actual DB schema to avoid column/type/constraint mismatches.

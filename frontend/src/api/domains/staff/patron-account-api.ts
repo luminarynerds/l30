@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Patron Account & Print Credits API
  *
  * API functions for managing patron prepaid accounts used for printing and other services.

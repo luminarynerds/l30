@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Indie Engagement API - stubbed after indie backend removal
  * All /indie/* engagement endpoints have been removed.
  * Functions return safe defaults so consuming pages don't crash.

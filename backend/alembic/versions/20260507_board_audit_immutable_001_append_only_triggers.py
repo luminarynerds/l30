@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """append-only triggers for board_audit_logs
 
 Revision ID: board_audit_immutable_001

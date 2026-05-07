@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- =============================================================================
 -- 39_circulation_ops.sql - Circulation Operations: Payments, Check-ins, Transit,
 --   Condition Tracking, Lifecycle Events, Lost/Claims, Branch Stats, Bulk Checkouts

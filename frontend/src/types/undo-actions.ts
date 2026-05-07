@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Undo and Confirmation Action Types
  *
  * Provides type definitions for undoable and confirmable destructive actions

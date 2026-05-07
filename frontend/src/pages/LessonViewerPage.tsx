@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useCallback, useState } from 'react'
 import { FacilitatorNotes } from '../components/learning/lesson-viewer/FacilitatorNotes'
 import { KeyboardShortcutsModal } from '../components/learning/lesson-viewer/KeyboardShortcutsModal'

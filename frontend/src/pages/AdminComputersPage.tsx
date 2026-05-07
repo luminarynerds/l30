@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect, useCallback } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 import { Monitor, Plus, Loader2, X, Edit, Wifi, Printer as PrinterIcon } from 'lucide-react'

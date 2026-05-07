@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Quick manual test of reading lists endpoints using curl
 # Assumes API is running on localhost:8000
 

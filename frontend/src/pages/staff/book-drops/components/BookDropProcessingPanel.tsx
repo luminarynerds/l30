@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from "react"
 import { Loader2, Activity, Square, Package, Play, History } from "lucide-react"
 import { CheckInSession } from "@/api/book-drop-api"

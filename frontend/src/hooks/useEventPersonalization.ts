@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Custom hook for managing event personalization data in localStorage
  * Handles user registrations, bookmarked events, and category/audience preferences
  */

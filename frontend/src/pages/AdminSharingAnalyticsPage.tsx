@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Admin Sharing Analytics Page
  * Displays the social sharing analytics dashboard for staff+ users
  */

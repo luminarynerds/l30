@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Line Focus Guide Component
  *
  * A horizontal highlight bar that follows the mouse cursor or can be

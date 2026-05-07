@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Palace Project API client.
 
 The Palace Project is an open-source library ebook/audiobook lending platform

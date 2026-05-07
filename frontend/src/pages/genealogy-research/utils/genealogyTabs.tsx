@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import {
   GitBranch, FileText, Clock, MessageSquare, Link2, Dna, FolderOpen, Settings, Lightbulb, Search,
 } from 'lucide-react'

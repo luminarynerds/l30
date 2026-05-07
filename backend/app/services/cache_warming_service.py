@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Cache warming service for reducing cold-start latency.
 
 This service pre-populates critical caches on application startup

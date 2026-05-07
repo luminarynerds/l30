@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Icon utility module for consistent icon rendering
  * Replaces emoji characters with SVG icons from lucide-react
  */

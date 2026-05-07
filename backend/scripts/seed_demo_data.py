@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Comprehensive demo data seeding script for LSC library system.
 Populates empty tables with realistic sample data for demonstration purposes.

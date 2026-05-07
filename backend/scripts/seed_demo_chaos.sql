@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- ============================================================================
 -- DEMO CHAOS SEED: Makes the library look lived-in
 -- Adds 6 months of realistic circulation history, overdue items, fines,

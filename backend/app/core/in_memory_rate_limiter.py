@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """In-memory fallback rate limiter for when Redis is unavailable.
 
 Uses a token bucket algorithm with LRU eviction to limit memory growth.

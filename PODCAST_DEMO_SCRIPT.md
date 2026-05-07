@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Podcast Companion Demo Video Script
 
 **Title:** "AI at the Library: One Year Later" -- Visual Demo  

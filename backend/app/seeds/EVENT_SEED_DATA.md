@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Event Seed Data Coverage
 
 This document verifies that comprehensive event seed data has been implemented for the L30 Library.

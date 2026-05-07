@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Design system color constants for LSC Library
  * 2026/2027 modern library aesthetic with warm neutrals
  */

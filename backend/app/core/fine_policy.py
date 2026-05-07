@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Fine Policy Configuration System
 
 This module provides a comprehensive fine policy system for the library,

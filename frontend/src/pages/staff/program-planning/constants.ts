@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { BookOpen, FileText, Bell, BarChart3 } from 'lucide-react'
 
 export const TEMPLATE_CATEGORIES = [

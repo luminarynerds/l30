@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Integration Tests: API Connectivity
  *
  * Tests that all components correctly connect to their respective API endpoints

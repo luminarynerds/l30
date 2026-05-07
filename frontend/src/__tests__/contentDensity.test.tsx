@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"

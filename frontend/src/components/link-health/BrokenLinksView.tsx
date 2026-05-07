@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { CheckCircle, ExternalLink, History } from "lucide-react"
 import { getSourceLabel, LINK_SOURCES, type LinkHealthSummary } from "@/api/link-health-api"
 import { useTranslation } from "@/i18n"

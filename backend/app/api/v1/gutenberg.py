@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Project Gutenberg API endpoints.
 
 Provides access to 70,000+ free public domain ebooks from Project Gutenberg.

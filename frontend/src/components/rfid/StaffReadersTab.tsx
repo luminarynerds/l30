@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Plus, Wifi, WifiOff } from "lucide-react"
 import type { StaffRFIDReader } from "./staff-rfid-types"
 import { STATUS_COLORS, READER_TYPE_LABELS } from "./staff-rfid-data"

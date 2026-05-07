@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { test as base, expect } from "@playwright/test"
 
 type ConsoleError = { type: string; text: string; url: string }

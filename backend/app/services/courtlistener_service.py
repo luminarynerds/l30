@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """CourtListener API integration for bankruptcy filing data.
 
 Uses the free CourtListener REST API (https://www.courtlistener.com/help/api/rest/)

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 14: Legal clinics and legal resources
 -- Demo data for a small Ohio public library (Muskingum County)
 

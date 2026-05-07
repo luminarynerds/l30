@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- 07_reading.sql -- Reading programs, registrations, log entries, ambassador certifications
 -- Depends on: 02_users.sql (users 1-221), 09_outreach.sql (outreach_partners 1-5)
 

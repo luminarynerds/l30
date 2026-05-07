@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Real-time updates and WebSocket integration tests for Staff Dashboard
 Tests WebSocket connections, real-time notifications, and live data updates

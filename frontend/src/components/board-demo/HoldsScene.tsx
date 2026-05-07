@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from 'react'
 import { Search, BookOpen, CheckCircle2, Volume2, RefreshCw } from 'lucide-react'
 import { useTranslation } from '@/i18n'

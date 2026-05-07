@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Unified Neurodivergent UX Hook
  *
  * Combines accessibility and neurodivergent settings into a single, easy-to-use hook

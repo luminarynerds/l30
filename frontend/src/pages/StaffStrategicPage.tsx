@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { AdminShell } from '../components/shells/AdminShell'

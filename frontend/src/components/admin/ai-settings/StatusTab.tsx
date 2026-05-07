@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Cpu, BarChart3, Settings, CheckCircle, XCircle, AlertCircle, Loader2, Download, RefreshCw, Save } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, Label, InputField, SecondaryButton, AIStatCard } from "./ai-settings-primitives"

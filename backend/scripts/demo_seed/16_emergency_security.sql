@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 16: Emergency contacts, evacuation, medical equipment, security systems, threat response
 -- emergency_contacts (3), rally_points (2), evacuation_routes (2), aed_locations (1),
 -- first_aid_kit_locations (3), security_systems (3), emergency_lights (5),

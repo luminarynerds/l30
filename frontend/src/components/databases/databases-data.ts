@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import type { DatabaseCategory } from '../../api/databases-api'
 import type { StatusTone } from '@/components/admin'
 import type { SubscriptionStatus } from '../../api/databases-api'

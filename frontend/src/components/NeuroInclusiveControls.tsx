@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useEffect } from 'react'
 import PresetSwitcher from './PresetSwitcher'
 import { DEFAULT_NEURODIVERGENT_SETTINGS } from '../lib/neurodivergent-presets'

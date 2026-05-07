@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { X, Loader2, Search, Plus } from 'lucide-react';
 import type { CatalogItem } from '../../api/catalog-api';
 import { useTranslation } from '@/i18n';

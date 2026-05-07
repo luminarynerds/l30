@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Hold placement, cancellation, listing, aging report, and renewal endpoints."""
 
 from datetime import datetime, timedelta, timezone

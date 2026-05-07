@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """add enrollments.is_required and enrollments.assigned_by_id
 
 Revision ID: enroll_req_assign_001

@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # Guidance Components - Quick Reference Card
 
 ## Three Components, One Goal: Clear Step-by-Step Learning

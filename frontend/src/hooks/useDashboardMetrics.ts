@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * React Query hooks for all dashboard metrics endpoints.
  * Handles data fetching, caching, auto-refetch, and mutations.
  */

@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Admin Audiobooks Management Page
  * Comprehensive dashboard for audiobook management, analytics, and administration
  */

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import type { ReactElement, ReactNode } from 'react'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'

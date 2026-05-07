@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Link } from 'react-router-dom'
 import { Bookmark, ListChecks } from 'lucide-react'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'

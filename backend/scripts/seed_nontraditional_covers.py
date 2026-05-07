@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Add cover_url placeholders for non-traditional catalog items (equipment/kits)."""
 import sys
 from pathlib import Path

@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Loader2, BarChart3, Users, CheckCircle, TrendingUp, TrendingDown } from 'lucide-react'

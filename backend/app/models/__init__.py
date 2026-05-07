@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Core library models - all models referenced via SQLAlchemy relationships
 from .known_device import KnownDevice
 from .api_key import APIKey

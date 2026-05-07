@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Session scheduling API endpoints for course modules."""
 from datetime import datetime, timezone
 from typing import List

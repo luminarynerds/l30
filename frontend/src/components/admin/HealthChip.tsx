@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import React from 'react'
 import { CheckCircle2, AlertTriangle, XCircle, Circle } from 'lucide-react'
 import { StatusBadge, type StatusTone } from './StatusBadge'

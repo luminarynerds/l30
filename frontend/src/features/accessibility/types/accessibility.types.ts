@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Central Type Definitions for Accessibility System
  *
  * This file contains all TypeScript types, interfaces, and type utilities

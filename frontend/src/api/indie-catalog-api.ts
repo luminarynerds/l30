@@ -1,4 +1,8 @@
 /**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+/**
  * Indie Catalog API - rewired to MetisLib proxy endpoints
  * All /indie/* endpoints have been removed. This module now calls
  * /ebooks/* (the MetisLib proxy) and stubs removed features.

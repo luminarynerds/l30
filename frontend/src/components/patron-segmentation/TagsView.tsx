@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Tags, Plus, Edit3, Trash2 } from "lucide-react"
 import { getTagColorClasses } from "../../api/patron-segmentation-api"
 import type { Tag } from "../../api/patron-segmentation-api"

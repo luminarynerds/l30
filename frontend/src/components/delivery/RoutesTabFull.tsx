@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Plus, MapPin, Truck, Package, Clock, Eye, Loader2 } from 'lucide-react';
 import type { DeliveryRoute, RouteStatus } from '../../api/homeDeliveryApi';
 import { DeliveryStatusBadge } from './DeliveryStatusBadge';

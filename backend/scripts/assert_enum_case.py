@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Startup assertion: crash if any enum has uppercase values.
 
 Run during container startup (after init_schema, before uvicorn).

@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Luminary Nerds
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 19: Genealogy research projects, persons, relationships, documents, timeline events, notes, inquiries
 -- Demo data for a small Ohio public library's local history & genealogy collection
 

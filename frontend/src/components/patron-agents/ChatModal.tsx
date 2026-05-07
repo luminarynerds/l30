@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { useState, useRef, useEffect } from 'react'
 import { Send, Loader, ThumbsUp, ThumbsDown, X } from 'lucide-react'
 import { clsx, safeInitial } from '@/utils/helpers'

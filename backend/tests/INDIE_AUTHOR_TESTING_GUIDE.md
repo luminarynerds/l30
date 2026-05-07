@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 # LSC Indie Author Platform - Testing Guide
 
 **Last Updated:** February 4, 2026

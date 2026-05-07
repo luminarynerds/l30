@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Curated shelves API -- public browse + staff management.
 
 Shelves are themed collections of catalog items displayed on the catalog landing page.

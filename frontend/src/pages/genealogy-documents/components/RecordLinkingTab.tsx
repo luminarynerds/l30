@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 import { Check, FileText, Link2, Loader, RefreshCw, Search, Users, X } from 'lucide-react'
 import type { GenealogyDocument, PersonSummary, RecordLink } from '@/api/genealogy-research-api'
 import { useTranslation } from '@/i18n'

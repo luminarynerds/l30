@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Rate limiting with Redis-backed distributed storage.
 
 The ``limiter`` instance uses Redis as its storage backend so that rate-limit
