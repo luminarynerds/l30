@@ -16,7 +16,7 @@ from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/catalog/authority", tags=["catalog-authority"])
+router = APIRouter(prefix="/authority", tags=["catalog-authority"])
 
 # In-memory job tracker (single-worker safe)
 _job_status: dict = {"running": False, "last_result": None}
