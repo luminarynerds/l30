@@ -440,3 +440,33 @@ class FairSchedulingDashboardResponse(BaseModel):
 
     # Upcoming schedule highlights
     upcoming_highlights: List[Dict[str, Any]]
+
+
+# =============================================================================
+# My Shifts (per-staff dashboard tile)
+# =============================================================================
+
+class MyShiftResponse(BaseModel):
+    """A single upcoming or in-progress shift for the current staff member."""
+    shift_id: int
+    branch_id: int
+    shift_date: date
+    shift_type: str
+    status: str
+    scheduled_start: time
+    scheduled_end: time
+    scheduled_hours: float
+    is_holiday: bool
+    is_weekend: bool
+    has_open_swap: bool = False
+    has_open_callout: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class MyShiftsResponse(BaseModel):
+    """List of upcoming shifts for the current staff member."""
+    shifts: List[MyShiftResponse]
+    range_start: date
+    range_end: date
