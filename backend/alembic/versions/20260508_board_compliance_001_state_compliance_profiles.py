@@ -20,7 +20,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision: str = "board_compliance_001"
-down_revision: Union[str, None] = "dbsub_session_ttl_001"
+down_revision: Union[str, None] = "board_retention_001"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
