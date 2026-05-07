@@ -730,7 +730,11 @@ class ImportService:
 
             if fmt == ImportFileFormat.MARC21:
                 with open(path, "rb") as f:
-                    reader = pymarc.MARCReader(f)
+                    # to_unicode=True returns str fields; force_utf8 omitted so
+                    # pymarc honors MARC leader byte 9 for encoding selection
+                    # (UTF-8 vs MARC-8). Records from pre-2015 incumbents are
+                    # typically MARC-8.
+                    reader = pymarc.MARCReader(f, to_unicode=True)
                     for record in reader:
                         if record is None:
                             continue
