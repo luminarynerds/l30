@@ -27,7 +27,10 @@ interface ShiftListingUpdate {
 }
 
 interface ClaimData {
-  message?: string
+  message?: string | null
+  swap_shift_date?: string | null
+  swap_shift_start_time?: string | null
+  swap_shift_end_time?: string | null
   proposed_trade_shift_id?: number
 }
 
