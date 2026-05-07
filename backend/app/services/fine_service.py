@@ -15,9 +15,9 @@ Use ``cents_to_dollars`` / ``dollars_to_cents`` when crossing the boundary.
 import logging
 from decimal import Decimal
 from math import ceil
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
-from sqlalchemy import func, select, update, and_
+from sqlalchemy import func, or_, select, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # From circulation_config - uses time_config and financial_config
@@ -26,6 +26,7 @@ from ..core.circulation_config import OVERDUE_GRACE_HOURS
 from ..core.time_config import TimeConfig
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
+from ..models.multi_branch import BranchClosure
 from ..models.permission import RoleSettings
 from ..models.user import User
 from app.core.datetime_utils import utc_now
@@ -69,6 +70,97 @@ def ensure_utc(dt: datetime) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
+async def count_closure_days(
+    db: AsyncSession,
+    range_start: date,
+    range_end: date,
+    branch_id: int | None = None,
+) -> int:
+    """Count distinct library-closed dates in [range_start, range_end].
+
+    Pulls from BranchClosure (system-wide + optional branch-specific). Recurring
+    annual closures (Christmas, Independence Day, etc.) are projected onto each
+    year that overlaps the range.
+
+    Used by overdue-fine accrual so patrons aren't fined for days the library
+    couldn't have accepted a return.
+    """
+    if range_end < range_start:
+        return 0
+
+    filters = [BranchClosure.is_system_wide.is_(True)]
+    if branch_id is not None:
+        filters.append(BranchClosure.branch_id == branch_id)
+
+    result = await db.execute(
+        select(BranchClosure).where(
+            or_(*filters),
+            # Only load closures that overlap the overdue window.
+            # Annual closures are exempt from date filtering because their
+            # stored dates are templates projected onto each year in Python.
+            or_(
+                BranchClosure.is_annual.is_(True),
+                and_(
+                    BranchClosure.end_date >= range_start,
+                    BranchClosure.start_date <= range_end,
+                ),
+            ),
+        )
+    )
+    closures = result.scalars().all()
+
+    closed: set[date] = set()
+    one_day = timedelta(days=1)
+
+    for closure in closures:
+        if closure.start_date is None or closure.end_date is None:
+            continue
+        if closure.is_annual:
+            # Project month/day onto each year that intersects the range.
+            start_md = (closure.start_date.month, closure.start_date.day)
+            end_md = (closure.end_date.month, closure.end_date.day)
+            for year in range(range_start.year, range_end.year + 1):
+                try:
+                    start_dt = date(year, *start_md)
+                    end_dt = date(year, *end_md)
+                except ValueError:
+                    # Feb 29 in a non-leap year, etc.
+                    continue
+                # Annual closures may wrap year-end (Dec 31 -> Jan 2); if so,
+                # treat as two segments.
+                if end_dt < start_dt:
+                    _accumulate_dates(closed, start_dt, date(year, 12, 31),
+                                      range_start, range_end, one_day)
+                    try:
+                        _accumulate_dates(closed, date(year, 1, 1), end_dt,
+                                          range_start, range_end, one_day)
+                    except ValueError:
+                        pass
+                else:
+                    _accumulate_dates(closed, start_dt, end_dt,
+                                      range_start, range_end, one_day)
+        else:
+            _accumulate_dates(closed, closure.start_date, closure.end_date,
+                              range_start, range_end, one_day)
+
+    return len(closed)
+
+
+def _accumulate_dates(
+    sink: set[date],
+    span_start: date,
+    span_end: date,
+    range_start: date,
+    range_end: date,
+    one_day: timedelta,
+) -> None:
+    cur = max(span_start, range_start)
+    stop = min(span_end, range_end)
+    while cur <= stop:
+        sink.add(cur)
+        cur += one_day
+
+
 async def check_and_create_overdue_fine(
     checkout: Checkout, db: AsyncSession, user: User | None = None
 ) -> Fine | None:
@@ -106,6 +198,22 @@ async def check_and_create_overdue_fine(
     overdue_days = ceil((overdue_hours - OVERDUE_GRACE_HOURS) / 24)
     if overdue_days <= 0:
         return None
+
+    # Don't fine for library-closed days. Range is the calendar window the
+    # patron could have returned the item: from the day after the due date
+    # through today (or the last day of the overdue window, equivalently).
+    # TODO: Pass the item's branch_id to count branch-specific closures.
+    # Currently only system-wide closures are counted; a branch closed
+    # for renovation still accrues fines for patrons at that branch.
+    closure_days = await count_closure_days(
+        db,
+        range_start=due_date.date() + timedelta(days=1),
+        range_end=now.date(),
+    )
+    if closure_days:
+        overdue_days = max(0, overdue_days - closure_days)
+        if overdue_days <= 0:
+            return None
 
     # Get user if not provided
     if user is None:
