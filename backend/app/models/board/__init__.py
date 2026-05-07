@@ -16,6 +16,8 @@ from .recusal import BoardRecusalDeclaration
 from .public_comment import PublicComment, PublicCommentPeriod, CommentType, CommentStatus
 from .report import BoardReport, BoardReportTemplate, BoardReportSchedule, ReportStatus, ReportFormat, ReportFrequency
 from .retention import BoardRecordRetentionSchedule, BoardLegalHold, BoardRecordDisposition
+from .compliance_profile import BoardStateComplianceProfile
+from .coi_disclosure import BoardCOIDisclosure, COI_CATEGORIES
 
 __all__ = [
     "BoardMember",
@@ -66,4 +68,7 @@ __all__ = [
     "BoardRecordRetentionSchedule",
     "BoardLegalHold",
     "BoardRecordDisposition",
+    "BoardStateComplianceProfile",
+    "BoardCOIDisclosure",
+    "COI_CATEGORIES",
 ]

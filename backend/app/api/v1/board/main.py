@@ -32,7 +32,9 @@ from ....services.organization_features_service import OrganizationFeaturesServi
 
 # Import all sub-routers
 from . import (
+    coi_disclosures,
     audit_logs,
+    compliance,
     action_items,
     attendance,
     committees,
@@ -117,4 +119,6 @@ router.include_router(pdf_exports.router)
 # Audit trail access
 router.include_router(recusals.router)
 router.include_router(retention.router)
+router.include_router(compliance.router)
+router.include_router(coi_disclosures.router)
 router.include_router(audit_logs.router)
