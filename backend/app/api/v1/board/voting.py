@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMember, BoardVote, BoardVoteCast, BoardRecusalDeclaration
+from ....models.board.coi_disclosure import BoardCOIDisclosure
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....core.audit_log import audit_log_event
 from ....models.user import User, UserRole
@@ -147,7 +148,40 @@ async def cast_vote(
     )
     await db.commit()
     await db.refresh(db_cast)
-    return db_cast
+
+    # COI overlap advisory check
+    coi_warning = None
+    coi_result = await db.execute(
+        select(BoardCOIDisclosure).where(
+            and_(
+                BoardCOIDisclosure.board_member_id == board_member.id,
+                BoardCOIDisclosure.is_current == True,
+            )
+        )
+    )
+    active_coi = coi_result.scalars().all()
+    if active_coi:
+        vote_text = f"{db_vote.title} {db_vote.description}".lower()
+        for coi in active_coi:
+            for keyword in (coi.keywords or []):
+                if keyword.lower() in vote_text:
+                    coi_warning = f"Your COI disclosure mentions '{keyword}' which appears in this vote. Consider whether recusal is appropriate."
+                    db.add(BoardAuditLog(
+                        user_id=current_user.id,
+                        action=BoardAuditAction.COI_OVERLAP_DETECTED,
+                        entity_type="BoardVoteCast",
+                        entity_id=db_cast.id,
+                        meeting_id=db_vote.meeting_id,
+                        details={"keyword": keyword, "vote_id": vote_id, "member_name": board_member.full_name},
+                    ))
+                    await db.commit()
+                    break
+            if coi_warning:
+                break
+
+    response = VoteCastResponse.model_validate(db_cast)
+    response.coi_warning = coi_warning
+    return response
 
 
 @router.post("/{vote_id}/open")

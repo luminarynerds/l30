@@ -433,6 +433,7 @@ class VoteCastResponse(BaseModel):
     choice: str
     comment: Optional[str] = None
     cast_at: datetime
+    coi_warning: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -1235,3 +1236,95 @@ class LegalHoldResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============ State Compliance Profile Schemas ============
+
+
+class ComplianceProfileCreate(BaseModel):
+    state_code: str = Field(..., min_length=2, max_length=2)
+    state_name: str = Field(..., max_length=100)
+    notice_lead_hours: int = Field(..., ge=0)
+    emergency_notice_rule: Optional[str] = Field(None, max_length=500)
+    open_meeting_law_citation: Optional[str] = Field(None, max_length=500)
+    permitted_exec_session_reasons: Optional[List[dict]] = None
+    public_records_law_name: Optional[str] = Field(None, max_length=200)
+    public_records_response_days: Optional[int] = Field(None, ge=0)
+    public_records_law_citation: Optional[str] = Field(None, max_length=500)
+    minutes_retention: Optional[str] = Field("permanent", max_length=50)
+    resolution_retention: Optional[str] = Field("permanent", max_length=50)
+
+
+class ComplianceProfileUpdate(BaseModel):
+    state_name: Optional[str] = Field(None, max_length=100)
+    notice_lead_hours: Optional[int] = Field(None, ge=0)
+    emergency_notice_rule: Optional[str] = Field(None, max_length=500)
+    open_meeting_law_citation: Optional[str] = Field(None, max_length=500)
+    permitted_exec_session_reasons: Optional[List[dict]] = None
+    public_records_law_name: Optional[str] = Field(None, max_length=200)
+    public_records_response_days: Optional[int] = Field(None, ge=0)
+    public_records_law_citation: Optional[str] = Field(None, max_length=500)
+    minutes_retention: Optional[str] = Field(None, max_length=50)
+    resolution_retention: Optional[str] = Field(None, max_length=50)
+
+
+class ComplianceProfileResponse(BaseModel):
+    id: int
+    state_code: str
+    state_name: str
+    is_active: bool
+    notice_lead_hours: int
+    emergency_notice_rule: Optional[str] = None
+    open_meeting_law_citation: Optional[str] = None
+    permitted_exec_session_reasons: Optional[List[dict]] = None
+    public_records_law_name: Optional[str] = None
+    public_records_response_days: Optional[int] = None
+    public_records_law_citation: Optional[str] = None
+    minutes_retention: Optional[str] = None
+    resolution_retention: Optional[str] = None
+    configured_by_id: Optional[int] = None
+    configured_at: Optional[datetime] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ COI Disclosure Schemas ============
+
+
+class COIDisclosureCreate(BaseModel):
+    fiscal_year: str = Field(..., max_length=10)
+    disclosure_text: str = Field(..., min_length=10)
+    categories: Optional[List[str]] = None
+    keywords: Optional[List[str]] = None
+    attestation_statement: str = Field(..., min_length=10, max_length=1000)
+
+
+class COIDisclosureResponse(BaseModel):
+    id: int
+    board_member_id: int
+    fiscal_year: str
+    disclosure_text: str
+    categories: Optional[List[str]] = None
+    keywords: Optional[List[str]] = None
+    attested_at: datetime
+    attestation_statement: str
+    is_current: bool
+    superseded_by_id: Optional[int] = None
+    superseded_at: Optional[datetime] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class COIComplianceStatus(BaseModel):
+    fiscal_year: str
+    total_members: int
+    filed_count: int
+    not_filed_count: int
+    filed: List[dict]
+    not_filed: List[dict]

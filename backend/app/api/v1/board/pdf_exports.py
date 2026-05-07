@@ -27,6 +27,7 @@ from ....services.board_pdf import (
     generate_vote_record_pdf,
     generate_board_packet_pdf,
 )
+from ....services.pdf_tagging_service import tag_pdf
 from ..auth import get_current_user
 
 router = APIRouter(tags=["board-pdf-exports"])
@@ -79,6 +80,7 @@ async def export_meeting_agenda_pdf(
     meeting_date = meeting.scheduled_date.strftime("%Y-%m-%d") if meeting.scheduled_date else "draft"
     filename = f"board-agenda-{meeting_date}.pdf"
 
+    pdf_bytes = tag_pdf(pdf_bytes, title=filename.replace(".pdf", ""))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -137,6 +139,7 @@ async def export_meeting_minutes_pdf(
     status_suffix = f"-{meeting.minutes.status}" if meeting.minutes.status != "published" else ""
     filename = f"board-minutes-{meeting_date}{status_suffix}.pdf"
 
+    pdf_bytes = tag_pdf(pdf_bytes, title=filename.replace(".pdf", ""))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -181,6 +184,7 @@ async def export_public_notice_pdf(
     meeting_date = meeting.scheduled_date.strftime("%Y-%m-%d") if meeting.scheduled_date else "draft"
     filename = f"public-notice-{meeting_date}.pdf"
 
+    pdf_bytes = tag_pdf(pdf_bytes, title=filename.replace(".pdf", ""))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -232,6 +236,7 @@ async def export_vote_record_pdf(
     safe_title = "".join(c for c in vote.title[:30] if c.isalnum() or c in " -_").strip().replace(" ", "-")
     filename = f"vote-record-{safe_title}-{vote_date}.pdf"
 
+    pdf_bytes = tag_pdf(pdf_bytes, title=filename.replace(".pdf", ""))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -375,6 +380,7 @@ async def export_board_packet_pdf(
     meeting_date = meeting.scheduled_date.strftime("%Y-%m-%d") if meeting.scheduled_date else "draft"
     filename = f"board-packet-{meeting_date}.pdf"
 
+    pdf_bytes = tag_pdf(pdf_bytes, title=filename.replace(".pdf", ""))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
