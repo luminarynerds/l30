@@ -105,6 +105,8 @@ class NotificationType(str, Enum):
     FINE_ASSESSMENT_NOTICE = "fine_assessment_notice"
     FINE_PAYMENT_CONFIRMATION = "fine_payment_confirmation"
     EVENT_REGISTRATION_CONFIRMATION = "event_registration_confirmation"
+    EVENT_REGISTRATION_CANCELLED = "event_registration_cancelled"
+    EVENT_WAITLIST_PROMOTED = "event_waitlist_promoted"
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"
 
