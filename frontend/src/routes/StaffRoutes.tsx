@@ -68,6 +68,7 @@ const HomeDeliveryReportsPage = lazy(() => import('../pages/HomeDeliveryReportsP
 const StaffLinkedDataPage = lazy(() => import('../pages/StaffLinkedDataPage'))
 const StaffSPARQLPage = lazy(() => import('../pages/StaffSPARQLPage'))
 const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
+const StaffLocalAuthoritiesPage = lazy(() => import('../pages/StaffLocalAuthoritiesPage'))
 const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
@@ -97,6 +98,7 @@ const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueu
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffShelfReadingPage = lazy(() => import('../pages/staff/StaffShelfReadingPage'))
+const StaffArchivalCollectionsPage = lazy(() => import('../pages/staff/StaffArchivalCollectionsPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
@@ -204,6 +206,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="acquisitions" element={<Navigate to="/staff/acquisition" replace />} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
       <Route path="shelf-reading" element={<Auth><StaffShelfReadingPage /></Auth>} />
+      <Route path="archival-collections" element={<Auth><StaffArchivalCollectionsPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
       <Route path="reading-review" element={<RequireFeature feature="gamification_enabled"><Auth><ReadingLogsReviewPage /></Auth></RequireFeature>} />
@@ -255,6 +258,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="linked-data" element={<Auth><StaffLinkedDataPage /></Auth>} />
       <Route path="sparql" element={<Auth><StaffSPARQLPage /></Auth>} />
       <Route path="lcsh" element={<Auth><StaffLCSHPage /></Auth>} />
+      <Route path="local-authorities" element={<Auth><StaffLocalAuthoritiesPage /></Auth>} />
       <Route path="audit-reversal" element={<Auth><StaffAuditReversalPage /></Auth>} />
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />

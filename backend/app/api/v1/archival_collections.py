@@ -1,264 +1,198 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Archival collection-level cataloging API endpoints.
+"""Archival collection cataloging API.
 
-Routes cover finding-aid CRUD, hierarchical component management,
-EAD3 export/import, and a single-record MARCXML crosswalk.
+DACS-aligned hierarchical collection management. Supports collection
+CRUD, tree traversal, item assignment, finding-aid render, and EAD3
+XML export.
 """
-import logging
+from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...models.catalog import CatalogItem
 from ...models.user import User
-from ...schemas.archival import (
-    ArchivalCollectionCreate, ArchivalCollectionDetailResponse,
-    ArchivalCollectionListResponse, ArchivalCollectionResponse,
-    ArchivalCollectionUpdate,
-    ArchivalComponentCreate, ArchivalComponentNode, ArchivalComponentResponse,
-    ArchivalComponentUpdate,
-    EADImportRequest,
+from ...schemas.collection import (
+    CollectionCreate,
+    CollectionItemAdd,
+    CollectionItemResponse,
+    CollectionMoveRequest,
+    CollectionResponse,
+    CollectionTreeNode,
+    CollectionUpdate,
 )
-from ...services.archival_service import (
-    ArchivalCollectionService, render_collection_marcxml,
-)
+from ...services import archival_collection_service as svc
 from .dependencies import require_staff
 
+
 logger = logging.getLogger(__name__)
-
-router = APIRouter(prefix="/archival-collections", tags=["archival"])
-
-
-def _get_service(db: AsyncSession = Depends(get_db)) -> ArchivalCollectionService:
-    return ArchivalCollectionService(db)
+router = APIRouter(prefix="/archival-collections", tags=["archival-collections"])
 
 
-# -- Collections ------------------------------------------------------------
-
-@router.get("", response_model=ArchivalCollectionListResponse)
-async def list_collections(
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
-    search: str | None = Query(None),
-    finding_aid_status: str | None = Query(None),
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-):
-    rows, total = await service.list_collections(
-        page=page, per_page=per_page,
-        search=search, finding_aid_status=finding_aid_status,
+def _link_response(link, item) -> CollectionItemResponse:
+    return CollectionItemResponse(
+        id=link.id,
+        collection_id=link.collection_id,
+        catalog_item_id=link.catalog_item_id,
+        position=link.position,
+        component_label=link.component_label,
+        note=link.note,
+        added_at=link.added_at,
+        catalog_item_title=item.title,
+        catalog_item_author=item.author,
     )
-    items = []
-    for coll, count in rows:
-        resp = ArchivalCollectionResponse.model_validate(coll)
-        resp.component_count = count
-        items.append(resp)
-    return ArchivalCollectionListResponse(
-        items=items, total=total, page=page, per_page=per_page,
-    )
+
+
+@router.get("", response_model=list[CollectionResponse])
+async def list_roots(
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_staff),
+) -> list[CollectionResponse]:
+    """List top-level collections (no parent)."""
+    rows = await svc.list_root_collections(db)
+    return [CollectionResponse.model_validate(r) for r in rows]
+
+
+@router.get("/{collection_id}", response_model=CollectionResponse)
+async def get_one(
+    collection_id: int,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_staff),
+) -> CollectionResponse:
+    row = await svc.get_collection(db, collection_id)
+    return CollectionResponse.model_validate(row)
+
+
+@router.get("/{collection_id}/tree", response_model=CollectionTreeNode)
+async def get_tree(
+    collection_id: int,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_staff),
+) -> CollectionTreeNode:
+    return await svc.get_subtree(db, collection_id)
 
 
 @router.post(
-    "", response_model=ArchivalCollectionResponse,
+    "",
+    response_model=CollectionResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_collection(
-    data: ArchivalCollectionCreate,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
+async def create(
+    payload: CollectionCreate,
     db: AsyncSession = Depends(get_db),
-):
-    if await service.get_collection_by_identifier(data.identifier):
-        raise HTTPException(
-            status_code=409,
-            detail=f"Collection with identifier {data.identifier!r} already exists",
-        )
-    coll = await service.create_collection(
-        **data.model_dump(exclude_unset=True),
-        created_by_id=current_user.id,
-    )
-    await db.commit()
-    return ArchivalCollectionResponse.model_validate(coll)
+    user: User = Depends(require_staff),
+) -> CollectionResponse:
+    row = await svc.create_collection(db, payload)
+    logger.info("Collection created id=%s by user_id=%s", row.id, user.id)
+    return CollectionResponse.model_validate(row)
 
 
-@router.get(
-    "/{collection_id}", response_model=ArchivalCollectionDetailResponse,
-)
-async def get_collection(
+@router.patch("/{collection_id}", response_model=CollectionResponse)
+async def update(
     collection_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-):
-    coll = await service.get_collection(collection_id)
-    if not coll:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    tree = await service.get_tree(collection_id)
-    resp = ArchivalCollectionDetailResponse.model_validate(coll)
-    resp.components = [ArchivalComponentNode.model_validate(n) for n in tree]
-    return resp
-
-
-@router.patch(
-    "/{collection_id}", response_model=ArchivalCollectionResponse,
-)
-async def update_collection(
-    collection_id: int,
-    data: ArchivalCollectionUpdate,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
+    payload: CollectionUpdate,
     db: AsyncSession = Depends(get_db),
-):
-    coll = await service.update_collection(
-        collection_id, data.model_dump(exclude_unset=True),
-    )
-    if not coll:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    await db.commit()
-    return ArchivalCollectionResponse.model_validate(coll)
+    user: User = Depends(require_staff),
+) -> CollectionResponse:
+    row = await svc.update_collection(db, collection_id, payload)
+    logger.info("Collection updated id=%s by user_id=%s", row.id, user.id)
+    return CollectionResponse.model_validate(row)
 
 
 @router.delete("/{collection_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_collection(
+async def delete(
     collection_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
-):
-    ok = await service.delete_collection(collection_id)
-    if not ok:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    await db.commit()
+    user: User = Depends(require_staff),
+) -> Response:
+    await svc.delete_collection(db, collection_id)
+    logger.info("Collection deleted id=%s by user_id=%s", collection_id, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# -- Components -------------------------------------------------------------
+@router.post("/{collection_id}/move", response_model=CollectionResponse)
+async def move(
+    collection_id: int,
+    payload: CollectionMoveRequest,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_staff),
+) -> CollectionResponse:
+    row = await svc.move_collection(
+        db, collection_id, payload.new_parent_id, payload.position
+    )
+    return CollectionResponse.model_validate(row)
+
 
 @router.get(
-    "/{collection_id}/components",
-    response_model=list[ArchivalComponentNode],
+    "/{collection_id}/items",
+    response_model=list[CollectionItemResponse],
 )
-async def list_collection_components(
+async def list_collection_items(
     collection_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-):
-    coll = await service.get_collection(collection_id)
-    if not coll:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    tree = await service.get_tree(collection_id)
-    return [ArchivalComponentNode.model_validate(n) for n in tree]
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_staff),
+) -> list[CollectionItemResponse]:
+    rows = await svc.list_items(db, collection_id)
+    return [_link_response(link, item) for link, item in rows]
 
 
 @router.post(
-    "/{collection_id}/components",
-    response_model=ArchivalComponentResponse,
+    "/{collection_id}/items",
+    response_model=CollectionItemResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_component(
+async def add_item_to_collection(
     collection_id: int,
-    data: ArchivalComponentCreate,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
+    payload: CollectionItemAdd,
     db: AsyncSession = Depends(get_db),
-):
-    coll = await service.get_collection(collection_id)
-    if not coll:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    try:
-        comp = await service.create_component(
-            collection_id, **data.model_dump(exclude_unset=True),
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    await db.commit()
-    return ArchivalComponentResponse.model_validate(comp)
-
-
-@router.patch(
-    "/components/{component_id}",
-    response_model=ArchivalComponentResponse,
-)
-async def update_component(
-    component_id: int,
-    data: ArchivalComponentUpdate,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-    db: AsyncSession = Depends(get_db),
-):
-    try:
-        comp = await service.update_component(
-            component_id, data.model_dump(exclude_unset=True),
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    if not comp:
-        raise HTTPException(status_code=404, detail="Component not found")
-    await db.commit()
-    return ArchivalComponentResponse.model_validate(comp)
+    _user: User = Depends(require_staff),
+) -> CollectionItemResponse:
+    link = await svc.add_item(
+        db,
+        collection_id,
+        payload.catalog_item_id,
+        position=payload.position,
+        component_label=payload.component_label,
+        note=payload.note,
+    )
+    item = link.catalog_item or await db.get(CatalogItem, payload.catalog_item_id)
+    return _link_response(link, item)
 
 
 @router.delete(
-    "/components/{component_id}", status_code=status.HTTP_204_NO_CONTENT,
+    "/{collection_id}/items/{link_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_component(
-    component_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
+async def remove_item_from_collection(
+    collection_id: int,
+    link_id: int,
     db: AsyncSession = Depends(get_db),
-):
-    ok = await service.delete_component(component_id)
-    if not ok:
-        raise HTTPException(status_code=404, detail="Component not found")
-    await db.commit()
+    _user: User = Depends(require_staff),
+) -> Response:
+    await svc.remove_item(db, collection_id, link_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# -- EAD3 / MARC export -----------------------------------------------------
-
-@router.get("/{collection_id}/ead3")
-async def export_ead3(
-    collection_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-):
-    try:
-        xml = await service.export_ead3(collection_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    return Response(content=xml, media_type="application/xml")
-
-
-@router.get("/{collection_id}/marcxml")
-async def export_collection_marcxml(
-    collection_id: int,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
-):
-    coll = await service.get_collection(collection_id)
-    if not coll:
-        raise HTTPException(status_code=404, detail="Archival collection not found")
-    xml = render_collection_marcxml(coll)
-    return Response(content=xml, media_type="application/marcxml+xml")
-
-
-@router.post(
-    "/import-ead3", response_model=ArchivalCollectionResponse,
-    status_code=status.HTTP_201_CREATED,
+@router.get(
+    "/{collection_id}/ead.xml",
+    response_class=Response,
+    responses={200: {"content": {"application/xml": {}}}},
 )
-async def import_ead3(
-    data: EADImportRequest,
-    current_user: User = Depends(require_staff),
-    service: ArchivalCollectionService = Depends(_get_service),
+async def export_ead(
+    collection_id: int,
     db: AsyncSession = Depends(get_db),
-):
-    try:
-        coll = await service.import_ead3(
-            data.ead_xml,
-            overwrite_identifier=data.overwrite_identifier,
-            created_by_id=current_user.id,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    await db.commit()
-    return ArchivalCollectionResponse.model_validate(coll)
+    _user: User = Depends(require_staff),
+) -> Response:
+    """Render the collection (with descendants) as EAD3 XML."""
+    xml = await svc.render_ead3(db, collection_id)
+    filename = f"collection-{collection_id}-ead.xml"
+    return Response(
+        content=xml,
+        media_type="application/xml",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

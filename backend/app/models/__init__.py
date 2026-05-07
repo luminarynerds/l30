@@ -8,6 +8,7 @@ from .api_key import APIKey
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
+from .catalog_authority import AuthorityTerm, AuthorityTermRelation
 from .multipart import MultiPartSet, MultiPartSetType
 from .archival import (
     ArchivalCollection, ArchivalComponent,
@@ -73,6 +74,7 @@ from .bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject, AuthorityLink,
 )
+from .local_authority import LocalAuthority, LocalAuthorityType, LocalAuthorityStatus
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics, SocialSharingConfig
 from .genealogy_research import (
     GenealogyResearchProject, GenealogyPerson, FamilyRelationship,
@@ -107,7 +109,7 @@ from .privacy_ledger import (
     DataSharingLog, DataSharingPurpose,
     DataCorrectionLog, CorrectionStatus,
 )
-from .collection import Collection
+from .collection import ArchivalLevel, Collection, CollectionItem
 from .community import StaffBio
 from .room import Room, RoomAmenity
 from .signage import (
@@ -1016,6 +1018,7 @@ __all__ = [
     'PatronStatus',
     # Catalog
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
+    'AuthorityTerm', 'AuthorityTermRelation',
     # Events
     'Event', 'EventRegistration', 'EventRegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # Circulation
@@ -1140,6 +1143,8 @@ __all__ = [
     'PolicyChangeLog',
     # Collections
     'Collection',
+    'CollectionItem',
+    'ArchivalLevel',
     # Community
     'StaffBio',
     # Rooms
