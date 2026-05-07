@@ -86,6 +86,9 @@ export interface AITool {
   enabled: boolean;
   in_library_only: boolean;
   requires_auth: boolean;
+  block_for_minors: boolean;
+  requires_parental_consent: boolean;
+  block_for_patron_types: string[];
   sort_order: number;
   usage_count: number;
 }
