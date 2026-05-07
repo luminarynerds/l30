@@ -291,6 +291,11 @@ class BoardMinutesResponse(BoardMinutesBase):
     approved_at: Optional[datetime] = None
     approved_by_id: Optional[int] = None
     approval_vote_result: Optional[str] = None
+    is_sealed: bool = False
+    sealed_at: Optional[datetime] = None
+    sealed_by_id: Optional[int] = None
+    unsealed_at: Optional[datetime] = None
+    is_permanent: bool = True
     published_at: Optional[datetime] = None
     published_by_id: Optional[int] = None
     created_at: datetime | None = None
@@ -1178,6 +1183,55 @@ class RecusalResponse(BaseModel):
     is_active: bool
     withdrawn_at: Optional[datetime] = None
     withdrawn_reason: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Records Retention Schemas ============
+
+
+class RetentionScheduleResponse(BaseModel):
+    id: int
+    record_type: str
+    retention_years: Optional[int] = None
+    is_permanent: bool
+    description: Optional[str] = None
+    legal_authority: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class RetentionScheduleUpdate(BaseModel):
+    retention_years: Optional[int] = None
+    is_permanent: bool = True
+    description: Optional[str] = None
+    legal_authority: Optional[str] = None
+
+
+class LegalHoldCreate(BaseModel):
+    title: str = Field(..., max_length=500)
+    reason: str = Field(..., min_length=10)
+    entity_type: Optional[str] = None
+    entity_id: Optional[int] = None
+
+
+class LegalHoldReleaseRequest(BaseModel):
+    reason: str = Field(..., min_length=10)
+
+
+class LegalHoldResponse(BaseModel):
+    id: int
+    title: str
+    reason: str
+    entity_type: Optional[str] = None
+    entity_id: Optional[int] = None
+    placed_by_id: int
+    placed_at: datetime
+    is_active: bool
+    released_at: Optional[datetime] = None
+    release_reason: Optional[str] = None
 
     class Config:
         from_attributes = True
