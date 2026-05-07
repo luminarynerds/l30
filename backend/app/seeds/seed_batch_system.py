@@ -399,6 +399,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             ("admin", 99, 50, 10, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
             ("director", 99, 99, 99, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
             ("homebond", 15, 10, 3, 28, 7, 2500, False, False, 0, 0, True, True, False, False, False, True),
+            ("bookmobile", 15, 10, 3, 28, 7, 2500, False, False, 0, 0, True, True, False, False, False, False),
         ]
         for role, max_co, max_h, max_ren, co_days, hold_days, max_fine, fine_ex, use_rm, min_per_day, max_rm, digital, adult, rooms, printer, guardian, home in rs_data:
             await session.execute(text("""
