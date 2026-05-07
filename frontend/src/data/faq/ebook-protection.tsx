@@ -9,7 +9,7 @@ export const ebookProtectionCategory: FAQCategory = {
   id: 'ebook-protection',
   title: 'eBook Protection & DRM',
   icon: <ShieldCheck className="w-5 h-5" aria-hidden="true" />,
-  description: 'How we protect indie eBooks with open-source technology',
+  description: 'How we protect indie eBooks',
   featureFlag: 'indie_platform_enabled',
   items: [
     {
@@ -118,7 +118,7 @@ export const ebookProtectionCategory: FAQCategory = {
     },
     {
       question: 'Why not just use regular DRM like Adobe or Kindle?',
-      quickAnswer: 'Vendor lock-in, cost, and patron privacy. LCP avoids all three.',
+      quickAnswer: 'It keeps your choices open, costs less, and respects your privacy.',
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Problems with proprietary DRM:</p>

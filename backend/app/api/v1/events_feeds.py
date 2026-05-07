@@ -13,7 +13,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.config import settings
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.event import Event
@@ -65,7 +65,7 @@ def _rfc822(dt):
 
 
 def _event_url(event_id: int) -> str:
-    base = (getattr(settings, "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
     return f"{base}/events/{event_id}"
 
 
@@ -131,7 +131,7 @@ async def events_rss_feed(request: Request, db: AsyncSession = Depends(get_db)):
     """RSS feed of upcoming published events (capped at 500)."""
     now, events = await _fetch_upcoming_events(db)
 
-    base = (getattr(settings, "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
     channel_link = f"{base}/events"
 
     items_xml = ""
