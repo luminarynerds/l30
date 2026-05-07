@@ -104,7 +104,7 @@ async def submit_question(
     client = _require_metislib()
     patron_hash = _patron_hash(current_user)
     question_text = body.get("question_text", "")
-    display_name = body.get("display_name") or current_user.first_name
+    display_name = body.get("display_name") or "A Patron"
     try:
         return await client.ama_submit_question(
             session_id, patron_hash, question_text, display_name=display_name,

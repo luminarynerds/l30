@@ -115,7 +115,6 @@ const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
 const SerialsDashboardPage = lazy(() => import('../pages/SerialsDashboardPage'))
 const SerialTitlesPage = lazy(() => import('../pages/SerialTitlesPage'))
 const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
-const StaffArchivalCollectionsPage = lazy(() => import('../pages/StaffArchivalCollectionsPage'))
 
 const StaffSupportAgentPage = lazy(() => import('../pages/StaffSupportAgentPage'))
 const SupportTicketsPage = lazy(() => import("../pages/SupportTicketsPage"))

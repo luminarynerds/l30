@@ -291,12 +291,8 @@ async def chat_with_ai_tool(
     """
     from ...services.ai_guardrails_service import (
         GuardrailResult, check_prompt_guardrails, check_usage_limits, check_model_allowed,
-<<<<<<< HEAD
         check_minor_access, apply_response_guardrails, apply_youth_guardrails,
         build_guarded_system_prompt, log_ai_usage,
-=======
-        check_minor_access, apply_response_guardrails, build_guarded_system_prompt, log_ai_usage,
->>>>>>> origin/main
     )
 
     # Get the AI tool
@@ -369,13 +365,10 @@ async def chat_with_ai_tool(
         db, request.message, tool_id,
         is_minor=is_minor, patron_type=patron_type,
     )
-<<<<<<< HEAD
 
     # --- Guardrails: Youth patron protections (age-appropriate responses) ---
     if current_user:
         guardrail_result = apply_youth_guardrails(guardrail_result, current_user)
-=======
->>>>>>> origin/main
 
     if guardrail_result.blocked:
         await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
