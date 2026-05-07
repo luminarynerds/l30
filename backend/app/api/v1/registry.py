@@ -545,10 +545,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     book_drop = _lazy_import('app.api.v1.book_drop')
     shelf_reading = _lazy_import('app.api.v1.shelf_reading')
     weeding = _lazy_import('app.api.v1.weeding')
+    archival_collections = _lazy_import('app.api.v1.archival_collections')
     _coll_deps = [Depends(require_collection_management_enabled)]
     app.include_router(book_drop.router, prefix="/api/v1", dependencies=_coll_deps)
     app.include_router(shelf_reading.router, prefix="/api/v1", dependencies=_coll_deps)
     app.include_router(weeding.router, prefix="/api/v1", dependencies=_coll_deps)
+    app.include_router(archival_collections.router, prefix="/api/v1", dependencies=_coll_deps)
 
     # --- Financial ---
     cash_drawer = _lazy_import('app.api.v1.cash_drawer')

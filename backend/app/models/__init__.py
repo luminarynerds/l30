@@ -10,6 +10,10 @@ from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .catalog_authority import AuthorityTerm, AuthorityTermRelation
 from .multipart import MultiPartSet, MultiPartSetType
+from .archival import (
+    ArchivalCollection, ArchivalComponent,
+    ArchivalLevel, FindingAidStatus,
+)
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
