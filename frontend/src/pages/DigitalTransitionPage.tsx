@@ -17,6 +17,16 @@ export default function DigitalTransitionPage(): React.ReactElement {
         Back to Digital Resources
       </Link>
 
+      {/* Empathy first */}
+      <div className="p-5 bg-lsc-white dark:bg-earth-800 rounded-xl space-y-3">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+          If you're here because you're looking for Libby or OverDrive, we understand. Those were good services and many of you relied on them. We made a difficult decision to move to new platforms, and we want to be honest about why and help you get settled.
+        </p>
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+          If you had reading lists or holds in Libby, those are no longer accessible through us. Bring your list to the reference desk and we'll help you track down those books in our new services.
+        </p>
+      </div>
+
       {/* Status banner */}
       <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
         <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -32,7 +42,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
           Why We Made This Change
         </h2>
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-          The costs of commercial digital platforms were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Rather than keep paying more for less, we reinvested those dollars in MetisLibrary and MakerSpace 3.0.
+          The costs of commercial digital platforms were unsustainable. Companies kept merging, which meant fewer choices and higher prices for us. Some services charged us every time a patron checked out a book, making budgets unpredictable. We reinvested the savings into MetisLibrary and expanded maker resources.
         </p>
       </section>
 
