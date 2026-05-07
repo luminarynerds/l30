@@ -24,6 +24,21 @@ class ParentalConsentRequest(BaseModel):
     consent_given: bool = True
 
 
+class ParentalConsentResponse(BaseModel):
+    """Response after a parent grants or denies consent."""
+    message: str
+    consent_given: bool
+
+
+class ConsentTokenInfoResponse(BaseModel):
+    """Public preview of a parental consent request, looked up by token."""
+    child_first_name: str
+    child_last_initial: str
+    parent_email: str
+    expires_at: str
+    already_decided: bool
+
+
 class PrivacyChangeHistory(BaseModel):
     """Record of a privacy setting change."""
     id: int
