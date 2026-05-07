@@ -22,7 +22,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.anonymization_service import AnonymizationService
+from ..anonymization_service import AnonymizationService
 
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")

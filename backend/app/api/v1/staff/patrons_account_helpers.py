@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Helper functions for staff patron account endpoints."""
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.shortcuts import get_or_404
@@ -14,7 +14,7 @@ async def check_staff_access_permission(
     staff_user: User,
     db: AsyncSession,
     require_consent: bool = True,
-    request=None,
+    request: Request | None = None,
 ) -> dict:
     """Check whether staff can access patron history based on consent settings."""
     patron = await get_or_404(db, User, patron_id, "Patron not found")
@@ -36,6 +36,7 @@ async def check_staff_access_permission(
                 },
                 ip_address=request.client.host if request and request.client else None,
             ))
+            await db.flush()
         return {
             "allowed": True,
             "consent_given": patron.allow_staff_access_to_history,
