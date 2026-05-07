@@ -115,6 +115,14 @@ async def chat_with_faq(
     - Tracks conversations for analytics
     - Escalates to support if no match found
     """
+    # Block patrons whose accounts cannot be used (e.g., minors awaiting
+    # parental consent). Mirrors the minor-gating policy used by /ai-tools.
+    if user is not None and getattr(user, "requires_parental_consent", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="A parent or guardian must give consent before you can use the chatbot.",
+        )
+
     service = FAQChatbotService()
     session_id = str(uuid4())
 

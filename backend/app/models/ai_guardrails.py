@@ -37,6 +37,13 @@ class AIGuardrail(Base):
     # Which tools this applies to (empty = all tools)
     applies_to_tools = Column(JSONB, default=list)
 
+    # Audience scoping for minor gating.
+    # audience_minor: "all" | "minors_only" | "adults_only"
+    # audience_patron_types: list of patron_type strings (e.g. ["child", "teen"]);
+    #   empty list = applies to every patron_type.
+    audience_minor = Column(String(20), default="all", nullable=False)
+    audience_patron_types = Column(JSONB, default=list, nullable=False)
+
     # Priority for ordering (lower = applied first)
     priority = Column(Integer, default=0, nullable=False)
 
@@ -103,6 +110,10 @@ class AIUsageLog(Base):
     guardrails_triggered = Column(JSONB, default=list)  # List of guardrail IDs that fired
     was_blocked = Column(Boolean, default=False, nullable=False)
     block_reason = Column(Text, nullable=True)
+
+    # Audience snapshot at time of request (for minor-gating audit)
+    was_minor = Column(Boolean, default=False, nullable=False)
+    patron_type_at_request = Column(String(20), nullable=True)
 
     # Status
     success = Column(Boolean, default=True, nullable=False)
