@@ -31,6 +31,10 @@ class BoardMember(Base, TimestampMixin):
     is_current = Column(Boolean, default=True, index=True)
     is_chair = Column(Boolean, default=False)
 
+    # Term tracking
+    term_number = Column(Integer, nullable=True)  # Which term (1st, 2nd, etc.)
+    max_consecutive_terms = Column(Integer, nullable=True)  # Limit per bylaws
+
     bio = Column(Text)
     photo_url = Column(String(500))
 
