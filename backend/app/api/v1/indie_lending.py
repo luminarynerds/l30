@@ -242,7 +242,6 @@ async def download_ebook(
         download_info = await client.get_download_url(
             borrow.ebook.metislib_ebook_id,
             generate_patron_hash(current_user.id),
-            patron_email=current_user.email,
         )
         download_url = download_info.get("download_url") if isinstance(download_info, dict) else None
         if not download_url:
