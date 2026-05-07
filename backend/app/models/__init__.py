@@ -391,6 +391,10 @@ from .learning_platform_enhanced import (
     BadgeType, BadgeRarity, RecommendationType, RecommendationSource, InterestLevel,
     MetricType, AnalyticsPeriod, EventType
 )
+from .engagement import (
+    Survey, SurveyQuestion, SurveyResponse, UserDemographics, SurveyOutcome,
+    SurveyPlacement, SurveyQuestionType, SurveyResponseStatus,
+)
 from .strategic import (
     # Core models
     StrategicPlan, StrategicGoal, StrategicMilestone, StrategicComment,
@@ -1318,6 +1322,9 @@ __all__ = [
     'LearningMilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
     'BadgeType', 'BadgeRarity', 'RecommendationType', 'RecommendationSource', 'InterestLevel',
     'MetricType', 'AnalyticsPeriod', 'EventType',
+    # Engagement Surveys
+    'Survey', 'SurveyQuestion', 'SurveyResponse', 'UserDemographics', 'SurveyOutcome',
+    'SurveyPlacement', 'SurveyQuestionType', 'SurveyResponseStatus',
     # Strategic Leadership - Core
     'StrategicPlan', 'StrategicGoal', 'StrategicMilestone', 'StrategicComment',
     'StrategicNotification', 'StrategicAttachment', 'StrategicMetric',
