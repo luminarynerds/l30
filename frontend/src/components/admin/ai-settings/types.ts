@@ -41,6 +41,8 @@ export interface TestResult {
   error?: string;
 }
 
+export type GuardrailMinorAudience = "all" | "minors_only" | "adults_only";
+
 export interface Guardrail {
   id: number;
   name: string;
@@ -48,6 +50,8 @@ export interface Guardrail {
   rule_type: string;
   rule_config: Record<string, unknown>;
   applies_to_tools: string[];
+  audience_minor: GuardrailMinorAudience;
+  audience_patron_types: string[];
   priority: number;
   enabled: boolean;
 }
