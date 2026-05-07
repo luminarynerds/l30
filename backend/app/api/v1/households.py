@@ -152,6 +152,37 @@ def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
     )
 
 
+def _redact_teen_holds(holds: list, teen_user_ids: set[int]) -> list:
+    """Redact title details for teen household members' holds.
+
+    Parents see that a hold exists (count, position, dates) but not what
+    the title is. This respects teen privacy while keeping parents aware
+    of account activity for fine/overdue purposes.
+    """
+    redacted = []
+    for hold in holds:
+        if hold.user_id in teen_user_ids and hold.item:
+            hold.item.title = "Title hidden (teen privacy)"
+            hold.item.author = None
+        redacted.append(hold)
+    return redacted
+
+
+def _redact_teen_checkouts(checkouts: list, teen_user_ids: set[int]) -> list:
+    """Redact title details for teen household members' checkouts.
+
+    Same rationale as hold redaction -- parents see due dates and overdue
+    status but not specific titles.
+    """
+    redacted = []
+    for checkout in checkouts:
+        if checkout.user_id in teen_user_ids and checkout.item:
+            checkout.item.title = "Title hidden (teen privacy)"
+            checkout.item.author = None
+        redacted.append(checkout)
+    return redacted
+
+
 # =============================================================================
 # Endpoints
 # =============================================================================
@@ -415,6 +446,15 @@ async def get_household_overview(
         holds, checkouts, fines = await calculate_household_aggregates(
             current_user.household_id, db
         )
+
+        # Teen privacy redaction (ALA guidance):
+        # Parents can see that teens (13-17) have checkouts/holds and any
+        # associated fines/due dates, but specific titles are redacted.
+        # Children under 13 remain fully visible per COPPA parental rights.
+        if relationship == "parent":
+            teen_user_ids = {m.id for m in members if m.is_teen}
+            holds = _redact_teen_holds(holds, teen_user_ids)
+            checkouts = _redact_teen_checkouts(checkouts, teen_user_ids)
     else:
         # User not in a household yet
         holds, checkouts, fines = [], [], []
