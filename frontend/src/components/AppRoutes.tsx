@@ -29,6 +29,7 @@ const BlogFormPage = lazy(() => import("../pages/BlogFormPage"))
 const StaffBlogPage = lazy(() => import("../pages/StaffBlogPage"))
 const FirstBootLanding = lazy(() => import("../pages/FirstBootLanding"))
 const InstallPage = lazy(() => import("../pages/InstallPage"))
+const SurveyResponsePage = lazy(() => import("../pages/SurveyResponsePage"))
 
 function AdminRedirect() {
   const location = useLocation()
@@ -71,6 +72,10 @@ export default function AppRoutes(): React.ReactElement {
             {/* First-boot and install: run outside Layout, no auth required */}
             <Route path="/welcome" element={<FirstBootLanding />} />
             <Route path="/install" element={<InstallPage />} />
+
+            {/* Magic-link survey response: no auth, no Layout chrome.
+                Single-use token bound to a specific SurveyResponse row. */}
+            <Route path="/survey/respond/:token" element={<SurveyResponsePage />} />
 
             {/* Setup wizard: runs outside Layout, no auth required */}
             <Route path="/setup" element={<SetupWizardPage />} />

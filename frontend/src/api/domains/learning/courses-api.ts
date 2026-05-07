@@ -36,7 +36,7 @@ export interface Lesson {
   id: number
   module_id: number
   title: string
-  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab'
+  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab' | 'survey'
   content: Record<string, unknown>
   estimated_minutes: number | null
   sensory_notes: string | null
@@ -117,7 +117,7 @@ export interface ModuleUpdateData {
 export interface LessonCreateData {
   module_id: number
   title: string
-  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab'
+  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab' | 'survey'
   content: Record<string, unknown>
   estimated_minutes?: number
   sensory_notes?: string
@@ -131,7 +131,7 @@ export interface LessonCreateData {
 
 export interface LessonUpdateData {
   title?: string
-  lesson_type?: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab'
+  lesson_type?: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab' | 'survey'
   content?: Record<string, unknown>
   estimated_minutes?: number
   sensory_notes?: string

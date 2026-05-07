@@ -20,7 +20,7 @@ export interface Lesson {
   id: number;
   module_id: number;
   title: string;
-  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox';
+  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'survey';
   content: unknown;
   estimated_minutes: number | null;
   sensory_notes: string | null;
