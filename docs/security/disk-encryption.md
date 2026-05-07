@@ -159,18 +159,19 @@ age-keygen -o l30-backup.key
 
 Store `l30-backup.key` in the team password manager. The **public recipient** (a single line starting with `age1...`) is the only piece that goes onto the prod host. The secret never does.
 
-On the prod host:
+On the prod host, run the installer with each public recipient:
 
 ```bash
-sudo apt-get install -y age
-sudo install -d -m 0700 /etc/l30
-sudo tee /etc/l30/backup-recipients > /dev/null <<'EOF'
-age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-EOF
-sudo chmod 0644 /etc/l30/backup-recipients
+sudo /opt/l30/scripts/install-backup-age-key.sh age1xxxxxxxxxxxxxxxxxxxxxx...
+```
 
-# Add to the cron environment (or systemd unit env, or .env.prod sourced by the script):
-#   BACKUP_AGE_RECIPIENTS_FILE=/etc/l30/backup-recipients
+The script installs `age` if needed, writes recipients to `/etc/l30/backup-recipients`, sets `BACKUP_AGE_RECIPIENTS_FILE` in `/opt/l30/.env.prod` (idempotent), and runs an encrypt smoke test. The cron pipeline picks up the new var on the next run because `automated-backup.sh` sources `.env.prod` at startup.
+
+To verify end-to-end:
+
+```bash
+sudo /opt/l30/scripts/automated-backup.sh
+ls -la /opt/l30/backups/daily/ | tail -3   # expect *.sql.gz.age
 ```
 
 `scripts/automated-backup.sh` detects `BACKUP_AGE_RECIPIENTS_FILE` automatically and:
