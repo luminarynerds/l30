@@ -70,7 +70,7 @@ export default function ComputersPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <Monitor className="w-8 h-8 text-lsc-orange" />
+        <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Computers</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Browse, reserve, and manage computer sessions</p>
@@ -78,29 +78,51 @@ export default function ComputersPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-lsc-border dark:border-earth-700 mb-6">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-              tab === key
-                ? 'border-lsc-orange text-lsc-orange'
-                : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
-            }`}
-          >
-            <Icon className="w-4 h-4" />
-            {label}
-          </button>
-        ))}
+      <div
+        className="flex border-b border-lsc-border dark:border-earth-700 mb-6"
+        role="tablist"
+        aria-label="Public computer sections"
+      >
+        {tabs.map(({ key, label, icon: Icon }) => {
+          const isSelected = tab === key
+          return (
+            <button
+              key={key}
+              id={`computers-tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`computers-panel-${key}`}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => setTab(key)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent ${
+                isSelected
+                  ? 'border-lsc-orange text-lsc-orange'
+                  : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
+              }`}
+            >
+              <Icon aria-hidden="true" className="w-4 h-4" />
+              {label}
+            </button>
+          )
+        })}
       </div>
 
       {/* Tab Content */}
       {tab === 'stations' && (
-        <div className="space-y-4">
+        <div
+          id="computers-panel-stations"
+          role="tabpanel"
+          aria-labelledby="computers-tab-stations"
+          className="space-y-4"
+        >
           <StationList />
-          <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-earth-600 mt-0.5 flex-shrink-0" />
+          <div
+            className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3"
+            role="note"
+            aria-label="How public computer sessions work"
+          >
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-earth-600 mt-0.5 flex-shrink-0" />
             <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <p className="font-medium mb-1">How it works</p>
               <p>Click "Start Session" on an available computer for immediate use (60 min default). To book ahead, use the "Book a Time" tab.</p>
@@ -110,9 +132,18 @@ export default function ComputersPage() {
       )}
 
       {tab === 'book' && (
-        <div className="space-y-4">
+        <div
+          id="computers-panel-book"
+          role="tabpanel"
+          aria-labelledby="computers-tab-book"
+          className="space-y-4"
+        >
           {!selectedComputer && (
-            <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-sm text-amber-800 dark:text-amber-300">
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-sm text-amber-800 dark:text-amber-300"
+            >
               Tip: Select a computer from the "Available Computers" tab first, then come back here to pick a time slot.
             </div>
           )}
@@ -121,22 +152,44 @@ export default function ComputersPage() {
       )}
 
       {tab === 'session' && (
-        <div className="space-y-4">
+        <div
+          id="computers-panel-session"
+          role="tabpanel"
+          aria-labelledby="computers-tab-session"
+          className="space-y-4"
+        >
           <ActiveSession />
           <WaitlistStatus />
           {activeReservations.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">My Reservations</h3>
-              {activeReservations.map(r => (
-                <ReservationCard key={r.id} reservation={r} onCancel={handleCancel} />
-              ))}
-            </div>
+            <section className="space-y-3" aria-labelledby="my-reservations-heading">
+              <h2
+                id="my-reservations-heading"
+                className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+              >
+                My Reservations
+              </h2>
+              <ul className="space-y-3 list-none p-0 m-0" aria-label="Active reservations">
+                {activeReservations.map(r => (
+                  <li key={r.id}>
+                    <ReservationCard reservation={r} onCancel={handleCancel} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           {!currentSession && activeReservations.length === 0 && (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
-              <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <div
+              className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70"
+              role="status"
+              aria-live="polite"
+            >
+              <Monitor aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No active session or reservations</p>
-              <button onClick={() => setTab('stations')} className="mt-3 text-lsc-orange hover:underline">
+              <button
+                type="button"
+                onClick={() => setTab('stations')}
+                className="mt-3 text-lsc-orange hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 rounded-lg"
+              >
                 Browse available computers
               </button>
             </div>
@@ -144,7 +197,7 @@ export default function ComputersPage() {
         </div>
       )}
     </div>
-  
+
     </>
     )
 }
