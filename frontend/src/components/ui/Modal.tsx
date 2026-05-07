@@ -34,18 +34,6 @@ export function Modal({
 }: ModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  const previousActiveElement = useRef<HTMLElement | null>(null)
-
-  // Store previous focus and restore on close
-  useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement
-    } else if (previousActiveElement.current) {
-      previousActiveElement.current.focus()
-      previousActiveElement.current = null
-    }
-  }, [isOpen])
-
   // Lock body scroll
   useEffect(() => {
     if (isOpen) {

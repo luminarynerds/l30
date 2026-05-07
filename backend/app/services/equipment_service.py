@@ -829,7 +829,12 @@ async def report_equipment_lost(
         },
     )
 
-    await db.flush()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to report equipment lost")
+        raise
     await db.refresh(checkout)
     return checkout
 
@@ -948,7 +953,12 @@ async def report_equipment_damaged(
         },
     )
 
-    await db.flush()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to report equipment damaged")
+        raise
     await db.refresh(checkout)
     return checkout
 
