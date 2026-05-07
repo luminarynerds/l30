@@ -187,3 +187,153 @@ def _export_records(records: list[dict], name: str, format: str) -> Response:
             media_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{name}-{today}.json"'},
         )
+
+
+# ============ Full Board Data Export (ZIP) ============
+
+import zipfile
+from datetime import timezone
+from fastapi.responses import StreamingResponse
+from ....models.board import (
+    AgendaItem, BoardCOIDisclosure, BoardMember,
+    BoardRecusalDeclaration, CommitteeMember, PublicComment,
+)
+try:
+    from ....models.board import BoardMinutesAmendment
+except ImportError:
+    BoardMinutesAmendment = None
+
+
+def _json_bytes(data):
+    return json_lib.dumps(data, indent=2, default=_serialize, ensure_ascii=False).encode("utf-8")
+
+
+@router.get("/full")
+async def full_board_export(
+    export_from: Optional[date] = Query(None),
+    export_to: Optional[date] = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export ALL board records as a ZIP archive."""
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    buf = io.BytesIO()
+    counts = {}
+
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        # Meetings + agenda items
+        q = select(BoardMeeting)
+        if export_from:
+            q = q.where(BoardMeeting.scheduled_date >= export_from)
+        if export_to:
+            q = q.where(BoardMeeting.scheduled_date <= export_to)
+        result = await db.execute(q)
+        meetings = result.scalars().all()
+        meetings_data = []
+        for m in meetings:
+            d = _model_to_dict(m)
+            aq = await db.execute(select(AgendaItem).where(AgendaItem.meeting_id == m.id))
+            d["agenda_items"] = [_model_to_dict(a) for a in aq.scalars().all()]
+            meetings_data.append(d)
+        zf.writestr("meetings.json", _json_bytes(meetings_data))
+        counts["meetings"] = len(meetings_data)
+
+        # Motions + resolutions
+        result = await db.execute(select(BoardMotion))
+        motions = [_model_to_dict(m) for m in result.scalars().all()]
+        result = await db.execute(select(BoardResolution))
+        resolutions = [_model_to_dict(r) for r in result.scalars().all()]
+        zf.writestr("motions.json", _json_bytes({"motions": motions, "resolutions": resolutions}))
+        counts["motions"] = len(motions)
+
+        # Votes + casts
+        result = await db.execute(select(BoardVote))
+        votes_data = []
+        for v in result.scalars().all():
+            d = _model_to_dict(v)
+            cq = await db.execute(select(BoardVoteCast).where(BoardVoteCast.vote_id == v.id))
+            d["votes_cast"] = [_model_to_dict(c) for c in cq.scalars().all()]
+            votes_data.append(d)
+        zf.writestr("votes.json", _json_bytes(votes_data))
+        counts["votes"] = len(votes_data)
+
+        # Minutes
+        result = await db.execute(select(BoardMinutes))
+        minutes_data = []
+        for m in result.scalars().all():
+            d = _model_to_dict(m)
+            if BoardMinutesAmendment:
+                aq = await db.execute(select(BoardMinutesAmendment).where(BoardMinutesAmendment.minutes_id == m.id))
+                d["amendments"] = [_model_to_dict(a) for a in aq.scalars().all()]
+            minutes_data.append(d)
+        zf.writestr("minutes.json", _json_bytes(minutes_data))
+        counts["minutes"] = len(minutes_data)
+
+        # Members
+        result = await db.execute(select(BoardMember))
+        members = [_model_to_dict(m) for m in result.scalars().all()]
+        zf.writestr("members.json", _json_bytes(members))
+        counts["members"] = len(members)
+
+        # Committees
+        result = await db.execute(select(Committee))
+        committees_data = []
+        for c in result.scalars().all():
+            d = _model_to_dict(c)
+            mq = await db.execute(select(CommitteeMember).where(CommitteeMember.committee_id == c.id))
+            d["memberships"] = [_model_to_dict(cm) for cm in mq.scalars().all()]
+            committees_data.append(d)
+        zf.writestr("committees.json", _json_bytes(committees_data))
+        counts["committees"] = len(committees_data)
+
+        # Documents metadata
+        result = await db.execute(select(BoardDocument))
+        docs = [_model_to_dict(d) for d in result.scalars().all()]
+        zf.writestr("documents/metadata.json", _json_bytes(docs))
+        counts["documents"] = len(docs)
+
+        # Public comments
+        result = await db.execute(select(PublicComment))
+        comments = [_model_to_dict(c) for c in result.scalars().all()]
+        zf.writestr("public_comments.json", _json_bytes(comments))
+        counts["public_comments"] = len(comments)
+
+        # Attendance
+        result = await db.execute(select(MeetingAttendance))
+        attendance = [_model_to_dict(a) for a in result.scalars().all()]
+        zf.writestr("attendance.json", _json_bytes(attendance))
+        counts["attendance"] = len(attendance)
+
+        # Action items
+        result = await db.execute(select(MeetingActionItem))
+        actions = [_model_to_dict(a) for a in result.scalars().all()]
+        zf.writestr("action_items.json", _json_bytes(actions))
+        counts["action_items"] = len(actions)
+
+        # COI disclosures
+        result = await db.execute(select(BoardCOIDisclosure))
+        coi = [_model_to_dict(c) for c in result.scalars().all()]
+        zf.writestr("coi_disclosures.json", _json_bytes(coi))
+        counts["coi_disclosures"] = len(coi)
+
+        # Recusals
+        result = await db.execute(select(BoardRecusalDeclaration))
+        recusals = [_model_to_dict(r) for r in result.scalars().all()]
+        zf.writestr("recusals.json", _json_bytes(recusals))
+        counts["recusals"] = len(recusals)
+
+        # Manifest
+        manifest = {
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "exported_by": current_user.email,
+            "date_range": {"from": str(export_from) if export_from else None, "to": str(export_to) if export_to else None},
+            "record_counts": counts,
+        }
+        zf.writestr("manifest.json", _json_bytes(manifest))
+
+    buf.seek(0)
+    filename = f"board-export-{datetime.now(timezone.utc).strftime('%Y%m%d')}.zip"
+    return StreamingResponse(buf, media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'})
