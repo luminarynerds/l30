@@ -652,6 +652,7 @@ class TestNotificationPreferences:
             "notify_via_in_app": True,
             "notify_for_all_branches": True,
             "sound_enabled": False,
+            "sound_preference": "soft_pulse",
             "vibration_enabled": True,
         }
 
@@ -666,6 +667,7 @@ class TestNotificationPreferences:
         assert data["receive_panic_alerts"] is True
         assert data["notify_via_email"] is True
         assert data["notify_via_sms"] is False
+        assert data["sound_preference"] == "soft_pulse"
 
     @pytest.mark.asyncio
     async def test_update_existing_preferences(self, client, test_db, api_manager_user):

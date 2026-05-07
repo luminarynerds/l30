@@ -20,6 +20,7 @@ import toast from 'react-hot-toast'
 import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { PanicAlertSoundSettings } from '../components/PanicAlertSoundSettings'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -188,6 +189,11 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
               <Clock className="w-10 h-10 text-earth-600 opacity-20" />
             </div>
           </div>
+        </div>
+
+        {/* Notification preferences */}
+        <div className="mb-8">
+          <PanicAlertSoundSettings />
         </div>
 
         {/* Alerts List */}

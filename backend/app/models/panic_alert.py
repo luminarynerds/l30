@@ -124,6 +124,10 @@ class PanicAlertNotificationPreferences(Base):
 
     # Sound/vibration on alert notification
     sound_enabled = Column(Boolean, default=False, nullable=False)
+    # Which alarm tone preset to play when sound_enabled is true.
+    # Validated against AlertSoundPreset values in the frontend; stored as
+    # plain string here to allow adding new presets without migrations.
+    sound_preference = Column(String(32), default="gentle_chime", nullable=False)
     vibration_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships

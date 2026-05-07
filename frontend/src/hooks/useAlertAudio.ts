@@ -4,15 +4,192 @@
  */
 import { useRef, useCallback, useEffect } from 'react'
 
+export type AlertSoundPreset =
+  | 'gentle_chime'
+  | 'soft_pulse'
+  | 'warble'
+  | 'two_tone'
+  | 'urgent_siren'
+
+export interface AlertSoundOption {
+  id: AlertSoundPreset
+  label: string
+  description: string
+  /** Rough loudness/intensity, 1 (gentlest) - 5 (harshest) */
+  intensity: number
+}
+
+export const ALERT_SOUND_OPTIONS: AlertSoundOption[] = [
+  {
+    id: 'gentle_chime',
+    label: 'Gentle chime',
+    description: 'Soft repeating chime, easy on the ears',
+    intensity: 1,
+  },
+  {
+    id: 'soft_pulse',
+    label: 'Soft pulse',
+    description: 'Slow rounded pulse, calmer alert',
+    intensity: 2,
+  },
+  {
+    id: 'warble',
+    label: 'Warble',
+    description: 'Gentle wobble between two close tones',
+    intensity: 3,
+  },
+  {
+    id: 'two_tone',
+    label: 'Two-tone alarm',
+    description: 'Classic two-tone alternating square wave',
+    intensity: 4,
+  },
+  {
+    id: 'urgent_siren',
+    label: 'Urgent siren',
+    description: 'Sweeping siren — most attention-grabbing',
+    intensity: 5,
+  },
+]
+
+export const DEFAULT_ALERT_SOUND: AlertSoundPreset = 'gentle_chime'
+
+interface UseAlertAudioOptions {
+  preset?: AlertSoundPreset
+}
+
+interface PresetConfig {
+  type: OscillatorType
+  gain: number
+  schedule: (osc: OscillatorNode, ctx: AudioContext, intervalMs: { current: number }) => () => void
+}
+
+function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
+  switch (preset) {
+    case 'gentle_chime':
+      return {
+        type: 'sine',
+        gain: 0.18,
+        schedule: (osc) => {
+          const tones: [number, number] = [880, 660]
+          let i: 0 | 1 = 0
+          osc.frequency.value = tones[i]
+          const id = setInterval(() => {
+            i = i === 0 ? 1 : 0
+            osc.frequency.value = tones[i]
+          }, 900)
+          return () => clearInterval(id)
+        },
+      }
+    case 'soft_pulse':
+      return {
+        type: 'sine',
+        gain: 0.22,
+        schedule: (osc, ctx) => {
+          osc.frequency.value = 520
+          const master = (ctx as AudioContext & { _alertMaster?: GainNode })._alertMaster
+          if (!master) return () => {}
+          const baseGain = master.gain.value
+          const pulse = () => {
+            const now = ctx.currentTime
+            master.gain.cancelScheduledValues(now)
+            master.gain.setValueAtTime(0.0, now)
+            master.gain.linearRampToValueAtTime(baseGain, now + 0.25)
+            master.gain.linearRampToValueAtTime(0.0, now + 0.75)
+          }
+          pulse()
+          const id = setInterval(pulse, 1100)
+          return () => clearInterval(id)
+        },
+      }
+    case 'warble':
+      return {
+        type: 'triangle',
+        gain: 0.22,
+        schedule: (osc) => {
+          osc.frequency.value = 700
+          let high = true
+          const id = setInterval(() => {
+            high = !high
+            osc.frequency.value = high ? 720 : 660
+          }, 180)
+          return () => clearInterval(id)
+        },
+      }
+    case 'two_tone':
+      return {
+        type: 'square',
+        gain: 0.3,
+        schedule: (osc) => {
+          osc.frequency.value = 800
+          let high = true
+          const id = setInterval(() => {
+            high = !high
+            osc.frequency.value = high ? 800 : 600
+          }, 500)
+          return () => clearInterval(id)
+        },
+      }
+    case 'urgent_siren':
+      return {
+        type: 'sawtooth',
+        gain: 0.32,
+        schedule: (osc, ctx) => {
+          const startFreq = 500
+          const endFreq = 1100
+          const sweepMs = 700
+          osc.frequency.value = startFreq
+          const sweep = () => {
+            const now = ctx.currentTime
+            osc.frequency.cancelScheduledValues(now)
+            osc.frequency.setValueAtTime(startFreq, now)
+            osc.frequency.linearRampToValueAtTime(endFreq, now + sweepMs / 2000)
+            osc.frequency.linearRampToValueAtTime(startFreq, now + sweepMs / 1000)
+          }
+          sweep()
+          const id = setInterval(sweep, sweepMs)
+          return () => clearInterval(id)
+        },
+      }
+  }
+}
+
 /**
- * Generates an urgent alarm tone using Web Audio API.
- * Two-tone pattern (800Hz/600Hz alternating) loops until stopped.
+ * Generates an alarm tone using the Web Audio API.
+ * The tone style is chosen by `preset`; defaults to a gentler chime so
+ * users aren't blasted with a harsh siren.
  */
-export function useAlertAudio() {
+export function useAlertAudio(options: UseAlertAudioOptions = {}) {
+  const { preset = DEFAULT_ALERT_SOUND } = options
   const audioCtxRef = useRef<AudioContext | null>(null)
   const oscillatorRef = useRef<OscillatorNode | null>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const cleanupRef = useRef<(() => void) | null>(null)
   const isPlayingRef = useRef(false)
+  const presetRef = useRef(preset)
+
+  useEffect(() => {
+    presetRef.current = preset
+  }, [preset])
+
+  const stop = useCallback(() => {
+    isPlayingRef.current = false
+    if (cleanupRef.current) {
+      cleanupRef.current()
+      cleanupRef.current = null
+    }
+    if (oscillatorRef.current) {
+      try {
+        oscillatorRef.current.stop()
+      } catch {
+        // already stopped
+      }
+      oscillatorRef.current = null
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close()
+      audioCtxRef.current = null
+    }
+  }, [])
 
   const start = useCallback(() => {
     if (isPlayingRef.current) return
@@ -21,40 +198,20 @@ export function useAlertAudio() {
     const ctx = new AudioContext()
     audioCtxRef.current = ctx
 
-    const gain = ctx.createGain()
-    gain.gain.value = 0.3
-    gain.connect(ctx.destination)
+    const config = buildPresetConfig(presetRef.current)
+
+    const master = ctx.createGain()
+    master.gain.value = config.gain
+    master.connect(ctx.destination)
+    ;(ctx as AudioContext & { _alertMaster?: GainNode })._alertMaster = master
 
     const osc = ctx.createOscillator()
-    osc.type = 'square'
-    osc.frequency.value = 800
-    osc.connect(gain)
+    osc.type = config.type
+    osc.connect(master)
     osc.start()
     oscillatorRef.current = osc
 
-    let high = true
-    intervalRef.current = setInterval(() => {
-      if (oscillatorRef.current) {
-        high = !high
-        oscillatorRef.current.frequency.value = high ? 800 : 600
-      }
-    }, 500)
-  }, [])
-
-  const stop = useCallback(() => {
-    isPlayingRef.current = false
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-      intervalRef.current = null
-    }
-    if (oscillatorRef.current) {
-      oscillatorRef.current.stop()
-      oscillatorRef.current = null
-    }
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close()
-      audioCtxRef.current = null
-    }
+    cleanupRef.current = config.schedule(osc, ctx, { current: 0 })
   }, [])
 
   useEffect(() => {
