@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-from sqlalchemy import and_, func, select, text, literal_column, case, Integer, Float
+from sqlalchemy import and_, func, select, text, literal_column
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
@@ -28,11 +28,10 @@ from ...models.catalog import CatalogItem, ItemStatus, ItemType
 
 logger = logging.getLogger(__name__)
 
-# Minimum query length before falling back to trigram instead of FTS
+# Defaults are kept for callers that import these names directly; the
+# PostgresSearchService instance reads tunable values from settings at runtime.
 FTS_MIN_QUERY_LENGTH = 3
-# Default trigram similarity threshold (0.5 reduces false positives like "Harry" -> "Larry")
 TRIGRAM_THRESHOLD = 0.15
-# RRF constant (standard value to prevent top ranks from dominating)
 RRF_K = 60
 
 
@@ -109,6 +108,11 @@ class PostgresSearchService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.settings = get_settings()
+        self._ts_config = self.settings.search_text_config
+        self._trigram_threshold = self.settings.search_trigram_threshold
+        self._rank_normalization = self.settings.search_ts_rank_normalization
+        self._rrf_k = self.settings.search_rrf_k
+        self._fts_min_query_length = self.settings.search_fts_min_query_length
 
     # =========================================================================
     # Public API
@@ -165,7 +169,7 @@ class PostgresSearchService:
             )
 
         # Determine search strategy
-        use_trigram = len(query) < FTS_MIN_QUERY_LENGTH
+        use_trigram = len(query) < self._fts_min_query_length
         strategy = "trigram" if use_trigram else "fts"
 
         # Build filter conditions
@@ -271,10 +275,10 @@ class PostgresSearchService:
                 similarity_expr.label("sim"),
             )
             .where(
-                # Use similarity() > threshold for reliable trigram matching
-                # The % operator uses PG's session-level threshold (default 0.3)
-                # which is too high for short queries against long titles
-                similarity_expr > TRIGRAM_THRESHOLD
+                # similarity() > threshold gives consistent recall regardless
+                # of pg_trgm's session-level limit (default 0.3, often too high
+                # for short queries against long titles).
+                similarity_expr > self._trigram_threshold
             )
             .order_by(similarity_expr.desc())
             .limit(limit)
@@ -316,7 +320,7 @@ class PostgresSearchService:
                 .where(
                     and_(
                         CatalogItem.author.isnot(None),
-                        func.similarity(CatalogItem.author, query) > TRIGRAM_THRESHOLD
+                        func.similarity(CatalogItem.author, query) > self._trigram_threshold
                     )
                 )
                 .group_by(CatalogItem.author)
@@ -367,31 +371,31 @@ class PostgresSearchService:
         """
         tsquery = self._build_tsquery(query)
 
-        # Use ts_rank_cd (cover density ranking) for better phrase proximity scoring
+        # ts_rank_cd uses cover-density ranking which rewards phrase proximity.
+        # Normalisation flag is configurable; see search_ts_rank_normalization.
+        ts_config = self._ts_config
         rank_expr = func.ts_rank_cd(
             literal_column("search_tsv"),
-            func.to_tsquery("english", tsquery),
-            32,  # normalization: rank / (1 + rank)
+            func.to_tsquery(ts_config, tsquery),
+            self._rank_normalization,
         ).label("rank")
 
-        # Headline generation for result highlighting
         headline_title = func.ts_headline(
-            "english",
+            ts_config,
             CatalogItem.title,
-            func.to_tsquery("english", tsquery),
+            func.to_tsquery(ts_config, tsquery),
             "StartSel=<mark>, StopSel=</mark>, MaxFragments=1, MaxWords=50",
         ).label("headline_title")
 
         headline_desc = func.ts_headline(
-            "english",
+            ts_config,
             func.coalesce(CatalogItem.description, ""),
-            func.to_tsquery("english", tsquery),
+            func.to_tsquery(ts_config, tsquery),
             "StartSel=<mark>, StopSel=</mark>, MaxFragments=2, MaxWords=40",
         ).label("headline_desc")
 
-        # Match condition using the GIN-indexed search_tsv column
         match_condition = literal_column("search_tsv").op("@@")(
-            func.to_tsquery("english", tsquery)
+            func.to_tsquery(ts_config, tsquery)
         )
 
         # Count query
@@ -463,8 +467,8 @@ class PostgresSearchService:
         combined_sim = (title_sim * literal_column("0.7") + author_sim * literal_column("0.3")).label("sim")
 
         match_condition = (
-            (func.similarity(CatalogItem.title, query) > TRIGRAM_THRESHOLD) |
-            (func.similarity(CatalogItem.author, query) > TRIGRAM_THRESHOLD)
+            (func.similarity(CatalogItem.title, query) > self._trigram_threshold) |
+            (func.similarity(CatalogItem.author, query) > self._trigram_threshold)
         )
 
         # Count
@@ -557,10 +561,11 @@ class PostgresSearchService:
         RRF score = sum(weight / (k + rank)) across result lists.
         """
         seen: dict[str, SearchResult] = {}
+        k = self._rrf_k
 
         for i, result in enumerate(fts_results):
             key = str(result.item.get("id", f"fts_{i}"))
-            rrf_score = fts_weight / (RRF_K + i)
+            rrf_score = fts_weight / (k + i)
             if key in seen:
                 seen[key].relevance_score += rrf_score
                 seen[key].matched_by = "hybrid"
@@ -571,7 +576,7 @@ class PostgresSearchService:
 
         for i, result in enumerate(semantic_results):
             key = str(result.item.get("id", f"sem_{i}"))
-            rrf_score = semantic_weight / (RRF_K + i)
+            rrf_score = semantic_weight / (k + i)
             if key in seen:
                 seen[key].relevance_score += rrf_score
                 seen[key].matched_by = "hybrid"
@@ -591,76 +596,84 @@ class PostgresSearchService:
         self, query: str, *, use_trigram: bool = False,
     ) -> SearchFacets:
         """
-        Compute facet counts for the current query.
+        Compute facet counts (item_type, status, year decade, location) in a
+        single round-trip.
 
-        Returns counts for item_type, status, year_ranges, and locations.
+        Strategy: materialise the matched row IDs once in a CTE, then run
+        four GROUP BY aggregates UNION ALL'd into one result set tagged by
+        facet name. Replaces four separate queries that each re-evaluated the
+        FTS/trigram match condition. Locations are capped at 20 by an outer
+        ROW_NUMBER filter so the planner can stop early.
         """
         if use_trigram:
-            match_condition = (
-                (func.similarity(CatalogItem.title, query) > TRIGRAM_THRESHOLD) |
-                (func.similarity(CatalogItem.author, query) > TRIGRAM_THRESHOLD)
+            params = {"q": query, "thr": self._trigram_threshold}
+            match_sql = (
+                "similarity(title, :q) > :thr OR "
+                "similarity(author, :q) > :thr"
             )
         else:
             tsquery = self._build_tsquery(query)
-            match_condition = literal_column("search_tsv").op("@@")(
-                func.to_tsquery("english", tsquery)
+            params = {"tsq": tsquery, "cfg": self._ts_config}
+            match_sql = "search_tsv @@ to_tsquery(:cfg, :tsq)"
+
+        sql = f"""
+            WITH matches AS (
+                SELECT item_type, status, publication_year, location
+                FROM catalog_items
+                WHERE {match_sql}
+            ),
+            type_counts AS (
+                SELECT 'item_type'::text AS facet, item_type::text AS bucket,
+                       COUNT(*)::bigint AS n
+                FROM matches GROUP BY item_type
+            ),
+            status_counts AS (
+                SELECT 'status'::text AS facet, status::text AS bucket,
+                       COUNT(*)::bigint AS n
+                FROM matches GROUP BY status
+            ),
+            year_counts AS (
+                SELECT 'year'::text AS facet,
+                       ((publication_year / 10) * 10)::text AS bucket,
+                       COUNT(*)::bigint AS n
+                FROM matches
+                WHERE publication_year IS NOT NULL
+                GROUP BY (publication_year / 10) * 10
+            ),
+            location_ranked AS (
+                SELECT location, COUNT(*)::bigint AS n,
+                       ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS rn
+                FROM matches
+                WHERE location IS NOT NULL
+                GROUP BY location
+            ),
+            location_counts AS (
+                SELECT 'location'::text AS facet, location AS bucket, n
+                FROM location_ranked WHERE rn <= 20
             )
+            SELECT facet, bucket, n FROM type_counts
+            UNION ALL SELECT facet, bucket, n FROM status_counts
+            UNION ALL SELECT facet, bucket, n FROM year_counts
+            UNION ALL SELECT facet, bucket, n FROM location_counts
+        """
 
-        # Item type facets
-        type_stmt = (
-            select(CatalogItem.item_type, func.count(CatalogItem.id))
-            .where(match_condition)
-            .group_by(CatalogItem.item_type)
-        )
-        type_result = await self.db.execute(type_stmt)
-        item_types = {
-            row[0].value if row[0] else "unknown": row[1]
-            for row in type_result.all()
-        }
+        result = await self.db.execute(text(sql), params)
 
-        # Status facets
-        status_stmt = (
-            select(CatalogItem.status, func.count(CatalogItem.id))
-            .where(match_condition)
-            .group_by(CatalogItem.status)
-        )
-        status_result = await self.db.execute(status_stmt)
-        statuses = {
-            row[0].value if row[0] else "unknown": row[1]
-            for row in status_result.all()
-        }
+        item_types: dict[str, int] = {}
+        statuses: dict[str, int] = {}
+        year_ranges: dict[str, int] = {}
+        locations: dict[str, int] = {}
 
-        # Year range facets (decade buckets)
-        year_stmt = (
-            select(
-                (CatalogItem.publication_year / 10 * 10).label("decade"),
-                func.count(CatalogItem.id),
-            )
-            .where(and_(match_condition, CatalogItem.publication_year.isnot(None)))
-            .group_by(text("decade"))
-            .order_by(text("decade DESC"))
-        )
-        year_result = await self.db.execute(year_stmt)
-        year_ranges = {
-            f"{int(row[0])}s": row[1]
-            for row in year_result.all()
-            if row[0] is not None
-        }
-
-        # Location facets
-        location_stmt = (
-            select(CatalogItem.location, func.count(CatalogItem.id))
-            .where(and_(match_condition, CatalogItem.location.isnot(None)))
-            .group_by(CatalogItem.location)
-            .order_by(func.count(CatalogItem.id).desc())
-            .limit(20)
-        )
-        location_result = await self.db.execute(location_stmt)
-        locations = {
-            row[0]: row[1]
-            for row in location_result.all()
-            if row[0]
-        }
+        for facet, bucket, n in result.all():
+            count = int(n)
+            if facet == "item_type":
+                item_types[bucket or "unknown"] = count
+            elif facet == "status":
+                statuses[bucket or "unknown"] = count
+            elif facet == "year" and bucket is not None:
+                year_ranges[f"{int(bucket)}s"] = count
+            elif facet == "location" and bucket:
+                locations[bucket] = count
 
         return SearchFacets(
             item_types=item_types,

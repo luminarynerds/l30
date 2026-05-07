@@ -152,6 +152,7 @@ class AuthoritySource(str, Enum):
     ISSN = "issn"           # International Standard Serial Number
     DOI = "doi"             # Digital Object Identifier
     OCLC = "oclc"           # OCLC WorldCat number
+    LOCAL = "local"         # Library-maintained local authority record
 
 
 # ============================================================================
@@ -707,6 +708,7 @@ class AuthorityLink(Base):
             AuthoritySource.ISSN: "urn:issn:{id}",
             AuthoritySource.DOI: "https://doi.org/{id}",
             AuthoritySource.OCLC: "https://www.worldcat.org/oclc/{id}",
+            AuthoritySource.LOCAL: "/api/v1/local-authorities/{id}",
         }
         template = uri_templates.get(self.source, "urn:{source}:{id}")
         return template.format(id=self.authority_id, source=self.source.value if self.source else "unknown")

@@ -148,7 +148,20 @@ for backup_file in "$BACKUP_DIR"/*; do
     fi
 
     # Check file integrity
-    if [[ "$backup_file" == *.gz ]]; then
+    if [[ "$backup_file" == *.age ]]; then
+      # Encrypted archives: header check only. The private key lives off-host,
+      # so deeper verification (decrypt + gzip -t) belongs in a recovery drill,
+      # not the live cron.
+      if head -c 21 "$backup_file" 2>/dev/null | grep -q '^age-encryption.org/v1$'; then
+        success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
+        ((VALID_BACKUPS++))
+        echo "  Status: VALID (age header verified)" >> "$LOG_FILE"
+      else
+        error "Backup corrupted (invalid age header): $backup_name"
+        ((FAILED_BACKUPS++))
+        echo "  Status: FAILED (age header missing)" >> "$LOG_FILE"
+      fi
+    elif [[ "$backup_file" == *.gz ]]; then
       if gzip -t "$backup_file" 2>/dev/null; then
         success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
         ((VALID_BACKUPS++))

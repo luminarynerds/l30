@@ -73,13 +73,12 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
     Headers included:
     - Strict-Transport-Security (HSTS): Forces HTTPS connections for 1 year
-    - X-Content-Type-Options: Prevents MIME-type sniffing
-    - X-Frame-Options: Prevents clickjacking attacks
-    - X-XSS-Protection: Legacy XSS protection for older browsers
-    - Referrer-Policy: Controls referrer information sent with requests
     - Permissions-Policy: Restricts browser features
     - Content-Security-Policy: Restricts resource loading (enforcing mode)
     - Cache-Control: Prevents caching of sensitive data (for PII, session, payment endpoints)
+
+    Note: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and
+    Referrer-Policy are set at the nginx edge layer (see nginx.prod.conf).
     """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
@@ -92,17 +91,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # preload: Allow inclusion in HSTS preload lists (optional but recommended)
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
 
-        # Prevent MIME-type sniffing
-        response.headers["X-Content-Type-Options"] = "nosniff"
-
-        # Prevent clickjacking - allow framing only from same origin
-        response.headers["X-Frame-Options"] = "SAMEORIGIN"
-
-        # Legacy XSS protection for older browsers
-        response.headers["X-XSS-Protection"] = "1; mode=block"
-
-        # Control referrer information
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        # X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and
+        # Referrer-Policy are set in nginx (the edge layer). Do not duplicate here.
 
         # Restrict browser features
         # Note: geolocation=(self) is enabled for bookmobile tracking and branch finder features
