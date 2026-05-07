@@ -78,15 +78,9 @@ export function PanicAlertSoundSettings() {
     setSaving(true)
     try {
       await updatePreferences({
-        receive_panic_alerts: preferences.receive_panic_alerts,
-        notify_via_email: preferences.notify_via_email,
-        notify_via_sms: preferences.notify_via_sms,
-        notify_via_in_app: preferences.notify_via_in_app,
-        notify_for_all_branches: preferences.notify_for_all_branches,
-        branch_ids: preferences.branch_ids,
+        ...preferences,
         sound_enabled: soundEnabled,
         sound_preference: draft,
-        vibration_enabled: preferences.vibration_enabled,
       })
       toast.success('Alarm sound preference saved')
     } catch (err) {

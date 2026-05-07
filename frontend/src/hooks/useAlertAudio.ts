@@ -61,7 +61,7 @@ interface UseAlertAudioOptions {
 interface PresetConfig {
   type: OscillatorType
   gain: number
-  schedule: (osc: OscillatorNode, ctx: AudioContext, intervalMs: { current: number }) => () => void
+  schedule: (osc: OscillatorNode, ctx: AudioContext) => () => void
 }
 
 function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
@@ -151,6 +151,22 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
           return () => clearInterval(id)
         },
       }
+    default:
+      // Unknown preset from backend -- fall back to gentle chime
+      return {
+        type: "sine" as OscillatorType,
+        gain: 0.18,
+        schedule: (osc: OscillatorNode) => {
+          const tones: [number, number] = [880, 660]
+          let i: 0 | 1 = 0
+          osc.frequency.value = tones[i]
+          const id = setInterval(() => {
+            i = i === 0 ? 1 : 0
+            osc.frequency.value = tones[i]
+          }, 900)
+          return () => clearInterval(id)
+        },
+      }
   }
 }
 
@@ -211,7 +227,7 @@ export function useAlertAudio(options: UseAlertAudioOptions = {}) {
     osc.start()
     oscillatorRef.current = osc
 
-    cleanupRef.current = config.schedule(osc, ctx, { current: 0 })
+    cleanupRef.current = config.schedule(osc, ctx)
   }, [])
 
   useEffect(() => {
