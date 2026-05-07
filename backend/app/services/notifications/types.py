@@ -111,7 +111,6 @@ class NotificationType(str, Enum):
     EVENT_WAITLIST_PROMOTED = "event_waitlist_promoted"
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"
-    EVENT_WAITLIST_PROMOTED = "event_waitlist_promoted"
 
 
 # =============================================================================
