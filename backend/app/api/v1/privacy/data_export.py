@@ -16,6 +16,8 @@ from ....models.favorite import Favorite
 from ....models.fine import Fine
 from ....models.reading import ReadingLog
 from ....models.reading_list import ReadingList
+from ....models.ai_agents import AgentConversation
+from ....models.ebook_checkout_log import EbookCheckoutLog
 from ....models.user import User
 from ....models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 from ..auth import get_current_user
@@ -174,6 +176,39 @@ async def export_my_data(
         for e in events_result.scalars().all()
     ]
 
+    # AI conversation logs
+    ai_conversations_result = await db.execute(
+        select(AgentConversation).where(AgentConversation.user_id == current_user.id)
+    )
+    ai_conversations = [
+        {
+            "id": c.id,
+            "agent_id": c.agent_id,
+            "session_id": c.session_id,
+            "user_message": c.user_message,
+            "agent_response": c.agent_response,
+            "detected_intent": c.detected_intent,
+            "created_at": c.created_at.isoformat() if c.created_at else None,
+        }
+        for c in ai_conversations_result.scalars().all()
+    ]
+
+    # Ebook checkout logs
+    ebook_checkouts_result = await db.execute(
+        select(EbookCheckoutLog).where(EbookCheckoutLog.user_id == current_user.id)
+    )
+    ebook_checkouts = [
+        {
+            "id": e.id,
+            "source": e.source,
+            "ebook_title": e.ebook_title,
+            "ebook_author": e.ebook_author,
+            "action": e.action,
+            "recorded_at": e.recorded_at.isoformat() if e.recorded_at else None,
+        }
+        for e in ebook_checkouts_result.scalars().all()
+    ]
+
     # Privacy change history (audit logs related to privacy changes)
     privacy_change_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
@@ -211,6 +246,8 @@ async def export_my_data(
             "favorites": len(favorites),
             "reading_lists": len(reading_lists),
             "event_registrations": len(event_registrations),
+            "ai_conversations": len(ai_conversations),
+            "ebook_checkouts": len(ebook_checkouts),
             "privacy_change_history": len(privacy_change_history),
         }},
         ip_address=request.client.host if request.client else None,
@@ -227,6 +264,8 @@ async def export_my_data(
         favorites=favorites,
         reading_lists=reading_lists,
         event_registrations=event_registrations,
+        ai_conversations=ai_conversations,
+        ebook_checkouts=ebook_checkouts,
         privacy_change_history=privacy_change_history,
         exported_at=datetime.now(timezone.utc).isoformat(),
     )
@@ -386,6 +425,44 @@ async def export_complete_data(
         for e in events_result.scalars().all()
     ]
 
+    # AI conversation logs
+    ai_conversations_result = await db.execute(
+        select(AgentConversation).where(AgentConversation.user_id == current_user.id)
+    )
+    ai_conversations = [
+        {
+            "id": c.id,
+            "agent_id": c.agent_id,
+            "session_id": c.session_id,
+            "user_message": c.user_message,
+            "agent_response": c.agent_response,
+            "conversation_context": c.conversation_context,
+            "detected_intent": c.detected_intent,
+            "helpful": c.helpful,
+            "feedback_note": c.feedback_note,
+            "created_at": c.created_at.isoformat() if c.created_at else None,
+        }
+        for c in ai_conversations_result.scalars().all()
+    ]
+
+    # Ebook checkout logs
+    ebook_checkouts_result = await db.execute(
+        select(EbookCheckoutLog).where(EbookCheckoutLog.user_id == current_user.id)
+    )
+    ebook_checkouts = [
+        {
+            "id": e.id,
+            "source": e.source,
+            "source_ref_id": e.source_ref_id,
+            "ebook_title": e.ebook_title,
+            "ebook_author": e.ebook_author,
+            "action": e.action,
+            "recorded_at": e.recorded_at.isoformat() if e.recorded_at else None,
+            "metadata": e.metadata_,
+        }
+        for e in ebook_checkouts_result.scalars().all()
+    ]
+
     # Privacy change history
     privacy_change_actions = [
         AuditAction.PRIVACY_CHANGE_READING_LIST,
@@ -498,6 +575,8 @@ async def export_complete_data(
                 "consent_records": len(consent_records),
                 "data_sharing_log": len(data_sharing_log),
                 "data_corrections": len(data_corrections),
+                "ai_conversations": len(ai_conversations),
+                "ebook_checkouts": len(ebook_checkouts),
                 "audit_trail": len(audit_trail),
             },
         },
@@ -515,6 +594,8 @@ async def export_complete_data(
         favorites=favorites,
         reading_lists=reading_lists,
         event_registrations=event_registrations,
+        ai_conversations=ai_conversations,
+        ebook_checkouts=ebook_checkouts,
         privacy_change_history=privacy_change_history,
         consent_records=consent_records,
         data_sharing_log=data_sharing_log,
