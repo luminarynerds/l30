@@ -67,7 +67,10 @@ async def request_data_correction(
 
     if correction.field_name in self_correctable:
         # Apply immediately
-        setattr(current_user, correction.field_name, correction.new_value)
+        if correction.field_name == "phone":
+            current_user.set_phone(correction.new_value)
+        else:
+            setattr(current_user, correction.field_name, correction.new_value)
         correction_status = CorrectionStatus.APPLIED
     else:
         # Requires staff review (email, name, date_of_birth)
