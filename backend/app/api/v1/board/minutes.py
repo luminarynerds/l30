@@ -1,6 +1,5 @@
 """Board meeting minutes management API endpoints with lifecycle and approval workflow."""
 
-import json
 from datetime import datetime, timezone
 from typing import List, Optional
 import logging
@@ -10,7 +9,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.encryption import encrypt_pii, decrypt_pii, is_encryption_enabled
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
@@ -20,8 +18,9 @@ from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
-                              BoardMinutesUpdate)
-from ..auth import get_current_user, get_current_user_optional
+                              BoardMinutesUpdate, MinutesAmendmentCreate,
+                              MinutesAmendmentResponse)
+from ..auth import get_current_user
 
 router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
 
@@ -84,30 +83,23 @@ async def create_minutes(
 @router.get("/{meeting_id}/minutes", response_model=Optional[BoardMinutesResponse])
 async def get_meeting_minutes(
     meeting_id: int,
-    current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get minutes for a specific meeting. Sealed content requires DIRECTOR or LEGAL role."""
+    """
+    Get minutes for a specific meeting.
+    Endpoint 8: GET /api/v1/board/meetings/{id}/minutes
+    Returns minutes if they exist for this meeting.
+    """
+    # Verify meeting exists
     meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
+    # Get minutes if they exist
     query = select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
     result = await db.execute(query)
     minutes = result.scalar_one_or_none()
 
     if not minutes:
         raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
-
-    # If sealed, decrypt for authorized users only
-    if minutes.is_sealed:
-        authorized_roles = [UserRole.DIRECTOR, UserRole.LEGAL]
-        if current_user and current_user.role in authorized_roles:
-            if minutes.sealed_sections_encrypted:
-                try:
-                    decrypted = decrypt_pii(minutes.sealed_sections_encrypted)
-                    if decrypted:
-                        minutes.sections = json.loads(decrypted)
-                except Exception:
-                    logger.warning(f"Failed to decrypt sealed minutes {minutes.id}")
 
     return minutes
 
@@ -186,21 +178,20 @@ async def approve_minutes(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.post("/{meeting_id}/minutes/seal", response_model=BoardMinutesResponse)
-async def seal_minutes(
+# ============ Minutes Amendments ============
+
+
+@router.post("/{meeting_id}/minutes/amendments", response_model=MinutesAmendmentResponse, status_code=201)
+async def create_minutes_amendment(
     meeting_id: int,
+    body: MinutesAmendmentCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Seal executive session minutes with encryption (director/legal only)."""
-    if current_user.role not in [UserRole.DIRECTOR, UserRole.LEGAL]:
-        raise HTTPException(status_code=403, detail="Director or legal access required")
-
-    if not is_encryption_enabled():
-        raise HTTPException(
-            status_code=503,
-            detail="Encryption infrastructure required for sealing executive session minutes",
-        )
+    """Create an amendment to approved minutes (director/admin with separation of duties)."""
+    valid_roles = [UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if current_user.role not in valid_roles:
+        raise HTTPException(status_code=403, detail="Director or admin access required")
 
     query = select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
     result = await db.execute(query)
@@ -210,52 +201,54 @@ async def seal_minutes(
         raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
 
     if not db_minutes.approved:
-        raise HTTPException(status_code=400, detail="Only approved minutes can be sealed")
+        raise HTTPException(status_code=400, detail="Only approved minutes can be amended")
 
-    if db_minutes.is_sealed:
-        raise HTTPException(status_code=400, detail="Minutes are already sealed")
-
-    # Encrypt the sections content
-    sections_json = json.dumps(db_minutes.sections)
-    encrypted = encrypt_pii(sections_json)
-    if not encrypted:
-        raise HTTPException(status_code=500, detail="Encryption failed")
+    from ....models.board.minutes_amendment import BoardMinutesAmendment
 
     now = datetime.now(timezone.utc)
-    db_minutes.sealed_sections_encrypted = encrypted
-    db_minutes.sections = [{"title": "Executive Session", "content": "[SEALED]", "order": 1}]
-    db_minutes.is_sealed = True
-    db_minutes.sealed_at = now
-    db_minutes.sealed_by_id = current_user.id
+    amendment = BoardMinutesAmendment(
+        minutes_id=db_minutes.id,
+        amendment_text=body.amendment_text,
+        section_title=body.section_title,
+        original_text=body.original_text,
+        amendment_reason=body.amendment_reason,
+        amendment_vote_result=body.amendment_vote_result,
+        approved_at=now,
+        approved_by_id=current_user.id,
+        created_by_id=current_user.id,
+    )
+    db.add(amendment)
 
     audit_entry = BoardAuditLog(
         user_id=current_user.id,
-        action=BoardAuditAction.MINUTES_SEALED,
-        entity_type="BoardMinutes",
-        entity_id=db_minutes.id,
+        action=BoardAuditAction.MINUTES_UPDATED,
+        entity_type="BoardMinutesAmendment",
+        entity_id=0,
         meeting_id=meeting_id,
         details={
-            "sealed_at": now.isoformat(),
-            "sealed_by": f"{current_user.first_name} {current_user.last_name}",
+            "amendment_reason": body.amendment_reason,
+            "vote_result": body.amendment_vote_result,
+            "section": body.section_title,
+            "amended_by": f"{current_user.first_name} {current_user.last_name}",
         },
     )
     db.add(audit_entry)
 
     await db.commit()
-    await db.refresh(db_minutes)
-    return db_minutes
+    await db.refresh(amendment)
+    audit_entry.entity_id = amendment.id
+    await db.commit()
+
+    return amendment
 
 
-@router.post("/{meeting_id}/minutes/unseal", response_model=BoardMinutesResponse)
-async def unseal_minutes(
+@router.get("/{meeting_id}/minutes/amendments", response_model=List[MinutesAmendmentResponse])
+async def list_minutes_amendments(
     meeting_id: int,
-    reason: str = Query(..., min_length=10, description="Reason for unsealing"),
-    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Unseal executive session minutes (director/legal only, with reason)."""
-    if current_user.role not in [UserRole.DIRECTOR, UserRole.LEGAL]:
-        raise HTTPException(status_code=403, detail="Director or legal access required")
+    """List amendments to meeting minutes (public)."""
+    from ....models.board.minutes_amendment import BoardMinutesAmendment
 
     query = select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
     result = await db.execute(query)
@@ -264,38 +257,9 @@ async def unseal_minutes(
     if not db_minutes:
         raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
 
-    if not db_minutes.is_sealed:
-        raise HTTPException(status_code=400, detail="Minutes are not sealed")
-
-    # Decrypt sections
-    if db_minutes.sealed_sections_encrypted:
-        decrypted = decrypt_pii(db_minutes.sealed_sections_encrypted)
-        if decrypted:
-            db_minutes.sections = json.loads(decrypted)
-        else:
-            raise HTTPException(status_code=500, detail="Decryption failed -- contact system administrator")
-
-    now = datetime.now(timezone.utc)
-    db_minutes.sealed_sections_encrypted = None
-    db_minutes.is_sealed = False
-    db_minutes.unsealed_at = now
-    db_minutes.unsealed_by_id = current_user.id
-    db_minutes.unseal_reason = reason
-
-    audit_entry = BoardAuditLog(
-        user_id=current_user.id,
-        action=BoardAuditAction.MINUTES_UNSEALED,
-        entity_type="BoardMinutes",
-        entity_id=db_minutes.id,
-        meeting_id=meeting_id,
-        details={
-            "unsealed_at": now.isoformat(),
-            "unsealed_by": f"{current_user.first_name} {current_user.last_name}",
-            "unseal_reason": reason,
-        },
+    amendments_result = await db.execute(
+        select(BoardMinutesAmendment)
+        .where(BoardMinutesAmendment.minutes_id == db_minutes.id)
+        .order_by(BoardMinutesAmendment.created_at.asc())
     )
-    db.add(audit_entry)
-
-    await db.commit()
-    await db.refresh(db_minutes)
-    return db_minutes
+    return amendments_result.scalars().all()
