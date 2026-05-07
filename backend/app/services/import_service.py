@@ -779,7 +779,7 @@ class ImportService:
         # only the contiguous alphanumeric run after stripping whitespace.
         lccn_field = record.get("010")
         if lccn_field and lccn_field.get("a"):
-            lccn_value = lccn_field["a"].strip().split()[0]
+            lccn_value = lccn_field["a"].strip().split()[0].replace("-", "")
             if lccn_value:
                 data["lccn"] = lccn_value
 
@@ -1056,7 +1056,7 @@ class ImportService:
             # (paperback vs hardcover) and bound-with situations.
             if oclc_number:
                 result = await db.execute(
-                    select(CatalogItem.id).where(CatalogItem.oclc_number == oclc_number)
+                    select(CatalogItem.id).where(CatalogItem.oclc_number == oclc_number).limit(1)
                 )
                 existing = result.scalar_one_or_none()
                 if existing:
@@ -1064,7 +1064,7 @@ class ImportService:
 
             if lccn:
                 result = await db.execute(
-                    select(CatalogItem.id).where(CatalogItem.lccn == lccn)
+                    select(CatalogItem.id).where(CatalogItem.lccn == lccn).limit(1)
                 )
                 existing = result.scalar_one_or_none()
                 if existing:
