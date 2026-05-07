@@ -102,7 +102,7 @@ from .privacy_ledger import (
     DataSharingLog, DataSharingPurpose,
     DataCorrectionLog, CorrectionStatus,
 )
-from .collection import Collection
+from .collection import ArchivalLevel, Collection, CollectionItem
 from .community import StaffBio
 from .room import Room, RoomAmenity
 from .signage import (
@@ -1135,6 +1135,8 @@ __all__ = [
     'PolicyChangeLog',
     # Collections
     'Collection',
+    'CollectionItem',
+    'ArchivalLevel',
     # Community
     'StaffBio',
     # Rooms

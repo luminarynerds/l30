@@ -97,6 +97,7 @@ const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueu
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffShelfReadingPage = lazy(() => import('../pages/staff/StaffShelfReadingPage'))
+const StaffArchivalCollectionsPage = lazy(() => import('../pages/staff/StaffArchivalCollectionsPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
@@ -203,6 +204,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="acquisitions" element={<Navigate to="/staff/acquisition" replace />} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
       <Route path="shelf-reading" element={<Auth><StaffShelfReadingPage /></Auth>} />
+      <Route path="archival-collections" element={<Auth><StaffArchivalCollectionsPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
       <Route path="reading-review" element={<RequireFeature feature="gamification_enabled"><Auth><ReadingLogsReviewPage /></Auth></RequireFeature>} />
