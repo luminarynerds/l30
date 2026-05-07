@@ -846,98 +846,98 @@ async def send_event_reminders() -> None:
             )
             rows = (await db.execute(stmt)).all()
 
-        logger.info(
-            "Event reminder scan complete",
-            extra={"candidates": len(rows)},
-        )
+            logger.info(
+                "Event reminder scan complete",
+                extra={"candidates": len(rows)},
+            )
 
-        for reg, event in rows:
-            try:
-                if not reg.patron_email:
-                    continue
+            for reg, event in rows:
+                try:
+                    if not reg.patron_email:
+                        continue
 
-                # Compute TTL: event duration (if known) + 1 day, fallback 2 days.
-                if event.end_time and event.end_time > event.start_time:
-                    duration = event.end_time - event.start_time
-                else:
-                    duration = timedelta(hours=2)
-                ttl_seconds = int(duration.total_seconds()) + 86400
+                    # Compute TTL: event duration (if known) + 1 day, fallback 2 days.
+                    if event.end_time and event.end_time > event.start_time:
+                        duration = event.end_time - event.start_time
+                    else:
+                        duration = timedelta(hours=2)
+                    ttl_seconds = int(duration.total_seconds()) + 86400
 
-                dedup_key = f"event_reminder_sent:{reg.id}"
-                # SETNX returns True only if the key did not exist
-                acquired = await redis.set(
-                    dedup_key, "1", ex=ttl_seconds, nx=True
-                )
-                if not acquired:
-                    logger.debug(
-                        "Skipping already-reminded registration",
-                        extra={"registration_id": reg.id, "event_id": event.id},
+                    dedup_key = f"event_reminder_sent:{reg.id}"
+                    # SETNX returns True only if the key did not exist
+                    acquired = await redis.set(
+                        dedup_key, "1", ex=ttl_seconds, nx=True
                     )
-                    continue
+                    if not acquired:
+                        logger.debug(
+                            "Skipping already-reminded registration",
+                            extra={"registration_id": reg.id, "event_id": event.id},
+                        )
+                        continue
 
-                event_date_str = event.start_time.strftime("%B %d, %Y")
-                event_time_str = event.start_time.strftime("%I:%M %p").lstrip("0")
-                location_str = (
-                    event.virtual_link
-                    if event.is_virtual and event.virtual_link
-                    else (event.location or "TBD")
-                )
-
-                context = {
-                    "patron_name": reg.patron_name or "Patron",
-                    "event_title": event.title,
-                    "event_date": event_date_str,
-                    "event_time": event_time_str,
-                    "event_location": location_str,
-                }
-
-                sent = await sender.send_templated(
-                    notification_type=NotificationType.EVENT_REMINDER,
-                    recipient_email=reg.patron_email,
-                    context_data=context,
-                )
-
-                if sent:
-                    ctx.record_success()
-                    logger.debug(
-                        "Sent event reminder",
-                        extra={
-                            "registration_id": reg.id,
-                            "event_id": event.id,
-                        },
+                    event_date_str = event.start_time.strftime("%B %d, %Y")
+                    event_time_str = event.start_time.strftime("%I:%M %p").lstrip("0")
+                    location_str = (
+                        event.virtual_link
+                        if event.is_virtual and event.virtual_link
+                        else (event.location or "TBD")
                     )
-                else:
-                    # Roll back the dedup key so a future run can retry.
+
+                    context = {
+                        "patron_name": reg.patron_name or "Patron",
+                        "event_title": event.title,
+                        "event_date": event_date_str,
+                        "event_time": event_time_str,
+                        "event_location": location_str,
+                    }
+
+                    sent = await sender.send_templated(
+                        notification_type=NotificationType.EVENT_REMINDER,
+                        recipient_email=reg.patron_email,
+                        context_data=context,
+                    )
+
+                    if sent:
+                        ctx.record_success()
+                        logger.debug(
+                            "Sent event reminder",
+                            extra={
+                                "registration_id": reg.id,
+                                "event_id": event.id,
+                            },
+                        )
+                    else:
+                        # Roll back the dedup key so a future run can retry.
+                        try:
+                            await redis.delete(dedup_key)
+                        except Exception:
+                            pass
+                        ctx.record_failure(
+                            Exception("send_templated returned False"),
+                            entity_type="event_registration",
+                            entity_id=reg.id,
+                            context={"event_id": event.id},
+                        )
+                except Exception as e:
+                    # Roll back the dedup key on hard failure too.
                     try:
-                        await redis.delete(dedup_key)
+                        await redis.delete(f"event_reminder_sent:{reg.id}")
                     except Exception:
                         pass
+                    logger.error(
+                        "Failed to send event reminder",
+                        extra={
+                            "registration_id": reg.id,
+                            "event_id": getattr(event, "id", None),
+                            "error": str(e),
+                        },
+                        exc_info=True,
+                    )
                     ctx.record_failure(
-                        Exception("send_templated returned False"),
+                        e,
                         entity_type="event_registration",
                         entity_id=reg.id,
-                        context={"event_id": event.id},
+                        context={"event_id": getattr(event, "id", None)},
                     )
-            except Exception as e:
-                # Roll back the dedup key on hard failure too.
-                try:
-                    await redis.delete(f"event_reminder_sent:{reg.id}")
-                except Exception:
-                    pass
-                logger.error(
-                    "Failed to send event reminder",
-                    extra={
-                        "registration_id": reg.id,
-                        "event_id": getattr(event, "id", None),
-                        "error": str(e),
-                    },
-                    exc_info=True,
-                )
-                ctx.record_failure(
-                    e,
-                    entity_type="event_registration",
-                    entity_id=reg.id,
-                    context={"event_id": getattr(event, "id", None)},
-                )
-                continue
+                    continue
 

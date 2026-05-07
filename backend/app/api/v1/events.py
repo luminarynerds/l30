@@ -143,10 +143,10 @@ def _ical_fold(line: str) -> str:
         if not chunk:
             # Defensive: take a single byte to make progress (shouldn't happen for valid UTF-8).
             chunk = remaining[:1]
-        parts.append((b" " if not first else b"") + chunk)
+        parts.append((b"\r\n " if not first else b"") + chunk)
         remaining = remaining[len(chunk):]
         first = False
-    return b"\r\n".join(parts).decode("utf-8")
+    return b"".join(parts).decode("utf-8")
 
 
 def _format_utc(dt: datetime) -> str:
@@ -698,6 +698,7 @@ async def delete_event(
     for reg in affected_registrations:
         reg.status = EventRegistrationStatus.CANCELLED.value
 
+    await db.flush()
     await db.delete(event)
     await db.commit()
 

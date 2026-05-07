@@ -722,7 +722,7 @@ async def log_equipment_reported_damaged(
 ) -> bool:
     """Log staff declaring equipment damaged, optionally with a damage fee."""
     return await _safe_add(db, OperationsAuditLog(
-        category=OperationCategory.CATALOG.value,
+        category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.ITEM_MARKED_DAMAGED.value,
         patron_id=patron_id,
         patron_identifier=f"id:{patron_id}" if patron_id else None,
