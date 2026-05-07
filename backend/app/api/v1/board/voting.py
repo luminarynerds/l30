@@ -110,6 +110,8 @@ async def cast_vote(
 
     # Check vote exists and is open
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
+    if db_vote.locked_at is not None:
+        raise HTTPException(status_code=409, detail="Vote is locked")
     if db_vote.status != "open":
         raise HTTPException(status_code=400, detail="Vote is not open")
 
@@ -360,6 +362,8 @@ async def delete_vote(
 
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
 
+    if db_vote.locked_at is not None:
+        raise HTTPException(status_code=409, detail="Vote is locked")
     if db_vote.status == "closed":
         raise HTTPException(
             status_code=400, detail="Cannot delete a closed vote. Results must be preserved."

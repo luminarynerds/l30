@@ -50,6 +50,7 @@ class BoardVote(Base, TimestampMixin, AuditMixin):
 
     closed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     closed_at_actual = Column(DateTime(timezone=True))
+    locked_at = Column(DateTime(timezone=True), nullable=True, index=True)
 
 
     # Relationships

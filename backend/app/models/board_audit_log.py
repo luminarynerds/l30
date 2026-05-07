@@ -57,6 +57,7 @@ class BoardAuditAction(str, Enum):
     VOTE_CLOSED = "vote_closed"
     VOTE_DELETED = "vote_deleted"
     VOTE_CAST = "vote_cast"
+    VOTE_LOCKED = "vote_locked"
 
     # Motion actions
     MOTION_CREATED = "motion_created"
