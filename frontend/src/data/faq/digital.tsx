@@ -18,8 +18,8 @@ export const digitalCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">Multiple options, no single vendor:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Download the <strong>Palace Project</strong> app (free, open-source) - eBooks and audiobooks from library-controlled collections, no corporate middlemen.</li>
-            <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
+            <li>Download the <strong>Palace Project</strong> app (free) - eBooks and audiobooks from library-controlled collections.</li>
+            <li>Visit <strong>Project Gutenberg</strong> - 77,000+ free classic eBooks, no account needed, keep forever</li>
             <li>Browse <strong>indie authors</strong> on MetisLibrary - staff-vetted, authors paid directly</li>
           </ol>
 
@@ -33,11 +33,11 @@ export const digitalCategory: FAQCategory = {
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Palace Project</strong> - eBooks and audiobooks (open-source, library-built)
+              <strong>Palace Project</strong> - eBooks and audiobooks (free, library-built)
             </div>
 
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks
+              <strong>Project Gutenberg</strong> - 77,000+ free classic eBooks
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>MetisLibrary</strong> - Indie and open-access eBooks, staff-vetted, authors paid directly
@@ -52,7 +52,7 @@ export const digitalCategory: FAQCategory = {
               <strong>Consumer Reports</strong> - Product reviews
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>PressReader</strong> - 7,000+ newspapers and magazines
+              <strong>PressReader</strong> - 8,000+ newspapers and magazines
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
@@ -67,7 +67,7 @@ export const digitalCategory: FAQCategory = {
       quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
       answer: (
         <div className="space-y-3">
-          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Project Gutenberg, Freegal, PressReader, and Mango Languages all work from home.</p>
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, MetisLibrary, Freegal, PressReader, and Mango Languages all work from home.</p>
           <p className="font-medium mt-3">In-library only:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Ancestry Library Edition</li>
