@@ -573,8 +573,9 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(public_positivity.router, prefix="/api/v1", dependencies=_wellness_deps)
 
     # --- Meeting rooms ---
-    meeting_rooms = _lazy_import('app.api.v1.meeting_rooms')
-    app.include_router(meeting_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+    # RETIRED 2026-05-07: duplicate of rooms.py — see docs/audit-rooms-route-mapping.md
+    # meeting_rooms = _lazy_import('app.api.v1.meeting_rooms')
+    # app.include_router(meeting_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
 
     # --- AI tools ---
     ollama_admin = _lazy_import('app.api.v1.ollama_admin')
@@ -987,7 +988,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(book_challenges.resources_router, prefix="/api/v1", dependencies=_banned_deps)
     app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
     app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
-    app.include_router(meeting_rooms.staff_router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+    # RETIRED 2026-05-07: duplicate of rooms.py — see docs/audit-rooms-route-mapping.md
+    # app.include_router(meeting_rooms.staff_router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
     app.include_router(patron_account.staff_router, prefix="/api/v1")
     app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
