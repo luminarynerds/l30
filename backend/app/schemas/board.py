@@ -1131,3 +1131,22 @@ class BoardReportScheduleResponse(BoardReportScheduleBase):
 
     class Config:
         from_attributes = True
+
+
+# ============ Board Audit Log Schemas ============
+
+
+class BoardAuditLogResponse(BaseModel):
+    id: int
+    user_id: Optional[int] = None
+    action: str
+    entity_type: str
+    entity_id: int
+    meeting_id: Optional[int] = None
+    details: Optional[dict] = None
+    ip_address: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

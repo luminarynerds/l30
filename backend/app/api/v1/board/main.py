@@ -32,6 +32,7 @@ from ....services.organization_features_service import OrganizationFeaturesServi
 
 # Import all sub-routers
 from . import (
+    audit_logs,
     action_items,
     attendance,
     committees,
@@ -110,3 +111,6 @@ router.include_router(public_comments.router)
 # Reports and PDF exports
 router.include_router(reports.router)
 router.include_router(pdf_exports.router)
+
+# Audit trail access
+router.include_router(audit_logs.router)
