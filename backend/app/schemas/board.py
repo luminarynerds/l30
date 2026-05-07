@@ -402,6 +402,7 @@ class BoardVoteResponse(BoardVoteBase):
     final_tally_yes: int = 0
     final_tally_no: int = 0
     final_tally_abstain: int = 0
+    final_tally_recusal: int = 0
     closed_at_actual: Optional[datetime] = None
     closed_by_id: Optional[int] = None
     created_at: datetime | None = None
@@ -416,7 +417,7 @@ class BoardVoteResponse(BoardVoteBase):
 
 
 class VoteCastCreate(BaseModel):
-    choice: str = Field(..., pattern="^(yes|no|abstain)$")
+    choice: str = Field(..., pattern="^(yes|no|abstain|recusal)$")
     comment: Optional[str] = Field(None, max_length=1000)
 
 
@@ -1147,6 +1148,36 @@ class BoardAuditLogResponse(BaseModel):
     ip_address: Optional[str] = None
     notes: Optional[str] = None
     created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Board Recusal Schemas ============
+
+
+class RecusalDeclareRequest(BaseModel):
+    vote_id: Optional[int] = None
+    motion_id: Optional[int] = None
+    topic_description: Optional[str] = None
+    reason: str = Field(..., min_length=10, max_length=2000)
+
+
+class RecusalWithdrawRequest(BaseModel):
+    reason: str = Field(..., min_length=10, max_length=2000)
+
+
+class RecusalResponse(BaseModel):
+    id: int
+    board_member_id: int
+    vote_id: Optional[int] = None
+    motion_id: Optional[int] = None
+    topic_description: Optional[str] = None
+    reason: str
+    declared_at: datetime
+    is_active: bool
+    withdrawn_at: Optional[datetime] = None
+    withdrawn_reason: Optional[str] = None
 
     class Config:
         from_attributes = True

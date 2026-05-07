@@ -44,6 +44,7 @@ from . import (
     notices,
     pdf_exports,
     public_comments,
+    recusals,
     reports,
     voting,
 )
@@ -113,4 +114,5 @@ router.include_router(reports.router)
 router.include_router(pdf_exports.router)
 
 # Audit trail access
+router.include_router(recusals.router)
 router.include_router(audit_logs.router)
