@@ -734,7 +734,23 @@ async def upload_lesson_media(
     """
     lesson = await get_or_404(db, Lesson, lesson_id, "Lesson not found")
 
-    content = await file.read()
+    # Read in chunks with early size bailout to prevent memory exhaustion
+    from app.core.file_validation import MAX_FILE_SIZES
+    size_limit = MAX_FILE_SIZES.get("audio" if media_type == "audio" else "image", MAX_FILE_SIZES["default"])
+    chunks = []
+    total = 0
+    while True:
+        chunk = await file.read(64 * 1024)  # 64KB chunks
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > size_limit:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="File too large",
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks)
     detected_mime = validate_file_type(content[:16], file.filename or "upload")
 
     if media_type == "visual_aid":
