@@ -13,6 +13,27 @@ import { fairSchedulingApi, type MyShift } from '@/api/fair-scheduling-api'
 
 const TILE_LIMIT = 4
 
+/**
+ * Library's IANA timezone. Shift times from the backend are naive (no offset),
+ * so we anchor all comparisons to this zone. Single-library deployment --
+ * if L30 ever goes multi-branch across zones, the backend should return
+ * tz-aware ISO strings instead.
+ */
+const LIBRARY_TIMEZONE = 'America/New_York'
+
+/** Current wall-clock time in the library's timezone. */
+const libraryNow = (): Date => {
+  const s = new Date().toLocaleString('en-US', { timeZone: LIBRARY_TIMEZONE })
+  return new Date(s)
+}
+
+/** Parse a naive date + HH:MM:SS into a Date anchored to the library timezone. */
+const libraryDate = (isoDate: string, hms: string): Date => {
+  const raw = new Date(`${isoDate}T${hms}`)
+  const s = raw.toLocaleString('en-US', { timeZone: LIBRARY_TIMEZONE })
+  return new Date(s)
+}
+
 const formatTime = (hms: string): string => {
   const [hStr, mStr] = hms.split(':')
   const h = Number(hStr)
@@ -24,8 +45,8 @@ const formatTime = (hms: string): string => {
 }
 
 const dayLabel = (isoDate: string): string => {
-  const d = new Date(`${isoDate}T00:00:00`)
-  const today = new Date()
+  const d = libraryDate(isoDate, '00:00:00')
+  const today = libraryNow()
   today.setHours(0, 0, 0, 0)
   const dayMs = 24 * 60 * 60 * 1000
   const diff = Math.round((d.getTime() - today.getTime()) / dayMs)
@@ -35,15 +56,15 @@ const dayLabel = (isoDate: string): string => {
 }
 
 const isShiftLive = (shift: MyShift): boolean => {
-  const now = new Date()
-  const start = new Date(`${shift.shift_date}T${shift.scheduled_start}`)
-  const end = new Date(`${shift.shift_date}T${shift.scheduled_end}`)
+  const now = libraryNow()
+  const start = libraryDate(shift.shift_date, shift.scheduled_start)
+  const end = libraryDate(shift.shift_date, shift.scheduled_end)
   return now >= start && now <= end
 }
 
 const startsSoonLabel = (shift: MyShift): string | null => {
-  const now = new Date()
-  const start = new Date(`${shift.shift_date}T${shift.scheduled_start}`)
+  const now = libraryNow()
+  const start = libraryDate(shift.shift_date, shift.scheduled_start)
   const diffMin = Math.round((start.getTime() - now.getTime()) / 60000)
   if (diffMin <= 0 || diffMin > 180) return null
   if (diffMin < 60) return `starts in ${diffMin}m`
