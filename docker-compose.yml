@@ -180,7 +180,6 @@ services:
     volumes:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
-      - /opt/l30-inventory/backend/app:/app/app:ro
       - l30_audit_logs:/var/log/l30
       - l30_nginx_logs:/var/log/l30-nginx:ro
     depends_on:
