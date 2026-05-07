@@ -9,6 +9,7 @@ const LearnPage = lazy(() => import('../pages/LearnPage'))
 const LearnCatalogPage = lazy(() => import('../pages/LearnCatalogPage'))
 const CourseDetailPage = lazy(() => import('../pages/CourseDetailPage'))
 const LessonViewerPage = lazy(() => import('../pages/LessonViewerPage'))
+const SurveyPage = lazy(() => import('../pages/SurveyPage'))
 const AchievementsPage = lazy(() => import('../pages/AchievementsPage'))
 const LearningAnalyticsPage = lazy(() => import('../pages/LearningAnalyticsPage'))
 const LabsPage = lazy(() => import('../pages/LabsPage'))
@@ -25,6 +26,7 @@ export default function LearnRoutes(): React.ReactElement {
       <Route path="course" element={<LearnCatalogPage />} />
       <Route path="course/:id" element={<CourseDetailPage />} />
       <Route path="course/:id/lesson/:lessonId" element={<LessonViewerPage />} />
+      <Route path="surveys/:id" element={<SurveyPage />} />
       <Route path="achievements" element={<AchievementsPage />} />
       <Route path="analytics" element={<LearningAnalyticsPage />} />
       <Route path="labs" element={<LabsPage />} />
