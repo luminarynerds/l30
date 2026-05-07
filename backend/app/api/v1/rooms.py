@@ -1003,6 +1003,29 @@ async def create_reservation(
             detail=f"Attendee count ({reservation_in.attendee_count}) exceeds room capacity ({room.capacity})"
         )
 
+    # Require meeting-room policy acknowledgement when room is approval-gated
+    if room.requires_approval and not getattr(reservation_in, "policy_acknowledged", False):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Meeting room policy must be acknowledged",
+        )
+
+    # Per-patron rolling 30-day cap (opt-in; NULL = unlimited)
+    cap = getattr(room, "max_bookings_per_patron_per_month", None)
+    if cap is not None and current_user is not None:
+        existing_count = await room_service.count_patron_room_bookings_last_30_days(
+            db, current_user.id, room_id
+        )
+        if existing_count >= cap:
+            reset_date = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%m/%d/%Y")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Patron has reached the booking limit for this room "
+                    f"({cap} per 30 days). Limit resets {reset_date}."
+                ),
+            )
+
     # Check availability
     is_available = await room_service.check_room_availability(
         db, room_id, reservation_in.start_time, reservation_in.end_time
@@ -1032,6 +1055,9 @@ async def create_reservation(
         is_recurring=reservation_in.is_recurring,
         recurrence_pattern=reservation_in.recurrence_pattern,
         recurrence_end_date=reservation_in.recurrence_end_date,
+        accommodation_requested=getattr(reservation_in, "accommodation_requested", False) or False,
+        accommodation_details=getattr(reservation_in, "accommodation_details", None),
+        policy_acknowledged=getattr(reservation_in, "policy_acknowledged", False) or False,
     )
 
     # Create child reservations for recurring bookings
