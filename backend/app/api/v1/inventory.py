@@ -350,6 +350,13 @@ async def withdraw_copy(
     # Capture previous condition before modifying
     previous_condition = copy.condition
 
+    # Reject if already withdrawn
+    if previous_condition == ItemCondition.WITHDRAWN:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Item is already withdrawn",
+        )
+
     # Validate that item can be withdrawn
     validate_condition_transition(
         previous_condition, ItemCondition.WITHDRAWN, allow_repair=False
