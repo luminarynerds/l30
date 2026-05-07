@@ -27,6 +27,7 @@ from sqlalchemy.orm import joinedload
 from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory, PaymentMethod
 from ..models.user import User
 from ..models.circulation import Checkout
+from ..models.serial import SerialSubscription, SubscriptionRenewalStatus
 
 logger = logging.getLogger(__name__)
 
@@ -771,6 +772,18 @@ class FinancialReportsService:
                 total_spent += spent
                 total_encumbered += encumbered
 
+                serial_cost_result = await self.db.execute(
+                    select(func.coalesce(func.sum(SerialSubscription.cost), 0))
+                    .where(
+                        SerialSubscription.fund_id == f.id,
+                        SerialSubscription.renewal_status.in_([
+                            SubscriptionRenewalStatus.active.value,
+                            SubscriptionRenewalStatus.pending_renewal.value,
+                        ])
+                    )
+                )
+                serial_cost = float(serial_cost_result.scalar() or 0)
+
                 fund_list.append({
                     "id": f.id,
                     "code": f.code,
@@ -780,6 +793,8 @@ class FinancialReportsService:
                     "allocated_amount": float(allocated),
                     "spent_amount": float(spent),
                     "encumbered_amount": float(encumbered),
+                    "serial_subscription_cost": serial_cost,
+                    "total_committed": float(encumbered) + serial_cost,
                     "available_amount": float(available),
                     "utilization_percentage": float(
                         ((spent + encumbered) / allocated * 100) if allocated > 0 else 0
@@ -916,6 +931,18 @@ class FinancialReportsService:
             total_spent = sum(v["total_spent"] for v in top_vendors)
             total_orders = sum(v["order_count"] for v in top_vendors)
 
+            # Serial subscription annual cost
+            serial_query = select(
+                func.coalesce(func.sum(SerialSubscription.cost), 0)
+            ).where(
+                SerialSubscription.renewal_status.in_([
+                    SubscriptionRenewalStatus.active.value,
+                    SubscriptionRenewalStatus.pending_renewal.value,
+                ])
+            )
+            serial_result = await self.db.execute(serial_query)
+            serial_subscription_total = float(serial_result.scalar() or 0)
+
             return {
                 "year": target_year,
                 "top_vendors": top_vendors,
@@ -927,6 +954,8 @@ class FinancialReportsService:
                     "average_order_value": (
                         total_spent / total_orders if total_orders > 0 else 0
                     ),
+                    "serial_subscription_total": serial_subscription_total,
+                    "total_committed": total_spent + serial_subscription_total,
                 },
             }
         except Exception as e:
