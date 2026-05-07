@@ -4,6 +4,7 @@
 
 from sqlalchemy import (JSON, Boolean, Column, DateTime, Float, ForeignKey,
                         Integer, String, Text)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from app.models.mixins import TimestampMixin
 
@@ -37,6 +38,12 @@ class AITool(Base, TimestampMixin):
     enabled = Column(Boolean, default=True, nullable=False)
     in_library_only = Column(Boolean, default=False, nullable=False)
     requires_auth = Column(Boolean, default=False, nullable=False)
+
+    # Minor / age gating (see CLAUDE.md). When block_for_minors is true the tool
+    # implicitly requires auth so the user's age can be evaluated.
+    block_for_minors = Column(Boolean, default=False, nullable=False)
+    requires_parental_consent = Column(Boolean, default=False, nullable=False)
+    block_for_patron_types = Column(JSONB, default=list, nullable=False)
 
     # Metadata
     icon = Column(String(50), nullable=True)  # lucide icon name

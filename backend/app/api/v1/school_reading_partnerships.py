@@ -87,6 +87,39 @@ def require_teacher_or_staff(user: User):
             )
 
 
+# --------------------------------------------------------------------------
+# Data isolation boundary for student/patron data.
+# Teachers see aggregate metrics only.  Any dict returned to a teacher-facing
+# endpoint MUST pass through _strip_patron_identifiers() so that individual
+# student records can never leak, even if the upstream query or serialization
+# changes.  This is a defense-in-depth measure -- do not rely on the query or
+# Pydantic schema alone to enforce this.
+# --------------------------------------------------------------------------
+
+_PATRON_ID_FIELDS = frozenset({
+    "user_id", "patron_id", "patron_name", "email", "library_card",
+    "barcode", "parent_user_id", "child_user_id", "requestor_email",
+    "requestor_phone",
+})
+
+
+def _strip_patron_identifiers(data):
+    """Remove patron-identifying fields from a dict or list of dicts.
+
+    Operates recursively on nested dicts/lists so that no patron PII can
+    survive serialization regardless of nesting depth.
+    """
+    if isinstance(data, dict):
+        return {
+            k: _strip_patron_identifiers(v)
+            for k, v in data.items()
+            if k not in _PATRON_ID_FIELDS
+        }
+    if isinstance(data, list):
+        return [_strip_patron_identifiers(item) for item in data]
+    return data
+
+
 # ============================================================================
 # Shared Reading Lists - for librarian/teacher collaboration
 # ============================================================================
@@ -372,7 +405,7 @@ async def get_teacher_dashboard(
         total_minutes += log.minutes_read
         total_books += log.books_read
 
-    return {
+    dashboard = {
         "school_id": school_id,
         "school_name": school.name,
         "active_programs_count": len(programs),
@@ -383,6 +416,8 @@ async def get_teacher_dashboard(
         "school_badges": badges,
         "recent_activity_count": len(recent_activity),
     }
+    # Explicit isolation: strip any patron identifiers before returning
+    return _strip_patron_identifiers(dashboard)
 
 
 # ============================================================================
@@ -762,7 +797,8 @@ async def list_school_bulk_checkouts(
     result = await db.execute(query)
     checkouts = result.scalars().all()
 
-    return [
+    # Explicit isolation: strip patron identifiers from bulk checkout list
+    return _strip_patron_identifiers([
         {
             "id": c.id,
             "checkout_name": c.checkout_name,
@@ -776,7 +812,7 @@ async def list_school_bulk_checkouts(
             "requestor_name": c.requestor_name,
         }
         for c in checkouts
-    ]
+    ])
 
 
 @router.get("/bulk-checkout/{checkout_id}/program-recommendations", response_model=dict)
@@ -1225,7 +1261,8 @@ async def list_bundle_distributions(
     result = await db.execute(query)
     distributions = result.scalars().all()
 
-    return {
+    # Explicit isolation: strip patron identifiers from distribution records
+    return _strip_patron_identifiers({
         "distributions": [
             {
                 "id": str(d.id),
@@ -1240,7 +1277,7 @@ async def list_bundle_distributions(
             }
             for d in distributions
         ]
-    }
+    })
 
 
 @router.post("/take-home-bundles/{bundle_id}/distribute", status_code=status.HTTP_201_CREATED)
