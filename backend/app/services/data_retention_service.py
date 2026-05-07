@@ -14,6 +14,7 @@ These jobs should be run periodically via the scheduler.
 
 import hashlib
 import logging
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -29,10 +30,12 @@ from ..models.event import Event
 from ..models.event_registration import EventRegistration
 from ..models.favorite import Favorite
 from ..models.fine import Fine
-from ..models.reading import ReadingLog, ReadingStats
+from ..models.reading import ReadingLog, ReadingLogEntry, ReadingStats
 from ..models.reading_list import ReadingList
 from ..models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
+from ..models.database_subscription import DatabaseAccessLog
+from ..models.staff_safety import DataRetentionPolicy
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -44,6 +47,7 @@ CONSENT_TOKEN_CLEANUP_DAYS = 30  # Remove expired consent tokens after 30 days
 INACTIVE_ACCOUNT_YEARS = 3  # Archive accounts inactive for 3 years
 CHECKOUT_ANONYMIZE_YEARS = 7  # Anonymize checkout records after 7 years
 EMAIL_BLOCK_PERIOD_DAYS = 90  # Re-registration block period
+ACCESS_LOG_RETENTION_DAYS = int(os.getenv("DATABASE_ACCESS_LOG_RETENTION_DAYS", "365"))
 
 
 def hash_email_for_block(email: str) -> str:
@@ -443,6 +447,61 @@ async def anonymize_old_checkouts(db: AsyncSession) -> int:
     return anonymized_count
 
 
+
+async def anonymize_old_access_logs(db: AsyncSession) -> int:
+    """
+    Anonymize database access logs older than the retention period.
+
+    Sets user_id to NULL on old records, preserving aggregate
+    statistics (subscription_id, is_onsite, access_method, success)
+    while removing patron linkage.
+
+    Returns:
+        Number of records anonymized
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=ACCESS_LOG_RETENTION_DAYS)
+
+    result = await db.execute(
+        update(DatabaseAccessLog)
+        .where(
+            and_(
+                DatabaseAccessLog.accessed_at < cutoff,
+                DatabaseAccessLog.user_id.isnot(None),
+            )
+        )
+        .values(user_id=None)
+    )
+
+    anonymized_count = result.rowcount
+    if anonymized_count > 0:
+        logger.info(f"Anonymized {anonymized_count} old database access log records")
+
+    return anonymized_count
+
+
+
+
+async def anonymize_old_reading_log_entries(db: AsyncSession) -> int:
+    """Anonymize reading program log entries older than the retention period.
+
+    Clears title, author, and notes from ReadingLogEntry records while
+    preserving aggregate metrics (minutes, books, pages) for reporting.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
+
+    result = await db.execute(
+        update(ReadingLogEntry)
+        .where(
+            ReadingLogEntry.logged_at < cutoff,
+            ReadingLogEntry.title.isnot(None),
+        )
+        .values(title=None, author=None, notes=None, book_cover_url=None)
+    )
+    anonymized_count = result.rowcount
+    if anonymized_count > 0:
+        logger.info(f"Anonymized {anonymized_count} old reading program log entries")
+    return anonymized_count
+
 async def flag_inactive_accounts(db: AsyncSession) -> int:
     """
     Flag accounts inactive for longer than the retention period.
@@ -671,6 +730,31 @@ async def anonymize_old_attendance_records(db: AsyncSession) -> dict:
             cutoff_date.isoformat(),
         )
     return summary
+# Map purge job keys to data_retention_policies.data_type values
+_JOB_DATA_TYPE_MAP = {
+    "refresh_tokens_deleted": "patron_accounts",
+    "password_history_cleaned": "patron_accounts",
+    "consent_tokens_cleared": "patron_accounts",
+    "email_blocks_cleaned": "patron_accounts",
+    "scheduled_deletions_processed": "patron_accounts",
+    "checkouts_anonymized": "circulation_records",
+    "inactive_accounts_flagged": "patron_accounts",
+    "access_logs_anonymized": "database_access_logs",
+    "reading_logs_anonymized": "reading_programs",
+}
+
+
+async def _get_legal_holds(db: AsyncSession) -> dict[str, bool]:
+    """
+    Query active data retention policies for legal hold status.
+
+    Returns a dict mapping data_type -> has_legal_hold_exception.
+    """
+    result = await db.execute(
+        select(DataRetentionPolicy.data_type, DataRetentionPolicy.has_legal_hold_exception)
+        .where(DataRetentionPolicy.is_active == True)
+    )
+    return {row.data_type: row.has_legal_hold_exception for row in result.all()}
 
 
 async def run_all_retention_jobs(db: AsyncSession) -> dict:
@@ -689,6 +773,8 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "inactive_accounts_flagged": 0,
         "event_registrations_retention": {},
         "attendance_records_retention": {},
+        "access_logs_anonymized": 0,
+        "reading_logs_anonymized": 0,
     }
 
     jobs = [
@@ -701,10 +787,21 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         ("inactive_accounts_flagged", flag_inactive_accounts),
         ("event_registrations_retention", anonymize_old_event_registrations),
         ("attendance_records_retention", anonymize_old_attendance_records),
+        ("access_logs_anonymized", anonymize_old_access_logs),
+        ("reading_logs_anonymized", anonymize_old_reading_log_entries),
     ]
+
+    # Query legal holds once for all jobs
+    legal_holds = await _get_legal_holds(db)
 
     for key, func in jobs:
         try:
+            # Check if a legal hold blocks this purge category
+            data_type = _JOB_DATA_TYPE_MAP.get(key)
+            if data_type and legal_holds.get(data_type, False):
+                logger.info(f"Skipping purge for {key}: legal hold active on {data_type}")
+                continue
+
             results[key] = await func(db)
             await db.commit()
         except Exception as e:
