@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, computed_field
 
 from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
 from ..models.catalog import ContentRating
+from ..models.multipart import MultiPartSetType
 
 
 class CatalogItemBase(BaseModel):
@@ -37,6 +38,12 @@ class CatalogItemBase(BaseModel):
     # Series information - MARC 490
     series_name: str | None = Field(None, max_length=255)
     series_number: str | None = Field(None, max_length=50)
+
+    # Multi-volume / multi-part set membership
+    multipart_set_id: int | None = None
+    volume_number: str | None = Field(None, max_length=50)
+    volume_label: str | None = Field(None, max_length=255)
+    sequence_in_set: int | None = Field(None, gt=0)
 
     # Multimedia fields - DVD/Blu-ray/Video
     director: str | None = Field(None, max_length=255)
@@ -92,6 +99,12 @@ class CatalogItemUpdate(BaseModel):
     series_name: str | None = Field(None, max_length=255)
     series_number: str | None = Field(None, max_length=50)
 
+    # Multi-volume / multi-part set membership
+    multipart_set_id: int | None = None
+    volume_number: str | None = Field(None, max_length=50)
+    volume_label: str | None = Field(None, max_length=255)
+    sequence_in_set: int | None = Field(None, gt=0)
+
     # Multimedia fields - DVD/Blu-ray/Video
     director: str | None = Field(None, max_length=255)
     actors: str | None = Field(None, max_length=1000)
@@ -117,6 +130,36 @@ class CatalogItemUpdate(BaseModel):
     dimensions: str | None = Field(None, max_length=100)
     material: str | None = Field(None, max_length=100)
     kit_contents: str | None = Field(None, max_length=5000)
+
+
+class MultiPartSetBase(BaseModel):
+    title: str = Field(..., min_length=1, max_length=500)
+    set_type: MultiPartSetType = MultiPartSetType.multivolume
+    total_parts: int | None = Field(None, gt=0)
+    publisher: str | None = Field(None, max_length=255)
+    editor: str | None = Field(None, max_length=255)
+    description: str | None = None
+
+
+class MultiPartSetCreate(MultiPartSetBase):
+    pass
+
+
+class MultiPartSetUpdate(BaseModel):
+    title: str | None = Field(None, min_length=1, max_length=500)
+    set_type: MultiPartSetType | None = None
+    total_parts: int | None = Field(None, gt=0)
+    publisher: str | None = Field(None, max_length=255)
+    editor: str | None = Field(None, max_length=255)
+    description: str | None = None
+
+
+class MultiPartSetResponse(MultiPartSetBase):
+    id: int
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+    model_config = {"from_attributes": True}
 
 
 class CatalogItemResponse(CatalogItemBase):

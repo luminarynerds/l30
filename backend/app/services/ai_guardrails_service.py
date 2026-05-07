@@ -42,8 +42,15 @@ async def check_prompt_guardrails(
     db: AsyncSession,
     prompt: str,
     tool_id: Optional[str] = None,
+    is_minor: bool = False,
+    patron_type: Optional[str] = None,
 ) -> GuardrailResult:
     """Check a user prompt against all enabled guardrails.
+
+    is_minor / patron_type let admins author rules that only apply to minors
+    (or to specific patron_type values like "child" / "teen"). Anonymous
+    callers should pass is_minor=False unless the calling endpoint has an
+    explicit policy for treating anon as a minor.
 
     Returns a GuardrailResult indicating whether to block, modify, or allow.
     """
@@ -59,6 +66,18 @@ async def check_prompt_guardrails(
         # Check if this guardrail applies to this tool
         applies_to = guardrail.applies_to_tools or []
         if applies_to and tool_id and tool_id not in applies_to:
+            continue
+
+        # Minor audience scoping
+        audience = (guardrail.audience_minor or "all").lower()
+        if audience == "minors_only" and not is_minor:
+            continue
+        if audience == "adults_only" and is_minor:
+            continue
+
+        # Patron-type scoping. Empty list = applies to all types.
+        scoped_types = guardrail.audience_patron_types or []
+        if scoped_types and (patron_type is None or patron_type not in scoped_types):
             continue
 
         config = guardrail.rule_config or {}
@@ -226,6 +245,40 @@ async def check_usage_limits(
     return True, None
 
 
+def check_minor_access(tool, user) -> Tuple[bool, Optional[str]]:
+    """Check whether the current user is permitted to use this AI tool given
+    its minor-gating configuration.
+
+    Returns (allowed, reason). When allowed=False, reason is patron-facing.
+
+    Anonymous callers (user is None) are only allowed if the tool sets neither
+    block_for_minors nor requires_parental_consent — endpoints should enforce
+    auth before calling this for tools with those flags set.
+    """
+    block_for_minors = bool(getattr(tool, "block_for_minors", False))
+    requires_consent = bool(getattr(tool, "requires_parental_consent", False))
+    blocked_types = list(getattr(tool, "block_for_patron_types", None) or [])
+
+    if user is None:
+        if block_for_minors or requires_consent:
+            return False, "Sign in is required to use this AI tool."
+        return True, None
+
+    is_minor = bool(getattr(user, "is_minor", False))
+    patron_type = getattr(user, "patron_type", None)
+
+    if block_for_minors and is_minor:
+        return False, "This AI tool isn't available for younger users."
+
+    if patron_type and patron_type in blocked_types:
+        return False, "This AI tool isn't available for your account type."
+
+    if requires_consent and is_minor and not bool(getattr(user, "parental_consent_given", False)):
+        return False, "A parent or guardian must give consent before you can use this AI tool."
+
+    return True, None
+
+
 async def check_model_allowed(
     db: AsyncSession,
     model_name: str,
@@ -274,6 +327,8 @@ async def log_ai_usage(
     success: bool = True,
     error_message: Optional[str] = None,
     system_prompt: Optional[str] = None,
+    was_minor: bool = False,
+    patron_type_at_request: Optional[str] = None,
 ) -> AIUsageLog:
     """Log an AI usage event for audit purposes."""
     log = AIUsageLog(
@@ -289,6 +344,8 @@ async def log_ai_usage(
         guardrails_triggered=guardrail_result.triggered_ids if guardrail_result else [],
         was_blocked=guardrail_result.blocked if guardrail_result else False,
         block_reason=guardrail_result.block_reason if guardrail_result else None,
+        was_minor=was_minor,
+        patron_type_at_request=patron_type_at_request,
         success=success,
         error_message=error_message,
     )

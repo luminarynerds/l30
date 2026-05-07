@@ -42,6 +42,9 @@ class AIToolResponse(BaseModel):
     enabled: bool
     in_library_only: bool
     requires_auth: bool
+    block_for_minors: bool = False
+    requires_parental_consent: bool = False
+    block_for_patron_types: List[str] = Field(default_factory=list)
     sort_order: int
     usage_count: int
 
@@ -65,6 +68,9 @@ class AIToolDetailResponse(BaseModel):
     enabled: bool
     in_library_only: bool
     requires_auth: bool
+    block_for_minors: bool = False
+    requires_parental_consent: bool = False
+    block_for_patron_types: List[str] = Field(default_factory=list)
     sort_order: int
     usage_count: int
     updated_at: datetime
@@ -106,6 +112,9 @@ class AIToolCreate(BaseModel):
     enabled: bool = True
     in_library_only: bool = False
     requires_auth: bool = False
+    block_for_minors: bool = False
+    requires_parental_consent: bool = False
+    block_for_patron_types: List[str] = Field(default_factory=list)
     sort_order: int = Field(default=0, ge=0)
 
 
@@ -123,6 +132,9 @@ class AIToolUpdate(BaseModel):
     enabled: Optional[bool] = None
     in_library_only: Optional[bool] = None
     requires_auth: Optional[bool] = None
+    block_for_minors: Optional[bool] = None
+    requires_parental_consent: Optional[bool] = None
+    block_for_patron_types: Optional[List[str]] = None
     sort_order: Optional[int] = Field(default=None, ge=0)
 
 
@@ -202,8 +214,14 @@ async def list_ai_tools(
     result = await db.execute(query)
     tools = result.scalars().all()
 
+    # Hide tools the current viewer cannot use due to minor / patron-type gating.
+    from ...services.ai_guardrails_service import check_minor_access
+    visible = [t for t in tools if check_minor_access(t, current_user)[0]]
+    if len(visible) != len(tools):
+        total = max(0, total - (len(tools) - len(visible)))
+
     return AIToolListResponse(
-        items=tools,
+        items=visible,
         total=total,
         limit=limit,
         offset=offset,
@@ -236,11 +254,16 @@ async def get_ai_tool(
             detail=f"AI tool '{tool_id}' is currently unavailable",
         )
 
-    if tool.requires_auth and not current_user:
+    if (tool.requires_auth or tool.block_for_minors or tool.requires_parental_consent) and not current_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required for this AI tool",
         )
+
+    from ...services.ai_guardrails_service import check_minor_access
+    minor_ok, minor_reason = check_minor_access(tool, current_user)
+    if not minor_ok:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=minor_reason)
 
     return tool
 
@@ -268,8 +291,8 @@ async def chat_with_ai_tool(
     """
     from ...services.ai_guardrails_service import (
         GuardrailResult, check_prompt_guardrails, check_usage_limits, check_model_allowed,
-        apply_response_guardrails, apply_youth_guardrails, build_guarded_system_prompt,
-        log_ai_usage,
+        check_minor_access, apply_response_guardrails, apply_youth_guardrails,
+        build_guarded_system_prompt, log_ai_usage,
     )
 
     # Get the AI tool
@@ -282,12 +305,34 @@ async def chat_with_ai_tool(
             detail=f"AI tool '{tool_id}' not available",
         )
 
-    # Check authentication
-    if tool.requires_auth and not current_user:
+    # Tools that gate by age/consent must know who the user is. Treat them as
+    # implicitly requires_auth so anonymous callers get a 401 rather than
+    # silently passing through the minor check.
+    auth_required = tool.requires_auth or tool.block_for_minors or tool.requires_parental_consent
+    if auth_required and not current_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required for this AI tool",
         )
+
+    # Snapshot audience attributes once, used for guardrail filtering and the audit log.
+    is_minor = bool(current_user and getattr(current_user, "is_minor", False))
+    patron_type = getattr(current_user, "patron_type", None) if current_user else None
+
+    # --- Guardrails: Minor / patron-type access ---
+    minor_ok, minor_reason = check_minor_access(tool, current_user)
+    if not minor_ok:
+        guardrail_result_blocked = GuardrailResult()
+        guardrail_result_blocked.blocked = True
+        guardrail_result_blocked.block_reason = minor_reason
+        await log_ai_usage(
+            db, current_user.id if current_user else None, tool_id, tool.model,
+            request.message, None, None, guardrail_result=guardrail_result_blocked,
+            success=False, error_message=minor_reason,
+            was_minor=is_minor, patron_type_at_request=patron_type,
+        )
+        await db.commit()
+        return ChatResponse(success=False, tool_id=tool_id, error=minor_reason)
 
     # --- Guardrails: Usage limits ---
     if current_user:
@@ -297,7 +342,8 @@ async def chat_with_ai_tool(
             guardrail_result_blocked.blocked = True
             guardrail_result_blocked.block_reason = reason
             await log_ai_usage(db, current_user.id, tool_id, tool.model, request.message, None, None,
-                               guardrail_result=guardrail_result_blocked, success=False, error_message=reason)
+                               guardrail_result=guardrail_result_blocked, success=False, error_message=reason,
+                               was_minor=is_minor, patron_type_at_request=patron_type)
             await db.commit()
             return ChatResponse(success=False, tool_id=tool_id, error=reason)
 
@@ -309,12 +355,16 @@ async def chat_with_ai_tool(
         guardrail_result_blocked.block_reason = model_reason
         await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
                            request.message, None, None, guardrail_result=guardrail_result_blocked,
-                           success=False, error_message=model_reason)
+                           success=False, error_message=model_reason,
+                           was_minor=is_minor, patron_type_at_request=patron_type)
         await db.commit()
         return ChatResponse(success=False, tool_id=tool_id, error=model_reason)
 
     # --- Guardrails: Content guardrails (blocked topics, filters, etc.) ---
-    guardrail_result = await check_prompt_guardrails(db, request.message, tool_id)
+    guardrail_result = await check_prompt_guardrails(
+        db, request.message, tool_id,
+        is_minor=is_minor, patron_type=patron_type,
+    )
 
     # --- Guardrails: Youth patron protections (age-appropriate responses) ---
     if current_user:
@@ -323,7 +373,8 @@ async def chat_with_ai_tool(
     if guardrail_result.blocked:
         await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
                            request.message, None, None, guardrail_result=guardrail_result,
-                           success=False, error_message=guardrail_result.block_reason)
+                           success=False, error_message=guardrail_result.block_reason,
+                           was_minor=is_minor, patron_type_at_request=patron_type)
         await db.commit()
         return ChatResponse(
             success=False,
@@ -387,6 +438,7 @@ async def chat_with_ai_tool(
                     completion_tokens=data.get("eval_count", 0),
                     guardrail_result=guardrail_result,
                     system_prompt=system_prompt,
+                    was_minor=is_minor, patron_type_at_request=patron_type,
                 )
 
                 await db.commit()
@@ -403,6 +455,7 @@ async def chat_with_ai_tool(
                     db, current_user.id if current_user else None, tool_id, tool.model,
                     request.message, None, None, success=False,
                     error_message=f"HTTP {response.status_code}",
+                    was_minor=is_minor, patron_type_at_request=patron_type,
                 )
                 await db.commit()
                 return ChatResponse(
@@ -415,6 +468,7 @@ async def chat_with_ai_tool(
         await log_ai_usage(
             db, current_user.id if current_user else None, tool_id, tool.model,
             request.message, None, None, success=False, error_message="Connection refused",
+            was_minor=is_minor, patron_type_at_request=patron_type,
         )
         await db.commit()
         return ChatResponse(
@@ -426,6 +480,7 @@ async def chat_with_ai_tool(
         await log_ai_usage(
             db, current_user.id if current_user else None, tool_id, tool.model,
             request.message, None, None, success=False, error_message=str(e),
+            was_minor=is_minor, patron_type_at_request=patron_type,
         )
         await db.commit()
         return ChatResponse(success=False, tool_id=tool_id, error=f"Error: {str(e)}")
