@@ -147,6 +147,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
+    events_feeds = _lazy_import('app.api.v1.events_feeds')
+    app.include_router(events_feeds.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
 
     # --- Meeting rooms ---
     staff_rooms = _lazy_import('app.api.v1.staff.rooms')
