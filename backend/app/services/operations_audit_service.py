@@ -675,6 +675,47 @@ async def log_policy_change(
 
 
 # ---------------------------------------------------------------------------
+# Public computer session logging
+# ---------------------------------------------------------------------------
+
+async def log_computer_session_ended(
+    db: AsyncSession,
+    *,
+    session_id: int,
+    computer_id: Optional[int],
+    patron_id: Optional[int],
+    duration_minutes: Optional[int],
+    logoff_reason: str,
+    reset_trigger_emitted: bool,
+    correlation_id: Optional[str] = None,
+) -> bool:
+    """Log the end of a public-computer session.
+
+    ``reset_trigger_emitted`` is the honesty signal: today the platform
+    does NOT actually wipe the workstation when a session ends, so this
+    flag should be ``False`` until a real deprovisioning integration is
+    wired in. Auditors querying this log can use the flag to distinguish
+    "session ended on paper" from "session ended and machine was reset".
+    """
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.SYSTEM.value,
+        operation_type=OperationType.COMPUTER_SESSION_ENDED.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        after_state={
+            "session_id": session_id,
+            "computer_id": computer_id,
+            "patron_id": patron_id,
+            "duration_minutes": duration_minutes,
+            "logoff_reason": logoff_reason,
+            "reset_trigger_emitted": reset_trigger_emitted,
+        },
+        reason=logoff_reason,
+        correlation_id=correlation_id,
+    ))
+
+
+# ---------------------------------------------------------------------------
 # System operation logging
 # ---------------------------------------------------------------------------
 
