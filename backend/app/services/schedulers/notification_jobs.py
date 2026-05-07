@@ -9,6 +9,7 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
+from ...core.cache import get_redis
 from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
 from ...core.email import send_email, COLORS
@@ -787,4 +788,156 @@ async def _send_hold_expiration_reminder_notification(
             exc_info=True,
         )
         return False
+
+
+async def send_event_reminders() -> None:
+    """Send EVENT_REMINDER notifications ~24h before an event start_time.
+
+    Runs hourly. Scans Event rows joined to EventRegistration where:
+      - event.start_time is between now+23h and now+25h (2-hour window so a
+        missed run still catches it on the next hourly invocation),
+      - event.is_published is True,
+      - registration.status == CONFIRMED,
+      - registration.reminder_requested is True.
+
+    Deduplication uses Redis SETNX on key
+    ``event_reminder_sent:{registration_id}`` with TTL covering the event
+    duration plus one day. If Redis is unavailable, the job logs a warning
+    and exits without sending (better to skip a reminder than to spam).
+
+    Each per-registration send is wrapped in try/except so one failure does
+    not abort the batch. Errors are recorded via JobExecutionContext for
+    central failure tracking.
+    """
+    from ..notifications.email_sender import EmailSenderService
+    from ..notifications.types import NotificationType
+
+    async with JobExecutionContext(
+        "event_reminders_24h",
+        "Event Reminders (24h)",
+        severity=JobSeverity.LOW,
+    ) as ctx:
+        redis = await get_redis()
+        if redis is None:
+            logger.warning(
+                "Skipping event reminders: Redis unavailable for dedup tracking"
+            )
+            return
+
+        sender = EmailSenderService()
+        now = datetime.now(timezone.utc)
+        window_start = now + timedelta(hours=23)
+        window_end = now + timedelta(hours=25)
+
+        async with AsyncSessionLocal() as db:
+            stmt = (
+                select(EventRegistration, Event)
+                .join(Event, Event.id == EventRegistration.event_id)
+                .where(
+                    and_(
+                        Event.is_published == True,  # noqa: E712
+                        Event.start_time >= window_start,
+                        Event.start_time <= window_end,
+                        EventRegistration.status
+                        == EventRegistrationStatus.CONFIRMED.value,
+                        EventRegistration.reminder_requested == True,  # noqa: E712
+                    )
+                )
+            )
+            rows = (await db.execute(stmt)).all()
+
+        logger.info(
+            "Event reminder scan complete",
+            extra={"candidates": len(rows)},
+        )
+
+        for reg, event in rows:
+            try:
+                if not reg.patron_email:
+                    continue
+
+                # Compute TTL: event duration (if known) + 1 day, fallback 2 days.
+                if event.end_time and event.end_time > event.start_time:
+                    duration = event.end_time - event.start_time
+                else:
+                    duration = timedelta(hours=2)
+                ttl_seconds = int(duration.total_seconds()) + 86400
+
+                dedup_key = f"event_reminder_sent:{reg.id}"
+                # SETNX returns True only if the key did not exist
+                acquired = await redis.set(
+                    dedup_key, "1", ex=ttl_seconds, nx=True
+                )
+                if not acquired:
+                    logger.debug(
+                        "Skipping already-reminded registration",
+                        extra={"registration_id": reg.id, "event_id": event.id},
+                    )
+                    continue
+
+                event_date_str = event.start_time.strftime("%B %d, %Y")
+                event_time_str = event.start_time.strftime("%I:%M %p").lstrip("0")
+                location_str = (
+                    event.virtual_link
+                    if event.is_virtual and event.virtual_link
+                    else (event.location or "TBD")
+                )
+
+                context = {
+                    "patron_name": reg.patron_name or "Patron",
+                    "event_title": event.title,
+                    "event_date": event_date_str,
+                    "event_time": event_time_str,
+                    "event_location": location_str,
+                }
+
+                sent = await sender.send_templated(
+                    notification_type=NotificationType.EVENT_REMINDER,
+                    recipient_email=reg.patron_email,
+                    context_data=context,
+                )
+
+                if sent:
+                    ctx.record_success()
+                    logger.debug(
+                        "Sent event reminder",
+                        extra={
+                            "registration_id": reg.id,
+                            "event_id": event.id,
+                        },
+                    )
+                else:
+                    # Roll back the dedup key so a future run can retry.
+                    try:
+                        await redis.delete(dedup_key)
+                    except Exception:
+                        pass
+                    ctx.record_failure(
+                        Exception("send_templated returned False"),
+                        entity_type="event_registration",
+                        entity_id=reg.id,
+                        context={"event_id": event.id},
+                    )
+            except Exception as e:
+                # Roll back the dedup key on hard failure too.
+                try:
+                    await redis.delete(f"event_reminder_sent:{reg.id}")
+                except Exception:
+                    pass
+                logger.error(
+                    "Failed to send event reminder",
+                    extra={
+                        "registration_id": reg.id,
+                        "event_id": getattr(event, "id", None),
+                        "error": str(e),
+                    },
+                    exc_info=True,
+                )
+                ctx.record_failure(
+                    e,
+                    entity_type="event_registration",
+                    entity_id=reg.id,
+                    context={"event_id": getattr(event, "id", None)},
+                )
+                continue
 

@@ -38,6 +38,7 @@ from .circulation_jobs import (
     send_overdue_notifications,
 )
 from .notification_jobs import (
+    send_event_reminders,
     send_hold_expiration_reminders,
     send_smart_automated_communications,
 )
@@ -376,6 +377,16 @@ def init_scheduler() -> None:
         name="Smart Automated Patron Communications",
         replace_existing=True,
         misfire_grace_time=3600,
+    )
+
+    # Event reminders ~24h before start (hourly, top of hour)
+    scheduler.add_job(
+        send_event_reminders,
+        CronTrigger(minute=10),
+        id="event_reminders_24h",
+        name="Event Reminders (24h before start)",
+        replace_existing=True,
+        misfire_grace_time=1800,
     )
 
     #     # HomeDelivery feedback requests at 10 AM (for deliveries completed 24+ hours ago)
