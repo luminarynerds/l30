@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 logger = logging.getLogger(__name__)
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, or_, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -360,6 +360,7 @@ async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)
 @router.post("", response_model=BoardMeetingResponse, status_code=status.HTTP_201_CREATED)
 async def create_meeting_endpoint(
     meeting: BoardMeetingCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -380,6 +381,14 @@ async def create_meeting_endpoint(
                  "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None},
     ))
     await db.commit()
+    audit_log_event(
+        event_type="BOARD_MEETING_CREATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"meeting_id": db_meeting.id, "entity_type": "BoardMeeting", "title": db_meeting.title, "meeting_type": db_meeting.meeting_type},
+    )
     return db_meeting
 
 
@@ -387,6 +396,7 @@ async def create_meeting_endpoint(
 async def update_meeting(
     meeting_id: int,
     meeting: BoardMeetingUpdate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -410,12 +420,21 @@ async def update_meeting(
     ))
     await db.commit()
     await db.refresh(db_meeting)
+    audit_log_event(
+        event_type="BOARD_MEETING_UPDATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "updated_fields": list(update_data.keys())},
+    )
     return db_meeting
 
 
 @router.post("/{meeting_id}/cancel")
 async def cancel_meeting(
     meeting_id: int,
+    request: Request,
     reason: str = Query(..., description="Cancellation reason"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -450,12 +469,21 @@ async def cancel_meeting(
     db.add(audit_entry)
 
     await db.commit()
+    audit_log_event(
+        event_type="BOARD_MEETING_CANCELLED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "title": db_meeting.title, "reason": reason},
+    )
     return {"message": "Meeting cancelled"}
 
 
 @router.delete("/{meeting_id}")
 async def delete_meeting(
     meeting_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -488,8 +516,10 @@ async def delete_meeting(
     audit_log_event(
         event_type="BOARD_MEETING_DELETED",
         user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
         severity="WARNING",
-        details={"meeting_id": meeting_id, "title": db_meeting.title},
+        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "title": db_meeting.title},
     )
     await db.delete(db_meeting)
     await db.commit()
@@ -500,6 +530,7 @@ async def delete_meeting(
 async def add_agenda_item(
     meeting_id: int,
     item: AgendaItemBase,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -530,6 +561,14 @@ async def add_agenda_item(
     ))
     await db.commit()
     await db.refresh(db_item)
+    audit_log_event(
+        event_type="BOARD_AGENDA_ITEM_ADDED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"agenda_item_id": db_item.id, "entity_type": "AgendaItem", "meeting_id": meeting_id, "title": db_item.title},
+    )
     return db_item
 
 

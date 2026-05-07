@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -17,6 +17,7 @@ from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
 logger = logging.getLogger(__name__)
+from ....core.audit_log import audit_log_event
 from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, BoardDocumentVersion
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -108,6 +109,7 @@ async def get_document(
 @router.post("/{document_id}/publish", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def publish_document(
     document_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -160,6 +162,14 @@ async def publish_document(
             notes=f"Document '{doc.title}' published by {current_user.email}"
         )
         db.add(audit_entry)
+        audit_log_event(
+            event_type="BOARD_DOCUMENT_PUBLISHED",
+            user_id=current_user.id,
+            email=current_user.email,
+            ip_address=str(request.client.host) if request.client else "unknown",
+            severity="INFO",
+            details={"document_id": document_id, "entity_type": "BoardDocument", "document_title": doc.title},
+        )
 
         await db.commit()
         await db.refresh(doc)
@@ -173,6 +183,7 @@ async def publish_document(
 @router.post("/{document_id}/archive", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def archive_document(
     document_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -224,6 +235,14 @@ async def archive_document(
             notes=f"Document '{doc.title}' archived by {current_user.email}"
         )
         db.add(audit_entry)
+        audit_log_event(
+            event_type="BOARD_DOCUMENT_ARCHIVED",
+            user_id=current_user.id,
+            email=current_user.email,
+            ip_address=str(request.client.host) if request.client else "unknown",
+            severity="INFO",
+            details={"document_id": document_id, "entity_type": "BoardDocument", "document_title": doc.title},
+        )
 
         await db.commit()
         await db.refresh(doc)
@@ -240,6 +259,7 @@ async def archive_document(
 @router.post("", response_model=BoardDocumentResponse, status_code=status.HTTP_201_CREATED)
 async def upload_document(
     document: BoardDocumentCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -254,6 +274,14 @@ async def upload_document(
     db.add(db_doc)
     await db.commit()
     await db.refresh(db_doc)
+    audit_log_event(
+        event_type="BOARD_DOCUMENT_UPLOADED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"document_id": db_doc.id, "entity_type": "BoardDocument", "title": db_doc.title},
+    )
     return db_doc
 
 
@@ -261,6 +289,7 @@ async def upload_document(
 async def update_document(
     document_id: int,
     document: BoardDocumentUpdate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -281,12 +310,21 @@ async def update_document(
     db_doc.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_doc)
+    audit_log_event(
+        event_type="BOARD_DOCUMENT_UPDATED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="INFO",
+        details={"document_id": document_id, "entity_type": "BoardDocument", "updated_fields": list(document.model_dump(exclude_unset=True).keys())},
+    )
     return db_doc
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(
     document_id: int,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -296,6 +334,14 @@ async def delete_document(
 
     db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
 
+    audit_log_event(
+        event_type="BOARD_DOCUMENT_DELETED",
+        user_id=current_user.id,
+        email=current_user.email,
+        ip_address=str(request.client.host) if request.client else "unknown",
+        severity="WARNING",
+        details={"document_id": document_id, "entity_type": "BoardDocument", "title": db_doc.title},
+    )
     await db.delete(db_doc)
     await db.commit()
     return {"message": "Document deleted"}
