@@ -43,7 +43,16 @@ logger = logging.getLogger(__name__)
 BATCH_SIZE = 100
 
 # PII columns on the User model that may contain encrypted data.
-PII_COLUMNS = ["phone", "address", "email"]
+PII_COLUMNS = [
+    "phone",
+    "emergency_contact_phone",
+    "estate_contact_phone",
+    "address",
+    "address_line1",
+    "address_line2",
+    "parental_consent_email",
+    "recovery_email",
+]
 
 
 async def reencrypt(dry_run: bool) -> None:
@@ -94,7 +103,7 @@ async def reencrypt(dry_run: bool) -> None:
         filters = or_(
             User.phone.isnot(None),
             User.address.isnot(None),
-            User.email.isnot(None),
+            User._recovery_email.isnot(None),
         )
         result = await session.execute(
             select(User).where(filters).order_by(User.id)
