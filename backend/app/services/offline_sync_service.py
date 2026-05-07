@@ -105,7 +105,7 @@ class OfflineSyncService:
                 and_(
                     User.role == UserRole.PATRON,
                     User.patron_status == PatronStatus.ACTIVE,
-                )
+                    )
             ).limit(5000)
         )
         patron_rows = patrons_result.scalars().all()
@@ -190,7 +190,7 @@ class OfflineSyncService:
             existing_result = await db.execute(
                 select(ProcessedOfflineOp).where(
                     ProcessedOfflineOp.client_op_id == op.client_op_id
-                )
+                    )
             )
             existing_row = existing_result.scalar_one_or_none()
             if existing_row:
@@ -198,7 +198,7 @@ class OfflineSyncService:
                     client_op_id=op.client_op_id,
                     status=existing_row.result_status,
                     detail=existing_row.result_detail,
-                ))
+                    ))
                 continue
 
             op_status = "synced"
@@ -207,16 +207,18 @@ class OfflineSyncService:
             deferred_release = None
 
             try:
-                op_status, op_detail, deferred_release = (
-                    await OfflineSyncService._apply_operation(db, op, op_when)
-                )
-            except (ConflictError, HTTPAPIError) as e:
-                # Item already checked out, patron blocked, copy lock held, etc.
+                # SAVEPOINT: one failed op cannot poison the session for remaining ops
+                async with db.begin_nested():
+                    op_status, op_detail, deferred_release = (
+                        await OfflineSyncService._apply_operation(db, op, op_when)
+                    )
+            except ConflictError as e:
+                # True conflicts: item already checked out, copy lock held
                 op_status = "conflict"
                 op_detail = str(e)[:500]
-            except APIError as e:
-                # Generic business-logic error (limit exceeded, invalid state)
-                # surface as a soft failure so staff can resolve.
+            except (HTTPAPIError, APIError) as e:
+                # Business-logic errors: checkout limit, item unavailable, renewal limit
+                # Surface as soft failure so staff can resolve.
                 op_status = "failed"
                 op_detail = str(e)[:500]
             except Exception as e:
@@ -229,7 +231,7 @@ class OfflineSyncService:
                         "session_id": session_id,
                         "type": op.type,
                     },
-                )
+                    )
                 op_status = "failed"
                 op_detail = f"{type(e).__name__}: {e}"[:500]
 
@@ -265,6 +267,8 @@ class OfflineSyncService:
         # are logged inside CheckoutResult.release_lock and don't bubble.
         for release in deferred_releases:
             try:
+                # SAVEPOINT: one failed op cannot poison the session for remaining ops
+                async with db.begin_nested():
                 await release()
             except Exception:
                 logger.exception("Failed to release deferred checkout lock")
@@ -325,8 +329,8 @@ class OfflineSyncService:
                     Checkout.item_id == item.id,
                     Checkout.status.in_(
                         [CheckoutStatus.active, CheckoutStatus.overdue]
-                    ),
-                )
+                        ),
+                    )
                 .order_by(Checkout.checked_out_at.desc())
                 .limit(1)
             )
@@ -352,8 +356,8 @@ class OfflineSyncService:
                     Checkout.item_id == item.id,
                     Checkout.status.in_(
                         [CheckoutStatus.active, CheckoutStatus.overdue]
-                    ),
-                )
+                        ),
+                    )
                 .order_by(Checkout.checked_out_at.desc())
                 .limit(1)
             )
@@ -363,7 +367,7 @@ class OfflineSyncService:
             if patron_for_renew is None:
                 patron_q = await db.execute(
                     select(User).where(User.id == checkout.user_id).limit(1)
-                )
+                    )
                 patron_for_renew = patron_q.scalar_one_or_none()
                 if patron_for_renew is None:
                     return "failed", "Checkout references a missing patron", None
@@ -382,7 +386,7 @@ class OfflineSyncService:
                 and_(
                     OfflineSyncSession.offline_session_token == offline_token,
                     OfflineSyncSession.status.in_(["departed", "returned"]),
-                )
+                    )
             )
         )
         return result.scalar_one_or_none()
