@@ -268,8 +268,11 @@ async def create_copy(
     )
 
     await db.commit()
-    await db.refresh(copy)
-    return copy
+    await db.refresh(copy, attribute_names=["catalog_item"])
+    response = ItemCopyResponse.model_validate(copy)
+    response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
+    response.catalog_author = copy.catalog_item.author if copy.catalog_item else None
+    return response
 
 
 @router.patch("/copies/{copy_id}", response_model=ItemCopyResponse)
@@ -617,7 +620,8 @@ async def create_audit(
     # Count expected items (exclude withdrawn and currently checked-out copies)
     checked_out_ids = (
         select(Checkout.item_copy_id)
-        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            Checkout.item_copy_id.is_not(None),)
         .correlate(None)
         .scalar_subquery()
     )
