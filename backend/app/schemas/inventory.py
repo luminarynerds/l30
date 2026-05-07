@@ -22,6 +22,7 @@ class ItemCopyBase(BaseModel):
     acquisition_source: AcquisitionSource | None = AcquisitionSource.PURCHASE
     location: str | None = Field(None, max_length=100)
     replacement_cost: Decimal | None = None
+    volume_override: str | None = Field(None, max_length=50)
     notes: str | None = None
 
 
@@ -36,6 +37,7 @@ class ItemCopyUpdate(BaseModel):
     condition: ItemCondition | None = None
     location: str | None = Field(None, max_length=100)
     replacement_cost: Decimal | None = None
+    volume_override: str | None = Field(None, max_length=50)
     notes: str | None = None
 
 

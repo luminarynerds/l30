@@ -328,3 +328,43 @@ export async function resendChildConsent(data: ResendConsentRequest): Promise<Re
     ...(token ? { token } : {}),
   })
 }
+
+// Parental consent verification (called from the public /consent page)
+
+export interface ConsentTokenInfo {
+  child_first_name: string
+  child_last_initial: string
+  parent_email: string
+  expires_at: string
+  already_decided: boolean
+}
+
+export interface ParentalConsentDecision {
+  message: string
+  consent_given: boolean
+}
+
+/**
+ * Look up a parental consent request by token. Public, no auth required.
+ * Returns minimal info about the child so the parent can preview before deciding.
+ */
+export async function getParentalConsentInfo(consentToken: string): Promise<ConsentTokenInfo> {
+  return fetchApi<ConsentTokenInfo>(
+    `/privacy/child/consent?token=${encodeURIComponent(consentToken)}`,
+    { method: 'GET' },
+  )
+}
+
+/**
+ * Submit a parent's grant or denial of consent. Public, no auth required.
+ * On grant the child account is activated; on deny it is removed.
+ */
+export async function submitParentalConsent(
+  consentToken: string,
+  consentGiven: boolean,
+): Promise<ParentalConsentDecision> {
+  return fetchApi<ParentalConsentDecision>('/privacy/child/consent', {
+    method: 'POST',
+    body: { token: consentToken, consent_given: consentGiven },
+  })
+}
