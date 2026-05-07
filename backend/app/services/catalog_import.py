@@ -78,7 +78,9 @@ def _record_to_preview(record: pymarc.Record) -> ImportPreviewRecord:
 
 
 def parse_marc21_preview(content: bytes, limit: int = 20) -> tuple[int, list[ImportPreviewRecord]]:
-    reader = pymarc.MARCReader(io.BytesIO(content), to_unicode=True, force_utf8=True)
+    # Honor MARC leader byte 9 for character encoding (UTF-8 vs MARC-8).
+    # See marc_batch_service.execute_import for the full rationale.
+    reader = pymarc.MARCReader(io.BytesIO(content), to_unicode=True)
     records = []
     total = 0
     for record in reader:
@@ -233,7 +235,8 @@ async def run_import(
 
 
 def _marc21_to_dicts(content: bytes) -> list[dict]:
-    reader = pymarc.MARCReader(io.BytesIO(content), to_unicode=True, force_utf8=True)
+    # Honor MARC leader byte 9 for character encoding (UTF-8 vs MARC-8).
+    reader = pymarc.MARCReader(io.BytesIO(content), to_unicode=True)
     out = []
     for record in reader:
         if record is None:
