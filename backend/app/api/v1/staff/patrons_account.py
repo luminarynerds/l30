@@ -14,6 +14,7 @@ Related modules:
 - staff_fines.py: Fines management
 """
 import logging
+import re
 import secrets
 import string
 from datetime import datetime, timedelta, timezone
@@ -269,11 +270,10 @@ async def find_duplicate_patrons(
 
     # Same phone number (if exists)
     if patron.phone:
-        # Normalize phone for comparison
+        # Match by phone last 4 digits (phone is encrypted)
         normalized_phone = ''.join(c for c in patron.phone if c.isdigit())
-        if len(normalized_phone) >= 10:
-            safe_phone = normalized_phone[-10:].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            conditions.append(User.phone.ilike(f"%{safe_phone}%"))
+        if len(normalized_phone) >= 4:
+            conditions.append(User.phone_last4 == normalized_phone[-4:])
 
     # Similar name variations
     conditions.append(

@@ -27,6 +27,7 @@ This script:
 import argparse
 import asyncio
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -43,7 +44,17 @@ logger = logging.getLogger(__name__)
 BATCH_SIZE = 100
 
 # PII columns on the User model that may contain encrypted data.
-PII_COLUMNS = ["phone", "address", "email"]
+# Raw storage column names (descriptors would auto-decrypt; we need raw ciphertext).
+PII_COLUMNS = [
+    "_phone",
+    "_emergency_contact_phone",
+    "_estate_contact_phone",
+    "_address",
+    "_address_line1",
+    "_address_line2",
+    "_parental_consent_email",
+    "_recovery_email",
+]
 
 
 async def reencrypt(dry_run: bool) -> None:
@@ -92,9 +103,11 @@ async def reencrypt(dry_run: bool) -> None:
     async with AsyncSessionLocal() as session:
         # Count total rows that have at least one PII column populated
         filters = or_(
-            User.phone.isnot(None),
-            User.address.isnot(None),
-            User.email.isnot(None),
+            User._phone.isnot(None),
+            User._address.isnot(None),
+            User._address_line1.isnot(None),
+            User._address_line2.isnot(None),
+            User._recovery_email.isnot(None),
         )
         result = await session.execute(
             select(User).where(filters).order_by(User.id)
@@ -136,6 +149,25 @@ async def reencrypt(dry_run: bool) -> None:
                         e,
                     )
                     record_failed = True
+
+            # Populate phone_hash and phone_last4 from decrypted phone
+            raw_phone = getattr(user, '_phone', None)
+            if raw_phone:
+                try:
+                    plain_phone = fernet_new.decrypt(raw_phone.encode()).decode() if '_phone' not in updates else fernet_new.decrypt(updates['_phone'].encode()).decode()
+                except Exception:
+                    try:
+                        plain_phone = fernet_old.decrypt(raw_phone.encode()).decode()
+                    except Exception:
+                        plain_phone = raw_phone  # Unencrypted legacy
+                stripped = re.sub(r'\D', '', plain_phone)
+                from app.core.encryption import hash_pii
+                new_hash = hash_pii(stripped, field='phone')
+                new_last4 = stripped[-4:] if len(stripped) >= 4 else stripped
+                if user.phone_hash != new_hash or user.phone_last4 != new_last4:
+                    updates['phone_hash'] = new_hash
+                    updates['phone_last4'] = new_last4
+                    record_changed = True
 
             if record_changed:
                 total_reencrypted += 1

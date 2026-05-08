@@ -225,12 +225,9 @@ class StaffSearchService:
             User.first_name.ilike(search_term),
             User.last_name.ilike(search_term),
             User.email.ilike(search_term),
-            User.phone.ilike(search_term),
+            User.phone_last4.ilike(search_term),
             User.library_card.ilike(search_term),
             func.concat(User.first_name, " ", User.last_name).ilike(search_term),
-            User.address.ilike(search_term),
-            User.address_line1.ilike(search_term),
-            User.address_line2.ilike(search_term),
             User.city.ilike(search_term),
             User.state.ilike(search_term),
             User.zip_code.ilike(search_term),
@@ -238,7 +235,7 @@ class StaffSearchService:
 
         if compact_search:
             text_filters.extend([
-                _normalized_contact_search(User.phone, compact_search),
+                User.phone_last4.contains(compact_search[-4:]) if len(compact_search) >= 4 else User.phone_last4.contains(compact_search),
                 _normalized_contact_search(User.library_card, compact_search),
             ])
 
@@ -248,7 +245,7 @@ class StaffSearchService:
                 User.first_name,
                 User.last_name,
                 User.email,
-                User.phone,
+                User.phone_last4,
                 User.library_card,
                 User.patron_status,
             )
@@ -265,7 +262,7 @@ class StaffSearchService:
         results: list[StaffSearchResult] = []
         for row in rows:
             full_name = f"{row.first_name} {row.last_name}".strip()
-            score = self._score_match(query, full_name, row.email, row.phone)
+            score = self._score_match(query, full_name, row.email, row.phone_last4)
 
             results.append(
                 StaffSearchResult(
@@ -273,14 +270,14 @@ class StaffSearchService:
                     entity_type="patron",
                     title=full_name,
                     subtitle=f"ID: {row.library_card}" if row.library_card else None,
-                    snippet=row.email or row.phone,
+                    snippet=row.email,
                     url=f"/staff/patrons/{row.id}",
                     score=score,
                     source="patrons",
                     metadata={
                         "status": row.patron_status,
                         "email": row.email,
-                        "phone": row.phone,
+                        "phone_last4": row.phone_last4,
                         "library_card": row.library_card,
                     },
                 )
