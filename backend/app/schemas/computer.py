@@ -155,6 +155,40 @@ class GuestPassResponse(BaseModel):
         from_attributes = True
 
 
+class GuestPassPublicResponse(BaseModel):
+    """Restricted response for unauthenticated guest pass validation.
+
+    Omits PII (email, phone, notes) that should not be visible without auth.
+    """
+    pass_code: str
+    is_active: bool
+    max_sessions: int
+    sessions_used: int
+    max_duration_minutes_per_session: int
+    valid_until: datetime
+    allowed_computer_types: Optional[List[str]] = []
+    guest_name_short: str = Field(description="First name only (or initial) for identity confirmation")
+
+    class Config:
+        from_attributes = True
+
+    @classmethod
+    def from_guest_pass(cls, gp) -> "GuestPassPublicResponse":
+        name = (gp.guest_name or "").strip()
+        parts = name.split()
+        short = parts[0] if len(parts) >= 2 else (name[:1] + "." if name else "Guest")
+        return cls(
+            pass_code=gp.pass_code,
+            is_active=gp.is_active,
+            max_sessions=gp.max_sessions,
+            sessions_used=gp.sessions_used,
+            max_duration_minutes_per_session=gp.max_duration_minutes_per_session,
+            valid_until=gp.valid_until,
+            allowed_computer_types=gp.allowed_computer_types or [],
+            guest_name_short=short,
+        )
+
+
 # Waitlist Schemas
 
 class WaitlistResponse(BaseModel):

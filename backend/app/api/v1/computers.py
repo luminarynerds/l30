@@ -25,7 +25,7 @@ from ...services import session_manager, waitlist_service
 from ...schemas.computer import (
     ComputerResponse, ComputerListResponse,
     ReservationCreateRequest, ReservationResponse,
-    SessionResponse, GuestPassCreateRequest, GuestPassResponse,
+    SessionResponse, GuestPassCreateRequest, GuestPassResponse, GuestPassPublicResponse,
     WaitlistResponse, ExtensionRequestResponse,
     UsageStatsResponse
 )
@@ -468,18 +468,21 @@ async def create_guest_pass(
     return GuestPassResponse.model_validate(guest_pass)
 
 
-@router.get("/guest-passes/{pass_code}", response_model=GuestPassResponse)
+@router.get("/guest-passes/{pass_code}", response_model=GuestPassPublicResponse)
 async def validate_guest_pass(
     pass_code: str,
     db: AsyncSession = Depends(get_db),
-) -> GuestPassResponse:
-    """Validate a guest pass code."""
+) -> GuestPassPublicResponse:
+    """Validate a guest pass code (public, no auth required).
+
+    Returns only non-sensitive fields. Staff endpoints return full details.
+    """
     guest_pass = await computer_service.validate_guest_pass(db, pass_code)
 
     if not guest_pass:
         raise HTTPException(status_code=404, detail="Invalid guest pass")
 
-    return GuestPassResponse.model_validate(guest_pass)
+    return GuestPassPublicResponse.from_guest_pass(guest_pass)
 
 
 # Waitlist Endpoints
