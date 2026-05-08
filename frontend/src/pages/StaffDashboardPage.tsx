@@ -68,7 +68,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     peakInsights,
   } = useStaffDashboardData({ token, isAuthenticated })
 
-  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate, t])
+  useEffect(() => { if (!authLoading && (!user || (user.role === "patron" && !user.is_board_member))) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate, t])
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp)
@@ -97,7 +97,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]" role="status" aria-live="polite"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /><span className="sr-only">Loading dashboard…</span></div>
-  if (!user || user.role === "patron") return <></>
+  if (!user || (user.role === "patron" && !user.is_board_member)) return <></>
 
   return (
     <AdminShell title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>

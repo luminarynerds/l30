@@ -296,7 +296,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
           { label: 'Unified Reports', path: '/staff/reports/unified', icon: FileText },
           { label: 'Financial', path: '/staff/admin/financial', icon: Wallet, featureFlag: 'financial_reports_enabled' },
-          { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
+          { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft, featureFlag: 'front_desk_enabled' },
           { label: 'Usage Stats', path: '/staff/usage-statistics', icon: Activity },
           { label: 'Attendance', path: '/staff/attendance', icon: ClipboardCheck, featureFlag: 'events_enabled' },
           { label: 'School Impact', path: '/staff/admin/school-impact', icon: GraduationCap },

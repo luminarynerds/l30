@@ -102,7 +102,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
-  const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
+  const isStaffUser = Boolean(user && (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(user.role) || user.is_board_member))
 
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
