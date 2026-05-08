@@ -25,6 +25,7 @@ class BlogPost(Base):
     slug = Column(String(500), unique=True, nullable=False, index=True)
     body = Column(Text, nullable=False, default="")
     tldr = Column(Text, nullable=True)
+    meta_description = Column(Text, nullable=True)
     featured_image = Column(String(500), nullable=True)
     author_name = Column(String(255), nullable=False, default="")
     author_role = Column(String(255), nullable=True)

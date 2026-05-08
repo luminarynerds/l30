@@ -24,6 +24,7 @@ class BlogPostBase(BaseModel):
     slug: str | None = Field(None, max_length=500)
     body: str = Field(default="")
     tldr: str | None = None
+    meta_description: str | None = None
     author_name: str = Field(default="", max_length=255)
     author_role: str | None = Field(None, max_length=255)
     series_name: str | None = Field(None, max_length=255)
@@ -42,6 +43,7 @@ class BlogPostUpdate(BaseModel):
     slug: str | None = Field(None, max_length=500)
     body: str | None = None
     tldr: str | None = None
+    meta_description: str | None = None
     author_name: str | None = Field(None, max_length=255)
     author_role: str | None = Field(None, max_length=255)
     series_name: str | None = Field(None, max_length=255)
@@ -58,6 +60,7 @@ class BlogPostResponse(BaseModel):
     slug: str
     body: str
     tldr: str | None
+    meta_description: str | None = None
     featured_image: str | None = None
     author_name: str
     author_role: str | None
@@ -81,6 +84,7 @@ class BlogPostListItem(BaseModel):
     title: str
     slug: str
     tldr: str | None
+    meta_description: str | None = None
     featured_image: str | None = None
     author_name: str
     author_role: str | None

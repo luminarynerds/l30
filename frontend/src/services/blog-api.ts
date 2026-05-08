@@ -20,6 +20,7 @@ export interface BlogPostListItem {
   title: string
   slug: string
   tldr: string | null
+  meta_description: string | null
   featured_image: string | null
   author_name: string
   author_role: string | null
@@ -54,6 +55,7 @@ export interface BlogPostFormData {
   slug?: string
   body: string
   tldr?: string
+  meta_description?: string
   author_name: string
   author_role?: string
   featured_image?: string
