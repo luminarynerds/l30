@@ -125,7 +125,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
     try {
-      const data = await api.get(`${API_BASE}/learning/preferences`);
+      const data = await api.get(`${API_BASE}/learning/preferences`).catch(() => ({}));
       setPreferences(data);
     } catch {
       // Keep current preferences if API fails
@@ -211,7 +211,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     if (isAuthenticated) {
       try {
-        const data = await api.put(`${API_BASE}/learning/preferences`, updates);
+        const data = await api.put(`${API_BASE}/learning/preferences`, updates).catch(() => ({}));
         setPreferences(data);
       } catch (error: unknown) {
         // Rollback on error

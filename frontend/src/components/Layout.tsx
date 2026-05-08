@@ -204,10 +204,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   // Mobile bottom nav - Catalog prominent, Account always visible
   const bottomNavItems = useMemo(
     () => [
-      { to: '/catalog', label: t('navigation.catalog'), icon: Search },
+      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.catalog'), icon: Search }] : []),
       ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
       ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms'), icon: DoorOpen }] : []),
-      { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin },
+      ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin }] : []),
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
     [t, isFeatureEnabled]

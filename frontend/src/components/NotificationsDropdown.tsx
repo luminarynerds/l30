@@ -122,7 +122,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
   // Fetch unread count periodically
   const fetchUnreadCount = useCallback(async () => {
     try {
-      const data = await api.get('/api/v1/notifications/live/unread-count')
+      const data = await api.get('/api/v1/notifications/live/unread-count').catch(() => ({ count: 0 }))
       setUnreadCount(data.unread_count || 0)
     } catch {
       // Silently fail - user may not have access
