@@ -284,8 +284,9 @@ export default function HomePage(): React.ReactElement {
         } } : {})}
       />
 
-      <SectionDivider />
+      {isFeatureEnabled('front_desk_enabled') && <SectionDivider />}
 
+      {isFeatureEnabled('front_desk_enabled') && (<>
       {/* Visit Us — compact contact card */}
       {branchesLoading && (
         <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -368,8 +369,11 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
-      <SectionDivider />
+      </>)}
 
+      {isFeatureEnabled('events_enabled') && <SectionDivider />}
+
+      {isFeatureEnabled('events_enabled') && (<>
       {/* What's Happening This Week — upcoming events grid */}
       {eventsLoading && (
         <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
@@ -446,7 +450,8 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
-      <SectionDivider />
+      </>)}
+
 
       {/* What Can You Do Here? — compact action grid */}
       <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
@@ -454,7 +459,6 @@ export default function HomePage(): React.ReactElement {
       </Suspense>
 
       <SectionDivider />
-
       {/* Quick Answers — FAQ quick-access */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2 mb-4">
@@ -515,6 +519,7 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
+      {isFeatureEnabled('front_desk_enabled') && (<>
       <SectionDivider />
       {/* Quiet lifeline — crisis resources */}
       <section>
@@ -541,10 +546,10 @@ export default function HomePage(): React.ReactElement {
           </div>
         </div>
       </section>
+      </>)}
 
+      {isFeatureEnabled('collection_management_enabled') && (<>
       <SectionDivider />
-
-      {/* Discovery Section - New in Catalog */}
       <section >
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-5">
@@ -606,9 +611,10 @@ export default function HomePage(): React.ReactElement {
           )}
         </div>
       </section>
+      </>)}
 
-
-      {/* Latest from the Blog */}
+      {isFeatureEnabled('community_features_enabled') && (<>
+      <SectionDivider />
       <section>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-5">
@@ -641,8 +647,8 @@ export default function HomePage(): React.ReactElement {
           )}
         </div>
       </section>
+      </>)}
 
-      <SectionDivider />
 
       {/* Bottom — the feeling you leave with */}
       <section >

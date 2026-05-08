@@ -27,7 +27,11 @@ _BOOLEAN_FIELDS = [
 
 PRESETS: dict[str, dict[str, bool]] = {
     "barebones": {
-        field: field == "email_notifications_enabled"
+        field: field in {
+            "email_notifications_enabled",
+            "front_desk_enabled",
+            "notifications_enabled",
+        }
         for field in _BOOLEAN_FIELDS
     },
     "full": {
@@ -36,8 +40,10 @@ PRESETS: dict[str, dict[str, bool]] = {
     },
     "small_library": {
         field: field in {
+            "front_desk_enabled",
+            "collection_management_enabled",
+            "community_features_enabled",
             "events_enabled",
-            "indie_platform_enabled",
             "email_notifications_enabled",
             "notifications_enabled",
             "processing_queue_enabled",

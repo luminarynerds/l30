@@ -357,7 +357,6 @@ async def login(
         subject=user.id,
         email=user.email,
         role=user.role.value if hasattr(user.role, 'value') else str(user.role),
-        staff_role=user.staff_role
     )
     refresh_token_str = create_refresh_token()
 
@@ -550,7 +549,6 @@ async def refresh_token(
         subject=user.id,
         email=user.email,
         role=user.role.value if hasattr(user.role, 'value') else str(user.role),
-        staff_role=user.staff_role
     )
 
     await db.commit()
@@ -718,7 +716,6 @@ async def verify_magic_link(
         subject=user.id,
         email=user.email,
         role=user.role.value if hasattr(user.role, 'value') else str(user.role),
-        staff_role=user.staff_role
     )
     refresh_token_str = create_refresh_token()
 

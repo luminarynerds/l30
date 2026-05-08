@@ -7,6 +7,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 interface HeroSectionProps {
   title?: string
@@ -25,6 +26,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
   const branding = useBranding()
+  const { isFeatureEnabled } = useOrganizationFeatures()
 
   const displayTitle = branding.hero_title || title || t('home.hero.title')
 
@@ -40,16 +42,16 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/get-started' },
-    { icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' },
-    { icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/catalog?q=hotspot' },
-    { icon: Printer, label: t('home.hero.highlights.printScan'), link: '/tech' },
+    ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/get-started' }] : []),
+    ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' }] : []),
+    ...(isFeatureEnabled('collection_management_enabled') ? [{ icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/catalog?q=hotspot' }] : []),
+    ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: Printer, label: t('home.hero.highlights.printScan'), link: '/tech' }] : []),
   ]
 
   const quickChips = [
-    { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
-    { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' },
-    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' },
+    ...(isFeatureEnabled('collection_management_enabled') ? [{ key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' }] : []),
+    ...(isFeatureEnabled('events_enabled') ? [{ key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' }] : []),
+    ...(isFeatureEnabled('makerspace_enabled') ? [{ key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' }] : []),
   ]
 
   return (

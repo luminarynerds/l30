@@ -69,9 +69,9 @@ export default function Footer() {
   }, [])
 
   const mainLinks = [
-    { to: '/catalog', label: t('navigation.catalog') },
+    ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.catalog') }] : []),
     ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events') }] : []),
-    { to: '/digital', label: t('navigation.digitalResources') },
+    ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources') }] : []),
     ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms') }] : []),
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
   ]
@@ -207,9 +207,9 @@ export default function Footer() {
           <div className="border-t border-[#2A2A28] pt-4 pb-4">
             <p className="text-xs text-[#908F89]">
               This is a demo library. The software is real and production-ready — the community is fictional.{' '}
-              <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+              {isFeatureEnabled('collection_management_enabled') && <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
                 Explore as a patron
-              </Link>{' · '}
+              </Link>}{' · '}
               <Link to="/demo/dashboard" className="text-[#A8A8A2] hover:text-white transition-colors underline">
                 I'm a library director
               </Link>

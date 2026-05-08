@@ -22,6 +22,36 @@ export const StaffFeatureFlagsPage: React.FC = () => {
 
   const featureGroups = [
     {
+      title: 'Sidebar Modules',
+      features: [
+        {
+          key: 'front_desk_enabled' as const,
+          label: 'Front Desk',
+          description: 'Circulation, patrons, holds, book drop, cash drawer',
+        },
+        {
+          key: 'collection_management_enabled' as const,
+          label: 'Collection Management',
+          description: 'Cataloging, acquisitions, inventory, shelf reading, weeding',
+        },
+        {
+          key: 'community_features_enabled' as const,
+          label: 'Library Programs & Services',
+          description: 'Events, reading programs, ILL, makerspace, rooms, training',
+        },
+        {
+          key: 'board_features_enabled' as const,
+          label: 'Board & Governance',
+          description: 'Board members, meetings, motions, committees, treasurer',
+        },
+        {
+          key: 'marketing_enabled' as const,
+          label: 'Marketing & Outreach',
+          description: 'Campaigns, outreach, social sharing, analytics',
+        },
+      ],
+    },
+    {
       title: 'Core Features',
       features: [
         {

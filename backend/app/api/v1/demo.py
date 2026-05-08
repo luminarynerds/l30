@@ -245,7 +245,6 @@ async def demo_signup(req: DemoSignupRequest, response: Response, background_tas
         subject=user.id,
         email=user.email,
         role=str(user.role),
-        staff_role=user.staff_role,
     )
     refresh_token_str = create_refresh_token()
     db.add(RefreshToken(
