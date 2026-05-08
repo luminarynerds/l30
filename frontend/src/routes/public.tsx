@@ -79,7 +79,6 @@ const GuidesIndexPage = lazy(() => import("../pages/GuidesIndexPage"))
 const GetStartedPage = lazy(() => import('../pages/GetStartedPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 const DemoLandingPage = lazy(() => import('../pages/DemoLandingPage'))
-const DemoDashboardPage = lazy(() => import('../pages/DemoDashboardPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
 const SystemStatusPage = lazy(() => import('../pages/SystemStatusPage'))
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
@@ -310,7 +309,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="parent-mentors/volunteer" element={withFeature('community_features_enabled', <ParentMentorVolunteerPage />)} />
       <Route path="connect" element={<LibrarianConnectPage />} />
       <Route path="demo" element={<DemoLandingPage />} />
-      <Route path="demo/dashboard" element={<DemoDashboardPage />} />
       <Route path="request/:ebookId" element={<BookRequestPage />} />
       <Route path="*" element={<NotFoundPage />} />
   </>

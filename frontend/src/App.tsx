@@ -16,7 +16,6 @@ import { ToastProvider } from './hooks/useToast'
 import PanicAlertOverlay from "./components/PanicAlertOverlay"
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
-import DemoModeDetector from './components/setup/DemoModeDetector'
 import { AccessibilityOverlay } from './features/accessibility/components/AccessibilityOverlay'
 
 const queryClient = new QueryClient({
@@ -57,7 +56,6 @@ export default function App(): React.ReactElement {
                   <ToastProvider>
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
-                      <DemoModeDetector />
                       <PanicAlertOverlay />
                       <AppRoutes />
                       <AccessibilityOverlay />
