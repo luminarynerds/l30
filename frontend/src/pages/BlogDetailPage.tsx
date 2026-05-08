@@ -6,7 +6,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowLeft, Calendar, Clock, User, ChevronLeft, ChevronRight,
+  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight,
   Link2, Share2, Mail,
 } from "lucide-react"
 import DOMPurify from "dompurify"
@@ -19,6 +19,7 @@ export default function BlogDetailPage(): React.ReactElement {
   const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
   const [readProgress, setReadProgress] = useState(0)
+  const [showBackToTop, setShowBackToTop] = useState(false)
   const articleRef = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState(false)
 
@@ -37,7 +38,7 @@ export default function BlogDetailPage(): React.ReactElement {
   // SEO meta
   usePageMeta({
     title: post?.title,
-    description: post?.tldr || undefined,
+    description: post?.meta_description || post?.tldr || undefined,
     canonicalPath: post ? `/blog/${post.slug}` : undefined,
     ogType: "article",
   })
@@ -65,10 +66,12 @@ export default function BlogDetailPage(): React.ReactElement {
       const scrolled = Math.max(0, -rect.top)
       const viewable = totalHeight - window.innerHeight
       if (viewable <= 0) {
+        setShowBackToTop(window.scrollY > 400)
         setReadProgress(100)
         return
       }
       setReadProgress(Math.min(100, Math.max(0, (scrolled / viewable) * 100)))
+      setShowBackToTop(window.scrollY > 400)
     }
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
@@ -151,7 +154,9 @@ export default function BlogDetailPage(): React.ReactElement {
   const prevPost = currentIndex > 0 ? seriesPosts?.[currentIndex - 1] : null
   const nextPost = currentIndex >= 0 && seriesPosts ? seriesPosts[currentIndex + 1] : null
 
-  const sanitizedBody = DOMPurify.sanitize(post.body)
+  const sanitizedBody = DOMPurify.sanitize(post.body, {
+    ADD_ATTR: ["data-callout-type"],
+  })
 
   return (
     <>
@@ -237,7 +242,7 @@ export default function BlogDetailPage(): React.ReactElement {
         </header>
 
         {/* Share buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-print-hide>
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mr-1">Share:</span>
           <button
             onClick={handleCopyLink}
@@ -326,6 +331,63 @@ export default function BlogDetailPage(): React.ReactElement {
             prose-code:bg-lsc-cream dark:prose-code:bg-earth-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded"
           dangerouslySetInnerHTML={{ __html: sanitizedBody }}
         />
+        <style>{`
+          .prose .callout,
+          .prose div[data-callout-type] {
+            border-left: 4px solid;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin: 0.75rem 0;
+          }
+          .prose .callout[data-callout-type="info"],
+          .prose div[data-callout-type="info"] {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
+          }
+          .prose .callout[data-callout-type="tip"],
+          .prose div[data-callout-type="tip"] {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.08);
+          }
+          .prose .callout[data-callout-type="warning"],
+          .prose div[data-callout-type="warning"] {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.08);
+          }
+          .prose .callout[data-callout-type="important"],
+          .prose div[data-callout-type="important"] {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+          }
+          @media print {
+            [role="progressbar"],
+            nav[aria-label="Series navigation"],
+            [data-print-hide] {
+              display: none !important;
+            }
+            article {
+              max-width: 100% !important;
+            }
+            .prose {
+              font-size: 12pt !important;
+              line-height: 1.6 !important;
+            }
+            .prose a {
+              text-decoration: underline !important;
+              color: inherit !important;
+            }
+            .prose a::after {
+              content: " (" attr(href) ")" !important;
+              font-size: 0.8em !important;
+              color: #666 !important;
+            }
+            .callout, div[data-callout-type] {
+              background: none !important;
+              border: 1px solid #ccc !important;
+              border-left: 4px solid !important;
+            }
+          }
+        `}</style>
 
         {/* Author bio card */}
         <div className="flex items-start gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700">
@@ -378,6 +440,16 @@ export default function BlogDetailPage(): React.ReactElement {
         {/* Related posts */}
         <RelatedPosts slug={post.slug} />
       </article>
+
+      {showBackToTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-6 right-6 p-3 rounded-full bg-lsc-orange text-white shadow-lg hover:bg-lsc-orange/90 transition-opacity z-40"
+          aria-label="Back to top"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
     </>
   )
 }

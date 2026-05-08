@@ -9,6 +9,7 @@ import { useEditor, EditorContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Link from "@tiptap/extension-link"
 import Image from "@tiptap/extension-image"
+import { Callout, type CalloutType } from "@/extensions/callout"
 import {
   Bold,
   Italic,
@@ -20,7 +21,6 @@ import {
   Code,
   Link as LinkIcon,
   Image as ImageIcon,
-  Upload,
   ArrowLeft,
   Save,
   Eye,
@@ -29,6 +29,14 @@ import {
   History,
   RotateCcw,
   X,
+  Maximize2,
+  Minimize2,
+  Info,
+  AlertTriangle,
+  Lightbulb,
+  AlertCircle,
+  ChevronDown,
+  Minus,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import DOMPurify from "dompurify"
@@ -62,6 +70,7 @@ export default function BlogFormPage(): React.ReactElement {
     slug: "",
     body: "",
     tldr: "",
+    meta_description: "",
     featured_image: "",
     author_name: "Sam Chada, Director",
     author_role: "Director",
@@ -85,6 +94,8 @@ export default function BlogFormPage(): React.ReactElement {
   const [selectedVersion, setSelectedVersion] = useState<BlogPostVersionResponse | null>(null)
   const [loadingVersions, setLoadingVersions] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
+  const [focusMode, setFocusMode] = useState(false)
+  const [showCalloutPicker, setShowCalloutPicker] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const contentLoadedRef = useRef(false)
 
@@ -96,6 +107,7 @@ export default function BlogFormPage(): React.ReactElement {
       }),
       Link.configure({ openOnClick: false }),
       Image,
+      Callout,
     ],
     content: formData.body,
     onUpdate: ({ editor }) => {
@@ -116,6 +128,7 @@ export default function BlogFormPage(): React.ReactElement {
           slug: post.slug,
           body: post.body,
           tldr: post.tldr || "",
+          meta_description: post.meta_description || "",
           featured_image: post.featured_image || "",
           author_name: post.author_name,
           author_role: post.author_role || "",
@@ -173,6 +186,44 @@ export default function BlogFormPage(): React.ReactElement {
     return () => window.removeEventListener("beforeunload", handler)
   }, [isDirty])
 
+  // Auto-save drafts every 60s for existing posts
+  useEffect(() => {
+    if (!isEdit || !id || !token) return
+    const interval = setInterval(async () => {
+      if (!isDirty || isSaving || formData.status !== "draft") return
+      try {
+        const data = {
+          ...formData,
+          series_name: formData.series_name || undefined,
+          series_order: formData.series_order ?? undefined,
+          tldr: formData.tldr || undefined,
+          meta_description: formData.meta_description || "",
+          featured_image: formData.featured_image || undefined,
+          author_role: formData.author_role || undefined,
+        }
+        await updateBlogPost(token, parseInt(id), data)
+        initialFormRef.current = JSON.stringify(formData)
+        setIsDirty(false)
+        toast.success("Draft auto-saved", { duration: 2000 })
+      } catch {
+        // Silent failure -- don't interrupt the user
+      }
+    }, 60_000)
+    return () => clearInterval(interval)
+  })
+
+  // Ctrl+S / Cmd+S keyboard shortcut
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
+        e.preventDefault()
+        handleSave(false)
+      }
+    }
+    window.addEventListener("keydown", handler)
+    return () => window.removeEventListener("keydown", handler)
+  })
+
   const loadVersions = async () => {
     if (!token || !id) return
     setLoadingVersions(true)
@@ -206,6 +257,7 @@ export default function BlogFormPage(): React.ReactElement {
         slug: restored.slug,
         body: restored.body,
         tldr: restored.tldr || "",
+        meta_description: restored.meta_description || "",
         featured_image: restored.featured_image || "",
         author_name: restored.author_name,
         author_role: restored.author_role || "",
@@ -254,6 +306,7 @@ export default function BlogFormPage(): React.ReactElement {
         series_name: formData.series_name || undefined,
         series_order: formData.series_order ?? undefined,
         tldr: formData.tldr || undefined,
+        meta_description: formData.meta_description || "",
         featured_image: formData.featured_image || undefined,
         author_role: formData.author_role || undefined,
       }
@@ -295,6 +348,7 @@ export default function BlogFormPage(): React.ReactElement {
           series_name: formData.series_name || undefined,
           series_order: formData.series_order ?? undefined,
           tldr: formData.tldr || undefined,
+          meta_description: formData.meta_description || "",
           author_role: formData.author_role || undefined,
         }
         const updated = await updateBlogPost(token, parseInt(id), data)
@@ -307,6 +361,7 @@ export default function BlogFormPage(): React.ReactElement {
           series_name: formData.series_name || undefined,
           series_order: formData.series_order ?? undefined,
           tldr: formData.tldr || undefined,
+          meta_description: formData.meta_description || "",
           author_role: formData.author_role || undefined,
         }
         const created = await createBlogPost(token, data)
@@ -415,6 +470,18 @@ export default function BlogFormPage(): React.ReactElement {
               Versions
             </button>
           )}
+          <button
+            onClick={() => setFocusMode(!focusMode)}
+            className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border transition-colors ${
+              focusMode
+                ? "border-lsc-orange/40 bg-lsc-orange/10 text-lsc-orange"
+                : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40"
+            }`}
+            title={focusMode ? "Exit focus mode" : "Focus mode"}
+          >
+            {focusMode ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
+            {focusMode ? "Exit focus" : "Focus"}
+          </button>
           <button
             onClick={() => setShowPreview(!showPreview)}
             className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40"
@@ -560,6 +627,7 @@ export default function BlogFormPage(): React.ReactElement {
       ) : (
         /* Edit mode */
         <div className="space-y-4">
+          {!focusMode && (<>
           {/* Title */}
           <div>
             <label htmlFor="title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -605,6 +673,25 @@ export default function BlogFormPage(): React.ReactElement {
             />
           </div>
 
+          {/* Meta Description */}
+          <div>
+            <label htmlFor="meta_description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Meta description (SEO)
+            </label>
+            <textarea
+              id="meta_description"
+              value={formData.meta_description}
+              onChange={(e) => setFormData((prev) => ({ ...prev, meta_description: e.target.value }))}
+              rows={2}
+              maxLength={160}
+              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              placeholder="Custom search engine description. Falls back to TL;DR if empty."
+            />
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+              {formData.meta_description?.length || 0}/160 characters
+            </p>
+          </div>
+
           {/* Featured Image */}
           <div>
             <label htmlFor="featured_image" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -625,11 +712,15 @@ export default function BlogFormPage(): React.ReactElement {
             )}
           </div>
 
+          </>)}
+
           {/* Body -- TipTap Editor */}
           <div>
+            {!focusMode && (
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Content
             </label>
+            )}
             {editor && (<>
               {/* Hidden file input for image upload - must be outside editor container */}
               <input
@@ -699,17 +790,90 @@ export default function BlogFormPage(): React.ReactElement {
                   >
                     <Code className="w-4 h-4" />
                   </ToolbarButton>
+                  <ToolbarButton
+                    onClick={() => editor.chain().focus().setHorizontalRule().run()}
+                    active={false}
+                    label="Horizontal rule"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </ToolbarButton>
                   <ToolbarButton onClick={addLink} active={editor.isActive("link")} label="Add link">
                     <LinkIcon className="w-4 h-4" />
                   </ToolbarButton>
                   <ToolbarButton onClick={addImage} active={false} label="Upload image">
                     {isUploading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ImageIcon className="w-4 h-4" />}
                   </ToolbarButton>
+
+                  <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-0.5" />
+
+                  {/* Callout picker */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowCalloutPicker(!showCalloutPicker)}
+                      onBlur={() => setTimeout(() => setShowCalloutPicker(false), 150)}
+                      className={`flex items-center gap-1 p-2 rounded-lg transition-colors ${
+                        editor.isActive("callout")
+                          ? "bg-lsc-orange/20 text-lsc-orange"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                      }`}
+                      aria-label="Insert callout"
+                      aria-expanded={showCalloutPicker}
+                    >
+                      <Info className="w-4 h-4" />
+                      <ChevronDown className="w-3 h-3" />
+                    </button>
+                    {showCalloutPicker && (
+                      <div className="absolute top-full left-0 mt-1 z-20 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 min-w-[160px]">
+                        {([
+                          { type: "info" as CalloutType, icon: Info, label: "Info" },
+                          { type: "tip" as CalloutType, icon: Lightbulb, label: "Tip" },
+                          { type: "warning" as CalloutType, icon: AlertTriangle, label: "Warning" },
+                          { type: "important" as CalloutType, icon: AlertCircle, label: "Important" },
+                        ]).map(({ type, icon: Icon, label }) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              if (editor.isActive("callout")) {
+                                editor.chain().focus().unsetCallout().run()
+                              } else {
+                                editor.chain().focus().setCallout({ type }).run()
+                              }
+                              setShowCalloutPicker(false)
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                          >
+                            <Icon className="w-4 h-4" />
+                            {label}
+                          </button>
+                        ))}
+                        {editor.isActive("callout") && (
+                          <>
+                            <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                editor.chain().focus().unsetCallout().run()
+                                setShowCalloutPicker(false)
+                              }}
+                              className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                              Remove callout
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 {/* Editor content */}
                 <EditorContent
                   editor={editor}
-                  className="prose prose-lg dark:prose-invert max-w-none p-4 min-h-[300px] bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus-within:outline-none"
+                  className={`prose prose-lg dark:prose-invert max-w-none p-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus-within:outline-none ${focusMode ? "min-h-[70vh]" : "min-h-[300px]"}`}
                   onDrop={handleEditorDrop}
                   onDragOver={handleEditorDragOver}
                 />
@@ -720,9 +884,41 @@ export default function BlogFormPage(): React.ReactElement {
                   </div>
                 )}
               </div>
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 px-1 pt-1">
+                {(() => {
+                  const text = editor.getText()
+                  const words = text.split(/\s+/).filter(Boolean).length
+                  return `${words} words / ${text.length} characters`
+                })()}
+              </div>
+              <style>{`
+                .ProseMirror .callout {
+                  border-left: 4px solid;
+                  border-radius: 0.5rem;
+                  padding: 0.75rem 1rem;
+                  margin: 0.75rem 0;
+                }
+                .ProseMirror .callout[data-callout-type="info"] {
+                  border-color: #3b82f6;
+                  background: rgba(59, 130, 246, 0.08);
+                }
+                .ProseMirror .callout[data-callout-type="tip"] {
+                  border-color: #22c55e;
+                  background: rgba(34, 197, 94, 0.08);
+                }
+                .ProseMirror .callout[data-callout-type="warning"] {
+                  border-color: #f59e0b;
+                  background: rgba(245, 158, 11, 0.08);
+                }
+                .ProseMirror .callout[data-callout-type="important"] {
+                  border-color: #ef4444;
+                  background: rgba(239, 68, 68, 0.08);
+                }
+              `}</style>
             </>)}
           </div>
 
+          {!focusMode && (<>
           {/* Tags */}
           <div>
             <label htmlFor="tags" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -877,6 +1073,7 @@ export default function BlogFormPage(): React.ReactElement {
               </p>
             )}
           </div>
+          </>)}
         </div>
       )}
 
