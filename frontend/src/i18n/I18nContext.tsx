@@ -72,7 +72,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const token = getAccessToken()
     if (!token) return
 
-    fetchApi<{ language_preference?: string | null }>('/learning/preferences', { token })
+    fetchApi<{ language_preference?: string | null }>('/learning/preferences', { token }).catch(() => ({}))
       .then((data) => {
         const apiLang = data?.language_preference
         if (apiLang && isValidLanguage(apiLang) && apiLang !== language) {

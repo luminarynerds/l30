@@ -72,7 +72,7 @@ export function useAccessibilitySync({
     try {
       const token = getAccessToken();
       if (!token) return null;
-      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token });
+      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token }).catch(() => ({})) as Record<string, unknown>;
 
       if (!data || typeof data !== 'object') return null;
       const mapped = mapApiToSettings(data);
@@ -197,7 +197,7 @@ export function useMergePreferencesOnLogin(
     try {
       const token = getAccessToken();
       if (!token) return;
-      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token });
+      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token }).catch(() => ({})) as Record<string, unknown>;
       const apiPartial = data ? mapApiToSettings(data) : {};
       const apiSettings = { ...DEFAULT_SETTINGS, ...apiPartial } as AccessibilitySettings;
       // Prompt user to choose

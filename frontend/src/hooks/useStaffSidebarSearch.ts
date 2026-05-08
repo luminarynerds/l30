@@ -2,27 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-interface MenuItem {
-  label: string
-  path: string
-  icon: React.ElementType
-  featureFlag?: string
-}
-
-interface SubGroup {
-  label: string
-  items: MenuItem[]
-}
-
-interface MenuCategory {
-  id: string
-  label: string
-  icon?: React.ElementType
-  items?: MenuItem[]
-  subGroups?: SubGroup[]
-  access: string[]
-  featureFlag?: string
-}
+import type { MenuCategory } from '../components/staff/staffSidebarMenu'
 
 export interface SearchResult {
   label: string

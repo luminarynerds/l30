@@ -179,6 +179,9 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
 
   useEffect(() => {
     fetchFeatures();
+    // Re-fetch feature flags every 30s for live demo responsiveness
+    const interval = setInterval(fetchFeatures, 30_000);
+    return () => clearInterval(interval);
   }, [fetchFeatures]);
 
   const isFeatureEnabled = useCallback((featureName: keyof OrganizationFeatures): boolean => {
