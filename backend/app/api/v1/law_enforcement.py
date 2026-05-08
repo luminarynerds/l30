@@ -962,3 +962,43 @@ async def get_statistics(
         completed=completed,
         this_year=this_year,
     )
+
+
+@router.get("/litigation-holds/active-patrons")
+async def list_patrons_under_litigation_hold(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List patron IDs with active (non-terminal) law enforcement requests.
+
+    These patrons are excluded from data retention anonymization/deletion.
+    Director or legal access required.
+    """
+    if current_user.role not in [UserRole.DIRECTOR, UserRole.LEGAL, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Director or legal access required")
+
+    from ...services.data_retention_service import get_litigation_hold_patron_ids
+
+    held_ids = await get_litigation_hold_patron_ids(db)
+
+    if not held_ids:
+        return {"count": 0, "patrons": []}
+
+    result = await db.execute(
+        select(
+            User.id,
+            User.first_name,
+            User.last_name,
+            User.library_card,
+        ).where(User.id.in_(held_ids))
+    )
+    patrons = [
+        {
+            "id": row.id,
+            "first_name": row.first_name,
+            "last_name": row.last_name,
+            "library_card": row.library_card,
+        }
+        for row in result.all()
+    ]
+    return {"count": len(patrons), "patrons": patrons}
