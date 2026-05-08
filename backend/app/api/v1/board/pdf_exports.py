@@ -29,6 +29,7 @@ from ....services.board_pdf import (
     generate_vote_record_pdf,
     generate_board_packet_pdf,
 )
+from ....services.board_pdf_print import generate_print_friendly_board_packet_pdf
 from ....services.pdf_tagging_service import tag_pdf
 from ..auth import get_current_user
 
@@ -255,6 +256,7 @@ async def export_board_packet_pdf(
     include_previous_minutes: bool = Query(True, description="Include previous meeting minutes"),
     include_action_items: bool = Query(True, description="Include outstanding action items"),
     include_brief: bool = Query(True, description="Include AI meeting brief if available"),
+    print_friendly: bool = Query(False, description="Print-optimized layout with TOC and section dividers"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -368,7 +370,7 @@ async def export_board_packet_pdf(
                 brief_content += f"\n\nRecommended Preparation:\n{brief.recommended_prep}"
 
     # Generate PDF
-    pdf_bytes = generate_board_packet_pdf(
+    gen_args = dict(
         meeting=meeting,
         agenda_items=agenda_items,
         board_members=board_members,
@@ -377,6 +379,10 @@ async def export_board_packet_pdf(
         action_items=action_items_list,
         brief_content=brief_content,
     )
+    if print_friendly:
+        pdf_bytes = generate_print_friendly_board_packet_pdf(**gen_args)
+    else:
+        pdf_bytes = generate_board_packet_pdf(**gen_args)
 
     # Create filename
     meeting_date = meeting.scheduled_date.strftime("%Y-%m-%d") if meeting.scheduled_date else "draft"
