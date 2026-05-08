@@ -318,11 +318,13 @@ describe('PanicAlertNotificationPreferences', () => {
       notify_via_sms: false,
       notify_via_in_app: true,
       sound_enabled: false,
+      sound_preference: 'gentle_chime',
       vibration_enabled: true,
     }
 
     expect(preferences.user_id).toBe(1)
     expect(preferences.receive_panic_alerts).toBe(true)
+    expect(preferences.sound_preference).toBe('gentle_chime')
   })
 
   it('should allow customization of notification methods', () => {

@@ -566,6 +566,7 @@ class PanicAlertService:
             existing.notify_for_all_branches = preferences.notify_for_all_branches
             existing.branch_ids = preferences.branch_ids
             existing.sound_enabled = preferences.sound_enabled
+            existing.sound_preference = preferences.sound_preference
             existing.vibration_enabled = preferences.vibration_enabled
         else:
             # Create new preferences
@@ -578,6 +579,7 @@ class PanicAlertService:
                 notify_for_all_branches=preferences.notify_for_all_branches,
                 branch_ids=preferences.branch_ids,
                 sound_enabled=preferences.sound_enabled,
+                sound_preference=preferences.sound_preference,
                 vibration_enabled=preferences.vibration_enabled,
             )
             session.add(existing)

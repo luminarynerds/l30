@@ -6,20 +6,24 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react'
 import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
+import { usePanicAlert } from '../contexts/PanicAlertContext'
 import { getActivePanicAlerts, acknowledgePanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
-import { useAlertAudio } from '@/hooks/useAlertAudio'
+import { useAlertAudio, DEFAULT_ALERT_SOUND, type AlertSoundPreset } from '@/hooks/useAlertAudio'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
 
 /**
  * Global panic alert overlay for managers.
- * Polls for active alerts and shows fullscreen disruptive banner + audio alarm.
+ * Polls for active alerts and shows fullscreen disruptive banner with configurable audio alert.
  * Mount this at app root level so it works regardless of current page.
  */
 export default function PanicAlertOverlay() {
   const { user, isAuthenticated } = useAuth()
-  const { start: startAlarm, stop: stopAlarm } = useAlertAudio()
+  const { preferences } = usePanicAlert()
+  const soundPreference: AlertSoundPreset =
+    (preferences?.sound_preference as AlertSoundPreset | undefined) ?? DEFAULT_ALERT_SOUND
+  const { start: startAlarm, stop: stopAlarm } = useAlertAudio({ preset: soundPreference })
   const { settings } = useAccessibility()
   const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
   const [showBanner, setShowBanner] = useState(false)

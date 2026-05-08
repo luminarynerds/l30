@@ -7,9 +7,13 @@ Discreet panic alert system for staff safety.
 """
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
+
+SoundPreset = Literal[
+    "gentle_chime", "soft_pulse", "warble", "two_tone", "urgent_siren"
+]
 
 from ..models.panic_alert import PanicAlertSource, PanicAlertStatus
 
@@ -89,6 +93,10 @@ class PanicAlertNotificationPreferencesCreate(BaseModel):
     branch_ids: Optional[list[int]] = None
 
     sound_enabled: bool = False
+    sound_preference: SoundPreset = Field(
+        default="gentle_chime",
+        description="Alarm tone preset to play.",
+    )
     vibration_enabled: bool = True
 
 
@@ -107,6 +115,7 @@ class PanicAlertNotificationPreferencesResponse(BaseModel):
     branch_ids: Optional[list[int]]
 
     sound_enabled: bool
+    sound_preference: SoundPreset = "gentle_chime"
     vibration_enabled: bool
 
     class Config:
