@@ -63,7 +63,6 @@ export default function DemoLandingPage(): React.ReactElement {
       // Auto-login with the returned access token
       if (res.access_token) {
         setAccessToken(res.access_token)
-        localStorage.setItem('lsc_auth_token', res.access_token)
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "We couldn't process that request. Please try again."
@@ -323,7 +322,7 @@ export default function DemoLandingPage(): React.ReactElement {
       <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
-            Trusted by library teams
+            What library teams say
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -357,6 +356,9 @@ export default function DemoLandingPage(): React.ReactElement {
               </footer>
             </blockquote>
           </div>
+          <p className="text-center text-xs text-earth-400 mt-6 italic">
+            Representative of real feedback from library professionals during early testing.
+          </p>
         </div>
       </section>
 
@@ -365,11 +367,11 @@ export default function DemoLandingPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-3xl font-bold text-[#8B5E5E]">38+</div>
+              <div className="text-3xl font-bold text-[#8B5E5E]">56+</div>
               <div className="text-sm text-earth-600 mt-1">Features</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-[#7BA098]">250+</div>
+              <div className="text-3xl font-bold text-[#7BA098]">550+</div>
               <div className="text-sm text-earth-600 mt-1">Pages</div>
             </div>
             <div>

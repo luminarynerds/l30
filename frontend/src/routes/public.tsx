@@ -78,7 +78,6 @@ const PlacingHoldsGuide = lazy(() => import('../pages/guides/PlacingHoldsGuide')
 const GuidesIndexPage = lazy(() => import("../pages/GuidesIndexPage"))
 const GetStartedPage = lazy(() => import('../pages/GetStartedPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
-const BoardDemoPage = lazy(() => import('../pages/BoardDemoPage'))
 const DemoLandingPage = lazy(() => import('../pages/DemoLandingPage'))
 const DemoDashboardPage = lazy(() => import('../pages/DemoDashboardPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
@@ -305,7 +304,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="help-guide" element={<LifeSituationsPage />} />
       <Route path="life-situations" element={<Navigate to="/help-guide" replace />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
-      <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
+      <Route path="board-demo" element={<Navigate to="/staff/board-demo" replace />} />
       <Route path="parent-mentors" element={withFeature('community_features_enabled', <ParentMentorsPage />)} />
       <Route path="parent-mentors/request" element={withFeature('community_features_enabled', <ParentMentorRequestPage />)} />
       <Route path="parent-mentors/volunteer" element={withFeature('community_features_enabled', <ParentMentorVolunteerPage />)} />
