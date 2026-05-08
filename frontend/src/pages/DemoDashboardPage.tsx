@@ -47,6 +47,7 @@ interface Feature {
   name: string
   description: string
   href?: string
+  planned?: boolean
 }
 
 interface Tier {
@@ -94,7 +95,7 @@ const TIERS: Tier[] = [
     features: [
       { id: 'ebooks', name: 'eBooks & Audiobooks', description: 'Digital lending with DRM-free options', href: '/digital' },
       { id: 'indie_vault', name: 'Indie Vault', description: 'Support local authors with digital access cards', href: '/digital' },
-      { id: 'streaming', name: 'Streaming', description: 'Video and music streaming for patrons', href: '/streaming' },
+      { id: 'streaming', name: 'Streaming', description: 'Video and music streaming for patrons', href: '/streaming', planned: true },
       { id: 'databases', name: 'Database Subscriptions', description: 'Research databases and digital resources', href: '/databases' },
       { id: 'gutenberg', name: 'Free eBooks', description: 'Project Gutenberg and Standard Ebooks integration', href: '/gutenberg' },
     ],
@@ -106,12 +107,12 @@ const TIERS: Tier[] = [
     description: 'Let your staff focus on people, not paperwork',
     locked: false,
     features: [
-      { id: 'workflows', name: 'Workflows', description: 'Automated task routing and approval chains' },
+      { id: 'workflows', name: 'Workflows', description: 'Automated task routing and approval chains', planned: true },
       { id: 'analytics', name: 'Analytics', description: 'Usage stats, collection analysis, and reports' },
-      { id: 'scheduling', name: 'Scheduling', description: 'Staff scheduling with shift swap board' },
+      { id: 'scheduling', name: 'Scheduling', description: 'Staff scheduling with shift swap board', planned: true },
       { id: 'inventory', name: 'Inventory', description: 'Barcode scanning, weeding, and shelf reading' },
-      { id: 'staff_messaging', name: 'Staff Messaging', description: 'Internal message board and announcements' },
-      { id: 'shift_swap', name: 'Shift Swap', description: 'Peer-to-peer shift trading with approval' },
+      { id: 'staff_messaging', name: 'Staff Messaging', description: 'Internal message board and announcements', planned: true },
+      { id: 'shift_swap', name: 'Shift Swap', description: 'Peer-to-peer shift trading with approval', planned: true },
     ],
   },
   {
@@ -144,6 +145,7 @@ export default function DemoDashboardPage(): React.ReactElement {
   const [features, setFeatures] = useState<DemoFeatures>({})
   const [expandedTiers, setExpandedTiers] = useState<Set<string>>(new Set(token ? ['essentials'] : TIERS.map(t => t.id)))
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [togglingFeature, setTogglingFeature] = useState<string | null>(null)
 
   // Load features from API (skip in static mode)
@@ -166,18 +168,25 @@ export default function DemoDashboardPage(): React.ReactElement {
       })
   }, [token])
 
+  useEffect(() => {
+    if (!token && branding.library_name) {
+      setLibraryName(branding.library_name)
+    }
+  }, [token, branding.library_name])
+
   const toggleTier = useCallback(async (tierId: string, enabled: boolean) => {
     if (!token) return
     setTogglingFeature(tierId)
     try {
       const updated = await toggleDemoFeature(token, tierId, { enabled })
       setFeatures(updated)
+      setError(null)
       // Auto-expand tier when toggling on
       if (enabled) {
         setExpandedTiers(prev => new Set(prev).add(tierId))
       }
     } catch {
-      // silently fail
+      setError('Failed to update. Please try again.')
     }
     setTogglingFeature(null)
   }, [token])
@@ -188,8 +197,9 @@ export default function DemoDashboardPage(): React.ReactElement {
     try {
       const updated = await toggleDemoFeature(token, tierId, { feature: featureId, enabled })
       setFeatures(updated)
+      setError(null)
     } catch {
-      // silently fail
+      setError('Failed to update. Please try again.')
     }
     setTogglingFeature(null)
   }, [token])
@@ -202,6 +212,12 @@ export default function DemoDashboardPage(): React.ReactElement {
       return next
     })
   }
+
+  useEffect(() => {
+    if (!error) return
+    const timer = setTimeout(() => setError(null), 5000)
+    return () => clearTimeout(timer)
+  }, [error])
 
   // Count features
   let activeCount = 0
@@ -218,6 +234,8 @@ export default function DemoDashboardPage(): React.ReactElement {
 
   const tierActiveCount = (tier: Tier) =>
     tier.features.filter(f => isFeatureEnabled(tier.id, f.id)).length
+
+  const contactEmail = branding.contact_email || 'hello@l30.org'
 
   if (loading) {
     return (
@@ -243,7 +261,7 @@ export default function DemoDashboardPage(): React.ReactElement {
               </span>
             </div>
             <a
-              href={`mailto:${branding.contact_email}?subject=Demo Inquiry`}
+              href={`mailto:${contactEmail}?subject=Demo Inquiry`}
               className="flex items-center gap-1.5 text-sm text-[#8B5E5E] hover:text-[#6E4A4A] transition-colors font-medium min-h-[44px] px-2"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
@@ -264,6 +282,14 @@ export default function DemoDashboardPage(): React.ReactElement {
             : 'Your essentials are ready \u2014 explore at your own pace.'}
         </p>
       </div>
+
+      {error && (
+        <div className="max-w-5xl mx-auto px-4 mt-4">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3" role="alert">
+            <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+          </div>
+        </div>
+      )}
 
       {/* Tier Cards */}
       <div className="max-w-5xl mx-auto px-4 space-y-4">
@@ -390,6 +416,11 @@ export default function DemoDashboardPage(): React.ReactElement {
                               {feature.name}
                             </p>
                           )}
+                          {feature.planned && (
+                            <span className="text-[10px] font-medium text-earth-400 bg-earth-100 dark:bg-earth-700 px-1.5 py-0.5 rounded ml-1.5">
+                              Planned
+                            </span>
+                          )}
                           <p className="text-xs text-earth-600 dark:text-earth-600 mt-0.5">
                             {feature.description}
                           </p>
@@ -424,7 +455,7 @@ export default function DemoDashboardPage(): React.ReactElement {
           </div>
           {activeCount === totalCount ? (
             <a
-              href={`mailto:${branding.contact_email}?subject=Demo — Ready to Talk`}
+              href={`mailto:${contactEmail}?subject=Demo — Ready to Talk`}
               className="inline-flex items-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />

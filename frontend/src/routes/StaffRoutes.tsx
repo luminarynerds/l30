@@ -139,6 +139,7 @@ const AdminCourseFeedbackPage = lazy(() => import('../pages/AdminCourseFeedbackP
 const StrategicAdminPage = lazy(() => import('../pages/StrategicAdminPage'))
 const BoardManagementPage = lazy(() => import('../pages/BoardManagementPage'))
 const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPublicCommentsAdminPage'))
+const BoardDemoPage = lazy(() => import("../pages/BoardDemoPage"))
 const StaffManagementPage = lazy(() => import('../pages/StaffManagementPage'))
 const FinancialReportsPage = lazy(() => import('../pages/FinancialReportsPage'))
 const AnnualReportsPage = lazy(() => import('../pages/AnnualReportsPage'))
@@ -338,6 +339,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/event-marketing" element={<Navigate to="/staff/admin/outreach#event-marketing" replace />} />
       <Route path="admin/board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
+      <Route path="board-demo" element={<RequireFeature feature="board_features_enabled"><Auth><BoardDemoPage /></Auth></RequireFeature>} />
       <Route path="admin/staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
       <Route path="admin/financial" element={<RequireFeature feature="board_features_enabled"><AdminAuth><FinancialReportsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['admin', 'director', 'staff']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />

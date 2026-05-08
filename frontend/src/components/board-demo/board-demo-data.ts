@@ -35,7 +35,7 @@ export const SCENES: DemoScene[] = [
       'A patron walks up with 3 books. Watch how fast this goes.',
       'Barcode scan \u2192 instant patron lookup \u2192 items checked out in under 10 seconds.',
       'Audio feedback confirms each scan. The patron barely has to wait.',
-      'Self-checkout kiosks use the same SIP2 protocol\u2014same speed, no staff needed.',
+      'Self-checkout kiosk integration is on our roadmap.',
     ],
   },
   {
@@ -77,7 +77,7 @@ export const SCENES: DemoScene[] = [
     bgGradient: 'from-rose-50 to-pink-50 dark:from-rose-950/30 dark:to-pink-950/30',
     durationMinutes: 4,
     talkingPoints: [
-      'For every $1 invested, the library returns $4.62 in community value.',
+      'The system calculates community ROI automatically. Example: for every $1 invested, a library our size returns $4.62 in value.',
       'We calculate this from: materials borrowed, programs attended, computer hours, room bookings.',
       'This report is board-ready\u2014exportable as PDF for grant applications and council meetings.',
       'Last year: $1.2M in community value from a $260K budget.',
@@ -95,7 +95,7 @@ export const SCENES: DemoScene[] = [
       'Patrons type naturally: "mystery books like Louise Penny" \u2192 instant results.',
       'Faceted search: filter by format, availability, branch, language, reading level.',
       'Popular items surface first. New arrivals are highlighted.',
-      'Semantic search understands intent\u2014not just keywords.',
+      'Search is fast and intuitive, with faceted filtering by format, availability, and more.',
     ],
   },
   {
@@ -137,10 +137,10 @@ export const SCENES: DemoScene[] = [
     bgGradient: 'from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30',
     durationMinutes: 3,
     talkingPoints: [
-      'Real-time patron notifications via WebSocket\u2014hold ready? Know in seconds.',
-      'RFID integration for inventory: scan an entire shelf in 30 seconds.',
-      'AI-powered reading recommendations that respect privacy.',
-      'Emergency operations mode: the library keeps running even when the internet doesn\'t.',
+      'Patron notifications for holds, due dates, and events\u2014delivered by email, SMS, or push.',
+      'Barcode and inventory scanning tools for efficient shelf reading and weeding.',
+      'Reading recommendations based on borrowing patterns, with privacy controls.',
+      'Designed for reliability\u2014the system is self-hosted and doesn\'t depend on external cloud services.',
       'This system was built for our community. It knows what we need.',
     ],
   },

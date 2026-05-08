@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import logging
+import secrets
 import uuid
 from datetime import datetime
 from typing import Optional
@@ -12,8 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import hash_password, create_access_token, create_refresh_token
-from app.api.v1.auth import get_current_user, set_refresh_token_cookie
+from app.api.v1.auth import set_refresh_token_cookie
 from app.models.demo_tenant import DemoTenant, LibrarySize
+from app.models.organization_features import OrganizationFeatures
 from app.models.user import User, UserRole, RefreshToken
 
 logger = logging.getLogger("demo")
@@ -98,6 +100,72 @@ def _count_features(flags: dict) -> tuple[int, int]:
     return active, total
 
 
+# Maps demo tier.feature keys to organization_features column names
+DEMO_TO_ORG_FEATURES: dict[str, list[str]] = {
+    # essentials tier (locked, always on)
+    "essentials.catalog": ["collection_management_enabled"],
+    "essentials.circulation": ["front_desk_enabled"],
+    "essentials.patron_management": ["front_desk_enabled"],
+    "essentials.branches": [],
+    # community tier
+    "community.events": ["events_enabled"],
+    "community.book_clubs": ["book_clubs_enabled"],
+    "community.reading_programs": ["reading_programs_enabled"],
+    "community.youth_services": ["storytime_enabled"],
+    # digital tier
+    "digital.ebooks": ["digital_access_enabled"],
+    "digital.indie_vault": ["indie_platform_enabled"],
+    "digital.streaming": ["streaming_enabled"],
+    "digital.databases": ["collection_management_enabled"],
+    "digital.gutenberg": ["free_ebooks_enabled"],
+    # staff_tools tier
+    "staff_tools.workflows": [],
+    "staff_tools.analytics": ["financial_reports_enabled"],
+    "staff_tools.scheduling": ["staff_scheduling_enabled"],
+    "staff_tools.inventory": ["collection_management_enabled"],
+    "staff_tools.staff_messaging": [],
+    "staff_tools.shift_swap": ["staff_scheduling_enabled"],
+    # advanced tier
+    "advanced.ai_tools": ["ai_tools_enabled"],
+    "advanced.home_delivery": ["home_delivery_enabled"],
+    "advanced.makerspace": ["makerspace_enabled"],
+    "advanced.genealogy": ["genealogy_enabled"],
+    "advanced.legal_resources": ["legal_services_enabled"],
+}
+
+
+async def _sync_demo_to_org_features(feature_flags: dict, db: AsyncSession):
+    """Sync demo tier flags to organization_features table."""
+    result = await db.execute(select(OrganizationFeatures).limit(1))
+    org = result.scalar_one_or_none()
+    if not org:
+        return
+
+    # Build set of org feature columns that should be enabled
+    enabled_org_flags: set[str] = set()
+
+    for tier_id, tier_data in feature_flags.items():
+        if not tier_data.get("enabled"):
+            continue
+        for feature_id, is_on in tier_data.get("features", {}).items():
+            if is_on:
+                key = f"{tier_id}.{feature_id}"
+                for org_col in DEMO_TO_ORG_FEATURES.get(key, []):
+                    enabled_org_flags.add(org_col)
+
+    # Apply -- only touch columns in our mapping
+    all_mapped_cols: set[str] = set()
+    for cols in DEMO_TO_ORG_FEATURES.values():
+        all_mapped_cols.update(cols)
+
+    for col_name in all_mapped_cols:
+        if hasattr(org, col_name):
+            setattr(org, col_name, col_name in enabled_org_flags)
+
+    await db.flush()
+
+
+
 # ── Schemas ────────────────────────────────────────────────────────
 
 class DemoSignupRequest(BaseModel):
@@ -178,6 +246,8 @@ async def _get_tenant(demo_token: str, db: AsyncSession) -> DemoTenant:
     if not tenant:
         raise HTTPException(status_code=404, detail="Demo not found or expired")
     if tenant.expires_at and tenant.expires_at < datetime.utcnow():
+        tenant.is_active = False
+        await db.flush()
         raise HTTPException(status_code=410, detail="Demo has expired")
     return tenant
 
@@ -187,6 +257,11 @@ async def _get_tenant(demo_token: str, db: AsyncSession) -> DemoTenant:
 @router.post("/signup", response_model=DemoSignupResponse)
 async def demo_signup(req: DemoSignupRequest, response: Response, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
     """Create a new demo sandbox for a library director."""
+    # TODO: Add rate limiting -- this endpoint creates real User records
+    from app.core.config import get_settings
+    settings = get_settings()
+    if not getattr(settings, "demo_mode", False):
+        raise HTTPException(status_code=404, detail="Not found")
     # Check if email already has an active demo
     existing = await db.execute(
         select(DemoTenant).where(
@@ -217,8 +292,10 @@ async def demo_signup(req: DemoSignupRequest, response: Response, background_tas
     db.add(tenant)
     await db.flush()
 
+    await _sync_demo_to_org_features(features, db)
+
     # Create a demo user account (DIRECTOR role, pre-verified)
-    demo_password = f"Demo{demo_token[:6]}!"
+    demo_password = secrets.token_urlsafe(8)
     name_parts = req.admin_name.strip().split(None, 1)
     first_name = name_parts[0] if name_parts else "Demo"
     last_name = name_parts[1] if len(name_parts) > 1 else "Director"
@@ -302,7 +379,6 @@ async def toggle_demo_feature(
     req: FeatureToggleRequest,
     demo_token: str = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """Toggle a tier or individual feature on/off."""
     tenant = await _get_tenant(demo_token, db)
@@ -342,6 +418,7 @@ async def toggle_demo_feature(
         tenant.seeded_features = seeded
 
     await db.flush()
+    await _sync_demo_to_org_features(flags, db)
     return flags
 
 
