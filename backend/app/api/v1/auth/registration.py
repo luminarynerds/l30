@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -66,7 +67,6 @@ async def register(
         password_hash=await hash_password_async(user_in.password),
         first_name=user_in.first_name,
         last_name=user_in.last_name,
-        phone=user_in.phone,
         address=user_in.address,
         role=UserRole.PATRON,
         library_card=generate_temp_card(),
@@ -76,6 +76,8 @@ async def register(
         verification_token=hash_reset_token(verification_token),
         verification_token_expires=get_verification_token_expiry(),
     )
+    if user_in.phone:
+        user.set_phone(user_in.phone)
     db.add(user)
     await db.commit()
     await db.refresh(user)
@@ -151,7 +153,10 @@ async def check_duplicate(
             email_exists = True
 
     if phone:
-        result = await db.execute(select(User).where(User.phone == phone))
+        from app.core.encryption import hash_pii
+        _stripped = re.sub(r"\D", "", phone)
+        _phone_hash = hash_pii(_stripped, field="phone")
+        result = await db.execute(select(User).where(User.phone_hash == _phone_hash))
         if result.scalar_one_or_none():
             phone_exists = True
 

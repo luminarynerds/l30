@@ -163,7 +163,10 @@ async def update_my_profile(
         )
 
     for field, value in changes.items():
-        setattr(current_user, field, value)
+        if field == "phone":
+            current_user.set_phone(value)
+        else:
+            setattr(current_user, field, value)
 
     current_user.updated_at = datetime.now(timezone.utc)
     await db.commit()

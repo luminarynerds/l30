@@ -29,6 +29,7 @@ Usage:
 
 import base64
 import hashlib
+import hmac
 import logging
 from typing import Optional
 
@@ -242,6 +243,19 @@ class EncryptedPIIField:
     def __set__(self, obj, value):
         encrypted = encrypt_pii(value)
         setattr(obj, self.storage_attr, encrypted)
+
+
+
+def hash_pii(value: str, *, field: str = "") -> str:
+    """Deterministic keyed hash for blind index lookups.
+
+    Uses HMAC-SHA256 with the app secret so hashes are consistent
+    across requests but not reversible without the key.
+    """
+    from .config import get_settings
+    settings = get_settings()
+    key = f"{settings.secret_key}:pii:{field}".encode()
+    return hmac.new(key, value.lower().strip().encode(), hashlib.sha256).hexdigest()
 
 
 def _get_token_fernet():
