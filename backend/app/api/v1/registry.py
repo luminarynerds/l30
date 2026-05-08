@@ -618,10 +618,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_safety.router, prefix="/api/v1", dependencies=_emerg_deps)
     app.include_router(staff_medical_alerts.router, prefix="/api/v1", dependencies=_emerg_deps)
 
-    # --- Demo sandbox (public-facing signup) ---
-    demo = _lazy_import('app.api.v1.demo')
-    app.include_router(demo.router, prefix="/api/v1")
-
     # =====================================================================
     # Batch 4: Top-level routers with feature guards
     # =====================================================================

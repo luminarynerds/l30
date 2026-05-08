@@ -317,7 +317,6 @@ class Settings(BaseSettings):
     # Distributable packaging
     l30_version: str = Field(default="0.0.0-dev", alias="L30_VERSION")
     demo_public: bool = Field(default=False, alias="DEMO_PUBLIC")
-    demo_mode: bool = Field(default=False, alias="DEMO_MODE")
     update_check: bool = Field(default=True, alias="UPDATE_CHECK")
 
     class Config:
