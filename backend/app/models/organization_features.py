@@ -85,6 +85,8 @@ class OrganizationFeatures(Base, TimestampMixin):
     reading_challenges_enabled = Column(Boolean, nullable=False, default=False)
     shelf_recommendations_enabled = Column(Boolean, nullable=False, default=False)
     shelf_data_export_enabled = Column(Boolean, nullable=False, default=True)
+    front_desk_enabled = Column(Boolean, nullable=False, default=True)
+    serials_enabled = Column(Boolean, nullable=False, default=True)
 
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)

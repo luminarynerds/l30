@@ -127,7 +127,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         heading: t('navigation.libraryServices'),
         items: [
           ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
-          { to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
+          ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
         ],
       },
@@ -143,6 +143,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     ],
     [t, isFeatureEnabled]
   )
+  const filteredServicesSections = useMemo(
+    () => servicesSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
+    [servicesSections]
+  )
 
   // 2. "Explore" dropdown - Browse, discover, learn
   const exploreSections = useMemo(
@@ -150,9 +154,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       {
         heading: t('navigation.exploreReadAndDiscover'),
         items: [
-          { to: '/blog', label: 'Blog', icon: FileText, description: 'Insights on library technology and digital literacy' },
+          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: 'Blog', icon: FileText, description: 'Insights on library technology and digital literacy' }] : []),
           ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
-          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
+          ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
         ],
       },
@@ -173,6 +177,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     ],
     [t, isFeatureEnabled]
   )
+  const filteredExploreSections = useMemo(
+    () => exploreSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
+    [exploreSections]
+  )
 
   // 3. "Visit" dropdown - Physical library information
   const visitSections = useMemo(
@@ -187,6 +195,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       },
     ],
     [t, isFeatureEnabled]
+  )
+  const filteredVisitSections = useMemo(
+    () => visitSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
+    [visitSections]
   )
 
   // Mobile bottom nav - Catalog prominent, Account always visible
@@ -302,27 +314,35 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {/* Essentials Mode: minimal nav — 4 direct links, no dropdowns */}
                 {isEssentialsMode ? (
                   <>
+                    {isFeatureEnabled('collection_management_enabled') && (
                     <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
                       {t('navigation.searchForBooks')}
                     </NavLink>
+                    )}
                     {isFeatureEnabled('events_enabled') && (
                       <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
                         {t('navigation.events')}
                       </NavLink>
                     )}
+                    {isFeatureEnabled('front_desk_enabled') && (
                     <NavLink to="/branches" isActive={isActive('/branches')} icon={MapPin}>
                       {t('navigation.hoursAndLocations')}
                     </NavLink>
+                    )}
+                    {isFeatureEnabled('front_desk_enabled') && (
                     <NavLink to="/get-help" isActive={isActive('/get-help')} icon={MessageCircle}>
                       {t('navigation.getHelp')}
                     </NavLink>
+                    )}
                   </>
                 ) : (
                   <>
-                    {/* Catalog - primary action, always prominent */}
+                    {/* Catalog - primary action, gated by collection */}
+                    {isFeatureEnabled('collection_management_enabled') && (
                     <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
                       {t('navigation.catalog')}
                     </NavLink>
+                    )}
 
                     {/* Events - direct link (highest-traffic patron action) */}
                     {isFeatureEnabled('events_enabled') && (
@@ -332,33 +352,40 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     )}
 
                     {/* Services - What can the library do for me? */}
+                    {filteredServicesSections.length > 0 && (
                     <NavDropdown
                       label={t('navigation.services')}
                       icon={Compass}
-                      sections={servicesSections}
+                      sections={filteredServicesSections}
                       isActive={isActive}
                       align="left"
                     />
+                    )}
 
                     {/* Explore - Browse, discover, learn */}
+                    {filteredExploreSections.length > 0 && (
                     <NavDropdown
                       label={t('navigation.explore')}
                       icon={BookMarked}
-                      sections={exploreSections}
+                      sections={filteredExploreSections}
                       isActive={isActive}
                       align="center"
                     />
+                    )}
 
                     {/* Visit - Physical library information */}
+                    {filteredVisitSections.length > 0 && (
                     <NavDropdown
                       label={t('navigation.visit')}
                       icon={MapPin}
-                      sections={visitSections}
+                      sections={filteredVisitSections}
                       isActive={isActive}
                       align="center"
                     />
+                    )}
 
-                    {/* Ask a Librarian - ALWAYS visible, never breakpoint-gated */}
+                    {/* Ask a Librarian - gated by front desk */}
+                    {isFeatureEnabled('front_desk_enabled') && (
                     <NavLink
                       to="/ask-librarian"
                       isActive={isActive('/ask-librarian')}
@@ -366,6 +393,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     >
                       {t('navigation.askALibrarian')}
                     </NavLink>
+                    )}
 
                     {/* Staff - conditional, visible at 2xl+ */}
                     {isStaffUser && (

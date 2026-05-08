@@ -235,7 +235,7 @@ export default function BoardMeetingsPage() {
             </span>
           )}
         </div>
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300 border border-sage-200 dark:border-sage-700 mt-2">
           {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
         </span>
       </div>

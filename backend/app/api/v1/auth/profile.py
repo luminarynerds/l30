@@ -18,9 +18,23 @@ router = APIRouter()
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(current_user: User = Depends(get_current_user)):
+async def get_me(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """Get current user profile."""
-    return current_user
+    from sqlalchemy import select, exists
+    from ....models.board.member import BoardMember
+
+    is_board = await db.scalar(
+        select(exists().where(
+            BoardMember.user_id == current_user.id,
+            BoardMember.is_current.is_(True),
+        ))
+    )
+    response = UserResponse.model_validate(current_user)
+    response.is_board_member = is_board or False
+    return response
 
 
 @router.put("/me", response_model=UserResponse)

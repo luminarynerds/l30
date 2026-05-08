@@ -32,24 +32,26 @@ const TILE_ROLE_DEFAULTS: Record<string, TileId[]> = {
   admin: ['kpi_metrics', 'overdue_mgmt', 'popular_items', 'theme_velocity', 'hold_queue', 'system_alerts', 'emotional_support'],
 }
 
-/** Maps backend user.role to staff role key (mirrors UnifiedStaffSidebar) */
-const USER_ROLE_MAP: Record<string, string> = {
-  STAFF: 'front_desk',
-  ADMIN: 'admin',
-  SUPER_ADMIN: 'admin',
-  DIRECTOR: 'manager',
+/** Maps backend user.role (lowercase) to tile defaults key */
+const ROLE_TILE_MAP: Record<string, string> = {
+  staff: 'front_desk',
+  admin: 'admin',
+  super_admin: 'admin',
+  director: 'admin',
+  legal: 'front_desk',
+  bookmobile: 'front_desk',
+  homebond: 'front_desk',
 }
 
 export function useDashboardTiles() {
   const { user } = useAuth()
   const { preferences, updatePreferences } = usePreferences()
 
-  // Resolve effective staff role — same logic as UnifiedStaffSidebar
+  // Resolve tile defaults from role
   const effectiveRole = useMemo(() => {
     if (!user) return 'front_desk'
-    const staffRole = (user as unknown as Record<string, unknown>).staff_role as string | undefined
-    if (staffRole && TILE_ROLE_DEFAULTS[staffRole]) return staffRole
-    return USER_ROLE_MAP[user.role] || 'front_desk'
+    const role = (user.role || '').toLowerCase()
+    return ROLE_TILE_MAP[role] || 'front_desk'
   }, [user])
 
   // Tiles this role can see by default

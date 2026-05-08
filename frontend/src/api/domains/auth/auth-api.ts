@@ -19,7 +19,7 @@ export interface User {
   first_name: string
   last_name: string
   full_name?: string
-  role: 'super_admin' | 'admin' | 'staff' | 'patron' | 'child' | 'bookmobile' | 'homebond'
+  role: 'super_admin' | 'admin' | 'director' | 'legal' | 'staff' | 'patron' | 'child' | 'bookmobile' | 'homebond'
   is_active: boolean
   library_card: string | null
   phone: string | null
@@ -38,6 +38,7 @@ export interface User {
   indie_author?: IndieAuthorInfo | null
   card_type?: 'temporary' | 'full' | null
   card_trial_expires_at?: string | null
+  is_board_member?: boolean
 }
 
 export interface RegisterData {
