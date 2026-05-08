@@ -468,6 +468,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     marc_batch = _lazy_import('app.api.v1.marc_batch')
     app.include_router(marc_batch.router, prefix="/api/v1", dependencies=_acq_deps)
 
+    # --- MARC macros (cataloger task lists; gated only by require_staff) ---
+    marc_macros = _lazy_import('app.api.v1.marc_macros')
+    app.include_router(marc_macros.router, prefix="/api/v1")
+
     # --- Repairs (core -- no toggle, always available) ---
     repairs = _lazy_import('app.api.v1.repairs')
     app.include_router(repairs.router, prefix="/api/v1")
