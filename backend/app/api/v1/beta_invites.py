@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
-from ...models.beta_invite import BetaInvite, InviteStatus
+from ...models.beta_invite import BetaInvite, BetaInviteRedemption, InviteStatus
 from ...models.user import User, UserRole
 from ...core.beta_welcome_email import send_beta_welcome_email
 from .auth import get_current_user
@@ -101,6 +101,16 @@ async def redeem_invite(
     if invite.expires_at and invite.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Invite code expired")
 
+    # Check if this user already redeemed this invite
+    existing = await db.execute(
+        select(BetaInviteRedemption).where(
+            BetaInviteRedemption.invite_id == invite.id,
+            BetaInviteRedemption.user_id == current_user.id,
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="You have already redeemed this invite")
+
     invite.use_count += 1
     invite.used_by_id = current_user.id
     invite.used_at = datetime.now(timezone.utc)
@@ -108,6 +118,7 @@ async def redeem_invite(
     if invite.use_count >= invite.max_uses:
         invite.status = InviteStatus.USED
 
+    db.add(BetaInviteRedemption(invite_id=invite.id, user_id=current_user.id))
     await db.commit()
 
     # Send welcome email (fire-and-forget, don't block redemption)
