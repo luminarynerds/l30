@@ -69,6 +69,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Training Modules',
           description: t('components.staff.staffFeatureFlags.onlineCoursesAndTrainingContent'),
         },
+        {
+          key: 'learning_platform_enabled' as const,
+          label: 'Learning Platform',
+          description: 'Learning paths, courses, and sessions',
+        },
       ],
     },
     {
