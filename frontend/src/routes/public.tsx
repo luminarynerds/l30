@@ -177,9 +177,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
       <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />
       <Route path="releases" element={<ReleaseRadarPage />} />
-      <Route path="digital" element={<DigitalResourcesPage />} />
+      <Route path="digital" element={withFeature('collection_management_enabled', <DigitalResourcesPage />)} />
       <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
-      <Route path="databases" element={<DatabasesPage />} />
+      <Route path="databases" element={withFeature('collection_management_enabled', <DatabasesPage />)} />
       <Route path="gutenberg" element={withFeature('free_ebooks_enabled', <GutenbergPage />)} />
       <Route path="ai" element={withFeature('ai_tools_enabled', <AIToolsPage />)} />
       <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
@@ -268,15 +268,15 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="rubrics/:rubricId" element={withFeature('learning_platform_enabled', <RubricDetailPage />)} />
       <Route path="rubrics/:rubricId/assess" element={withFeature('learning_platform_enabled', <RubricAssessPage />)} />
       <Route path="rubrics/:rubricId/assess/:assessmentId" element={withFeature('learning_platform_enabled', <RubricAssessPage />)} />
-      <Route path="read-to-reduce" element={<ReadToReducePage />} />
+      <Route path="read-to-reduce" element={withFeature('gamification_enabled', <ReadToReducePage />)} />
       <Route path="reading-challenge" element={withFeature('gamification_enabled', <ReadingGamificationPage />)} />
       <Route path="reading-leaderboards" element={withFeature('gamification_enabled', <ReadingLeaderboardsPage />)} />
       <Route path="certificates" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="certificates/verify" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="reading/certificates" element={withFeature('gamification_enabled', withAuth(<ReadingCertificatesPage />))} />
-      <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
-      <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
-      <Route path="staff-reviews" element={<StaffReviewsPage />} />
+      <Route path="public-reading-lists" element={withFeature('reading_shelf_enabled', <PublicReadingListsPage />)} />
+      <Route path="public-reading-lists/:id" element={withFeature('reading_shelf_enabled', <PublicReadingListDetailPage />)} />
+      <Route path="staff-reviews" element={withFeature('reading_shelf_enabled', <StaffReviewsPage />)} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
       <Route path="tech-help" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />

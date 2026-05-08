@@ -144,16 +144,16 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     () => [
       { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle },
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
-      { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
+      ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale }] : []),
       { to: '/contact', label: 'Contact Us', icon: PhoneIcon },
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   // Explore — browse, discover, learn (grouped to match desktop)
   const exploreReadItems = useMemo(
     () => [
-      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
+      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor }] : []),
       ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon }] : []),
       ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
     ],
@@ -314,6 +314,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     {t('navigation.reserveARoom')}
                   </Link>
                 )}
+                {isFeatureEnabled('collection_management_enabled') && (
                 <Link
                   to="/digital"
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
@@ -321,6 +322,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   <Monitor aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.digitalResources')}
                 </Link>
+                )}
               </div>
 
               {/* Scrollable content */}

@@ -178,6 +178,7 @@ export default function EssentialsHomePage() {
               </Link>
             )}
 
+            {isFeatureEnabled('collection_management_enabled') && (
             <Link
               to="/digital"
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
@@ -188,6 +189,7 @@ export default function EssentialsHomePage() {
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </Link>
+            )}
 
             <Link
               to="/ask-librarian"
