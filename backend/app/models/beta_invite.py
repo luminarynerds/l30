@@ -50,3 +50,21 @@ class BetaInvite(Base):
     __table_args__ = (
         UniqueConstraint("code", name="uq_beta_invite_code"),
     )
+
+
+class BetaInviteRedemption(Base):
+    """Tracks each individual redemption of a beta invite code."""
+
+    __tablename__ = "beta_invite_redemptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    invite_id = Column(Integer, ForeignKey("beta_invites.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    redeemed_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    invite = relationship("BetaInvite", backref="redemptions")
+    user = relationship("User")
+
+    __table_args__ = (
+        UniqueConstraint("invite_id", "user_id", name="uq_beta_invite_redemption_user"),
+    )
