@@ -108,7 +108,7 @@ INSERT INTO emergency_lights (id, security_system_id, light_id, light_name, loca
 -- ============================================================
 
 INSERT INTO threat_response_plans (id, branch_id, emergency_contact_name, emergency_contact_phone, emergency_contact_email, law_enforcement_liaison_name, law_enforcement_liaison_phone, law_enforcement_dispatch_center, law_enforcement_dispatch_phone, fire_department_contact, fire_department_phone, total_occupancy_capacity, main_entrance_address, alternative_entrance_address, security_personnel_assigned, access_control_enabled, cctv_enabled, last_drill_date, next_scheduled_drill, staff_trained_count, is_active, last_reviewed, reviewed_by_id, created_at, updated_at) VALUES
-(1, 1, 'Sam Whitmore', '555-867-5400', 'sam@schittcreeklibrary.org', 'Sgt. Dave Kurtz', '555-867-5305', 'Schitt Creek Police Dispatch', '555-867-5309', 'Schitt Creek Fire & Rescue', '555-867-5311', 120, '142 Main St, Schitt Creek', '144 Main St (rear entrance off alley)', 0, true, true, '2026-03-15 10:00:00-04', '2026-09-15 10:00:00-04', 12, true, '2026-04-01 14:00:00-04', 1, NOW(), NOW());
+(1, 1, 'Marlene Weldon', '555-867-5400', 'marlene@schittcreeklibrary.org', 'Sgt. Dave Kurtz', '555-867-5305', 'Schitt Creek Police Dispatch', '555-867-5309', 'Schitt Creek Fire & Rescue', '555-867-5311', 120, '142 Main St, Schitt Creek', '144 Main St (rear entrance off alley)', 0, true, true, '2026-03-15 10:00:00-04', '2026-09-15 10:00:00-04', 12, true, '2026-04-01 14:00:00-04', 1, NOW(), NOW());
 
 -- ============================================================
 -- Panic Alert Notification Preferences (all 15 staff)

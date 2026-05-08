@@ -43,7 +43,7 @@ INSERT INTO board_report_templates (id, name, description, is_default, is_active
  '["executive_summary","staffing","programs","circulation","facilities","community","upcoming"]',
  '{"primary":"#1e3a5f","secondary":"#4a90d9","accent":"#f4a261"}',
  'Little Schitt Creek Public Library — Director''s Report',
- 'Prepared by Sam Whitmore, Library Director', 1),
+ 'Prepared by Marlene Weldon, Library Director', 1),
 
 (2, 'Financial Summary', 'Monthly financial report covering revenue, expenditures, and fund balances for board review.',
  false, true,

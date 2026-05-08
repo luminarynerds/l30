@@ -1078,7 +1078,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding donation_records...")
         donations = [
-            ("Margaret Chen", "margaret.chen@email.com", False, True, "The Great Gatsby", "F. Scott Fitzgerald", "978-0743273565", "BOOK", 2, "Good", "accepted", 15),
+            ("Stevie Leigh", "stevie.leigh@email.com", False, True, "The Great Gatsby", "F. Scott Fitzgerald", "978-0743273565", "BOOK", 2, "Good", "accepted", 15),
             ("Anonymous", None, True, False, None, None, None, "BOOK", 25, "Mixed condition — box of paperbacks", "pending", None),
             ("Robert Foster", "rfoster@email.com", False, True, "National Geographic Collection", None, None, "MAGAZINE", 50, "1990-2000 complete years", "under_review", 100),
             ("David Park", "dpark@email.com", False, False, "The Hobbit — First Edition", "J.R.R. Tolkien", "978-0618260300", "BOOK", 1, "Excellent, dust jacket intact", "accepted", 75),
@@ -1609,7 +1609,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0 and catalog_ids:
         print("  Seeding discussion_guides...")
         guides = [
-            ("Discussion Guide: Monthly Pick", "application/pdf", "Margaret Chen", True, 12),
+            ("Discussion Guide: Monthly Pick", "application/pdf", "Stevie Leigh", True, 12),
             ("Reader's Questions: Last Month's Selection", "application/pdf", "David O'Brien", True, 10),
             ("Teen Book Club Discussion Sheet", "application/pdf", "Susan Park", True, 8),
             ("Advanced Readers Discussion Notes", "application/pdf", "Staff", False, 15),

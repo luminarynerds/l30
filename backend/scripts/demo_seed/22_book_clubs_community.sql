@@ -213,7 +213,7 @@ INSERT INTO ernie_sightings (id, location, activity, spotted_at, reported_by, re
  '2026-03-02 14:15:00-05', 'Janet Ruiz', 5, NULL),
 (3, 'Director''s Chair',
  'Found occupying Sam''s office chair during a board meeting. Refused to move. Meeting proceeded around him.',
- '2026-03-05 11:00:00-05', 'Maria Chen', 2, NULL),
+ '2026-03-05 11:00:00-05', 'Stevie Leigh', 2, NULL),
 (4, 'Returns Cart',
  'Napping on top of a stack of returns. Had to carefully extract "Diary of a Wimpy Kid" from under his paw.',
  '2026-03-10 09:45:00-04', 'Carlos Garcia', 8, NULL),

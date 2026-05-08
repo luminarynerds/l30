@@ -56,10 +56,10 @@ def _at_time(date, hour: int, minute: int = 0) -> datetime:
 
 BOARD_MEMBERS = [
     {
-        "full_name": "Margaret Chen",
+        "full_name": "Margaret Thompson",
         "position": BoardPosition.PRESIDENT,
         "bio": "Retired educator with 30 years of teaching experience. Passionate about literacy and lifelong learning. Serving her second term on the board.",
-        "public_email": "mchen@library.board",
+        "public_email": "mthompson@library.board",
         "office_hours": "First Monday of each month, 2-4 PM",
         "term_years_ago": 4,
     },

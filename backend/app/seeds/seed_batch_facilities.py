@@ -296,7 +296,7 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
         contacts = [
             ("security_primary", "SecureGuard Dispatch", "555-0100", "dispatch@secureguard.example.com", "Security Dispatch", "SecureGuard Inc.", None, True, True, 1, "24/7 monitoring dispatch center"),
             ("security_backup", "SecureGuard Supervisor", "555-0101", "supervisor@secureguard.example.com", "Shift Supervisor", "SecureGuard Inc.", None, True, True, 2, "Backup contact if dispatch unavailable"),
-            ("manager_oncall", "Margaret Chen", "555-0201", "margaret.chen@library.example.com", "Library Director", None, None, True, False, 1, "Primary after-hours contact for library emergencies"),
+            ("manager_oncall", "Marlene Weldon", "555-0201", "marlene.weldon@library.example.com", "Library Director", None, None, True, False, 1, "Primary after-hours contact for library emergencies"),
             ("manager_oncall", "David Okonkwo", "555-0202", "david.o@library.example.com", "Assistant Director", None, None, True, False, 2, "Secondary after-hours contact"),
             ("manager_oncall", "Susan Park", "555-0203", "susan.park@library.example.com", "Operations Manager", None, None, True, False, 3, "Weekend and holiday on-call manager"),
             ("police_nonemergency", "County Sheriff Non-Emergency", "555-0300", None, "Non-Emergency Dispatch", "County Sheriff", None, True, True, 1, "For non-urgent security concerns and reports"),
@@ -591,7 +591,7 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
              json.dumps({"items_checked": ["structural", "electrical", "plumbing", "HVAC", "ADA"], "overall": "pass_with_notes"}),
              True, 0, 2, True, None, True, None, True, None, "Minor ADA signage update needed in restroom corridor"),
             (1, "emergency_preparedness", "Main Branch", 90, 6, False,
-             "Internal - Margaret Chen", "Library Staff", None, "555-0201",
+             "Internal - Stevie Leigh", "Library Staff", None, "555-0201",
              json.dumps({"drills_conducted": 2, "response_time_avg_seconds": 145, "issues_found": []}),
              True, 0, 0, False, None, False, None, False, None, "Bi-annual emergency drill evaluation"),
             (1, "equipment_safety", "Makerspace - All equipment", 60, 6, False,

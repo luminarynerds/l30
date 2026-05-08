@@ -25,7 +25,7 @@ INSERT INTO announcements (id, title, content, summary, category, priority, stat
  '2026-05-15 00:00:00-04', '2026-08-15 23:59:59-04', '2026-08-31 23:59:59-04',
  '2026-04-20 09:00:00-04',
  true, false, true, 'all',
- '2026-04-18 14:30:00-04', '2026-04-20 09:00:00-04', 1, 'Sam Whitmore'),
+ '2026-04-18 14:30:00-04', '2026-04-20 09:00:00-04', 1, 'Marlene Weldon'),
 
 -- 2: Library Closed July 4th (published, urgent, show_banner)
 (2,
@@ -37,7 +37,7 @@ INSERT INTO announcements (id, title, content, summary, category, priority, stat
  '2026-06-20 00:00:00-04', '2026-07-05 23:59:59-04', '2026-07-06 00:00:00-04',
  '2026-04-21 10:00:00-04',
  true, true, false, 'all',
- '2026-04-21 09:45:00-04', '2026-04-21 10:00:00-04', 1, 'Sam Whitmore'),
+ '2026-04-21 09:45:00-04', '2026-04-21 10:00:00-04', 1, 'Marlene Weldon'),
 
 -- 3: New 3D Printer (published, normal)
 (3,
@@ -61,7 +61,7 @@ INSERT INTO announcements (id, title, content, summary, category, priority, stat
  '2026-05-01 00:00:00-04', '2026-05-15 23:59:59-04', '2026-05-16 00:00:00-04',
  '2026-04-22 14:00:00-04',
  true, false, true, 'all',
- '2026-04-22 13:30:00-04', '2026-04-22 14:00:00-04', 1, 'Sam Whitmore'),
+ '2026-04-22 13:30:00-04', '2026-04-22 14:00:00-04', 1, 'Marlene Weldon'),
 
 -- 5: Bookmobile Route Changes (published, important)
 (5,
@@ -85,7 +85,7 @@ INSERT INTO announcements (id, title, content, summary, category, priority, stat
  NULL, NULL, NULL,
  NULL,
  true, false, true, 'all',
- '2026-04-23 10:00:00-04', '2026-04-23 10:00:00-04', 2, 'Maria Chen'),
+ '2026-04-23 10:00:00-04', '2026-04-23 10:00:00-04', 2, 'Stevie Leigh'),
 
 -- 7: Welcome New Teen Librarian (archived, low)
 (7,
@@ -97,7 +97,7 @@ INSERT INTO announcements (id, title, content, summary, category, priority, stat
  '2026-02-01 00:00:00-05', '2026-03-01 23:59:59-05', '2026-03-01 23:59:59-05',
  '2026-02-01 09:00:00-05',
  true, false, true, 'all',
- '2026-01-30 15:00:00-05', '2026-03-02 00:00:00-05', 1, 'Sam Whitmore');
+ '2026-01-30 15:00:00-05', '2026-03-02 00:00:00-05', 1, 'Marlene Weldon');
 
 -- ============================================================
 -- Notifications

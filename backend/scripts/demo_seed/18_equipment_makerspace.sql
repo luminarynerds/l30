@@ -235,7 +235,7 @@ INSERT INTO makerspace_workshops (id, title, description, short_description, is_
  '2026-03-15 13:00:00-04', '2026-03-15 15:30:00-04', 150,
  'Makerspace Room B', false,
  10, 3, 8, false, 0,
- 8, 'Maria Chen', 'beginner'::workshoplevel, 12,
+ 8, 'Stevie Leigh', 'beginner'::workshoplevel, 12,
  0.00, 3.00, true,
  '2026-02-15 09:00:00-05', '2026-03-14 17:00:00-04',
  true, 24, 'completed'::workshopstatus,

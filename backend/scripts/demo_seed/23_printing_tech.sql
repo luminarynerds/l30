@@ -413,7 +413,7 @@ VALUES
 (7, 'Using the Library Catalog',
     'Search for books, movies, and more using our online catalog. Learn to place holds, renew items, and manage your library account from home.',
     '2026-06-17 10:00:00', 'Computer Lab', 'beginner'::techclasslevel,
-    'Maria Chen', 15, 0, true, '2026-04-15 09:00:00-04', '2026-04-20 09:00:00-04'),
+    'Stevie Leigh', 15, 0, true, '2026-04-15 09:00:00-04', '2026-04-20 09:00:00-04'),
 
 (8, 'Intro to Google Docs',
     'Create and edit documents online with Google Docs. Covers typing, formatting, saving to Google Drive, and sharing documents with others.',
