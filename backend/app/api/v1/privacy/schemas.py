@@ -218,3 +218,54 @@ class PatronPrivacySettingsUpdate(BaseModel):
     allow_staff_access_to_history: Optional[bool] = None
     track_reading_history: Optional[bool] = None
     notification_frequency: Optional[str] = None
+
+
+# --- Patron Data Controls ---
+
+
+class HoldHistoryItem(BaseModel):
+    """A single historical hold record."""
+    id: int
+    item_title: str
+    status: str
+    created_at: Optional[str] = None
+    cancelled_at: Optional[str] = None
+
+
+class HoldHistoryResponse(BaseModel):
+    """Paginated list of historical holds."""
+    items: list[HoldHistoryItem]
+    total: int
+
+
+class AIConversationListItem(BaseModel):
+    """Truncated AI conversation for list view."""
+    id: int
+    session_id: str
+    user_message: Optional[str] = None
+    detected_intent: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+class AIConversationListResponse(BaseModel):
+    """Paginated list of AI conversations."""
+    items: list[AIConversationListItem]
+    total: int
+
+
+class AIConversationDetail(BaseModel):
+    """Full detail for a single AI conversation."""
+    id: int
+    session_id: str
+    user_message: Optional[str] = None
+    agent_response: Optional[str] = None
+    conversation_context: Optional[dict] = None
+    detected_intent: Optional[str] = None
+    helpful: Optional[bool] = None
+    feedback_note: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+class NotificationHistoryClearResponse(BaseModel):
+    """Response after clearing notification history."""
+    deleted_count: int
