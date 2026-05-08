@@ -5,6 +5,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import type { components } from '@/api/generated/schema';
+import type { AlertSoundPreset } from '@/hooks/useAlertAudio'
 
 // ==================== Panic Alert Types ====================
 
@@ -56,6 +57,7 @@ export interface PanicAlertNotificationPreferences {
   notify_for_all_branches: boolean
   branch_ids: number[] | null
   sound_enabled: boolean
+  sound_preference: AlertSoundPreset
   vibration_enabled: boolean
   created_at: string
   updated_at: string | null
@@ -69,6 +71,7 @@ export interface PanicAlertNotificationPreferencesCreate {
   notify_for_all_branches?: boolean
   branch_ids?: number[] | null
   sound_enabled?: boolean
+  sound_preference?: AlertSoundPreset
   vibration_enabled?: boolean
 }
 
