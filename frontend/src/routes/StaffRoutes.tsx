@@ -185,7 +185,7 @@ const AdminCirculationPolicyDashboardPage = lazy(() => import('../pages/AdminCir
 const AdminLibraryConfigDashboardPage = lazy(() => import('../pages/AdminLibraryConfigDashboardPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['staff', 'admin', 'director']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={["staff", "admin", "director", "legal", "bookmobile", "homebond", "board_member"]}>{children}</RequireAuth>
 )
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (

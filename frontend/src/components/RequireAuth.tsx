@@ -67,9 +67,10 @@ export default function RequireAuth({ children, requiredRoles }: RequireAuthProp
       return <>{children}</>
     }
 
-    const hasRequiredRole = requiredRoles.some(role =>
-      userRole === role.toLowerCase()
-    )
+    const hasRequiredRole = requiredRoles.some(role => {
+      if (role.toLowerCase() === "board_member") return !!user.is_board_member
+      return userRole === role.toLowerCase()
+    })
 
     if (!hasRequiredRole) {
       // User doesn't have required role - redirect to account page with error
