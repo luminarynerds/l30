@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package } from "lucide-react"
+import { Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Wrench } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 export const CATALOGING_DRAFT_KEY = 'lsc_cataloging_draft'
@@ -25,6 +25,7 @@ export const ITEM_TYPES: ItemTypeOption[] = [
   { value: "game", label: "Video Game", icon: Gamepad2 },
   { value: "equipment", label: "Equipment", icon: Package },
   { value: "kit", label: "Kit", icon: Package },
+  { value: "tool", label: "Tool", icon: Wrench },
   { value: "other", label: "Other", icon: Package },
 ]
 
@@ -71,6 +72,7 @@ export interface FormData {
   artist: string; track_count: string; music_genre: string;
   platform: string; player_count: string; game_genre: string;
   brand: string; model_number: string; dimensions: string; material: string; kit_contents: string;
+  safety_certification_required: boolean; certification_name: string; power_source: string; voltage: string; weight_lbs: string; safety_category: string; accessories_included: string; consumables_needed: string; condition_notes: string; replacement_cost: string;
 }
 
 export const emptyForm: FormData = {
@@ -82,4 +84,5 @@ export const emptyForm: FormData = {
   artist: "", track_count: "", music_genre: "",
   platform: "", player_count: "", game_genre: "",
   brand: "", model_number: "", dimensions: "", material: "", kit_contents: "",
+  safety_certification_required: false, certification_name: "", power_source: "", voltage: "", weight_lbs: "", safety_category: "", accessories_included: "", consumables_needed: "", condition_notes: "", replacement_cost: "",
 }

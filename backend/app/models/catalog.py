@@ -24,6 +24,7 @@ class ItemType(str, Enum):
     game = "game"
     equipment = "equipment"
     kit = "kit"
+    tool = "tool"
     other = "other"
 
 
@@ -187,6 +188,18 @@ class CatalogItem(Base, TimestampMixin):
     dimensions = Column(String(100), nullable=True)  # e.g., "9 inch round", "12x9x3 inches"
     material = Column(String(100), nullable=True)  # e.g., "Aluminum", "Silicone"
     kit_contents = Column(Text, nullable=True)  # List of items in a kit
+
+    # Makerspace / tool library fields
+    safety_certification_required = Column(Boolean, default=False, nullable=False, server_default="false")
+    certification_name = Column(String(255), nullable=True)  # e.g. 'Table Saw Safety'
+    power_source = Column(String(50), nullable=True)  # manual, battery, corded, pneumatic
+    voltage = Column(String(50), nullable=True)  # e.g. '120V', '20V battery'
+    weight_lbs = Column(String(20), nullable=True)  # string for flexibility: '2.5', '< 1'
+    safety_category = Column(String(50), nullable=True)  # hand_tool, power_tool, hazardous, precision
+    accessories_included = Column(Text, nullable=True)  # what comes with it
+    consumables_needed = Column(Text, nullable=True)  # blades, bits, batteries
+    condition_notes = Column(Text, nullable=True)  # current wear state
+    replacement_cost = Column(String(20), nullable=True)  # string to allow currency formatting
 
     location = Column(String(100), nullable=True, index=True)
     barcode = Column(String(50), unique=True, nullable=True)

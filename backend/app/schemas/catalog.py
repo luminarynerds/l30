@@ -71,6 +71,18 @@ class CatalogItemBase(BaseModel):
     material: str | None = Field(None, max_length=100)
     kit_contents: str | None = Field(None, max_length=5000)
 
+    # Makerspace / tool library fields
+    safety_certification_required: bool = False
+    certification_name: str | None = Field(None, max_length=255)
+    power_source: str | None = Field(None, max_length=50)
+    voltage: str | None = Field(None, max_length=50)
+    weight_lbs: str | None = Field(None, max_length=20)
+    safety_category: str | None = Field(None, max_length=50)
+    accessories_included: str | None = Field(None, max_length=5000)
+    consumables_needed: str | None = Field(None, max_length=5000)
+    condition_notes: str | None = Field(None, max_length=5000)
+    replacement_cost: str | None = Field(None, max_length=20)
+
 
 class CatalogItemCreate(CatalogItemBase):
     pass
@@ -130,6 +142,18 @@ class CatalogItemUpdate(BaseModel):
     dimensions: str | None = Field(None, max_length=100)
     material: str | None = Field(None, max_length=100)
     kit_contents: str | None = Field(None, max_length=5000)
+
+    # Makerspace / tool library fields
+    safety_certification_required: bool | None = None
+    certification_name: str | None = Field(None, max_length=255)
+    power_source: str | None = Field(None, max_length=50)
+    voltage: str | None = Field(None, max_length=50)
+    weight_lbs: str | None = Field(None, max_length=20)
+    safety_category: str | None = Field(None, max_length=50)
+    accessories_included: str | None = Field(None, max_length=5000)
+    consumables_needed: str | None = Field(None, max_length=5000)
+    condition_notes: str | None = Field(None, max_length=5000)
+    replacement_cost: str | None = Field(None, max_length=20)
 
 
 class MultiPartSetBase(BaseModel):
