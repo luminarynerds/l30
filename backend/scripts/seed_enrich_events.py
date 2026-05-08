@@ -193,8 +193,8 @@ def build_events() -> list[dict]:
     # --- Author Talks ---
     author_talks = [
         {
-            "title": "Author Talk: Margaret Chen on \"The Library of Lost Dreams\"",
-            "description": "Local author Margaret Chen reads from her debut novel, a magical realism story "
+            "title": "Author Talk: Helen Park on \"The Library of Lost Dreams\"",
+            "description": "Local author Helen Park reads from her debut novel, a magical realism story "
                           "set in a small-town library. Book signing follows. Copies available for purchase.",
             "audience": "All ages",
             "tags": ["author-talk", "fiction", "local-author", "book-signing"],

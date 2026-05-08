@@ -232,10 +232,10 @@ SELECT setval('skills_id_seq', 12);
 -- Staff linked to their skills. current_level: 1-5 scale
 
 INSERT INTO user_skills (id, user_id, skill_id, current_level, assessed_at, created_at, updated_at) VALUES
--- Sam Whitmore (1, director) -- broad skills
+-- Marlene Weldon (1, director) -- broad skills
 (1,  1, 1, 5, '2026-01-15 10:00:00-05', '2025-08-15 09:00:00-04', '2026-01-15 10:00:00-05'),
 (2,  1, 7, 4, '2026-01-15 10:00:00-05', '2025-08-15 09:00:00-04', '2026-01-15 10:00:00-05'),
--- Maria Chen (2, asst director)
+-- Stevie Leigh (2, asst director)
 (3,  2, 1, 5, '2026-01-15 10:30:00-05', '2025-08-15 09:00:00-04', '2026-01-15 10:30:00-05'),
 (4,  2, 7, 5, '2026-01-15 10:30:00-05', '2025-08-15 09:00:00-04', '2026-01-15 10:30:00-05'),
 -- David Brooks (3, head circ)
@@ -365,7 +365,7 @@ INSERT INTO volunteer_milestones (id, volunteer_id, milestone_type, achieved_at,
 
 (2, 2, 'hours_50',  '2026-02-28 15:00:00-05', 50.0,
  'Fifty hours! You are officially one of our most dedicated volunteers. Your work on the book sale sorting was above and beyond.',
- 'Certificate presented by Maria Chen', true, true),
+ 'Certificate presented by Stevie Leigh', true, true),
 
 (3, 4, 'hours_25',  '2026-03-10 14:00:00-04', 25.0,
  'Congratulations on 25 hours of volunteering! The teen area patrons always light up when they see you there.',
@@ -373,7 +373,7 @@ INSERT INTO volunteer_milestones (id, volunteer_id, milestone_type, achieved_at,
 
 (4, 6, 'hours_100', '2026-03-20 11:00:00-04', 100.0,
  'One hundred hours of service to your community library! We are so grateful for your dedication. The garden out front is your legacy.',
- 'Special recognition by Sam Whitmore at board meeting. Gift card to local nursery.', true, true),
+ 'Special recognition by Marlene Weldon at board meeting. Gift card to local nursery.', true, true),
 
 (5, 3, 'hours_50',  '2026-04-05 16:00:00-04', 50.0,
  'Half a century of volunteer hours! Your tech help sessions have made such a difference for our senior patrons. Thank you for your patience and kindness.',

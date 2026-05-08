@@ -180,7 +180,7 @@ INSERT INTO staff_picks_lists (
     id, title, description, created_by_id, is_active, display_order,
     created_at, updated_at
 ) VALUES
-(1, 'Sam''s Summer Picks', 'Director Sam''s favorite reads for the season.',
+(1, 'Marlene''s Summer Picks', 'Director Marlene''s favorite reads for the season.',
  1, true, 1, '2026-03-01 10:00:00-05', '2026-03-01 10:00:00-05'),
 (2, 'Children''s Favorites', 'Our young patrons'' most-loved titles this quarter.',
  9, true, 2, '2026-03-05 09:00:00-05', '2026-03-05 09:00:00-05'),
@@ -199,7 +199,7 @@ INSERT INTO staff_picks_items (
     added_at, added_by_id
 ) VALUES
 
--- Sam's Summer Picks (5 items)
+-- Marlene's Summer Picks (5 items)
 (1, 1, 'The mystery that started it all for me this year.', 'cozy', 1,
  '2026-03-01 10:15:00-05', 1),
 (1, 6, 'Ambitious sci-fi that delivers on every promise.', 'adventurous', 2,

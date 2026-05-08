@@ -1,7 +1,7 @@
 -- SPDX-FileCopyrightText: 2026 Luminary Nerds
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Phase 38: Vendors, EDI profiles, purchase orders, EDI transactions, MARC batch jobs
--- Depends on: 02_users.sql (staff 1=Sam Whitmore, 4=Lisa Patel),
+-- Depends on: 02_users.sql (staff 1=Marlene Weldon, 4=Lisa Patel),
 --             01_foundation.sql (organization_id=1),
 --             03_catalog.sql (catalog_items 1-115),
 --             funds (1=General, 2=Friends, 3=Grant)

@@ -85,7 +85,7 @@ INSERT INTO partnership_agreements (
     'Provides weekly classroom visits, bulk checkout privileges for teachers, and collaborative programming including author visits and reading challenges.',
     '["Increase student reading engagement by 15%", "Provide every classroom with rotating book collections", "Host 2 joint author visits per school year"]'::jsonb,
     'No financial exchange. Library provides materials and staff time. School provides venue and scheduling support.',
-    'Sam Whitmore', 'Karen Whitfield',
+    'Marlene Weldon', 'Karen Whitfield',
     '2025-07-15 10:00:00-04', 1, 1),
 
 (2, 2, 'MOU', 'LSC High School Media Center Partnership 2025-2026', 'active'::moustatus,
@@ -93,7 +93,7 @@ INSERT INTO partnership_agreements (
     'Coordinates research database access, teen volunteer program pipeline, career day library representation, and collaborative college prep programming.',
     '["Maintain teen volunteer pipeline of 4-6 students per semester", "Provide research database instruction to all freshman English classes", "Host 1 college prep workshop per semester"]'::jsonb,
     'No financial exchange. Library provides database access training and volunteer coordination.',
-    'Sam Whitmore', 'Mike Delvecchio',
+    'Marlene Weldon', 'Mike Delvecchio',
     '2025-07-15 14:00:00-04', 1, 1),
 
 (3, 3, 'Service Agreement', 'Senior Center Large-Print Delivery Program', 'active'::moustatus,
@@ -101,7 +101,7 @@ INSERT INTO partnership_agreements (
     'Monthly delivery of large-print books and audiobooks to the Senior Center. Quarterly tech help sessions for seniors. Coordination for homebound patron services.',
     '["Deliver 40+ large-print items monthly", "Conduct 4 tech help sessions annually", "Identify and serve 10+ homebound patrons"]'::jsonb,
     'Senior Center provides meeting space for tech sessions at no cost.',
-    'Maria Chen', 'Dorothy Macklin',
+    'Stevie Leigh', 'Dorothy Macklin',
     '2024-12-20 11:00:00-05', 2, 1),
 
 (4, 5, 'Sponsorship Agreement', 'Rotary Club Summer Reading Sponsorship 2025', 'active'::moustatus,
@@ -109,7 +109,7 @@ INSERT INTO partnership_agreements (
     'Rotary Club sponsors prizes and materials for the Summer Reading Program. Library acknowledges sponsorship in all SRP materials.',
     '["Fund $2,000 in reading prizes", "Co-host summer kickoff event", "Provide 10 volunteer readers for storytime sessions"]'::jsonb,
     'Rotary Club provides $2,000 sponsorship. Library provides recognition in all program materials and signage.',
-    'Sam Whitmore', 'Phil Esterman',
+    'Marlene Weldon', 'Phil Esterman',
     '2025-04-10 09:00:00-04', 1, 1);
 
 ------------------------------------------------------------

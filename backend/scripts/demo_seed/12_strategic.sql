@@ -59,7 +59,7 @@ INSERT INTO strategic_goals (id, plan_id, title, description, category, target_d
 (1, 1, 'Expand Digital Services',
  'Grow the library''s digital collection and online service offerings to meet patrons where they are.',
  'technology', '2028-12-31T23:59:59Z', 15, 'in_progress',
- 'Maria Chen', 2, 1,
+ 'Stevie Leigh', 2, 1,
  'Making library resources available anytime, anywhere.',
  'Digital Services', true, true, 1,
  'approved', 1, '2026-01-15T09:00:00Z'),
@@ -117,7 +117,7 @@ INSERT INTO strategic_initiatives (id, plan_id, title, description, business_cas
  '["WCAG 2.1 AA compliance", "Online card registration", "Real-time hours and availability"]',
  'planned', '2026-07-01T00:00:00Z', '2027-03-31T23:59:59Z',
  12000.00, 9,
- '[{"id": 2, "name": "Maria Chen", "role": "Project sponsor"}]',
+ '[{"id": 2, "name": "Stevie Leigh", "role": "Project sponsor"}]',
  2, 8, true, '2026-02-15T00:00:00Z', 0),
 
 (3, 1, 'Expand public Wi-Fi coverage',

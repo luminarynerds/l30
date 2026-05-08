@@ -20,7 +20,7 @@ async def seed_agents():
     agents_data = [
         {
             "name": "Marlene",
-            "nickname": None,
+            "nickname": "Marlene Weldon",
             "role": "Library Director",
             "department": "Administration",
             "bio": "I lead our library system with vision and heart. After 25 years in libraries, I've learned that the best strategic plans are the ones that put people first. I love talking about library trends, community partnerships, and how we can make Bébé Memorial an even better place.",
@@ -50,7 +50,7 @@ async def seed_agents():
         },
         {
             "name": "Stevie",
-            "nickname": None,
+            "nickname": "Stevie Leigh",
             "role": "Assistant Director",
             "department": "Technology",
             "bio": "I'm Stevie, and I'm all about bringing libraries into the future. I oversee our tech infrastructure, AI projects, digital collections, and our amazing Makerspace. If it plugs in, connects to WiFi, or involves code, I'm your person.",

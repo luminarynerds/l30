@@ -582,7 +582,7 @@ async def seed_batch_staff_facing(session: AsyncSession) -> bool:
              "published", True, False, "en",
              '{"citizenship","ESL","immigration","civic-engagement"}',
              "Citizenship Preparation", 5, 1650,
-             "Margaret Chen", "47 successful applicants is a strong data point."),
+             "Stevie Leigh", "47 successful applicants is a strong data point."),
 
             ("Seniors Bridge the Digital Divide",
              "Smartphone basics class empowers older adults to connect with family and services.",

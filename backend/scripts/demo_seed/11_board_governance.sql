@@ -192,27 +192,27 @@ INSERT INTO agenda_items (id, meeting_id, item_number, title, description, prese
 -- Meeting 1 (Oct 2025): 4 items
 (1, 1, '1', 'Call to Order and Roll Call', 'Chair calls meeting to order, secretary records attendance.', 'Sophia Miller', 5, 1, false, NULL, NULL, 1),
 (2, 1, '2', 'Approval of September Minutes', 'Review and approve minutes from the September 2025 regular meeting.', 'Isabella Rodriguez', 5, 2, true, 'vote', 'Approved unanimously', 1),
-(3, 1, '3', 'Annual Report Review', 'Director presents FY2025 annual report with circulation stats, program attendance, and community impact data.', 'Sam Whitmore', 30, 3, true, 'discussion', 'Report accepted; board praised outreach numbers', 1),
+(3, 1, '3', 'Annual Report Review', 'Director presents FY2025 annual report with circulation stats, program attendance, and community impact data.', 'Marlene Weldon', 30, 3, true, 'discussion', 'Report accepted; board praised outreach numbers', 1),
 (4, 1, '4', 'FY2026 Budget Timeline', 'Finance Committee presents proposed timeline for FY2026 budget development.', 'Ethan Martinez', 20, 4, true, 'discussion', 'Timeline approved; first draft due November meeting', 1),
 
 -- Meeting 2 (Nov 2025): 5 items
 (5, 2, '1', 'Call to Order and Roll Call', 'Chair calls meeting to order, secretary records attendance.', 'Sophia Miller', 5, 1, false, NULL, NULL, 1),
 (6, 2, '2', 'Approval of October Minutes', 'Review and approve minutes from the October 2025 regular meeting.', 'Isabella Rodriguez', 5, 2, true, 'vote', 'Approved unanimously', 1),
 (7, 2, '3', 'FY2026 Budget Proposal', 'Finance Committee presents proposed FY2026 operating budget of $487,000.', 'Ethan Martinez', 30, 3, true, 'discussion', 'Budget discussed; questions on materials line item addressed', 1),
-(8, 2, '4', 'Holiday Hours Schedule', 'Director presents proposed holiday closure dates for Nov 2025 - Jan 2026.', 'Sam Whitmore', 10, 4, true, 'vote', 'Holiday schedule approved 5-0', 1),
+(8, 2, '4', 'Holiday Hours Schedule', 'Director presents proposed holiday closure dates for Nov 2025 - Jan 2026.', 'Marlene Weldon', 10, 4, true, 'vote', 'Holiday schedule approved 5-0', 1),
 (9, 2, '5', 'Summer Reading Program Early Planning', 'Programs Committee update on 2026 summer reading program theme selection.', 'Mia Hernandez', 15, 5, true, 'discussion', 'Theme "Read Around the World" selected', 1),
 
 -- Meeting 3 (Dec 2025): 5 items
 (10, 3, '1', 'Call to Order and Roll Call', 'Chair calls meeting to order, secretary records attendance.', 'Sophia Miller', 5, 1, false, NULL, NULL, 1),
 (11, 3, '2', 'Approval of November Minutes', 'Review and approve minutes from the November 2025 regular meeting.', 'Isabella Rodriguez', 5, 2, true, 'vote', 'Approved unanimously', 1),
 (12, 3, '3', 'FY2026 Budget Adoption', 'Final vote on proposed FY2026 operating budget.', 'Ethan Martinez', 25, 3, true, 'vote', 'Budget adopted 5-0', 1),
-(13, 3, '4', 'Collection Development Policy Update', 'Director presents revised collection development policy with digital resource guidelines.', 'Sam Whitmore', 20, 4, true, 'vote', 'Policy approved 4-1', 1),
+(13, 3, '4', 'Collection Development Policy Update', 'Director presents revised collection development policy with digital resource guidelines.', 'Marlene Weldon', 20, 4, true, 'vote', 'Policy approved 4-1', 1),
 (14, 3, '5', 'Year-End Review and 2026 Priorities', 'Board discusses accomplishments and sets priorities for the coming year.', 'Sophia Miller', 30, 5, true, 'discussion', 'Strategic priorities documented for 2026', 1),
 
 -- Meeting 4 (Jan 2026): 4 items
 (15, 4, '1', 'Call to Order and Roll Call', 'Chair calls meeting to order, secretary records attendance.', 'Sophia Miller', 5, 1, false, NULL, NULL, 1),
 (16, 4, '2', 'Approval of December Minutes', 'Review and approve minutes from the December 2025 regular meeting.', 'Isabella Rodriguez', 5, 2, true, 'vote', 'Approved unanimously', 1),
-(17, 4, '3', 'Winter Programming Report', 'Director reports on holiday storytime attendance, winter break teen events, and maker workshops.', 'Sam Whitmore', 20, 3, true, 'discussion', 'Board pleased with increased teen participation', 1),
+(17, 4, '3', 'Winter Programming Report', 'Director reports on holiday storytime attendance, winter break teen events, and maker workshops.', 'Marlene Weldon', 20, 3, true, 'discussion', 'Board pleased with increased teen participation', 1),
 (18, 4, '4', 'Meeting Room Policy Review', 'First reading of revised meeting room use policy with updated fee schedule.', 'Mason Davis', 25, 4, true, 'discussion', 'Referred to full board for February vote', 1),
 
 -- Meeting 5 (Feb 2026): 5 items
@@ -220,7 +220,7 @@ INSERT INTO agenda_items (id, meeting_id, item_number, title, description, prese
 (20, 5, '2', 'Approval of January Minutes', 'Review and approve minutes from the January 2026 regular meeting.', 'Isabella Rodriguez', 5, 2, true, 'vote', 'Approved unanimously', 1),
 (21, 5, '3', 'Meeting Room Policy Vote', 'Second reading and vote on revised meeting room use policy.', 'Mason Davis', 20, 3, true, 'vote', 'Policy approved 5-0', 1),
 (22, 5, '4', 'Summer Reading Program Update', 'Programs Committee presents detailed plan for 2026 summer reading program.', 'Mia Hernandez', 20, 4, true, 'discussion', 'Budget of $3,500 approved for program supplies', 1),
-(23, 5, '5', 'Technology Plan Discussion', 'Director presents 3-year technology plan including self-checkout kiosks and Wi-Fi upgrade.', 'Sam Whitmore', 25, 5, true, 'discussion', 'Referred to Finance Committee for cost analysis', 1),
+(23, 5, '5', 'Technology Plan Discussion', 'Director presents 3-year technology plan including self-checkout kiosks and Wi-Fi upgrade.', 'Marlene Weldon', 25, 5, true, 'discussion', 'Referred to Finance Committee for cost analysis', 1),
 
 -- Meeting 6 (Mar 2026): 4 items
 (24, 6, '1', 'Call to Order and Roll Call', 'Chair calls meeting to order, secretary records attendance.', 'Sophia Miller', 5, 1, false, NULL, NULL, 1),
@@ -574,12 +574,12 @@ INSERT INTO meeting_action_items (id, meeting_id, title, description, assigned_t
 
 (3, 2, 'Post holiday hours signage',
  'Director to ensure holiday hours are posted in library, on website, and on social media.',
- 1, 'Sam Whitmore', 31, 'completed', 'high',
+ 1, 'Marlene Weldon', 31, 'completed', 'high',
  '2025-11-25', '2025-11-22T11:00:00-05:00', 100, false, 1),
 
 (4, 3, 'Publish updated collection development policy',
  'Director to publish the approved collection development policy on the library website.',
- 1, 'Sam Whitmore', 31, 'completed', 'medium',
+ 1, 'Marlene Weldon', 31, 'completed', 'medium',
  '2025-12-31', '2025-12-19T10:00:00-05:00', 100, false, 1),
 
 (5, 4, 'Prepare meeting room policy for second reading',
@@ -589,7 +589,7 @@ INSERT INTO meeting_action_items (id, meeting_id, title, description, assigned_t
 
 (6, 5, 'Submit LSTA grant application for self-checkout kiosks',
  'Director to prepare and submit LSTA grant application for technology upgrade Phase 1.',
- 1, 'Sam Whitmore', 34, 'in_progress', 'high',
+ 1, 'Marlene Weldon', 34, 'in_progress', 'high',
  '2026-04-01', NULL, 75, true, 1),
 
 (7, 6, 'Prepare technology plan cost analysis',
