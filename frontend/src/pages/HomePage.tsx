@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { getBlogPosts } from '@/services/blog-api'
 import BlogCard from '@/components/BlogCard'
-import { searchCatalog } from '@/api/catalog-api'
+import { searchCatalog, getNewArrivals } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches, formatBranchAddress } from '@/api/branch-api'
@@ -28,6 +28,8 @@ import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useBrandingContext } from '@/contexts/BrandingContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { statusColor, statusLabel, FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
+import { FORMAT_ICONS } from '@/pages/catalog/components/CatalogListCard'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
 // Lazy load below-fold components to reduce initial bundle size
@@ -110,8 +112,8 @@ export default function HomePage(): React.ReactElement {
 
   // Fetch recently added catalog items
   const { data: recentItems, isLoading: recentItemsLoading } = useQuery({
-    queryKey: ['catalog', { per_page: 3, sort_by: 'year', sort_direction: 'desc' }],
-    queryFn: () => searchCatalog({ per_page: 3, sort_by: 'year', sort_direction: 'desc' }),
+    queryKey: ['new-arrivals', { limit: 3 }],
+    queryFn: () => getNewArrivals({ limit: 3 }),
     staleTime: 120_000,
     enabled: !isEssentialsMode,
   })
@@ -603,6 +605,16 @@ export default function HomePage(): React.ReactElement {
                 </div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm line-clamp-2 group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{item.author || item.artist || item.director || ''}</p>
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <span className="flex items-center gap-1 text-[11px] text-lsc-dark/60 dark:text-lsc-cream/50">
+                    {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
+                    {FORMAT_LABELS[item.item_type] || item.item_type}
+                  </span>
+                  <span className="text-lsc-dark/30 dark:text-lsc-cream/30">{'·'}</span>
+                  <span className={`text-[11px] font-medium ${statusColor(item.status) === 'green' ? 'text-green-600 dark:text-green-400' : statusColor(item.status) === 'blue' ? 'text-blue-500 dark:text-blue-400' : 'text-amber-500 dark:text-amber-400'}`}>
+                    {statusLabel(item.status)}
+                  </span>
+                </div>
               </Link>)
             })}
             {(!recentItems?.items || recentItems.items.length === 0) && (
