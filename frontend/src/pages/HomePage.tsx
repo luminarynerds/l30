@@ -390,14 +390,23 @@ export default function HomePage(): React.ReactElement {
           </div>
         </section>
       )}
-      {!eventsLoading && eventsData?.data && eventsData.data.length > 0 && (
+      {!eventsLoading && (
         <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 mb-4">
-            <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="font-serif text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
-              {t('home.whatsHappening.title')}
-            </h2>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <h2 className="font-serif text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
+                {t('home.whatsHappening.title')}
+              </h2>
+            </div>
+            <Link
+              to="/events"
+              className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 inline-flex items-center gap-1 font-medium transition-colors"
+            >
+              {t('home.whatsHappening.viewAll')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
+          {eventsData?.data && eventsData.data.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {eventsData.data.slice(0, 6).map((event) => {
               const eventDate = new Date(event.start_time)
@@ -433,22 +442,30 @@ export default function HomePage(): React.ReactElement {
                         </span>
                       )}
                     </div>
-                    {event.category && (
-                      <span className="inline-block mt-1.5 text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300">
-                        {event.category}
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                      {event.category && (
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300">
+                          {event.category}
+                        </span>
+                      )}
+                      {event.registration_required && (
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium">
+                          {event.spots_remaining != null && event.spots_remaining <= 5
+                            ? t('home.whatsHappening.spotsLeft', { count: event.spots_remaining })
+                            : t('home.whatsHappening.registrationRequired')}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               )
             })}
           </div>
-          <Link
-            to="/events"
-            className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium transition-colors"
-          >
-            {t('home.whatsHappening.viewAll')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
+          ) : (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
+              {t('home.featured.noEventsScheduled')}
+            </p>
+          )}
         </section>
       )}
 
@@ -471,10 +488,10 @@ export default function HomePage(): React.ReactElement {
         </div>
         <div className="grid sm:grid-cols-2 gap-3 mb-4">
           {[
-            libraryCardsCategory.items[0],
-            borrowingCategory.items[0],
-            libraryCardsCategory.items[5],
-            borrowingCategory.items[1],
+            ...libraryCardsCategory.items.slice(0, 1),
+            ...borrowingCategory.items.slice(0, 1),
+            ...libraryCardsCategory.items.slice(5, 6),
+            ...borrowingCategory.items.slice(1, 2),
           ].filter(Boolean).map((faq, idx) => (
             <div
               key={idx}
@@ -636,11 +653,11 @@ export default function HomePage(): React.ReactElement {
             <div className="flex items-center gap-2">
               <Newspaper className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
               <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
-                Latest from the Blog
+                {t('home.blog.title')}
               </h2>
             </div>
             <Link to="/blog" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
-              View all posts <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              {t('home.blog.viewAll')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
           {blogLoading ? (
@@ -657,7 +674,7 @@ export default function HomePage(): React.ReactElement {
             </div>
           ) : (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-              No blog posts yet.
+              {t('home.blog.noPosts')}
             </p>
           )}
         </div>

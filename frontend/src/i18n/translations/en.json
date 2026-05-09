@@ -2261,7 +2261,14 @@
     },
     "whatsHappening": {
       "title": "What's Happening This Week",
-      "viewAll": "View all events"
+      "viewAll": "View all events",
+      "registrationRequired": "Registration required",
+      "spotsLeft": "{count} spots left"
+    },
+    "blog": {
+      "title": "Latest from the Blog",
+      "viewAll": "View all posts",
+      "noPosts": "No blog posts yet."
     }
   },
   "getStarted": {

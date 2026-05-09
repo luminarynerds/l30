@@ -2219,6 +2219,15 @@
       "title": "Visit Us",
       "today": "Today",
       "closedToday": "Closed today"
+    },
+    "blog": {
+      "title": "Latest from the Blog",
+      "viewAll": "View all posts",
+      "noPosts": "No blog posts yet."
+    },
+    "whatsHappening": {
+      "registrationRequired": "Registration required",
+      "spotsLeft": "{count} spots left"
     }
   },
   "getStarted": {
