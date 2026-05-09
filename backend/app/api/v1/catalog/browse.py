@@ -570,6 +570,50 @@ async def get_catalog_item_by_id(
     return response_data
 
 
+@router.get("/items/{item_id}/state-history")
+@limiter.limit("60/minute")
+async def get_item_state_history(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
+    from ....models.catalog_state_event import CatalogStateEvent
+
+    await _get_catalog_item_with_images(db, item_id)
+
+    is_staff = current_user and current_user.role in [
+        UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR,
+    ]
+
+    stmt = (
+        select(CatalogStateEvent)
+        .where(CatalogStateEvent.catalog_item_id == item_id)
+        .order_by(CatalogStateEvent.created_at.desc())
+        .limit(50)
+    )
+    if is_staff:
+        stmt = stmt.options(selectinload(CatalogStateEvent.actor))
+
+    events = (await db.execute(stmt)).scalars().all()
+
+    result = []
+    for e in events:
+        entry = {
+            "id": e.id,
+            "old_status": e.old_status.value if hasattr(e.old_status, "value") else e.old_status,
+            "new_status": e.new_status.value if hasattr(e.new_status, "value") else e.new_status,
+            "reason": e.reason,
+            "source_type": e.source_type,
+            "created_at": e.created_at.isoformat() if e.created_at else None,
+        }
+        if is_staff and e.actor:
+            entry["actor_name"] = e.actor.full_name
+        result.append(entry)
+
+    return result
+
+
 @router.get("/special/random", response_model=CatalogRandomResponse)
 @limiter.limit("30/minute")
 async def get_random_item(

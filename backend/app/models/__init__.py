@@ -1006,6 +1006,7 @@ from .book_drop import (
     CheckInResultStatus, ExceptionType,
     SIP2DeviceStatus, SortDestination,
 )
+from .catalog_state_event import CatalogStateEvent
 
 __all__ = [
     # Base

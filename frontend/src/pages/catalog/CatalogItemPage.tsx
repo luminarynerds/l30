@@ -100,6 +100,32 @@ export default function CatalogItemPage(): React.ReactElement {
   // Challenge/ban notice
   const { hasChallengeOrBan } = useChallengeNotice(item?.id, isFeatureEnabled('banned_books_tracking_enabled'))
 
+  // Status history
+  const [stateHistory, setStateHistory] = useState<Array<{
+    id: number
+    old_status: string | null
+    new_status: string
+    reason: string
+    source_type: string
+    created_at: string | null
+    actor_name?: string
+  }>>([])
+
+  useEffect(() => {
+    if (!item?.id) {
+      setStateHistory([])
+      return
+    }
+    let cancelled = false
+    fetch(`/api/v1/catalog/items/${item.id}/state-history`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then(r => r.ok ? r.json() : [])
+      .then(data => { if (!cancelled) setStateHistory(data) })
+      .catch(() => { if (!cancelled) setStateHistory([]) })
+    return () => { cancelled = true }
+  }, [item?.id, token])
+
   // Related items for withdrawn/restricted items
   const [relatedItems, setRelatedItems] = useState<CatalogItem[]>([])
   const isWithdrawnOrRestricted = item?.status === 'withdrawn' || item?.status === 'restricted'
@@ -436,6 +462,42 @@ export default function CatalogItemPage(): React.ReactElement {
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Status history - collapsed, only if entries exist */}
+        {stateHistory.length > 0 && (
+          <div className="px-6 md:px-8 pb-4">
+            <details className="group">
+              <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
+                <Shield className="w-4 h-4 text-indigo-500" aria-hidden="true" />
+                Status History
+                <ChevronDown className="w-3 h-3 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <ul className="mt-3 space-y-2 pl-6">
+                {stateHistory.map((event) => (
+                  <li key={event.id} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-col gap-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        {event.created_at ? new Date(event.created_at).toLocaleDateString() : 'Unknown date'}
+                      </span>
+                      <span>
+                        {event.old_status ? (
+                          <><span className="font-medium">{event.old_status.replace(/_/g, ' ')}</span>{' → '}</>
+                        ) : null}
+                        <span className="font-medium">{event.new_status.replace(/_/g, ' ')}</span>
+                      </span>
+                      {event.actor_name && (
+                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">by {event.actor_name}</span>
+                      )}
+                    </div>
+                    {event.reason && (
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 leading-relaxed">{event.reason}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
           </div>
         )}
 

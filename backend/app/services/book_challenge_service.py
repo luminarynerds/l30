@@ -17,6 +17,14 @@ from ..models.book_challenge import (
     ChallengeStatus, ChallengeOutcome, ChallengeReason
 )
 from ..models.user import User
+from ..models.catalog import ItemStatus
+from .state_transition_manager import StateTransitionManager
+
+# Map challenge outcomes that change catalog item status
+_OUTCOME_TO_STATUS = {
+    ChallengeOutcome.RESTRICTED: ItemStatus.restricted,
+    ChallengeOutcome.REMOVED: ItemStatus.withdrawn,
+}
 
 logger = logging.getLogger(__name__)
 
@@ -185,6 +193,23 @@ class BookChallengeService:
                 challenge.resolved_by_id = resolved_by.id
             if not challenge.date_resolved:
                 challenge.date_resolved = datetime.now(timezone.utc)
+
+        # Trigger catalog item status change for actionable outcomes
+        new_outcome = challenge.outcome
+        if (
+            old_outcome != new_outcome
+            and challenge.catalog_item_id
+            and new_outcome in _OUTCOME_TO_STATUS
+        ):
+            await StateTransitionManager.transition(
+                db=db,
+                catalog_item_id=challenge.catalog_item_id,
+                new_status=_OUTCOME_TO_STATUS[new_outcome],
+                reason=f"Challenge #{challenge.id} resolved: {new_outcome.value}",
+                source_type="challenge_resolution",
+                source_id=challenge.id,
+                actor_id=resolved_by.id if resolved_by else None,
+            )
 
         await db.commit()
         await db.refresh(challenge)

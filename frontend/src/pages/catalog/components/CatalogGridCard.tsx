@@ -4,7 +4,7 @@
  */
 import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Clock, Users, Truck, PackageSearch } from 'lucide-react'
+import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
@@ -54,9 +54,10 @@ interface CatalogGridCardProps {
   source?: string | undefined
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
+  hasChallengeOrBan?: boolean | undefined
 }
 
-export default memo(function CatalogGridCard({ item, source, shelfStatus }: CatalogGridCardProps) {
+export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
@@ -124,6 +125,14 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
             )}
           >
             {getSourceLabel(source)}
+          </span>
+        )}
+
+        {/* Challenge badge - top-right when no source badge */}
+        {hasChallengeOrBan && !(source && source !== 'local') && (
+          <span className="absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+            <Shield className="w-3 h-3 inline mr-0.5" aria-hidden="true" />
+            Challenged
           </span>
         )}
 

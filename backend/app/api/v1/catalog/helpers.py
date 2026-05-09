@@ -201,6 +201,11 @@ async def _execute_catalog_search(
         query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
         count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
 
+    # Status visibility: hide withdrawn items from public search
+    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        query = query.where(CatalogItem.status != ItemStatus.withdrawn)
+        count_query = count_query.where(CatalogItem.status != ItemStatus.withdrawn)
+
     # New arrivals filter
     if is_new:
         from datetime import datetime, timedelta, timezone

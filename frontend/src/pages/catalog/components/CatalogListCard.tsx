@@ -22,6 +22,7 @@ import {
   Truck,
   PackageSearch,
   AlertTriangle,
+  Shield,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -96,6 +97,7 @@ interface CatalogListCardProps {
   onStopSpeak: () => void
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
+  hasChallengeOrBan?: boolean | undefined
 }
 
 export default memo(function CatalogListCard({
@@ -108,6 +110,7 @@ export default memo(function CatalogListCard({
   onSpeak,
   onStopSpeak,
   shelfStatus,
+  hasChallengeOrBan,
 }: CatalogListCardProps): React.ReactElement {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
@@ -204,6 +207,12 @@ export default memo(function CatalogListCard({
                 )}
               >
                 {getSourceLabel(source)}
+              </span>
+            )}
+            {hasChallengeOrBan && (
+              <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                <Shield className="w-3 h-3" aria-hidden="true" />
+                Challenged
               </span>
             )}
           </div>
