@@ -16,14 +16,14 @@ import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
 // Copy & helpers (kept local to preserve exact behavior)
 // ---------------------------------------------------------------------------
 
-function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean): string {
+function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean, t: (key: string, params?: Record<string, unknown>) => string): string {
   if (activeQuery && hasFilters) {
-    return `No items matched '${activeQuery}' with current filters.`
+    return t('catalog.emptyState.queryWithFilters', { query: activeQuery })
   }
   if (activeQuery) {
-    return `No items matched '${activeQuery}'.`
+    return t('catalog.emptyState.queryOnly', { query: activeQuery })
   }
-  return 'No items matched your current filters.'
+  return t('catalog.emptyState.filtersOnly')
 }
 
 interface CatalogResultsListProps {
@@ -300,7 +300,7 @@ export default function CatalogResultsList({
           {!effectiveQuietMode && (
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           )}
-          <p className="mb-2 text-lg font-semibold">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
+          <p className="mb-2 text-lg font-semibold">{getEmptyStateHeadline(activeQuery, hasActiveFilters, t)}</p>
 
           {!effectiveQuietMode && (
             <p className="text-sm mb-5 max-w-md mx-auto">

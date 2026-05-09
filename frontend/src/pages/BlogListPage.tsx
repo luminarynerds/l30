@@ -11,9 +11,11 @@ import { getBlogPosts, getBlogTags } from "@/services/blog-api"
 import BlogCard from "@/components/BlogCard"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
+import { useTranslation } from '@/i18n/I18nContext'
 
 export default function BlogListPage(): React.ReactElement {
   const branding = useBranding()
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTag = searchParams.get("tag") || undefined
   const searchQuery = searchParams.get("q") || ""
@@ -99,10 +101,10 @@ export default function BlogListPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Blog
+          {t('blog.pageTitle')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
-          Practical insights on library technology, vendor strategy, and digital literacy.
+          {t('blog.pageSubtitle')}
         </p>
       </div>
 
@@ -114,7 +116,7 @@ export default function BlogListPage(): React.ReactElement {
             type="search"
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search posts..."
+            placeholder={t('blog.searchPlaceholder')}
             className="w-full pl-9 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             aria-label="Search blog posts"
           />
@@ -167,7 +169,7 @@ export default function BlogListPage(): React.ReactElement {
       {/* Empty state */}
       {postsData && postsData.items.length === 0 && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
-          <p>No posts found.</p>
+          <p>{t('blog.noPosts')}</p>
         </div>
       )}
 
@@ -181,10 +183,10 @@ export default function BlogListPage(): React.ReactElement {
             aria-label="Previous page"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            Previous
+            {t('blog.previous')}
           </button>
           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-            Page {page} of {totalPages}
+            {t('blog.pageOf', { page, totalPages })}
           </span>
           <button
             onClick={() => handlePageChange(page + 1)}
@@ -192,7 +194,7 @@ export default function BlogListPage(): React.ReactElement {
             className="flex items-center gap-1 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-40 hover:border-lsc-orange/40 transition-colors"
             aria-label="Next page"
           >
-            Next
+            {t('blog.next')}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </nav>

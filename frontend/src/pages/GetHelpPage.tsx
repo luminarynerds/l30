@@ -14,6 +14,7 @@ import {
   HelpCircle,
 } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
+import { useTranslation } from "@/i18n/I18nContext"
 import { usePageTitle } from "@/hooks/usePageTitle"
 import SeasonalFAQBanner from "@/components/SeasonalFAQBanner"
 
@@ -25,55 +26,56 @@ interface HelpCard {
   featureFlag?: string
 }
 
-const helpCards: HelpCard[] = [
-  {
-    title: "Ask a Librarian",
-    description: "Chat, email, or visit for research help and reading recommendations",
-    to: "/ask-librarian",
-    icon: MessageCircle,
-  },
-  {
-    title: "FAQ Chat",
-    description: "Get quick answers to common questions about hours, cards, and services",
-    to: "/help/chat",
-    icon: Bot,
-    featureFlag: "faq_chatbot_enabled",
-  },
-  {
-    title: "Tech Support",
-    description: "Help with computers, printing, Wi-Fi, and digital resources",
-    to: "/tech",
-    icon: Monitor,
-  },
-  {
-    title: "Legal Help",
-    description: "Free legal resources, forms, and aid connections",
-    to: "/legal",
-    icon: Scale,
-  },
-  {
-    title: "Contact Us",
-    description: "Phone, email, and location information",
-    to: "/contact",
-    icon: Phone,
-  },
-  {
-    title: "Community Resources",
-    description: "Local services, support programs, and community connections",
-    to: "/help-guide",
-    icon: Users,
-  },
-]
-
 export default function GetHelpPage(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { t } = useTranslation()
+  usePageTitle(t('getHelp.pageTitle'))
+
+  const helpCards: HelpCard[] = [
+    {
+      title: t('getHelp.askLibrarian.title'),
+      description: t('getHelp.askLibrarian.description'),
+      to: "/ask-librarian",
+      icon: MessageCircle,
+    },
+    {
+      title: t('getHelp.faqChat.title'),
+      description: t('getHelp.faqChat.description'),
+      to: "/help/chat",
+      icon: Bot,
+      featureFlag: "faq_chatbot_enabled",
+    },
+    {
+      title: t('getHelp.techSupport.title'),
+      description: t('getHelp.techSupport.description'),
+      to: "/tech",
+      icon: Monitor,
+    },
+    {
+      title: t('getHelp.legalHelp.title'),
+      description: t('getHelp.legalHelp.description'),
+      to: "/legal",
+      icon: Scale,
+    },
+    {
+      title: t('getHelp.contactUs.title'),
+      description: t('getHelp.contactUs.description'),
+      to: "/contact",
+      icon: Phone,
+    },
+    {
+      title: t('getHelp.communityResources.title'),
+      description: t('getHelp.communityResources.description'),
+      to: "/help-guide",
+      icon: Users,
+    },
+  ]
   const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag as any))
-  usePageTitle("Get Help")
 
   return (
     <StandardPageLayout
-      title="Get Help"
-      subtitle="Find the right support for your needs"
+      title={t('getHelp.pageTitle')}
+      subtitle={t('getHelp.pageSubtitle')}
       icon={HelpCircle}
     >
       <SeasonalFAQBanner />

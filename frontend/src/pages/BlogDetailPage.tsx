@@ -14,9 +14,11 @@ import { getBlogPost, getBlogSeries } from "@/services/blog-api"
 import RelatedPosts from "@/components/RelatedPosts"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
+import { useTranslation } from '@/i18n/I18nContext'
 
 export default function BlogDetailPage(): React.ReactElement {
   const branding = useBranding()
+  const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const [readProgress, setReadProgress] = useState(0)
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -134,7 +136,7 @@ export default function BlogDetailPage(): React.ReactElement {
   if (error || !post) {
     return (
       <div className="max-w-3xl mx-auto text-center py-12">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Post not found.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('blog.postNotFound')}</p>
         <Link to="/blog" className="text-lsc-orange hover:underline mt-2 inline-block">
           Back to blog
         </Link>
