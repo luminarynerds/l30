@@ -10,12 +10,14 @@ import { MOOD_CONFIG, MoodIcon } from '@/pages/catalog/utils/catalogLandingConfi
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import CatalogGridCard from './CatalogGridCard'
+import { useTranslation } from '@/i18n/I18nContext'
 import CatalogListCard from './CatalogListCard'
 
 export default function MoodResultsPage() {
   const { slug } = useParams<{ slug: string }>()
   const mood = MOOD_CONFIG.find((m) => m.slug === slug)
   const { quietMode, simplifiedView, showImages } = useUnifiedAccessibility()
+  const { t } = useTranslation()
 
   const [items, setItems] = useState<CatalogItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -45,7 +47,7 @@ export default function MoodResultsPage() {
         setItems(filtered)
       })
       .catch(() => {
-        if (!cancelled) setError('Could not load results. Please try again.')
+        if (!cancelled) setError(t('mood.loadError'))
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false)
@@ -57,11 +59,11 @@ export default function MoodResultsPage() {
   if (!mood) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Mood not found</h1>
+        <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('mood.notFound')}</h1>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
-          We could not find that mood. Try browsing from the catalog.
+          {t('mood.notFoundDescription')}
         </p>
-        <Link to="/catalog" className="text-sm text-lsc-orange hover:underline">Back to catalog</Link>
+        <Link to="/catalog" className="text-sm text-lsc-orange hover:underline">{t('mood.backToCatalog')}</Link>
       </div>
     )
   }
@@ -85,14 +87,14 @@ export default function MoodResultsPage() {
                 {mood.label}
               </h1>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-                {items.length} {items.length === 1 ? 'item' : 'items'} to explore
+                {t('mood.itemCount', { count: items.length })}
               </p>
             </div>
           </div>
         )}
         {quietMode && (
           <h1 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Browse results ({items.length})
+            {t('mood.browseResults', { count: items.length })}
           </h1>
         )}
       </div>
@@ -121,7 +123,7 @@ export default function MoodResultsPage() {
       {!isLoading && !error && items.length === 0 && (
         <div className="text-center py-12">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-            No items match this mood yet. Check back soon as we add more to the collection.
+            {t('mood.noItems')}
           </p>
         </div>
       )}

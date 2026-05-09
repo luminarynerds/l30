@@ -166,17 +166,17 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
             {ebook.is_preorder ? (
               <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded flex items-center gap-1">
                 <CalendarClock className="w-3 h-3" />
-                Preorder
+                {t('indie.preorder')}
               </span>
             ) : isAvailable ? (
               <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
-                Available
+                {t('indie.available')}
               </span>
             ) : (
               <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                Waitlist
+                {t('indie.waitlist')}
               </span>
             )}
             {ebook.demand_level && ebook.demand_level !== 'none' && (
@@ -194,10 +194,10 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                   <TrendingUp className="w-3 h-3" />
                 )}
                 {ebook.demand_level === 'card_available'
-                  ? 'Card available'
+                  ? t('indie.cardAvailable')
                   : ebook.demand_level === 'high'
-                    ? 'High demand'
-                    : 'Growing interest'}
+                    ? t('indie.highDemand')
+                    : t('indie.growingInterest')}
               </span>
             )}
           </div>
@@ -214,7 +214,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
             {!settings.noFOMO && ebook.total_borrows > 0 && (
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
-                {ebook.total_borrows} {ebook.total_borrows === 1 ? 'reader' : 'readers'}
+                {ebook.total_borrows} {ebook.total_borrows === 1 ? t('indie.reader') : t('indie.readers')}
               </span>
             )}
             {ebook.is_preorder && ebook.preorder_release_date ? (
@@ -292,7 +292,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                     ) : (
                       <Bell className="w-3 h-3" />
                     )}
-                    Place Hold
+                    {t('indie.placeHold')}
                   </button>
                 ) : isAvailable ? (
                   <button
@@ -306,7 +306,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                     ) : (
                       <BookMarked className="w-3 h-3" />
                     )}
-                    Borrow
+                    {t('indie.borrow')}
                   </button>
                 ) : (
                   <div className="ml-auto flex items-center gap-2">
@@ -316,7 +316,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                       aria-label={`Join waitlist for ${ebook.title}`}
                       className="px-3 py-1.5 text-sm border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/10 disabled:opacity-50"
                     >
-                      Join Waitlist
+                      {t('indie.joinWaitlist')}
                     </button>
                     <Link
                       to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
@@ -324,7 +324,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                       className="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-1"
                     >
                       <ShoppingCart className="w-3 h-3" />
-                      Buy
+                      {t('indie.buy')}
                     </Link>
                   </div>
                 )}
@@ -685,7 +685,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     ) : (
                       <Bell className="w-3 h-3" />
                     )}
-                    Place Hold
+                    {t('indie.placeHold')}
                   </button>
                 )}
               </div>

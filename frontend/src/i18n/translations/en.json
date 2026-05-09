@@ -1235,6 +1235,15 @@
       "subtitle": "Hand-picked by our librarians",
       "ariaLabel": "Staff picks",
       "attribution": "-- {{name}}"
+    },
+    "relatedItems": {
+      "title": "Similar available now",
+      "availableNow": "Available now"
+    },
+    "emptyState": {
+      "queryWithFilters": "No items matched '{query}' with current filters.",
+      "queryOnly": "No items matched '{query}'.",
+      "filtersOnly": "No items matched your current filters."
     }
   },
   "catalogItem": {
@@ -11592,5 +11601,71 @@
     "confirm": "Reset Password",
     "cancel": "Cancel",
     "done": "Done"
+  },
+  "blog": {
+    "pageTitle": "Blog",
+    "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
+    "searchPlaceholder": "Search posts...",
+    "noPosts": "No posts found.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {totalPages}",
+    "postNotFound": "Post not found.",
+    "backToBlog": "Back to blog"
+  },
+  "indie": {
+    "preorder": "Preorder",
+    "available": "Available",
+    "waitlist": "Waitlist",
+    "cardAvailable": "Card available",
+    "highDemand": "High demand",
+    "growingInterest": "Growing interest",
+    "placeHold": "Place Hold",
+    "borrow": "Borrow",
+    "joinWaitlist": "Join Waitlist",
+    "buy": "Buy",
+    "viewDetails": "View Details",
+    "preview": "Preview",
+    "noRatings": "No ratings yet",
+    "reader": "reader",
+    "readers": "readers"
+  },
+  "mood": {
+    "notFound": "Mood not found",
+    "notFoundDescription": "We could not find that mood. Try browsing from the catalog.",
+    "backToCatalog": "Back to catalog",
+    "noItems": "No items match this mood yet. Check back soon as we add more to the collection.",
+    "loadError": "Could not load results. Please try again.",
+    "tryAgain": "Try again",
+    "itemCount": "{count} items to explore",
+    "browseResults": "Browse results ({count})"
+  },
+  "getHelp": {
+    "pageTitle": "Get Help",
+    "pageSubtitle": "Find the right support for your needs",
+    "askLibrarian": {
+      "title": "Ask a Librarian",
+      "description": "Chat, email, or visit for research help and reading recommendations"
+    },
+    "faqChat": {
+      "title": "FAQ Chat",
+      "description": "Get quick answers to common questions about hours, cards, and services"
+    },
+    "techSupport": {
+      "title": "Tech Support",
+      "description": "Help with computers, printing, Wi-Fi, and digital resources"
+    },
+    "legalHelp": {
+      "title": "Legal Help",
+      "description": "Free legal resources, forms, and aid connections"
+    },
+    "contactUs": {
+      "title": "Contact Us",
+      "description": "Phone, email, and location information"
+    },
+    "communityResources": {
+      "title": "Community Resources",
+      "description": "Local services, support programs, and community connections"
+    }
   }
 }
