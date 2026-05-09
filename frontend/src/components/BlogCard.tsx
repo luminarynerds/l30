@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from "react-router-dom"
-import { Calendar, Clock, User } from "lucide-react"
+import { Calendar, Clock, Newspaper, User } from "lucide-react"
 import type { BlogPostListItem } from "@/services/blog-api"
 
 interface BlogCardProps {
@@ -22,16 +22,20 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
   return (
     <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-orange/40 transition-colors">
       <Link to={`/blog/${post.slug}`} className="block">
-        {post.featured_image && (
-          <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
+        <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
+          {post.featured_image ? (
             <img
               src={post.featured_image}
               alt={`Cover of ${post.title}`}
               loading="lazy"
               className="w-full h-full object-cover"
             />
-          </div>
-        )}
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <Newspaper className="w-8 h-8 text-earth-400 dark:text-earth-500" aria-hidden="true" />
+            </div>
+          )}
+        </div>
         <div className="p-5 space-y-3">
           <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
             {post.title}

@@ -2253,12 +2253,19 @@
     },
     "whatsHappening": {
       "title": "Ce qui se passe cette semaine",
-      "viewAll": "Voir tous les événements"
+      "viewAll": "Voir tous les événements",
+      "registrationRequired": "Registration required",
+      "spotsLeft": "{count} spots left"
     },
     "visitUs": {
       "title": "Visitez-nous",
       "today": "Aujourd'hui",
       "closedToday": "Fermé aujourd'hui"
+    },
+    "blog": {
+      "title": "Latest from the Blog",
+      "viewAll": "View all posts",
+      "noPosts": "No blog posts yet."
     }
   },
   "getStarted": {
