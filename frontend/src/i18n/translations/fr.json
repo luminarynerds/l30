@@ -1236,7 +1236,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1300,7 +1302,16 @@
     "strategyTypeDesc": "Correspondre uniquement par type d'élément",
     "subjects": "Sujets",
     "viewImage": "Voir l'image {number}",
-    "year": "Année"
+    "year": "Année",
+    "illPrompt": {
+      "heading": "Vous ne trouvez pas ce titre ?",
+      "body": "Cet ouvrage ne fait plus partie de notre collection, mais nous pouvons peut-être l'obtenir d'une autre bibliothèque par le prêt inter-bibliothèques.",
+      "requestButton": "Demander à une autre bibliothèque"
+    },
+    "challengeNotice": {
+      "message": "Ce titre a été contesté ou interdit dans certaines communautés.",
+      "learnMore": "En savoir plus sur la liberté intellectuelle →"
+    }
   },
   "circulation": {
     "barcodeInput": "Barcode",

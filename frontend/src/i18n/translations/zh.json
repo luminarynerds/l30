@@ -1207,7 +1207,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1271,7 +1273,16 @@
     "strategyTypeDesc": "Match by item type only",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
-    "year": "Year"
+    "year": "Year",
+    "illPrompt": {
+      "heading": "找不到这个书名？",
+      "body": "该馆藏已不在我们的馆藏中，但我们可以尝试通过馆际互借从其他图书馆获取。",
+      "requestButton": "向其他图书馆申请"
+    },
+    "challengeNotice": {
+      "message": "该书籍在某些社区曾被质疑或禁止。",
+      "learnMore": "了解更多关于思想自由的信息 →"
+    }
   },
   "circulation": {
     "barcodeInput": "条码",
