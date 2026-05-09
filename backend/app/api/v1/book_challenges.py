@@ -71,6 +71,7 @@ async def list_public_challenges(
     return [
         BookChallengePublicResponse(
             id=c.id,
+            catalog_item_id=c.catalog_item_id,
             public_title=c.public_title,
             title=c.title,
             author=c.author,

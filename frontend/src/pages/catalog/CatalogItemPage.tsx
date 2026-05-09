@@ -5,10 +5,11 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, AlertCircle, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown } from 'lucide-react'
+import { ArrowLeft, AlertCircle, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown, Library, Shield } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { borrowEbookByCatalogItem } from '@/api/indie-catalog-api'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -31,6 +32,10 @@ import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
 import { t } from '@/i18n'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
+import { searchCatalog } from '@/api'
+import type { CatalogItem } from '@/api'
+import { RelatedItems } from './components/RelatedItems'
+import { useChallengeNotice } from './hooks/useChallengeNotice'
 
 // Text-to-Speech utilities
 function speakText(text: string, onEnd?: () => void): void {
@@ -57,6 +62,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const location = useLocation()
   const canGoBack = location.state?.fromCatalog === true
   const { user, token } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const {
     simplifiedView,
     quietMode,
@@ -91,6 +97,26 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Reviews & ratings
   const reviews = useReviews(item?.id)
+  // Challenge/ban notice
+  const { hasChallengeOrBan } = useChallengeNotice(item?.id, isFeatureEnabled('banned_books_tracking_enabled'))
+
+  // Related items for withdrawn/restricted items
+  const [relatedItems, setRelatedItems] = useState<CatalogItem[]>([])
+  const isWithdrawnOrRestricted = item?.status === 'withdrawn' || item?.status === 'restricted'
+
+  useEffect(() => {
+    if (!item || !isWithdrawnOrRestricted) {
+      setRelatedItems([])
+      return
+    }
+    const subjectTerms = item.subjects?.split(',').map(s => s.trim()).filter(Boolean) ?? []
+    const query = subjectTerms.length > 0 ? subjectTerms.slice(0, 3).join(' ') : item.author ?? item.title
+    searchCatalog({ query, status: 'available', per_page: 6 })
+      .then(result => {
+        setRelatedItems(result.items.filter(r => r.id !== item.id).slice(0, 6))
+      })
+      .catch(() => setRelatedItems([]))
+  }, [item?.id, item?.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false)
@@ -392,6 +418,27 @@ export default function CatalogItemPage(): React.ReactElement {
           </div>
         </div>
 
+        {/* Challenged/banned title notice */}
+        {hasChallengeOrBan && (
+          <div className="mx-6 md:mx-8 mb-4 px-4 py-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50">
+            <div className="flex items-start gap-3">
+              <Shield className="w-5 h-5 text-indigo-500 dark:text-indigo-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-indigo-800 dark:text-indigo-200">
+                  {t('catalogItem.challengeNotice.message')}
+                  {' '}
+                  <Link
+                    to="/intellectual-freedom"
+                    className="font-medium underline underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors"
+                  >
+                    {t('catalogItem.challengeNotice.learnMore')}
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Content notes - collapsed by default, only if present */}
         {item.content_notes && (
           <div className="px-6 md:px-8 pb-4">
@@ -586,6 +633,47 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
       </div>
+
+
+      {/* Interlibrary loan prompt for unavailable items */}
+      {isFeatureEnabled('ill_enabled') && ['withdrawn', 'lost', 'missing', 'damaged_withdrawn'].includes(item.status) && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8 border border-lsc-border/60 dark:border-earth-700/80">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
+              <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                {t('catalogItem.illPrompt.heading')}
+              </h2>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 leading-relaxed">
+                {t('catalogItem.illPrompt.body')}
+              </p>
+              <Link
+                to={`/interlibrary-loan?title=${encodeURIComponent(item.title)}${item.author ? `&author=${encodeURIComponent(item.author)}` : ''}${item.isbn ? `&isbn=${encodeURIComponent(item.isbn)}` : ''}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+              >
+                <Library className="w-4 h-4" aria-hidden="true" />
+                {t('catalogItem.illPrompt.requestButton')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Related items for withdrawn/restricted items */}
+      {isWithdrawnOrRestricted && relatedItems.length > 0 && (
+        <div className="space-y-4">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 md:p-6">
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+              {item.status === 'withdrawn'
+                ? t('catalog.relatedItems.withdrawnMessage')
+                : t('catalog.relatedItems.restrictedMessage')}
+            </p>
+          </div>
+          <RelatedItems items={relatedItems} />
+        </div>
+      )}
 
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">

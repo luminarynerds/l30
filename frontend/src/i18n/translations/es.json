@@ -1236,7 +1236,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "Este artículo ya no está en nuestros estantes, pero aquí hay títulos similares que podrían gustarte",
+      "restrictedMessage": "Este artículo requiere acceso del personal. También puedes probar estos títulos similares"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1300,7 +1302,16 @@
     "strategyTypeDesc": "Coincidir solo por tipo de elemento",
     "subjects": "Temas",
     "viewImage": "Ver imagen {number}",
-    "year": "Año"
+    "year": "Año",
+    "illPrompt": {
+      "heading": "¿No encuentra este título?",
+      "body": "Este material ya no está en nuestra colección, pero es posible que podamos obtenerlo de otra biblioteca a través del préstamo interbibliotecario.",
+      "requestButton": "Solicitar de otra biblioteca"
+    },
+    "challengeNotice": {
+      "message": "Este título ha sido cuestionado o prohibido en algunas comunidades.",
+      "learnMore": "Conozca más sobre la libertad intelectual →"
+    }
   },
   "circulation": {
     "barcodeInput": "Barcode",

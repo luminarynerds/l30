@@ -1207,7 +1207,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1271,7 +1273,16 @@
     "strategyTypeDesc": "Match by item type only",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
-    "year": "Year"
+    "year": "Year",
+    "illPrompt": {
+      "heading": "Не можете найти это название?",
+      "body": "Этого экземпляра больше нет в нашей коллекции, но мы можем попробовать получить его из другой библиотеки по межбиблиотечному абонементу.",
+      "requestButton": "Запросить из другой библиотеки"
+    },
+    "challengeNotice": {
+      "message": "Это название было оспорено или запрещено в некоторых сообществах.",
+      "learnMore": "Узнайте больше о интеллектуальной свободе →"
+    }
   },
   "circulation": {
     "barcodeInput": "Штрихкод",

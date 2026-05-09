@@ -40,6 +40,7 @@ export interface BookChallengeDetail extends BookChallenge {
 
 export interface BookChallengePublic {
   id: number
+  catalog_item_id: number | null
   public_title: string | null
   title: string
   author: string | null

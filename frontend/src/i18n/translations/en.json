@@ -1109,6 +1109,8 @@
     "filterOptions": {
       "allItems": "All items",
       "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles",
       "under2Hours": "Under 2 hours",
       "2to4Hours": "2–4 hours",
       "over4Hours": "4+ hours",
@@ -1238,7 +1240,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1302,7 +1306,16 @@
     "strategyTypeDesc": "Match by item type only",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
-    "year": "Year"
+    "year": "Year",
+    "illPrompt": {
+      "heading": "Can't find this title?",
+      "body": "This item is no longer in our collection, but we may be able to get it from another library through interlibrary loan.",
+      "requestButton": "Request from Another Library"
+    },
+    "challengeNotice": {
+      "message": "This title has been challenged or banned in some communities.",
+      "learnMore": "Learn more about intellectual freedom →"
+    }
   },
   "circulation": {
     "barcodeInput": "Barcode",

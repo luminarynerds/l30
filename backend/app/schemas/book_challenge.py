@@ -110,6 +110,7 @@ class BookChallengeResponse(BookChallengeBase):
 class BookChallengePublicResponse(BaseModel):
     """Sanitized public response for intellectual freedom page."""
     id: int
+    catalog_item_id: int | None = None
     public_title: str | None = None
     title: str  # Fallback if no public_title
     author: str | None = None

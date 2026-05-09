@@ -1207,7 +1207,9 @@
     },
     "relatedItems": {
       "title": "Similar available now",
-      "availableNow": "Available now"
+      "availableNow": "Available now",
+      "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1271,7 +1273,16 @@
     "strategyTypeDesc": "Match by item type only",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
-    "year": "Year"
+    "year": "Year",
+    "illPrompt": {
+      "heading": "ألا تجد هذا العنوان؟",
+      "body": "هذا العنصر لم يعد في مجموعتنا، لكن قد نتمكن من الحصول عليه من مكتبة أخرى عبر الإعارة بين المكتبات.",
+      "requestButton": "طلب من مكتبة أخرى"
+    },
+    "challengeNotice": {
+      "message": "هذا العنوان تعرض للطعن أو الحظر في بعض المجتمعات.",
+      "learnMore": "تعرف على المزيد حول الحرية الفكرية →"
+    }
   },
   "circulation": {
     "barcodeInput": "الباركود",
