@@ -575,12 +575,15 @@ export default function HomePage(): React.ReactElement {
             </div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {recentItems?.items?.slice(0, 3).map((item) => (
+            {recentItems?.items?.slice(0, 3).map((item) => {
+              const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
+              const coverSrc = primaryImage?.image_url || item.cover_url
+              return (
               <Link key={item.id} to={`/catalog/${item.id}`} className="group flex flex-col items-center text-center p-3 rounded-lg hover:bg-lsc-cream/40 dark:hover:bg-lsc-brown/30 motion-safe:transition-colors">
                 <div className="w-20 h-28 md:w-24 md:h-32 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex-shrink-0 flex items-center justify-center border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm mb-3">
-                  {item.cover_url ? (
+                  {coverSrc ? (
                     <img
-                      src={item.cover_url}
+                      src={coverSrc}
                       alt=""
                       loading="lazy"
                       className="w-full h-full object-cover rounded-lg"
@@ -595,13 +598,13 @@ export default function HomePage(): React.ReactElement {
                   <BookOpen
                     aria-hidden="true"
                     className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light"
-                    style={item.cover_url ? { display: 'none' } : undefined}
+                    style={coverSrc ? { display: 'none' } : undefined}
                   />
                 </div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm line-clamp-2 group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{item.author || item.artist || item.director || ''}</p>
-              </Link>
-            ))}
+              </Link>)
+            })}
             {(!recentItems?.items || recentItems.items.length === 0) && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 col-span-3 text-center py-4">
                 {t('home.featured.noRecentItems')}
