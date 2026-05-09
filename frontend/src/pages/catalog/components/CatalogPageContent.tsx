@@ -14,6 +14,8 @@ import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
 import FilterChip from '@/pages/catalog/components/FilterChip'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { useChallengedItemIds } from '@/pages/catalog/hooks/useChallengedItemIds'
 import { useEffect, useRef, useState } from 'react'
 
 // Re-export for backward compatibility
@@ -142,6 +144,9 @@ export default function CatalogPage(): React.ReactElement {
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shelfStatusMap = useShelfStatusMap()
+
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
 
   // Announce filter chip add/remove for screen readers. The general results
   // live region only reports counts; this tells the user which filter changed.
@@ -319,6 +324,7 @@ export default function CatalogPage(): React.ReactElement {
             onClearFilters={handleClearFilters}
             onBrowseFormat={handleBrowseFormat}
             shelfStatusMap={shelfStatusMap}
+            challengedItemIds={challengedItemIds}
           />
 
           {/* Landing state: no query, no filters */}

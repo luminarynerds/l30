@@ -53,6 +53,8 @@ interface CatalogResultsListProps {
   onRetry?: () => void
   /** Map of catalog item ID to user's shelf status. */
   shelfStatusMap: Map<number, string>
+  /** Set of catalog item IDs that have been challenged or banned. */
+  challengedItemIds?: Set<number>
 }
 
 export default function CatalogResultsList({
@@ -81,6 +83,7 @@ export default function CatalogResultsList({
   onBrowseFormat,
   onRetry,
   shelfStatusMap,
+  challengedItemIds,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
 
@@ -110,6 +113,7 @@ export default function CatalogResultsList({
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
+              hasChallengeOrBan={challengedItemIds?.has(item.id)}
             />
           ))}
         </div>
@@ -166,6 +170,7 @@ export default function CatalogResultsList({
                       onSpeak={(text) => onSpeak(text, item.id)}
                       onStopSpeak={onStopSpeak}
                       shelfStatus={shelfStatusMap.get(item.id)}
+                      hasChallengeOrBan={challengedItemIds?.has(item.id)}
                     />
                   </li>
                 )
@@ -190,6 +195,7 @@ export default function CatalogResultsList({
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
+              hasChallengeOrBan={challengedItemIds?.has(item.id)}
             />
           </li>
         ))}
@@ -201,7 +207,7 @@ export default function CatalogResultsList({
     <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <li key={`${item.source}-${item.id}`}>
-          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} />
+          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} hasChallengeOrBan={challengedItemIds?.has(item.id)} />
         </li>
       ))}
     </ul>
