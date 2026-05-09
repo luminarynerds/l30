@@ -39,6 +39,11 @@ WORKDIR /app
 COPY --from=builder /root/.local /home/appuser/.local
 RUN chown -R appuser:appuser /home/appuser
 
+# Remove build tools not needed at runtime (~22MB)
+RUN rm -rf /home/appuser/.local/lib/python3.12/site-packages/pip \
+    /home/appuser/.local/lib/python3.12/site-packages/setuptools \
+    /home/appuser/.local/bin/pip /home/appuser/.local/bin/pip3
+
 # Copy application code
 COPY --chown=appuser:appuser pyproject.toml .
 COPY --chown=appuser:appuser app/ ./app/
