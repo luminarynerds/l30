@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from "react"
-import { Loader2, Pencil, Save, X, BookOpen, Plus, Clock } from "lucide-react"
+import { Loader2, Pencil, Save, X, BookOpen, Plus, Clock, ChevronDown, ChevronUp } from "lucide-react"
 import toast from "react-hot-toast"
 import type { PatronDetail } from "../types"
 import type { PatronFamilyResponse } from "../../../../api/staff-api/patrons"
@@ -11,6 +11,7 @@ import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
 import { ResetPasswordButton } from "./ResetPasswordButton"
+import { PatronTagsSection } from "./PatronTagsSection"
 
 interface PatronProfileTabProps {
   patron: PatronDetail
@@ -31,6 +32,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
   const [phone, setPhone] = useState(patron.phone || '')
   const [address, setAddress] = useState(patron.address || '')
 
+  // Additional profile fields
+  const [dateOfBirth, setDateOfBirth] = useState(patron.date_of_birth || '')
+  const [preferredContact, setPreferredContact] = useState(patron.preferred_contact_method || '')
+  const [languagePreference, setLanguagePreference] = useState(patron.language_preference || '')
+  const [accessibilityNeeds, setAccessibilityNeeds] = useState(patron.accessibility_needs || '')
+  const [emergencyContactName, setEmergencyContactName] = useState(patron.emergency_contact_name || '')
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState(patron.emergency_contact_phone || '')
+  const [showAdditionalDetails, setShowAdditionalDetails] = useState(false)
+
   // Reading minutes state
   const [showAddMinutes, setShowAddMinutes] = useState(false)
   const [showLogMinutes, setShowLogMinutes] = useState(false)
@@ -49,6 +59,13 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
     setLastName(patron.last_name)
     setPhone(patron.phone || '')
     setAddress(patron.address || '')
+    setDateOfBirth(patron.date_of_birth || '')
+    setPreferredContact(patron.preferred_contact_method || '')
+    setLanguagePreference(patron.language_preference || '')
+    setAccessibilityNeeds(patron.accessibility_needs || '')
+    setEmergencyContactName(patron.emergency_contact_name || '')
+    setEmergencyContactPhone(patron.emergency_contact_phone || '')
+    setShowAdditionalDetails(false)
     setIsEditing(true)
   }
 
@@ -64,11 +81,17 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
     }
     setIsSaving(true)
     try {
-      const body: Record<string, string> = {}
+      const body: Record<string, string | null> = {}
       if (firstName.trim() !== patron.first_name) body.first_name = firstName.trim()
       if (lastName.trim() !== patron.last_name) body.last_name = lastName.trim()
-      if (phone !== (patron.phone || '')) body.phone = phone
-      if (address !== (patron.address || '')) body.address = address
+      if (phone !== (patron.phone || '')) body.phone = phone || null
+      if (address !== (patron.address || '')) body.address = address || null
+      if (dateOfBirth !== (patron.date_of_birth || '')) body.date_of_birth = dateOfBirth || null
+      if (preferredContact !== (patron.preferred_contact_method || '')) body.preferred_contact_method = preferredContact || null
+      if (languagePreference !== (patron.language_preference || '')) body.language_preference = languagePreference || null
+      if (accessibilityNeeds !== (patron.accessibility_needs || '')) body.accessibility_needs = accessibilityNeeds || null
+      if (emergencyContactName !== (patron.emergency_contact_name || '')) body.emergency_contact_name = emergencyContactName || null
+      if (emergencyContactPhone !== (patron.emergency_contact_phone || '')) body.emergency_contact_phone = emergencyContactPhone || null
 
       if (Object.keys(body).length === 0) {
         toast(t('patronProfileTab.noChangesToSave'))
@@ -95,6 +118,12 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           last_name: lastName.trim(),
           phone: phone || null,
           address: address || null,
+          date_of_birth: dateOfBirth || null,
+          preferred_contact_method: (preferredContact as 'email' | 'phone' | 'mail') || null,
+          language_preference: languagePreference || null,
+          accessibility_needs: accessibilityNeeds || null,
+          emergency_contact_name: emergencyContactName || null,
+          emergency_contact_phone: emergencyContactPhone || null,
         })
       }
     } catch (err: unknown) {
@@ -183,6 +212,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
     }
   }
 
+  const inputClass = "w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+  const labelClass = "block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1"
+
   return (
     <div className="space-y-6">
       {/* Profile Information */}
@@ -232,28 +264,28 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.firstName')}</label>
+                <label className={labelClass}>{t('patronProfileTab.firstName')}</label>
                 <input
                   type="text"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.lastName')}</label>
+                <label className={labelClass}>{t('patronProfileTab.lastName')}</label>
                 <input
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className={inputClass}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.email')}</label>
+              <label className={labelClass}>{t('patronProfileTab.email')}</label>
               <input
                 type="email"
                 value={patron.email}
@@ -263,24 +295,108 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.phone')}</label>
+              <label className={labelClass}>{t('patronProfileTab.phone')}</label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={50}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.address')}</label>
+              <label className={labelClass}>{t('patronProfileTab.address')}</label>
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 maxLength={500}
                 rows={2}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 resize-none"
+                className={`${inputClass} resize-none`}
               />
+            </div>
+
+            {/* Additional Details (collapsible) */}
+            <div className="border-t border-sage/20 pt-3 mt-3">
+              <button
+                type="button"
+                onClick={() => setShowAdditionalDetails(!showAdditionalDetails)}
+                className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors w-full"
+              >
+                {showAdditionalDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                Additional Details
+              </button>
+
+              {showAdditionalDetails && (
+                <div className="space-y-3 mt-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelClass}>Date of Birth</label>
+                      <input
+                        type="date"
+                        value={dateOfBirth}
+                        onChange={(e) => setDateOfBirth(e.target.value)}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Preferred Contact Method</label>
+                      <select
+                        value={preferredContact}
+                        onChange={(e) => setPreferredContact(e.target.value)}
+                        className={inputClass}
+                      >
+                        <option value="">-- None --</option>
+                        <option value="email">Email</option>
+                        <option value="phone">Phone</option>
+                        <option value="mail">Mail</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Language Preference</label>
+                    <input
+                      type="text"
+                      value={languagePreference}
+                      onChange={(e) => setLanguagePreference(e.target.value)}
+                      maxLength={50}
+                      placeholder="e.g. English, Spanish"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Accessibility Needs</label>
+                    <textarea
+                      value={accessibilityNeeds}
+                      onChange={(e) => setAccessibilityNeeds(e.target.value)}
+                      rows={2}
+                      placeholder="Large print, audiobooks, wheelchair access, etc."
+                      className={`${inputClass} resize-none`}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelClass}>Emergency Contact Name</label>
+                      <input
+                        type="text"
+                        value={emergencyContactName}
+                        onChange={(e) => setEmergencyContactName(e.target.value)}
+                        maxLength={200}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Emergency Contact Phone</label>
+                      <input
+                        type="tel"
+                        value={emergencyContactPhone}
+                        onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                        maxLength={20}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         ) : (
@@ -305,6 +421,41 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <p>
                 <span className="font-medium">{t('patronProfileTab.libraryCardLabel')}</span> {patron.library_card}
               </p>
+            )}
+            {/* Additional details in read-only mode */}
+            {(patron.date_of_birth || patron.preferred_contact_method || patron.language_preference || patron.accessibility_needs || patron.emergency_contact_name) && (
+              <>
+                <div className="border-t border-sage/20 pt-3 mt-3">
+                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/40 mb-2">Additional Details</p>
+                </div>
+                {patron.date_of_birth && (
+                  <p>
+                    <span className="font-medium">Date of Birth: </span> {patron.date_of_birth}
+                  </p>
+                )}
+                {patron.preferred_contact_method && (
+                  <p>
+                    <span className="font-medium">Preferred Contact: </span> {patron.preferred_contact_method}
+                  </p>
+                )}
+                {patron.language_preference && (
+                  <p>
+                    <span className="font-medium">Language: </span> {patron.language_preference}
+                  </p>
+                )}
+                {patron.accessibility_needs && (
+                  <p>
+                    <span className="font-medium">Accessibility Needs: </span> {patron.accessibility_needs}
+                  </p>
+                )}
+                {patron.emergency_contact_name && (
+                  <p>
+                    <span className="font-medium">Emergency Contact: </span>
+                    {patron.emergency_contact_name}
+                    {patron.emergency_contact_phone && ` (${patron.emergency_contact_phone})`}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}
@@ -426,6 +577,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           </p>
         )}
       </div>
+
+      {/* Patron Tags */}
+      <PatronTagsSection patronId={patron.id} />
 
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
