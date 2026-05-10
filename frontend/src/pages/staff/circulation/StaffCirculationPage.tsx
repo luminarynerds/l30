@@ -25,6 +25,7 @@ import { useRenewal } from "./hooks/useRenewal"
 import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
+import { BatchCheckinSection } from "./components/BatchCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
 import { CirculationAnalyticsTab } from "./components/CirculationAnalyticsTab"
 
@@ -41,6 +42,8 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   // Keyboard shortcut preferences
   const { bindings, updateBinding, resetToDefaults, findConflict, isDefault } = useKeyboardPreferences(user?.id)
+  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+  const [checkinMode, setCheckinMode] = useState<"single" | "batch">("single")
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -247,14 +250,47 @@ export default function StaffCirculationPage(): React.ReactElement {
             </div>}
 
             {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
-              <QuickCheckinSection
-                checkinBarcode={checkin.checkinBarcode}
-                setCheckinBarcode={checkin.setCheckinBarcode}
-                isCheckingIn={checkin.isCheckingIn}
-                checkinSuccess={checkin.checkinSuccess}
-                handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
-                checkinInputRef={checkinInputRef}
-              />
+              {/* Single / Batch mode toggle */}
+              <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 p-0.5 rounded-lg w-fit">
+                <button
+                  type="button"
+                  onClick={() => setCheckinMode("single")}
+                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    checkinMode === "single"
+                      ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                      : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  }`}
+                >
+                  Single
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCheckinMode("batch")}
+                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    checkinMode === "batch"
+                      ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                      : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  }`}
+                >
+                  Batch
+                </button>
+              </div>
+
+              {checkinMode === "single" ? (
+                <QuickCheckinSection
+                  checkinBarcode={checkin.checkinBarcode}
+                  setCheckinBarcode={checkin.setCheckinBarcode}
+                  isCheckingIn={checkin.isCheckingIn}
+                  checkinSuccess={checkin.checkinSuccess}
+                  handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
+                  checkinInputRef={checkinInputRef}
+                />
+              ) : (
+                <BatchCheckinSection
+                  token={token}
+                  onBatchComplete={handleCheckinComplete}
+                />
+              )}
 
               {search.selectedPatron && (
                 <CurrentCheckoutsList
