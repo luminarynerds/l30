@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import { getPatronCheckouts } from "@/api/api"
-import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
+import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark, BarChart3 } from "lucide-react"
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
@@ -25,6 +25,7 @@ import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
+import { CirculationAnalyticsTab } from "./components/CirculationAnalyticsTab"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -189,6 +190,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               { id: "checkin", label: t('staffCirculation.tabCheckIn'), icon: LogIn },
               { id: "renew", label: t('staffCirculation.tabRenew'), icon: RefreshCw },
               { id: "holds", label: t('staffCirculation.tabHolds'), icon: Bookmark },
+              { id: "analytics", label: "Analytics", icon: BarChart3 },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -208,6 +210,9 @@ export default function StaffCirculationPage(): React.ReactElement {
             ))}
           </div>
 
+          {activeTab === "analytics" ? (
+            <CirculationAnalyticsTab />
+          ) : (
           <div className={`grid gap-4 md:gap-6 ${activeTab === "all" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 max-w-2xl"}`}>
             {(activeTab === "all" || activeTab === "checkout" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <PatronSearchSection
@@ -256,6 +261,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
             </div>}
           </div>
+          )}
       {/* Keyboard Shortcuts Help Modal */}
       <KeyboardShortcutsHelpModal
         isOpen={showShortcutsHelp}
