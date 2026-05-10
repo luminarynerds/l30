@@ -163,20 +163,6 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
   }, [isExpanded])
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        if (!query) {
-          setIsExpanded(false)
-        }
-      }
-    }
-
-    if (isExpanded && isLargeScreen) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isExpanded, query, isLargeScreen])
 
   useEffect(() => {
     if (isExpanded) {
@@ -247,7 +233,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         title: item.title,
         subtitle: `${item.author ?? 'Unknown author'} • ${item.barcode ?? item.isbn ?? 'No barcode/ISBN'}`,
         route: '/catalog',
-        searchableText: `${item.isbn ?? ''} ${item.barcode ?? ''} ${item.publisher ?? ''}`,
+        searchableText: `${item.isbn ?? ""} ${item.barcode ?? ""} ${item.publisher ?? ""} ${item.subjects ?? ""} ${(item.description ?? "").slice(0, 200)}`,
       }))
 
       const filteredOrders = orders.items.filter((order) => {
@@ -281,7 +267,8 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         ...eventResults,
       ])
       setStaffResults(ranked)
-    } catch {
+    } catch (err) {
+      console.error("[StaffSearch] error:", err)
       setStaffResults([])
     } finally {
       setIsStaffSearching(false)
