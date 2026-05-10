@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useState } from "react"
 import {
   PrinterIcon,
   Clock,
@@ -12,6 +13,9 @@ import {
   RotateCcw,
   Trash2,
   Loader2,
+  CheckCircle,
+  Check,
+  X,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { getUrgencyColor, getUrgencyLabel } from "../constants"
@@ -24,6 +28,78 @@ interface PullListViewProps {
   onPrintLabels: (items: PullListItem[]) => void
   onRequeue: (holdId: number) => void
   onMarkNotPickedUp: (holdId: number) => void
+  onUpdateShelfSlot: (holdId: number, slot: string | null) => void
+  onFulfillHold: (holdId: number) => void
+  onTogglePatronOnWay: (holdId: number) => void
+}
+
+function InlineSlotEditor({
+  holdId,
+  currentSlot,
+  onSave,
+  disabled,
+}: {
+  holdId: number
+  currentSlot: string | null
+  onSave: (holdId: number, slot: string | null) => void
+  disabled: boolean
+}) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(currentSlot || "")
+
+  if (!editing) {
+    return (
+      <button
+        onClick={() => { setValue(currentSlot || ""); setEditing(true) }}
+        disabled={disabled}
+        className="group"
+        title="Click to edit shelf slot"
+      >
+        {currentSlot ? (
+          <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm group-hover:ring-2 group-hover:ring-green-400 transition-all">
+            {currentSlot}
+          </span>
+        ) : (
+          <span className="text-earth-400 dark:text-earth-600 text-sm hover:text-lsc-orange transition-colors">
+            + slot
+          </span>
+        )}
+      </button>
+    )
+  }
+
+  const handleSave = () => {
+    onSave(holdId, value.trim() || null)
+    setEditing(false)
+  }
+
+  const handleCancel = () => {
+    setValue(currentSlot || "")
+    setEditing(false)
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value.toUpperCase())}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") handleSave()
+          if (e.key === "Escape") handleCancel()
+        }}
+        placeholder="A-03"
+        autoFocus
+        className="w-16 px-1.5 py-0.5 text-sm font-mono border border-lsc-border dark:border-earth-600 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+      />
+      <button onClick={handleSave} className="text-green-600 hover:text-green-700" title="Save">
+        <Check className="h-3.5 w-3.5" />
+      </button>
+      <button onClick={handleCancel} className="text-red-500 hover:text-red-600" title="Cancel">
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  )
 }
 
 export function PullListView({
@@ -33,6 +109,9 @@ export function PullListView({
   onPrintLabels,
   onRequeue,
   onMarkNotPickedUp,
+  onUpdateShelfSlot,
+  onFulfillHold,
+  onTogglePatronOnWay,
 }: PullListViewProps) {
   const { t } = useTranslation()
 
@@ -97,13 +176,12 @@ export function PullListView({
                     className="border-b border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                   >
                     <td className="px-4 py-4">
-                      {item.shelf_slot ? (
-                        <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm">
-                          {item.shelf_slot}
-                        </span>
-                      ) : (
-                        <span className="text-earth-600 text-sm">-</span>
-                      )}
+                      <InlineSlotEditor
+                        holdId={item.hold_id}
+                        currentSlot={item.shelf_slot}
+                        onSave={onUpdateShelfSlot}
+                        disabled={processingHoldId === item.hold_id}
+                      />
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
@@ -145,11 +223,19 @@ export function PullListView({
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex flex-col gap-1">
-                        {item.patron_on_way && (
-                          <span className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium">
-                            <Navigation className="h-3 w-3" /> On Way
-                          </span>
-                        )}
+                        <button
+                          onClick={() => onTogglePatronOnWay(item.hold_id)}
+                          disabled={processingHoldId === item.hold_id}
+                          className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 transition-colors ${
+                            item.patron_on_way
+                              ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200"
+                              : "text-earth-400 dark:text-earth-600 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                          }`}
+                          title={item.patron_on_way ? "Click to clear on-way" : "Mark patron as on way"}
+                        >
+                          <Navigation className="h-3 w-3" />
+                          {item.patron_on_way ? "On Way" : "On Way?"}
+                        </button>
                         {item.no_show_count > 0 && (
                           <span className="inline-flex items-center gap-1 text-orange-600 text-xs font-medium">
                             <UserX className="h-3 w-3" /> {item.no_show_count} no-show
@@ -165,6 +251,19 @@ export function PullListView({
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex gap-1">
+                        <button
+                          onClick={() => onFulfillHold(item.hold_id)}
+                          disabled={processingHoldId === item.hold_id}
+                          className="flex items-center gap-1 px-2 py-1 text-xs bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded hover:bg-green-100 transition-colors disabled:opacity-50"
+                          title="Mark as picked up"
+                        >
+                          {processingHoldId === item.hold_id ? (
+                            <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
+                          ) : (
+                            <CheckCircle className="h-3 w-3" />
+                          )}
+                          Picked Up
+                        </button>
                         <button
                           onClick={() => onPrintSlip(item.hold_id)}
                           className="flex items-center gap-1 px-2 py-1 text-xs bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded hover:bg-earth-100 transition-colors"
@@ -187,11 +286,7 @@ export function PullListView({
                           className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
                           title={t('staffHoldShelf.markNotPickedUp')}
                         >
-                          {processingHoldId === item.hold_id ? (
-                            <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
-                          ) : (
-                            <Trash2 className="h-3 w-3" />
-                          )}
+                          <Trash2 className="h-3 w-3" />
                         </button>
                       </div>
                     </td>
