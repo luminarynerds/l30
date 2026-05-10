@@ -94,6 +94,7 @@ const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseReque
 const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
+const RepairQueuePage = lazy(() => import("../pages/staff/RepairQueuePage"))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
@@ -169,6 +170,7 @@ const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const BoardHubPage = lazy(() => import("../pages/BoardHubPage"))
 const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
 const CollectionHubPage = lazy(() => import("../pages/CollectionHubPage"))
+const CollectionDashboardPage = lazy(() => import("../pages/staff/CollectionDashboardPage"))
 const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
 const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
@@ -318,6 +320,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="board-hub" element={<RequireFeature feature="board_features_enabled"><Auth><BoardHubPage /></Auth></RequireFeature>} />
       <Route path="library-hub" element={<Auth><LibraryHubPage /></Auth>} />
       <Route path="collection-hub" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionHubPage /></Auth></RequireFeature>} />
+      <Route path="collection-dashboard" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionDashboardPage /></Auth></RequireFeature>} />
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
       <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
