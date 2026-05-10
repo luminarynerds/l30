@@ -1016,3 +1016,162 @@ async def get_collection_usage(
         "neverCirculated": never_circulated,
         "byCategory": by_category,
     }
+
+
+@router.get("/collection/details")
+async def get_collection_details(
+    start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
+    end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Extended collection analytics: condition breakdown, top/least circulated,
+    avg age, and cost-per-circulation."""
+    from ...models.inventory import ItemCopy, ItemCondition
+
+    start_dt = _to_datetime(_parse_date(start_date))
+    end_dt = _to_datetime(_parse_date(end_date) + timedelta(days=1))
+    current_year = date.today().year
+
+    # --- Condition distribution (from ItemCopy) ---
+    cond_result = await db.execute(
+        select(ItemCopy.condition, func.count(ItemCopy.id))
+        .where(ItemCopy.condition != ItemCondition.WITHDRAWN)
+        .group_by(ItemCopy.condition)
+    )
+    by_condition = {str(row[0]): row[1] for row in cond_result.all()}
+
+    # --- Avg age (years) based on publication_year ---
+    avg_age_result = await db.execute(
+        select(func.avg(current_year - CatalogItem.publication_year)).where(
+            CatalogItem.publication_year.isnot(None),
+            CatalogItem.publication_year > 0,
+        )
+    )
+    avg_age = avg_age_result.scalar()
+    avg_age_years = round(float(avg_age), 1) if avg_age else 0.0
+
+    # --- Avg checkouts per item (in date range) ---
+    total_items_result = await db.execute(select(func.count(CatalogItem.id)))
+    total_items = total_items_result.scalar() or 0
+
+    total_checkouts_result = await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.checked_out_at >= start_dt,
+            Checkout.checked_out_at < end_dt,
+        )
+    )
+    total_checkouts = total_checkouts_result.scalar() or 0
+    avg_checkouts_per_item = round(total_checkouts / total_items, 2) if total_items else 0.0
+
+    # --- Top 10 most-circulated ---
+    top_result = await db.execute(
+        select(
+            Checkout.item_id,
+            func.count(Checkout.id).label("cnt"),
+            func.max(Checkout.checked_out_at).label("last_checkout"),
+        )
+        .where(
+            Checkout.checked_out_at >= start_dt,
+            Checkout.checked_out_at < end_dt,
+            Checkout.item_id.isnot(None),
+        )
+        .group_by(Checkout.item_id)
+        .order_by(func.count(Checkout.id).desc())
+        .limit(10)
+    )
+    top_rows = top_result.all()
+    top_ids = [r[0] for r in top_rows]
+
+    # --- Bottom 10 (least-circulated, at least 1 checkout) ---
+    bottom_result = await db.execute(
+        select(
+            Checkout.item_id,
+            func.count(Checkout.id).label("cnt"),
+            func.max(Checkout.checked_out_at).label("last_checkout"),
+        )
+        .where(
+            Checkout.checked_out_at >= start_dt,
+            Checkout.checked_out_at < end_dt,
+            Checkout.item_id.isnot(None),
+        )
+        .group_by(Checkout.item_id)
+        .order_by(func.count(Checkout.id).asc())
+        .limit(10)
+    )
+    bottom_rows = bottom_result.all()
+    bottom_ids = [r[0] for r in bottom_rows]
+
+    # Fetch catalog details for all referenced items
+    all_ids = list(set(top_ids + bottom_ids))
+    catalog_map: dict = {}
+    if all_ids:
+        cat_result = await db.execute(
+            select(CatalogItem.id, CatalogItem.title, CatalogItem.author).where(
+                CatalogItem.id.in_(all_ids)
+            )
+        )
+        for row in cat_result.all():
+            catalog_map[row[0]] = {"title": row[1], "author": row[2]}
+
+    def _build_items(rows):
+        items = []
+        for item_id, cnt, last_co in rows:
+            cat = catalog_map.get(item_id, {})
+            items.append({
+                "catalogItemId": item_id,
+                "title": cat.get("title", "Unknown"),
+                "author": cat.get("author"),
+                "checkoutCount": cnt,
+                "lastCheckout": last_co.isoformat() if last_co else None,
+            })
+        return items
+
+    top_items = _build_items(top_rows)
+    bottom_items = _build_items(bottom_rows)
+
+    # --- Cost per circulation ---
+    cost_result = await db.execute(
+        select(
+            func.sum(ItemCopy.replacement_cost),
+            func.count(distinct(ItemCopy.id)),
+        ).where(ItemCopy.replacement_cost.isnot(None), ItemCopy.replacement_cost > 0)
+    )
+    cost_row = cost_result.one()
+    total_replacement_cost = float(cost_row[0]) if cost_row[0] else 0.0
+    copies_with_cost = cost_row[1] or 0
+
+    if copies_with_cost > 0:
+        costed_item_ids = (
+            select(distinct(ItemCopy.catalog_item_id))
+            .where(ItemCopy.replacement_cost.isnot(None), ItemCopy.replacement_cost > 0)
+            .scalar_subquery()
+        )
+        costed_checkouts_result = await db.execute(
+            select(func.count(Checkout.id)).where(
+                Checkout.checked_out_at >= start_dt,
+                Checkout.checked_out_at < end_dt,
+                Checkout.item_id.in_(costed_item_ids),
+            )
+        )
+        costed_checkouts = costed_checkouts_result.scalar() or 0
+        avg_cost_per_circ = round(total_replacement_cost / costed_checkouts, 2) if costed_checkouts > 0 else None
+    else:
+        costed_checkouts = 0
+        avg_cost_per_circ = None
+
+    return {
+        "totalItems": total_items,
+        "totalCheckouts": total_checkouts,
+        "avgCheckoutsPerItem": avg_checkouts_per_item,
+        "avgAgeYears": avg_age_years,
+        "byCondition": by_condition,
+        "topCirculated": top_items,
+        "leastCirculated": bottom_items,
+        "costEfficiency": {
+            "totalReplacementCost": round(total_replacement_cost, 2),
+            "copiesWithCost": copies_with_cost,
+            "checkoutsOfCostedItems": costed_checkouts,
+            "avgCostPerCirculation": avg_cost_per_circ,
+        },
+    }
