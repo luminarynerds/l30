@@ -94,6 +94,7 @@ const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseReque
 const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
+const RepairQueuePage = lazy(() => import('../pages/staff/RepairQueuePage'))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
@@ -165,6 +166,7 @@ const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDa
 const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPage'))
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
+const PredictiveAnalyticsPage = lazy(() => import("../pages/staff/PredictiveAnalyticsPage"))
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const BoardHubPage = lazy(() => import("../pages/BoardHubPage"))
 const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
@@ -300,6 +302,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="selectors" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectorDashboardPage /></Auth></RequireFeature>} />
       <Route path="donations" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffDonationsPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
+      <Route path="repair-queue" element={<Auth><RepairQueuePage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
@@ -318,6 +321,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="board-hub" element={<RequireFeature feature="board_features_enabled"><Auth><BoardHubPage /></Auth></RequireFeature>} />
       <Route path="library-hub" element={<Auth><LibraryHubPage /></Auth>} />
       <Route path="collection-hub" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionHubPage /></Auth></RequireFeature>} />
+      <Route path="report-hub" element={<Auth><ReportHubPage /></Auth>} />
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
       <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
@@ -368,6 +372,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/analytics" element={<Auth><AnalyticsDashboardPage /></Auth>} />
       <Route path="admin/analytics/sharing" element={<Auth><AdminSharingAnalyticsPage /></Auth>} />
       <Route path="admin/analytics/journeys" element={<RequireFeature feature="outreach_enabled"><Auth><JourneyAnalyticsDashboard /></Auth></RequireFeature>} />
+      <Route path="admin/analytics/predictive" element={<Auth><PredictiveAnalyticsPage /></Auth>} />
       <Route path="admin/legal" element={<RequireFeature feature="legal_services_enabled"><Auth><AdminLegalPage /></Auth></RequireFeature>} />
       <Route path="admin/compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminComplianceDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/unified-compliance" element={<Navigate to="/staff/admin/compliance#audit" replace />} />
