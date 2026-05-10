@@ -11,8 +11,8 @@ import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
-import { getPatronStatistics, type PatronStatistics } from "../api/api"
-import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType } from "../api/staff-api"
+import { getPatronStatistics, type PatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
 import { Barcode, Bell } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
@@ -198,6 +198,61 @@ export default function StaffPatronsPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
 
+  // Refresh holds for the currently selected patron without resetting the view
+  const refreshHolds = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    try {
+      const holds = await getPatronHolds(token, selectedPatron.id)
+      setSelectedPatron({ ...selectedPatron, holds })
+    } catch {
+      // Silently fail -- the stale data is still visible
+    }
+  }, [token, selectedPatron, setSelectedPatron])
+
+  // Hold action callbacks
+  const handleCancelHold = useCallback(async (holdId: number) => {
+    if (!token) return
+    await cancelHold(token, holdId, "Cancelled by staff")
+    toast.success("Hold cancelled")
+    await refreshHolds()
+  }, [token, refreshHolds])
+
+  // Refetch checkouts for the selected patron and update state
+  const refreshCheckouts = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    try {
+      const checkouts = await getPatronCheckouts(token, selectedPatron.id)
+      setSelectedPatron({ ...selectedPatron, checkouts })
+    } catch {
+      // silent - the action toast already informed the user
+    }
+  }, [token, selectedPatron, setSelectedPatron])
+
+  // Inline circulation handlers
+  const handleRenew = useCallback(async (checkoutId: number) => {
+    if (!token) return
+    try {
+      await renewCheckout(token, checkoutId)
+      toast.success("Item renewed")
+      await refreshCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Renewal failed")
+      throw err
+    }
+  }, [token, refreshCheckouts])
+
+  const handleCheckIn = useCallback(async (checkoutId: number) => {
+    if (!token) return
+    try {
+      await returnItem(token, checkoutId)
+      toast.success("Item checked in")
+      await refreshCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Check-in failed")
+      throw err
+    }
+  }, [token, refreshCheckouts])
+
   // Filter patrons based on alert filter
   const filteredPatrons = filterPatronsByAlertStatus(patrons, patronStats, activeAlertFilter)
 
@@ -242,7 +297,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     <AdminShell title="Patron Management">
           <div className="flex items-center justify-between">
             <div>
-              
+
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -386,10 +441,19 @@ export default function StaffPatronsPage(): React.ReactElement {
                     )}
 
                     {activeTab === "checkouts" && (
-                      <PatronCheckoutsTab checkouts={selectedPatron.checkouts || []} />
+                      <PatronCheckoutsTab
+                        checkouts={selectedPatron.checkouts || []}
+                        onRenew={handleRenew}
+                        onCheckIn={handleCheckIn}
+                      />
                     )}
 
-                    {activeTab === "holds" && <PatronHoldsTab holds={selectedPatron.holds || []} />}
+                    {activeTab === "holds" && (
+                      <PatronHoldsTab
+                        holds={selectedPatron.holds || []}
+                        onCancelHold={handleCancelHold}
+                      />
+                    )}
 
                     {activeTab === "fines" && <PatronFinesTab selectedPatron={selectedPatron} />}
 
