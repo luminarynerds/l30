@@ -155,3 +155,32 @@ export async function placeHoldForPatron(
     throw error
   }
 }
+
+// ==================== Checkin Condition Report ====================
+
+export async function reportCheckinCondition(
+  token: string,
+  checkoutId: number,
+  conditionType: string,
+  notes: string
+): Promise<{ success: boolean; message: string; condition_type: string }> {
+  try {
+    const params = new URLSearchParams({
+      checkout_id: checkoutId.toString(),
+      condition_type: conditionType,
+      notes,
+    })
+    return await fetchApi<{ success: boolean; message: string; condition_type: string }>(
+      `/staff/checkin-condition-report?${params.toString()}`,
+      {
+        method: "POST",
+        token,
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || "Failed to submit condition report")
+    }
+    throw error
+  }
+}

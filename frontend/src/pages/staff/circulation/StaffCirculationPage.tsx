@@ -243,6 +243,13 @@ export default function StaffCirculationPage(): React.ReactElement {
                 checkinSuccess={checkin.checkinSuccess}
                 handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
                 checkinInputRef={checkinInputRef}
+                lastCheckinResult={checkin.lastCheckinResult}
+                showConditionPanel={checkin.showConditionPanel}
+                setShowConditionPanel={checkin.setShowConditionPanel}
+                isSubmittingCondition={checkin.isSubmittingCondition}
+                conditionSubmitted={checkin.conditionSubmitted}
+                submitConditionReport={checkin.submitConditionReport}
+                dismissConditionPanel={checkin.dismissConditionPanel}
               />
 
               {search.selectedPatron && (
