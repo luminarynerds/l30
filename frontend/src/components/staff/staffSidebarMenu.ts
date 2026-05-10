@@ -98,6 +98,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Cataloging', path: '/staff/cataloging', icon: BookPlus },
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
+      { label: 'Collection Analytics', path: '/staff/collection-analytics', icon: BarChart3 },
     ],
   },
   {

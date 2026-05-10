@@ -176,6 +176,7 @@ const BoardHubPage = lazy(() => import("../pages/BoardHubPage"))
 const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
 const ReportHubPage = lazy(() => import("../pages/staff/ReportHubPage"))
 const CollectionHubPage = lazy(() => import("../pages/CollectionHubPage"))
+const CollectionAnalyticsPage = lazy(() => import("../pages/staff/CollectionAnalyticsPage"))
 const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
 const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
@@ -330,7 +331,11 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="board-hub" element={<RequireFeature feature="board_features_enabled"><Auth><BoardHubPage /></Auth></RequireFeature>} />
       <Route path="library-hub" element={<Auth><LibraryHubPage /></Auth>} />
       <Route path="collection-hub" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionHubPage /></Auth></RequireFeature>} />
+
       <Route path="report-hub" element={<Auth><ReportHubPage /></Auth>} />
+
+      <Route path="collection-analytics" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionAnalyticsPage /></Auth></RequireFeature>} />
+
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
       <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />

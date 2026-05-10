@@ -767,5 +767,46 @@ export async function getAnalyticsCollectionUsage(
   return response
 }
 
-// Mock data generators have been removed. They were deprecated and unused.
-// If you need mock data for development, create them directly in your tests or development environment.
+// --- Collection Details (extended analytics) ---
+
+export interface CirculatedItem {
+  catalogItemId: number
+  title: string
+  author: string | null
+  checkoutCount: number
+  lastCheckout: string | null
+}
+
+export interface CostEfficiency {
+  totalReplacementCost: number
+  copiesWithCost: number
+  checkoutsOfCostedItems: number
+  avgCostPerCirculation: number | null
+}
+
+export interface CollectionDetailsData {
+  totalItems: number
+  totalCheckouts: number
+  avgCheckoutsPerItem: number
+  avgAgeYears: number
+  byCondition: Record<string, number>
+  topCirculated: CirculatedItem[]
+  leastCirculated: CirculatedItem[]
+  costEfficiency: CostEfficiency
+}
+
+export async function getAnalyticsCollectionDetails(
+  token: string,
+  startDate: string,
+  endDate: string,
+): Promise<CollectionDetailsData> {
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<CollectionDetailsData>(
+    `/analytics/collection/details?${params}`,
+    { token },
+  )
+  return response
+}
