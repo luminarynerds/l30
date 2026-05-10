@@ -10,7 +10,7 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   BarChart3, Download, FileText, Loader2, RefreshCw, ClipboardList,
   TrendingUp, DollarSign, Users, BookOpen, Shield,
-  AlertCircle, Copy, Clock, Sparkles,
+  AlertCircle, Copy, Clock, Sparkles, CalendarClock,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
@@ -28,6 +28,9 @@ import {
   type OutputFormat,
 } from '@/api/unified-reports-api'
 import { AdminShell } from '../components/shells'
+import { lazy, Suspense } from 'react'
+
+const ReportScheduleModal = lazy(() => import('../components/reports/ReportScheduleModal'))
 
 const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.ElementType; description: string }> = {
   circulation: { label: 'Circulation', icon: BookOpen, description: 'Checkouts, returns, holds, and overdue items' },
@@ -143,6 +146,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
     | { kind: 'running'; reportId: string; progress: number; message?: string }
   >({ kind: 'idle' })
   const asyncPollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [showScheduleModal, setShowScheduleModal] = useState(false)
 
   // Radio-card group ref set, for arrow-key navigation (a11y).
   const radioRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -352,6 +356,13 @@ export default function UnifiedReportsPage(): React.ReactElement {
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Refresh Data
+        <div className="flex gap-2 self-start">
+          <button
+            onClick={() => setShowScheduleModal(true)}
+            className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg bg-lsc-primary text-white hover:bg-lsc-primary/90 transition-colors"
+          >
+            <CalendarClock className="w-4 h-4" aria-hidden="true" />
+            Schedule Reports
           </button>
           <button
             onClick={handleClearCache}
@@ -699,6 +710,16 @@ export default function UnifiedReportsPage(): React.ReactElement {
       </div>
     </div>
   
+
+      {showScheduleModal && (
+        <Suspense fallback={null}>
+          <ReportScheduleModal
+            isOpen={showScheduleModal}
+            onClose={() => setShowScheduleModal(false)}
+          />
+        </Suspense>
+      )}
+
       </AdminShell>
     )
 }
