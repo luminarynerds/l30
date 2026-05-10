@@ -25,6 +25,7 @@ import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
+import { QuickMessagePanel } from "./components/QuickMessagePanel"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -231,6 +232,13 @@ export default function StaffCirculationPage(): React.ReactElement {
                   handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
                   clearPatron={handleClearPatron}
                   checkoutInputRef={checkoutInputRef}
+                />
+              )}
+
+              {search.selectedPatron && token && (
+                <QuickMessagePanel
+                  patron={search.selectedPatron}
+                  token={token}
                 />
               )}
             </div>}
