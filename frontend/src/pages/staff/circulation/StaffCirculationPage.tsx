@@ -11,7 +11,8 @@ import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
-import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
+import { useKeyboardPreferences } from "@/hooks/useKeyboardPreferences"
+import KeyboardShortcutsPanel from "@/components/staff/KeyboardShortcutsPanel"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
 import { useTranslation } from "@/i18n"
 import { useJourneyTracker } from "@/hooks/useJourneyTracker"
@@ -35,7 +36,10 @@ export default function StaffCirculationPage(): React.ReactElement {
   const setActiveTab = (tab: string) => {
     if (tab === "all") { setSearchParams({}) } else { setSearchParams({ tab }) }
   }
-  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+  const [showShortcutsPanel, setShowShortcutsPanel] = useState(false)
+
+  // Keyboard shortcut preferences
+  const { bindings, updateBinding, resetToDefaults, findConflict, isDefault } = useKeyboardPreferences(user?.id)
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -147,7 +151,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.selectedPatron])
 
-  // Integrate keyboard shortcuts
+  // Integrate keyboard shortcuts with preference-based bindings
   usePatronKeyboardShortcuts({
     onFocusSearch: handleFocusSearch,
     onEscape: search.handleEscape,
@@ -157,12 +161,13 @@ export default function StaffCirculationPage(): React.ReactElement {
     onEdit: () => {},
     onBlockToggle: () => {},
     onAddNote: () => {},
-    onShowHelp: () => setShowShortcutsHelp(true),
+    onShowHelp: () => setShowShortcutsPanel(true),
     onQuickCheckout: handleQuickCheckout,
     onQuickCheckin: handleQuickCheckin,
     onRenewAll: handleRenewAllShortcut,
     onPrintReceipt: handlePrintReceipt,
-    enabled: !showShortcutsHelp,
+    enabled: !showShortcutsPanel,
+    bindings,
   })
 
   return (
@@ -170,13 +175,13 @@ export default function StaffCirculationPage(): React.ReactElement {
       title="Circulation Desk"
       actions={
         <button
-          onClick={() => setShowShortcutsHelp(true)}
+          onClick={() => setShowShortcutsPanel(true)}
           className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
           aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
         >
           <Keyboard className="w-4 h-4" aria-hidden="true" />
           <span>Shortcuts</span>
-          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
+          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">{bindings.showHelp.label}</kbd>
         </button>
       }
     >
@@ -253,17 +258,22 @@ export default function StaffCirculationPage(): React.ReactElement {
                   loadingCheckouts={renewal.loadingCheckouts}
                   isRenewingAll={renewal.isRenewingAll}
                   onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
+                  renewKeyLabel={bindings.renewAll.label}
                 />
               )}
             </div>}
           </div>
-      {/* Keyboard Shortcuts Help Modal */}
-      <KeyboardShortcutsHelpModal
-        isOpen={showShortcutsHelp}
-        onClose={() => setShowShortcutsHelp(false)}
+      {/* Keyboard Shortcuts Panel */}
+      <KeyboardShortcutsPanel
+        isOpen={showShortcutsPanel}
+        onClose={() => setShowShortcutsPanel(false)}
+        bindings={bindings}
+        onUpdateBinding={updateBinding}
+        onResetToDefaults={resetToDefaults}
+        findConflict={findConflict}
+        isDefault={isDefault}
       />
 
-      {/* Problem Resolution Modal */}
       {/* Renew All Confirmation */}
       <DestructiveActionDialog
         isOpen={renewal.showRenewConfirm}
