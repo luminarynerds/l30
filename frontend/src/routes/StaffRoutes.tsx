@@ -172,6 +172,7 @@ const PredictiveAnalyticsPage = lazy(() => import("../pages/staff/PredictiveAnal
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const BoardHubPage = lazy(() => import("../pages/BoardHubPage"))
 const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
+const ReportHubPage = lazy(() => import("../pages/staff/ReportHubPage"))
 const CollectionHubPage = lazy(() => import("../pages/CollectionHubPage"))
 const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
 const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
@@ -305,6 +306,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="selectors" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectorDashboardPage /></Auth></RequireFeature>} />
       <Route path="donations" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffDonationsPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
+      <Route path="repair-queue" element={<Auth><RepairQueuePage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
@@ -325,6 +327,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="board-hub" element={<RequireFeature feature="board_features_enabled"><Auth><BoardHubPage /></Auth></RequireFeature>} />
       <Route path="library-hub" element={<Auth><LibraryHubPage /></Auth>} />
       <Route path="collection-hub" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionHubPage /></Auth></RequireFeature>} />
+      <Route path="report-hub" element={<Auth><ReportHubPage /></Auth>} />
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
       <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
