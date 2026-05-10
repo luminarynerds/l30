@@ -164,7 +164,7 @@ async def check_duplicate(
             phone_exists = True
 
     if email_exists or phone_exists:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists. Try signing in instead.")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists. Try signing in instead.. Try signing in instead.")
 
     return MessageResponse(message="No duplicate found")
 
