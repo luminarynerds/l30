@@ -308,6 +308,27 @@ async def invalidate_report_cache(
     }
 
 
+@router.delete("/cache/{report_type}")
+@limiter.limit("10/minute")
+async def delete_report_cache(
+    request: Request,
+    report_type: ReportType = Path(..., description="Report type cache to clear"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Clear cached reports for a specific type. Used by the frontend Refresh button."""
+    check_staff_access(current_user)
+
+    factory = await _get_factory(db)
+    count = await factory.invalidate_cache(report_type)
+
+    return {
+        "status": "success",
+        "invalidated": count,
+        "scope": report_type.value,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

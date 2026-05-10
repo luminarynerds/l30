@@ -195,6 +195,23 @@ export async function invalidateReportCache(reportType?: ReportType): Promise<Ca
 }
 
 /**
+ * Refresh report data by clearing cache for a specific report type, then
+ * the next generate call will produce fresh results.
+ */
+export async function refreshReportData(reportType: ReportType): Promise<CacheInvalidateResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<CacheInvalidateResponse>(`/unified-reports/cache/${reportType}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || `Request failed with status ${error.status}`)
+    throw error
+  }
+}
+
+/**
  * Download a report in the specified format (triggers browser download).
  */
 export async function downloadReport(params: GenerateReportParams): Promise<void> {

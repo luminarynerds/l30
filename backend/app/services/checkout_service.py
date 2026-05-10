@@ -32,6 +32,7 @@ from ..core.exceptions import ConflictError
 from ..core.error_codes import ErrorCode
 from ..core.cache import get_redis, _acquire_lock, _release_lock
 from app.core.datetime_utils import utc_now
+from app.services.reports.cache_invalidator import invalidate_circulation_reports
 
 logger = logging.getLogger(__name__)
 
@@ -342,6 +343,9 @@ async def create_checkout(
         # Check for collection alerts after checkout is created
         await check_checkout_alerts(db, item_id, item.location)
 
+        # Invalidate circulation report cache so next report reflects this checkout
+        await invalidate_circulation_reports()
+
         return CheckoutResult(
             checkout=checkout,
             _redis_client=redis_client,
@@ -482,6 +486,9 @@ async def return_checkout(
             related_checkout_id=checkout.id,
         )
 
+    # Invalidate circulation report cache so next report reflects this return
+    await invalidate_circulation_reports()
+
     return ReturnResult(item=item, pending_notification=pending_notification)
 
 
@@ -586,4 +593,5 @@ async def renew_checkout(
             related_checkout_id=checkout.id,
         )
 
-
+    # Invalidate circulation report cache so next report reflects this renewal
+    await invalidate_circulation_reports()
