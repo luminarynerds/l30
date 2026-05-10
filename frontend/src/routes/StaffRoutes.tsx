@@ -97,6 +97,7 @@ const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
+const MobileAuditPage = lazy(() => import("../pages/staff/MobileAuditPage"))
 const StaffShelfReadingPage = lazy(() => import('../pages/staff/StaffShelfReadingPage'))
 const StaffArchivalCollectionsPage = lazy(() => import('../pages/staff/StaffArchivalCollectionsPage'))
 const StaffMarcMacrosPage = lazy(() => import('../pages/staff/StaffMarcMacrosPage'))
@@ -303,6 +304,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
+      <Route path="inventory/mobile-audit" element={<Auth><MobileAuditPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
       <Route path="print" element={<RequireFeature feature="printing_enabled"><Auth><StaffPrintManagementPage /></Auth></RequireFeature>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
