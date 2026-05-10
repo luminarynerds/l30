@@ -374,7 +374,7 @@ export function getSourceLabel(source: ContentSource | string): string {
   const labels: Record<string, string> = {
     local: 'Physical Catalog',
     palace: 'Palace Project',
-    indie: 'Indie eBooks',
+    indie: 'eBooks',
   }
   return labels[source] || source
 }
