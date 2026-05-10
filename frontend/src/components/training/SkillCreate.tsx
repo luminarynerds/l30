@@ -89,7 +89,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
       onSuccess();
       onClose();
     } catch (_err) {
-      const errorMessage = _err instanceof Error ? _err.message : 'Couldn't create this skill right now. Please try again.';
+      const errorMessage = _err instanceof Error ? _err.message : 'Could not create this skill right now. Please try again.';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');
     } finally {
