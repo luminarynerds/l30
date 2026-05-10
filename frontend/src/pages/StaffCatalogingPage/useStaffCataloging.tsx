@@ -14,6 +14,8 @@ import { Tag, MapPin } from "lucide-react"
 import toast from "react-hot-toast"
 import { CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
 import { t } from '@/i18n'
+import { useOptimisticLock } from '../../hooks/useOptimisticLock'
+import { getCatalogItem } from '../../api/catalog-api'
 
 export function useStaffCataloging() {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -31,6 +33,9 @@ export function useStaffCataloging() {
   const [editingItem, setEditingItem] = useState<CatalogItem | null>(null)
   const [formData, setFormData] = useState<FormData>(emptyForm)
   const [isSaving, setIsSaving] = useState(false)
+
+  // Optimistic locking for concurrent edit detection
+  const optimisticLock = useOptimisticLock("catalog", editingItem?.id ?? null, editingItem?.updated_at ?? null)
 
   // Delete state
   const [deleteConfirm, setDeleteConfirm] = useState<CatalogItem | null>(null)
@@ -331,6 +336,22 @@ export function useStaffCataloging() {
     setShowAddForm(true)
   }
 
+  const reloadEditingItem = useCallback(async () => {
+    if (!editingItem?.id) return
+    try {
+      const fresh = await getCatalogItem(editingItem.id)
+      openEditForm(fresh)
+      optimisticLock.clearConflict()
+      toast.success("Item reloaded with latest changes")
+    } catch {
+      toast.error("Failed to reload item")
+    }
+  }, [editingItem?.id])
+
+  const handleForceSave = useCallback(() => {
+    optimisticLock.forceSave()
+  }, [optimisticLock.forceSave])
+
   const closeForm = () => {
     setShowAddForm(false)
     setEditingItem(null)
@@ -373,6 +394,13 @@ export function useStaffCataloging() {
     if (duplicates.length > 0 && !showDuplicateWarning) {
       setShowDuplicateWarning(true)
       return
+    }
+
+
+    // Check for concurrent edits before saving
+    if (editingItem) {
+      const hasConflict = await optimisticLock.checkForConflict()
+      if (hasConflict) return
     }
 
     setIsSaving(true)
@@ -571,5 +599,12 @@ export function useStaffCataloging() {
     // Draft
     draftRestored,
     setDraftRestored,
+
+    // Optimistic locking
+    isStale: optimisticLock.isStale,
+    conflictData: optimisticLock.conflictData,
+    onForceSave: handleForceSave,
+    onReloadItem: reloadEditingItem,
+    onCancelConflict: optimisticLock.clearConflict,
   }
 }
