@@ -66,7 +66,7 @@ async def update_ui_mode(
 ):
     """Update authenticated user's UI mode preference."""
     if ui_mode not in ['essentials', 'full']:
-        raise HTTPException(status_code=400, detail='ui_mode must be essentials or full')
+        raise HTTPException(status_code=400, detail='Please choose either 'essentials' or 'full' for your display mode.')
 
     current_user.ui_mode = ui_mode
     db.add(current_user)

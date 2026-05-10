@@ -197,7 +197,7 @@ async def get_hold_shelf_capacity(
     from ....models.multi_branch import Branch, BranchSettings
 
     # Get branch and its settings
-    branch = await get_or_404(db, Branch, branch_id, "Branch not found")
+    branch = await get_or_404(db, Branch, branch_id, "We couldn't find that library branch. Please check and try again.")
 
     # Get branch settings or use defaults
     settings_result = await db.execute(
@@ -255,7 +255,7 @@ async def assign_hold_shelf_slot(
     hold's pickup branch and generates a unique QR code for patron
     self-pickup.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(
@@ -337,7 +337,7 @@ async def patron_on_way(
     If the hold is expiring soon, the expiration is extended by a few hours
     to give the patron time to arrive. Available to the hold's patron or staff.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(status_code=400, detail="This hold isn't ready for pickup yet. You'll get a notification when it's available.")
@@ -373,7 +373,7 @@ async def signal_patron_on_way(
     Accepts a hold_id in the request body and marks the hold as on-way.
     Returns PatronOnWayResponse with estimated arrival information.
     """
-    hold = await get_or_404(db, Hold, request.hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, request.hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(status_code=400, detail="This hold isn't ready for pickup yet. You'll get a notification when it's available.")
@@ -475,7 +475,7 @@ async def cancel_patron_on_way(
     Removes the on-way signal, allowing the hold to be returned to the queue
     if not picked up. Only the patron or staff can cancel the signal.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     # Only the patron or staff can cancel on-way
     if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
@@ -630,7 +630,7 @@ async def get_hold_no_show_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Get no-show statistics for the patron of a specific hold."""
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if not hold.user_id:
         raise HTTPException(status_code=400, detail="This hold doesn't have a patron linked to it. It may need to be re-created.")
@@ -686,7 +686,7 @@ async def get_hold_shelf_slip(
     Returns all info needed for the slip: patron initials, item details,
     shelf slot, QR code, and expiration date.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(status_code=400, detail="A shelf slip can only be printed for holds that are ready for pickup.")
@@ -779,12 +779,12 @@ async def update_hold_shelf_slot(
     holds shelf dashboard (e.g. changing "A-03" to "B-12").
     Setting shelf_slot to None clears the assignment.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(
             status_code=400,
-            detail="Only ready holds can have shelf slots assigned",
+            detail="This hold isn't ready yet, so it can't be assigned a shelf slot.",
         )
 
     hold.shelf_slot = body.shelf_slot
@@ -822,12 +822,12 @@ async def fulfill_hold(
     )
     hold = hold_result.unique().scalar_one_or_none()
     if not hold:
-        raise HTTPException(status_code=404, detail="Hold not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(
             status_code=400,
-            detail="Only ready holds can be fulfilled",
+            detail="This hold isn't ready for pickup yet, so it can't be marked as fulfilled.",
         )
 
     # Mark fulfilled
@@ -906,12 +906,12 @@ async def toggle_patron_on_way(
     Staff only. Flips the current patron_on_way state. When toggling ON,
     records the timestamp. When toggling OFF, clears it.
     """
-    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
 
     if hold.status != HoldStatus.ready:
         raise HTTPException(
             status_code=400,
-            detail="Only ready holds can be marked on-way",
+            detail="This hold isn't ready for pickup yet, so it can't be marked as on the way.",
         )
 
     # Toggle

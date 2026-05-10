@@ -265,7 +265,7 @@ async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> Catal
     )
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
     return item
 
 
